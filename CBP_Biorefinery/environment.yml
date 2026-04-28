@@ -1,0 +1,11 @@
+name: py39
+channels:
+  - defaults
+dependencies:
+  - python=3.9
+  - graphviz
+  - brightway2
+  - eidl
+  - spyder
+  - notebook
+prefix: /Users/kmg6685/.conda/envs/py39
