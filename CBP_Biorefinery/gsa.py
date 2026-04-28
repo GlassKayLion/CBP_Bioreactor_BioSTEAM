@@ -1,4 +1,4 @@
-import Cellulosic_Ethanol_BioSTEAM_From_Cortes_Peña as Cellulosic_Ethanol_BioSTEAM #My modified version of the Cortes-Pena et al. 2021 biorefinery constructor that includes the ATJ chemicals
+import Cellulosic_Ethanol_BioSTEAM #My modified version of the Cortes-Pena et al. 2020 biorefinery constructor that includes the ATJ chemicals
 from biorefineries.tea import create_cellulosic_ethanol_tea
 from chaospy import distributions as shape
 import biosteam as bst

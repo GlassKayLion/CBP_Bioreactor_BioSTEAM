@@ -5,7 +5,7 @@
 #Create modified version of the humbird package, updated with the current billion tonne report values
 
 #Imports
-import Cellulosic_Ethanol_BioSTEAM_From_Cortes_Peña as Cellulosic_Ethanol_BioSTEAM #My modified version of the biorefinery constructor that includes the ATJ chemicals
+import Cellulosic_Ethanol_BioSTEAM #My modified version of the biorefinery constructor that includes the ATJ chemicals from Cortes-Peña et al. 2020
 from biorefineries.tea import create_cellulosic_ethanol_tea
 from chaospy import distributions as shape
 import biosteam as bst
