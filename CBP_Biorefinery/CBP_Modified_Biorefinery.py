@@ -22,7 +22,7 @@ from biosteam.units.decorators import cost
 from biorefineries.tea import cellulosic_ethanol_tea
 from cbp_reactor import Consolidated_Bioprocessing_Units
 from biorefineries import cellulosic
-from gsa.py import Construct_Model_At_Scales, Run_Morris, Run_simulation
+from gsa import Construct_Model_At_Scales, Run_Morris, Run_simulation
 
 
 
