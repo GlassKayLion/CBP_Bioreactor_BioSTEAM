@@ -109,8 +109,8 @@ def Run_simulation(model,N_samples,rule,conv_model):
     model.load_samples(samples)
     model.evaluate(convergence_model = "Average", notify = 1000)
     df3=model.table
-    df3.describe().to_excel("Output/CBP_Only/Description_of_CBP_CEPCI_elec_Feedstock_cost_other_AVG_FEED_CS"+".xlsx")
-    df3.to_excel("Output/CBP_Only/Validation_Uncertainty__CBP_CEPCI_electricity_Feedstock_cost_other_AVG_FEED_CS"+".xlsx")
+    df3.describe().to_excel("Description_of_CBP_CEPCI_elec_Feedstock_cost_other_AVG_FEED_CS"+".xlsx")
+    df3.to_excel("Validation_Uncertainty__CBP_CEPCI_electricity_Feedstock_cost_other_AVG_FEED_CS"+".xlsx")
     return(model,problem,samples)
 
 
