@@ -153,3 +153,4 @@ def Run_Morris(model,problem,Num_iterations):
         "σ"         : Si["sigma"],
     })
     print(results_df.to_string(index=False))
+    return(results_df)
