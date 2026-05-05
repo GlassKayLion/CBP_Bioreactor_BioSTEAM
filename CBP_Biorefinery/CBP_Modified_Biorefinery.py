@@ -115,17 +115,11 @@ def Build_Flowsheet():
             FE.Ammonia_storage,FE.M204,FE.T203,FE.M205,FE.P202,FE.M301,FE.H301,FE.R301]:
         FE.remove_unit_and_associated_streams(i)
 
-    #Logic
-    #FE.remove_unit_and_associated_streams(FE.S302)
     FE.remove_unit_and_associated_streams(FE.S301)
     FE.remove_unit_and_associated_streams(FE.R302)
     FE.remove_unit_and_associated_streams(FE.M304)
-
-    #Logic
     FE.remove_unit_and_associated_streams(FE.R303)
     FE.remove_unit_and_associated_streams(FE.T301)
-
-    #Logic
     FE.remove_unit_and_associated_streams(FE.S302)
 
     #Config
@@ -160,7 +154,7 @@ def Build_Flowsheet():
     Etoh_price = teA.solve_price(flowsheet_sys.products[2])
 
     #Logic
-    total_gallons = flowsheet_sys.streams[57].F_mass/789*264.172*8410/1e6 #million gallons produced per year
+    total_gallons = FE.stream["ethanol"].F_mass/789*264.172*8410/1e6 #million gallons produced per year
 
     #Logic
     burden = teA.labor_burden * teA.labor_cost
