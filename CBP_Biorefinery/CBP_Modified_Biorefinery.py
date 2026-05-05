@@ -5,6 +5,8 @@
 #Create modified version of the humbird package, updated with the current billion tonne report values
 
 #Imports
+from xml.parsers.expat import model
+
 import Cellulosic_Ethanol_BioSTEAM #My modified version of the biorefinery constructor that includes the ATJ chemicals from Cortes-Peña et al. 2020
 from biorefineries.tea import create_cellulosic_ethanol_tea
 from chaospy import distributions as shape
@@ -250,7 +252,9 @@ def Visualization(model,name):
     ax.set_ylabel("Probability density of payback period")
     plt.savefig("Output/CBP_Only/kde_plot_elec_CEPCI_PBP_feedstock_price_PDF_CBP_1_AVG"+str(name)+".png")
     plt.show()
-    df_rho, df_p = model.spearman_r()
+    df_rho, df_p = model.spearman_r(filter="omit nan") # added to ommit nan values, as less than 1% of values are nan, but default nan proppagration results in all parameters being given a value of nan
+    print("Model table shape:", model.table.shape)
+    print("Non-null values:", model.table.notna().sum().sum())
     print(df_rho["-","Payback period [yr]"])
     df_rho.to_excel("GSA_ELEC_CEPCI_CBP_feedstock_price_Payback_Period_1_AVG_Test_RHO_BTR_name.xlsx")
     bst.plots.plot_spearman_1d(df_rho['-', 'Internal rate of return [%]'],

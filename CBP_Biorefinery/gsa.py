@@ -62,8 +62,8 @@ def Construct_Model_At_Scales(ranges,flowsheet,F,tea,baseline):
                 ub = k.X *1.1
             @model.parameter(element=k.to_df()["Stoichiometry (by mol)"][0], kind='coupled',
                 distribution=shape.Triangle(lb, k.X, ub))
-            def set_Reaction_conversion(conversion_3):
-                    zz.X = conversion_3
+            def set_Reaction_conversion(conversion_3, _rxn=zz):
+                    _rxn.X = conversion_3
         
         for k in F.unit.R337.solubilization:
             zz = k
@@ -75,8 +75,8 @@ def Construct_Model_At_Scales(ranges,flowsheet,F,tea,baseline):
             print(k)
             @model.parameter(element=k.to_df()["Stoichiometry (by mol)"][0], kind='coupled',
                 distribution=shape.Triangle(lb,k.X,ub))
-            def set_Reaction_conversion(conversion_3):
-                    zz.X = conversion_3
+            def set_Reaction_conversion(conversion_3, _rxn=zz):
+                    _rxn.X = conversion_3
         feedstock = F.stream["cornstover"]
         lb = feedstock.price * 0.9 # Minimum price
         ub = feedstock.price * 1.1 # Maximum price
