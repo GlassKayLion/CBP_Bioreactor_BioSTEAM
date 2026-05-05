@@ -30,7 +30,7 @@ from gsa import Construct_Model_At_Scales, Run_Morris, Run_simulation
 
 #Config
 bst.settings.CEPCI = 800 # CEPCI: 2024
-bst.settings.electricity_price = 0.07
+bst.settings.electricity_price = 0.0813 # USD/kWh, from EIA, 2024 https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=table_5_03
 
 
 #Flowsheet
@@ -139,7 +139,7 @@ def Build_Flowsheet():
 
     #Params
     FE.BT.natural_gas_price = 0.199805625
-    bst.settings.electricity_price = 0.07
+    bst.settings.electricity_price = 0.0813 # USD/kWh, from EIA, 2024 https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=table_5_03
 
     FE.stream["cornstover"].price = 70/907.15*345.735/366.724  #from lee lynd et al, but adjusted for inflation to now using PPI agricultural products
 
