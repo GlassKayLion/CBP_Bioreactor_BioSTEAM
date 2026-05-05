@@ -52,9 +52,10 @@ class Consolidated_Bioprocessing(bst.BatchBioreactor):
     days = 6 # From lynd et al 2017
     #Clean up time
     tau_0 = 4 #hrs
-    Vol = 300000 #Commercial scale
+    Vol = 757 # m³ (~200,000 gal), individual vessel volume from Humbird et al. 2011, 
+           # Appendix A, Area 300 equipment list. Number of reactors sized automatically.
     Temp = 55+273.15
-    N_reactors=2
+    #N_reactors=2
     _units = {'Flow rate': 'm3/hr',
             'Reactor volume': 'm3',
             'Batch duty': 'kJ/hr',
@@ -125,7 +126,6 @@ class Consolidated_Bioprocessing(bst.BatchBioreactor):
         self.loss(effluent)
         self.fermentation(effluent)
         effluent.empty_negative_flows()
-        self.CSL_to_constituents(effluent)
         if self.CSL_to_constituents: self.CSL_to_constituents(effluent)
         vent.empty()
         vent.receive_vent(effluent, energy_balance=False)
