@@ -5,7 +5,6 @@
 #Create modified version of the humbird package, updated with the current billion tonne report values
 
 #Imports
-from xml.parsers.expat import model
 
 import Cellulosic_Ethanol_BioSTEAM #My modified version of the biorefinery constructor that includes the ATJ chemicals from Cortes-Peña et al. 2020
 from biorefineries.tea import create_cellulosic_ethanol_tea
@@ -57,6 +56,9 @@ def Build_Flowsheet():
     chemicals = Cellulosic_Ethanol_BioSTEAM.chemicals_new.create_cellulosic_ethanol_chemicals()
     bst.settings.set_thermo(chemicals)
     cellulosic.load_process_settings()
+    print("bst.CE after load_process_settings:", bst.CE)  # will print 525.4
+    bst.settings.CEPCI = 800  # reset to 2024 value
+    print("bst.CE after reset:", bst.CE)  # will print 800
 
     #Logic
     DAP1 = bst.Stream('DAP1',DAP=600000,units='kg/hr')
@@ -86,7 +88,7 @@ def Build_Flowsheet():
         Arabinan=0.01925,
         Mannan=0.00485,
         Galactan=0.00116)
-    water_for_solids_loading = bst.Stream(ID="water_for_solids_loading",price = 0.00025353160151260924, total_flow=feed.get_flow('kg/hr')[0]*4,T=55+273.15,units = 'kg/hr',Water=1)
+    water_for_solids_loading = bst.Stream(ID="water_for_solids_loading",price = 0.00025353160151260924, total_flow=feed.get_flow('kg/hr')[0]*4,T=55+273.15,units = 'kg/hr',Water=1)#Originally at *5, but really should be at *4 
 
     #Logic
     alright = Consolidated_Bioprocessing_Units(ID='R337',ins=[feed.ID,DAP1.ID,CSL1.ID,water_for_solids_loading.ID])
@@ -126,6 +128,12 @@ def Build_Flowsheet():
 
     #Config
     FE.BT.natural_gas_price = 196.65/1000
+    FE.BT.natural_gas_price = 0.110
+    # USD/kg — EIA Henry Hub 2024 annual average
+    # Monthly values converted using natural gas HHV ≈ 52.9 MJ/kg (1 MMBtu = 1055 MJ)
+    # 2024 annual average = $2.197/MMBtu → $0.110/kg
+    # Source: EIA, Henry Hub Natural Gas Spot Price, series RNGWHHD
+    # https://www.eia.gov/dnav/ng/hist/rngwhhdm.htm
     FE.stream["cornstover"].price = 0.087 #from lee lynd et al.
 
     #Logic
@@ -147,9 +155,42 @@ def Build_Flowsheet():
     baseline = FE.stream.cornstover.F_mass
     df = pd.DataFrame(columns = ["Scale (MM Gallons of Etoh/year)","Payback Period (years)","Internal rate of return"])
     flowsheet_sys = FE.create_system('flowsheet_sys')
+    print("bst.CE at time of costing:", bst.CE)
+    flowsheet_sys.simulate()
+    print("bst.CE after simulate:", bst.CE)
     flowsheet_sys.simulate()
 
     #Logic
+    print("Oksa")#remove when done testing
+    print("Units in flowsheet_sys:", [u.ID for u in flowsheet_sys.units])
+    print("Number of units:", len(list(flowsheet_sys.units)))
+    ic = {}
+    for u in flowsheet_sys.units:
+        try:
+            ic[u.ID] = u.installed_cost
+        except:
+            ic[u.ID] = 0
+    total = sum(ic.values())
+    print(f"Total installed cost: ${total/1e6:.2f} MM")
+    for uid, cost in sorted(ic.items(), key=lambda x: -x[1]):
+        if cost > 1e6:
+            print(f"  {uid:<20} ${cost/1e6:.2f} MM")
+    print("R337 purchase costs:", FE.R337.purchase_costs)
+    print("R337 installed costs:", FE.R337.installed_costs)
+    print("BT purchase costs:", FE.BT.purchase_costs)
+    print("BT installed costs:", FE.BT.installed_costs)
+    for u in [FE.R337, FE.BT]:
+        print(f"\n{u.ID} design results:")
+        for k, v in u.design_results.items():
+            print(f"  {k}: {v}")
+    print("R337 cost_items:")
+    for name, item in FE.R337.cost_items.items():
+        print(f"  {name}: CE={item.CE}, cost={item.cost}, S={item.S}, n={item.n}")
+    import inspect
+    print("R337._cost method:", FE.R337._cost)
+    print("R337._decorated_cost:", FE.R337._decorated_cost)
+    print("R337 MRO:", [c.__name__ for c in type(FE.R337).__mro__])
+    print("_cost defined in:", [c.__name__ for c in type(FE.R337).__mro__ if '_cost' in c.__dict__])
     teA = create_cellulosic_ethanol_tea(flowsheet_sys)
 
     #Logic 
@@ -171,6 +212,7 @@ def Build_Flowsheet():
     flowsheet_sys.simulate()
     teA = create_cellulosic_ethanol_tea(flowsheet_sys)
     Etoh_price = teA.solve_price(flowsheet_sys.products[2])
+    print("\n\n\nEthanol price:",Etoh_price)
     from biorefineries.tea import voc_table, foc_table
     df45 = voc_table([flowsheet_sys],["ethanol"],unit="kg")
     foc = cellulosic_ethanol_tea.foc_table(teA)
