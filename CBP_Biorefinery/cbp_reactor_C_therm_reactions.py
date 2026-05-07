@@ -158,20 +158,15 @@ Design parameters:
             Rxn('Mannan + H2O -> MannoseOligomer',     'Mannan',   0.0030, chemicals),  # ref[2], Table 20; ref[3]
             Rxn('Mannan -> HMF + 2 H2O',               'Mannan',   0.0030, chemicals),  # ref[2], Table 20; ref[3]
             Rxn('Sucrose -> HMF + Glucose + 2H2O',     'Sucrose',  1.0000, chemicals),  # ref[2], Table 20; ref[3]
-            Rxn('Xylan + H2O -> Xylose',               'Xylan',    0.8800, chemicals),  # ref[1], Table S.2
+            Rxn('Xylan + H2O -> Xylose',               'Xylan',    0.8800, chemicals),  # ref[1], Table S.2, likely an overestimate of solubilization performance (likely range is lower ~50-70%)
             Rxn('Xylan + H2O -> XyloseOligomer',       'Xylan',    0.0240, chemicals),  # ref[2], Table 20; ref[3]
             Rxn('Xylan -> Furfural + 2 H2O',           'Xylan',    0.0500, chemicals),  # ref[2], Table 20; ref[3]
-            Rxn('Arabinan + H2O -> Arabinose',         'Arabinan', 0.8800, chemicals),  # ref[1], Table S.2
+            Rxn('Arabinan + H2O -> Arabinose',         'Arabinan', 0.8800, chemicals),  # ref[1], Table S.2, likely an overestimate of solubilization performance (likely range is lower ~50-70%)
             Rxn('Arabinan + H2O -> ArabinoseOligomer', 'Arabinan', 0.0240, chemicals),  # ref[2], Table 20; ref[3]
             Rxn('Arabinan -> Furfural + 2 H2O',        'Arabinan', 0.0050, chemicals),  # ref[2], Table 20; ref[3]
             Rxn('Acetate -> AceticAcid',               'Acetate',  1.0000, chemicals),  # ref[2], Table 20; ref[3]
             Rxn('Lignin -> SolubleLignin',             'Lignin',   0.0500, chemicals),  # ref[2], Table 20; ref[3]
         ])
-
-        # =============================================================================
-        # PASTE THIS INTO cbp_reactor.py _init() METHOD
-        # Replaces the existing self.fermentation = ParallelRxn([...]) block
-        # =============================================================================
 
         # IMPORTANT SCENARIO NOTE:
         # The X values below are structured as a two-tier system:
@@ -296,7 +291,7 @@ Design parameters:
 
             # T. sacc biomass growth from xylose
             # ⚠️  Same Z. mobilis placeholder stoichiometry caveat as glucose biomass
-            Rxn('Xylose + 0.039 CSL + 0.015 DAP -> 5 C_thermocellum + 2 H2O',
+            Rxn('Xylose + 0.039 CSL + 0.015 DAP -> 5 C_thermocellum + 2 H2O', #Here, C_thermocellum corresponds to the biomass of the co-culture, not C_thermocellum specifically.
                 reactant='Xylose', X=0.0190, chemicals=chemicals,
                 correct_atomic_balance=False),
 
