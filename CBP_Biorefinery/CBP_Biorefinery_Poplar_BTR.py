@@ -68,7 +68,7 @@ bst.settings.CEPCI = 800
 # Source: Harnish[9], Electric Power Monthly, Table 5.3, Industrial sector, 2024 annual avg.
 bst.settings.electricity_price = 0.0813  # USD/kWh;[9]
 
-
+feedstock_name = "poplar"
 def Build_Flowsheet():
     """
     Construct the CBP poplar ethanol flowsheet, simulate, and run TEA.
@@ -81,6 +81,7 @@ def Build_Flowsheet():
     # Instantiate the NREL cellulosic ethanol biorefinery template[3,2].
     # Feedstock flow rate and solids loading from Lynd et al.1, Table S.1 (corn stover at 20%
     # moisture, 2,756 dry tons/day = 104,229 kg/hr).
+   
     cs = Cellulosic_Ethanol_BioSTEAM.Biorefinery("poplar ethanol", feedstock_kwargs=stream_kwargs(
         'poplar',
                 Arabinan=0.012006,
@@ -129,18 +130,16 @@ def Build_Flowsheet():
         price=0.0516,          # placeholder; overwritten below at ref.[12,8] value
         total_flow=104000,     # kg/hr; Lynd et al.[1], Table S.1
         units='kg/hr',
-        Water=0.20215,
-        Sucrose=0.00623,
-        Extract=0.11846,
-        Acetate=0.01464,
-        Ash=0.03986,
-        Lignin=0.12744,
-        Protein=0.02507,
-        Glucan=0.28302,
-        Xylan=0.15788,
-        Arabinan=0.01925,
-        Mannan=0.00485,
-        Galactan=0.00116)
+                 Arabinan=0.012006,
+        Galactan=0.012354,
+        Glucan=0.384801,    # Literature poplar composition; McKendry 2002
+        Xylan=0.235596,
+        Mannan=0.012006,
+        Lignin=0.22359,
+        Ash=0.002088,
+        Extract=0.038976,
+        Water=0.161223
+        )
 
     # Process water for solids loading dilution.
     # Volume = 4× feedstock mass to achieve ~20 wt% [1], Table S.2.
@@ -233,9 +232,6 @@ def Build_Flowsheet():
 
     # Cornstover price: $70/dry ton (2022$) from the 2023 Billion-Ton Report[12],
     # mature-market medium scenario for cellulosic agricultural residues.
-    # Inflated to 2024$ using WPU0613 (BLS Basic Inorganic Chemicals PPI)[6]:
-    #   Numerator   345.735 = WPU0613 2024 annual avg (ref.6)
-    #   Denominator 366.724 = WPU0613 2022 annual avg (ref.6; matches BTR12 cost year)
     FE.stream["poplar"].price = 70/907.185 * 263.337/289.664  # [6,12]
     # $70/dry ton (2022$) DOE 2023 Billion-Ton Report[12], woody biomass
     # Inflated to 2024$ via WPU0812 BLS Hardwood Lumber PPI[6]:
@@ -426,7 +422,7 @@ def Visualization(model, name):
 
 if __name__ == "__main__":
     df, teA, flowsheet_sys, FE, baseline = Build_Flowsheet()
-    models = Construct_Model_At_Scales([10], flowsheet_sys, FE, teA, baseline)
+    models = Construct_Model_At_Scales([10], flowsheet_sys, FE, teA, baseline,feedstock_name)
     simulations = []
     for i in models:
         simulations.append(Run_simulation(i, 2000, "L", "average"))

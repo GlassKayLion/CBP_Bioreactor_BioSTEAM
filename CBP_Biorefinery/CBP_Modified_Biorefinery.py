@@ -64,7 +64,7 @@ bst.settings.CEPCI = 800
 # Source: Harnish[9], Electric Power Monthly, Table 5.3, Industrial sector, 2024 annual avg.
 bst.settings.electricity_price = 0.0813  # USD/kWh;[9]
 
-
+feedstock_name = "cornstover"  # default feedstock name; overwritten in specific biorefinery scripts
 def Build_Flowsheet():
     """
     Construct the CBP corn stover ethanol flowsheet, simulate, and run TEA.
@@ -423,7 +423,7 @@ def Visualization(model, name):
 
 if __name__ == "__main__":
     df, teA, flowsheet_sys, FE, baseline = Build_Flowsheet()
-    models = Construct_Model_At_Scales([10], flowsheet_sys, FE, teA, baseline)
+    models = Construct_Model_At_Scales([10], flowsheet_sys, FE, teA, baseline,feedstock_name)
     simulations = []
     for i in models:
         simulations.append(Run_simulation(i, 2000, "L", "average"))

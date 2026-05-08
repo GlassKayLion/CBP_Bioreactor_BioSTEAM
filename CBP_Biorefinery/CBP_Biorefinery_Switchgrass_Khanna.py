@@ -23,7 +23,7 @@ Rxn = tmo.reaction.Reaction
 ParallelRxn = tmo.reaction.ParallelReaction
 from biosteam.units.decorators import cost
 from biorefineries.tea import cellulosic_ethanol_tea
-from cbp_reactor import Consolidated_Bioprocessing_Units
+from cbp_reactor_C_therm_reactions import Consolidated_Bioprocessing_Units
 from biorefineries import cellulosic
 from gsa import Construct_Model_At_Scales, Run_Morris, Run_simulation
 
@@ -33,7 +33,7 @@ from gsa import Construct_Model_At_Scales, Run_Morris, Run_simulation
 bst.settings.CEPCI = 800 # CEPCI: 2024
 bst.settings.electricity_price = 0.0813 # USD/kWh, from EIA, 2024 https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=table_5_03
 
-
+feedstock_name = "switchgrass"
 #Flowsheet
 def Build_Flowsheet():
     cs = Cellulosic_Ethanol_BioSTEAM.Biorefinery("switchgrass ethanol",feedstock_kwargs=stream_kwargs(
@@ -276,7 +276,7 @@ def Visualization(model,name):
 
 if __name__ == "__main__":
     df,teA,flowsheet_sys,FE,baseline =  Build_Flowsheet()
-    models = Construct_Model_At_Scales([10,11],flowsheet_sys,FE,teA,baseline)
+    models = Construct_Model_At_Scales([10,11],flowsheet_sys,FE,teA,baseline,feedstock_name)
     simulations = []
     for i in models:
        simulations.append(Run_simulation(i,2000,"L","average"))

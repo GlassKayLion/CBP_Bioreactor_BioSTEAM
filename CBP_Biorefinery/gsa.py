@@ -42,7 +42,7 @@ from biosteam.units.decorators import cost
 from biorefineries.tea import cellulosic_ethanol_tea
 
 
-def Construct_Model_At_Scales(ranges, flowsheet, F, tea, baseline):
+def Construct_Model_At_Scales(ranges, flowsheet, F, tea, baseline,feedstock_name):
     """
     Build BioSTEAM Model objects at specified plant scales for uncertainty analysis.
 
@@ -66,7 +66,7 @@ def Construct_Model_At_Scales(ranges, flowsheet, F, tea, baseline):
 
     for i in ranges:
         # Scale cornstover throughput; baseline from Lynd et al[1], Table S.1.
-        F.stream.cornstover.F_mass = baseline * i/10
+        F.stream[feedstock_name].F_mass = baseline * i/10
 
         # Create and simulate the system at the new scale.
         flowsheet_sys = F.create_system('flowsheet_sys')
@@ -86,7 +86,7 @@ def Construct_Model_At_Scales(ranges, flowsheet, F, tea, baseline):
         # Discounted cash flow payback period.
         PBP = lambda: teA.PBP
 
-        cornstover = bst.main_flowsheet('cornstover')
+        lignocellulose = bst.main_flowsheet(feedstock_name)
         feed = bst.main_flowsheet('ethanol')
         price = teA.solve_price(feed)  # USD/kg; NPV=0 solution [2,3]
 
@@ -116,7 +116,7 @@ def Construct_Model_At_Scales(ranges, flowsheet, F, tea, baseline):
         # 8,410 hr/yr per Lynd et al[1], Table S.1.
         model = Model(flowsheet_sys, metrics)
         flowsheet_sys.simulate()
-        model.load_default_parameters(cornstover, operating_days=False)  # [1]
+        model.load_default_parameters(lignocellulose, operating_days=False)  # [1]
 
         # ── Ethanol price (isolated parameter) ──────────────────────────────
         # ±10% triangular distribution around baseline ethanol price.
@@ -180,7 +180,7 @@ def Construct_Model_At_Scales(ranges, flowsheet, F, tea, baseline):
         # Baseline: $70/dry ton (2022$) from Billion-Ton Report12, mature-market
         # medium scenario; inflated to 2024$ via BLS WPU0613 (Basic Inorganic
         # Chemicals PPI)6. kind='isolated': price change does not affect flows.
-        feedstock = F.stream["cornstover"]
+        feedstock = F.stream[feedstock_name]
         lb = feedstock.price * 0.9
         ub = feedstock.price * 1.1
         @model.parameter(element=feedstock, kind='isolated', units='USD/kg',
@@ -188,12 +188,12 @@ def Construct_Model_At_Scales(ranges, flowsheet, F, tea, baseline):
         def set_feed_price(feedstock_price):
             feedstock.price = feedstock_price
 
-        # ── Cornstover throughput capacity (coupled parameter) ───────────────
+        # ── Feedstock throughput capacity (coupled parameter) ───────────────
         # ±10% triangular distribution around baseline throughput.
         # Represents variability in feedstock availability and supply logistics
         # around the plant design capacity from Lynd et al.1, Table S.1.
         # kind='coupled': throughput changes affect all mass/energy balances.
-        feedstock = F.stream["cornstover"]
+        feedstock = F.stream[feedstock_name]
         lb = feedstock.F_mass * i/10 * 0.9
         ub = feedstock.F_mass * i/10 * 1.1
         @model.parameter(element=feedstock, kind='coupled',
