@@ -54,8 +54,11 @@ cal2joule = 4.184
 # These defaults are used within system factories for pretreatment and fermentation.
 
 #: Default liquid chemicals for saccharification solids-loading specification
-default_nonsolids = ['Water', 'Ethanol', 'AceticAcid', 
-                     'Furfural', 'H2SO4', 'NH3', 'HMF']
+default_nonsolids = ['Water', 'Ethanol', 'AceticAcid',
+                     'Furfural', 'H2SO4', 'NH3', 'HMF',
+                     'LacticAcid', 'Formate', 'Pyruvate', 'LMalicAcid',
+                     'LValine', 'LAlanine', 'LIsoleucine', 'LLeucine',
+                     'LGlutamicAcid', 'LAsparticAcid']
 
 #: Default insolible chemicals for saccharification solids-loading specification
 default_insoluble_solids = ['Glucan', 'Mannan', 'Xylan', 
@@ -80,7 +83,18 @@ chemical_groups = {
                                 'SolubleLignin',
                                 'Extract', 
                                 'LacticAcid', 
-                                'Cellulase'),
+                                'Cellulase',
+                                'Formate',
+                                'Pyruvate',
+                                'LMalicAcid'),
+        # Amino acids secreted by C. thermocellum (k-ctherm138 exchange fluxes)
+        # Foster et al. Metab. Eng. 69, 286-301 (2022)
+        'AminoAcids': ('LValine',
+                       'LAlanine',
+                       'LIsoleucine',
+                       'LLeucine',
+                       'LGlutamicAcid',
+                       'LAsparticAcid'),
         'InorganicSolubleSolids':('AmmoniumSulfate',
                                   'DAP',
                                   'NaOH',
@@ -299,6 +313,62 @@ def create_cellulosic_ethanol_chemicals():
     # For waste water
     append_chemical_copy('WWTsludge', chems.Biomass)
     append_chemical_copy('Cellulase', chems.Enzyme)
+
+    # -------------------------------------------------------------------------
+    # C. thermocellum / k-ctherm138 fermentation exchange products
+    # Added to capture all exchange fluxes from the CBP reactor.
+    # Thermochemical data: NIST WebBook aqueous solution values.
+    # All are single-phase liquids (phase='l') — non-volatile at fermentation
+    # conditions. N_solutes=1 tells the thermosteam VLE solver to treat these
+    # as involatile solutes, preventing NoEquilibrium errors in the wastewater
+    # treatment system (AnaerobicDigestion R601).
+    # Reference: Foster et al. Metab. Eng. 69, 286-301 (2022) [k-ctherm138]
+    # -------------------------------------------------------------------------
+
+    # Formate (formic acid) — PFL pathway byproduct; Hf(aq) NIST
+    append_new_single_phase_chemical('Formate', formula='CH2O2',
+                                     phase='l', Hf=-101500*cal2joule)
+    chems.Formate.N_solutes = 1
+
+    # Pyruvate (pyruvic acid) — overflow metabolite; Hf(aq) NIST
+    append_new_single_phase_chemical('Pyruvate', formula='C3H4O3',
+                                     phase='l', Hf=-142500*cal2joule)
+    chems.Pyruvate.N_solutes = 1
+
+    # L-Malic acid — malate shunt product; Hf(aq) NIST
+    append_new_single_phase_chemical('LMalicAcid', formula='C4H6O5',
+                                     phase='l', Hf=-264000*cal2joule)
+    chems.LMalicAcid.N_solutes = 1
+
+    # L-Valine — largest amino acid secretion flux in WT C. therm
+    append_new_single_phase_chemical('LValine', formula='C5H11NO2',
+                                     phase='l', Hf=-148000*cal2joule)
+    chems.LValine.N_solutes = 1
+
+    # L-Alanine — second largest amino acid secretion flux in WT C. therm
+    append_new_single_phase_chemical('LAlanine', formula='C3H7NO2',
+                                     phase='l', Hf=-134500*cal2joule)
+    chems.LAlanine.N_solutes = 1
+
+    # L-Isoleucine — minor amino acid secretion
+    append_new_single_phase_chemical('LIsoleucine', formula='C6H13NO2',
+                                     phase='l', Hf=-151900*cal2joule)
+    chems.LIsoleucine.N_solutes = 1
+
+    # L-Leucine — minor amino acid secretion (isomer of isoleucine)
+    append_new_single_phase_chemical('LLeucine', formula='C6H13NO2',
+                                     phase='l', Hf=-154600*cal2joule)
+    chems.LLeucine.N_solutes = 1
+
+    # L-Glutamic acid — minor amino acid secretion
+    append_new_single_phase_chemical('LGlutamicAcid', formula='C5H9NO4',
+                                     phase='l', Hf=-241500*cal2joule)
+    chems.LGlutamicAcid.N_solutes = 1
+
+    # L-Aspartic acid — trace amino acid secretion
+    append_new_single_phase_chemical('LAsparticAcid', formula='C4H7NO4',
+                                     phase='l', Hf=-232600*cal2joule)
+    chems.LAsparticAcid.N_solutes = 1
 
     #etj_chems = cellulosic.create_cellulosic_ethanol_chemicals().copy()    
     #ethylene = tmo.Chemical('Ethylene')

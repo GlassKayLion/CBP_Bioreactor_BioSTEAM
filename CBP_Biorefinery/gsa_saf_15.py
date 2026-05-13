@@ -1,0 +1,515 @@
+"""
+gsa_saf.py
+==========
+Global Sensitivity Analysis (GSA) and Monte Carlo uncertainty analysis
+for the integrated CBP + ETJ biorefinery TEA model, with SAF as the
+primary product metric (MSSP — Minimum SAF Selling Price) instead of
+ethanol (MESP).
+
+Workflow attribution
+--------------------
+The Model/Metric/parameter pattern used here is adapted from the BioSTEAM
+biorefineries package:
+  Cortes-Peña, Y., Kumar, D., Singh, V. & Guest, J. S. BioSTEAM: A Fast
+  and Flexible Platform for the Design, Simulation, and Techno-Economic
+  Analysis of Biorefineries under Uncertainty. ACS Sustainable Chem. Eng.
+  8, 3302–3310 (2020). doi:10.1021/acssuschemeng.9b07040
+  GitHub: https://github.com/BioSTEAMDevelopmentGroup/Bioindustrial-Park
+
+Key changes from gsa.py
+------------------------
+- Primary metric: MSSP [USD/gal SAF] replacing MESP [USD/gal ethanol]
+- Secondary metric: SAF production [MM gal/yr] replacing ethanol production
+- Added ethanol split fraction as a new coupled uncertain parameter
+- SAF selling price replaces ethanol selling price as isolated parameter
+- Morris screening targets MSSP instead of MESP
+- Output files renamed to CBP_ETJ_SAF prefix
+
+References
+----------
+[1]  Lynd, L. R. et al. Cellulosic ethanol: status and innovation.
+     Current Opinion in Biotechnology 45, 202–211 (2017).
+[2]  Humbird, D. et al. Process Design and Economics for Biochemical
+     Conversion of Lignocellulosic Biomass to Ethanol. NREL/TP-5100-47764
+     (2011). doi:10.2172/1013269.
+[3]  Cortes-Peña, Y., Kumar, D., Singh, V. & Guest, J. S. BioSTEAM: A
+     Fast and Flexible Platform for the Design, Simulation, and TEA of
+     Biorefineries under Uncertainty. ACS Sustainable Chem. Eng. 8,
+     3302–3310 (2020). doi:10.1021/acssuschemeng.9b07040
+[4]  ASTM International. ASTM D7566: Standard Specification for Aviation
+     Turbine Fuel Containing Synthesized Hydrocarbons, Annex A5 (ATJ-SPK).
+     ASTM International, West Conshohocken, PA (current edition).
+[6]  U.S. Bureau of Labor Statistics. WPU0613: PPI Basic Inorganic
+     Chemicals. FRED (2026).
+[8]  U.S. Bureau of Labor Statistics. PPI Farm Products: Corn. FRED (2026).
+[9]  Harnish, M. Electric Power Monthly, Table 5.3 Average Price of
+     Electricity to Ultimate Customers. EIA (2026).
+[10] U.S. Energy Information Administration. Henry Hub Natural Gas Spot
+     Price (Dollars per Million Btu) (2026).
+[12] Langholtz, M. 2023 Billion-Ton Report. ORNL (2024).
+     doi:10.23720/BT2023/2316165
+"""
+
+# ---------------------------------------------------------------------------
+# Path bootstrap
+# ---------------------------------------------------------------------------
+# ATJ/ contains atj_saf/ as a subfolder. Adding ATJ/ to sys.path makes
+# atj_saf.atj_bst importable. See cbp_etj_biorefinery.py for full layout.
+# ---------------------------------------------------------------------------
+import sys
+from pathlib import Path
+
+
+def _find_ancestor_with_file(start: Path, sentinel: str) -> Path:
+    current = start.resolve()
+    for _ in range(10):
+        if (current / sentinel).exists():
+            return current
+        if current.parent == current:
+            break
+        current = current.parent
+    raise FileNotFoundError(
+        f"Could not find a directory containing '{sentinel}' "
+        f"while walking up from {start}."
+    )
+
+
+_HERE            = Path(__file__).resolve().parent
+_CBP_BIOREFINERY = _find_ancestor_with_file(_HERE, 'cbp_reactor.py')
+_ATJ_ROOT        = _find_ancestor_with_file(_CBP_BIOREFINERY.parent, 'ATJ') / 'ATJ'
+
+for _p in [str(_CBP_BIOREFINERY), str(_ATJ_ROOT)]:
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+# Excel output directory: CBP_Biorefinery/Output/CBP_ETJ/
+_OUTPUT_DIR = _CBP_BIOREFINERY / 'Output' / 'CBP_ETJ'
+
+from biorefineries.tea import create_cellulosic_ethanol_tea
+from chaospy import distributions as shape
+import biosteam as bst
+import pandas as pd
+
+# ---------------------------------------------------------------------------
+# SAF physical constants
+# ---------------------------------------------------------------------------
+# ATJ-SPK density per ASTM D7566 Annex A5 [4]: allowable range 0.730–0.770
+# kg/L; 0.755 kg/L is the midpoint used here as a representative value.
+SAF_density_kgL   = 0.755   # kg/L; ASTM D7566 Annex A5 ATJ-SPK midpoint [4]
+liter_per_gallon  = 3.78541
+SAF_density_kggal = SAF_density_kgL * liter_per_gallon  # kg/gal ≈ 2.858
+
+# 8,410 operating hours/yr; Lynd et al. [1] Table S.1
+operating_hours   = 8410    # hr/yr [1]
+
+# Column keys used in the model table — must match Metric name strings exactly.
+# Update these if your Metric label strings differ.
+MSSP_COL = 'Minimum SAF selling price'
+IRR_COL  = 'Internal rate of return'
+PBP_COL  = 'Payback period'
+
+
+def Construct_Model_At_Scales_SAF(ranges, flowsheet, F, tea, baseline,
+                                   feedstock_name):
+    """
+    Build BioSTEAM Model objects at specified plant scales for SAF uncertainty
+    analysis.
+
+    A factor of ten corresponds to the baseline scale from Humbird et al.[2].
+
+    For each scale factor, sets cornstover throughput, re-simulates the
+    flowsheet, and registers uncertain parameters with ±10% symmetric
+    triangular distributions.
+
+    Parameter groups
+    ----------------
+    1. Default equipment cost parameters (model.load_default_parameters [3])
+    2. SAF selling price             — isolated; revenue only, no re-simulation
+    3. Ethanol split fraction        — coupled; affects ETJ feed and SAF yield
+    4. Fermentation reaction X's     — coupled; affects all mass balances [1]
+    5. Solubilization reaction X's   — coupled [1,2]
+    6. Cornstover feedstock price    — isolated [8,12]
+    7. Cornstover throughput         — coupled [12]
+
+    Parameters
+    ----------
+    ranges : list of int
+        Scale factors as tenths of baseline (e.g. [10] = 1× baseline).
+    flowsheet : bst.System
+        Integrated system object.
+    F : bst.Flowsheet
+        Active BioSTEAM flowsheet.
+    tea : TEA
+        TEA object for the integrated system.
+    baseline : float
+        Baseline cornstover F_mass [kg/hr].
+    feedstock_name : str
+        Stream ID of the feedstock stream (e.g. 'cornstover').
+
+    Returns
+    -------
+    list of bst.Model
+    """
+    from biosteam.evaluation import Model, Metric
+    import numpy as np
+
+    models = []
+
+    for i in ranges:
+        # ------------------------------------------------------------------
+        # Scale throughput and re-simulate using the already-built integrated
+        # system. DO NOT call F.create_system() — that recreates a CBP-only
+        # system without the ETJ path, splitter, or custom utility agents.
+        # ------------------------------------------------------------------
+        # Set feedstock flow — cornstover is a single-phase liquid stream
+        # so F_mass assignment is safe. If it is a MixedStream for any reason,
+        # set via the liquid phase directly.
+        _feedstock = F.stream[feedstock_name]
+        try:
+            _feedstock.F_mass = baseline * i / 10
+        except Exception:
+            _feedstock.imass['l', :] *= (baseline * i / 10) / max(_feedstock.F_mass, 1e-9)
+
+        flowsheet.simulate()
+        teA = tea   # use the TEA already constructed on the integrated system
+
+        # ------------------------------------------------------------------
+        # Locate the SAF product stream
+        # ------------------------------------------------------------------
+        SAF_stream = F.stream.SAF
+
+        # ------------------------------------------------------------------
+        # Metrics
+        # ------------------------------------------------------------------
+
+        # Internal rate of return [%]
+        IRR = lambda: teA.solve_IRR()
+
+        # Utility cost [MM$/yr]
+        utility_cost = lambda: teA.utility_cost / 1e6
+
+        # Simple payback period [yr] = TCI / (sales − AOC)
+        payback_period = lambda: teA.TCI / (teA.sales - teA.AOC)
+
+        # Discounted payback period [yr]
+        PBP = lambda: teA.PBP
+
+        # MSSP [USD/gal SAF]
+        # Solves NPV=0 for the SAF stream price.
+        # Conversion: solve_price returns USD/kg; × SAF_density_kggal → USD/gal.
+        MSSP = lambda: teA.solve_price(F.stream.SAF) * SAF_density_kggal
+
+        # Annual SAF production [MM gal/yr]
+        SAF_production = lambda: (
+            F.stream.SAF.F_mass / SAF_density_kggal * operating_hours / 1e6
+        )
+
+        # Co-product: annual ethanol production from product splitter [MM gal/yr].
+        # Conversion uses pure ethanol density (789 kg/m³, 264.172 gal/m³).
+        # The ethanol_product stream may contain trace denaturant; this
+        # conversion is therefore approximate (~1% error at typical denaturant
+        # loadings of 2 vol%).
+        ethanol_coproduct = lambda: (
+            F.stream.ethanol_product.F_mass / 789 * 264.172 * operating_hours / 1e6
+        )
+
+        # IMPORTANT: MSSP must be evaluated BEFORE IRR.
+        # solve_price() sets SAF_stream.price = MSSP_kg as a side effect.
+        # solve_IRR() then returns ~10% (the discount rate used to solve MSSP),
+        # which is the IRR at the break-even SAF price for that sample.
+        # If IRR ran first (before solve_price), the stream price would be
+        # whatever the isolated SAF-price parameter last set it to, giving
+        # misleading and often deeply negative IRR values.
+        metrics = (
+            Metric('Minimum SAF selling price',  MSSP,             'USD/Gal'),
+            Metric('Internal rate of return',    IRR,              '%'),
+            Metric('Utility cost',               utility_cost,     '10^6 USD/yr'),
+            Metric('Payback period',             payback_period,   'yr'),
+            Metric('PBP_BST',                    PBP,              'yr'),
+            Metric('SAF production',             SAF_production,   'MM Gal/yr'),
+            Metric('Ethanol co-product',         ethanol_coproduct,'MM Gal/yr'),
+        )
+
+        # ------------------------------------------------------------------
+        # Model and default equipment cost parameters
+        # operating_days=False holds plant hours fixed at 8,410 hr/yr [1]
+        # Use flowsheet (=integrated_sys) — already simulated above.
+        # ------------------------------------------------------------------
+        lignocellulose = F.stream[feedstock_name]
+        model = Model(flowsheet, metrics)
+        model.load_default_parameters(lignocellulose, operating_days=False)
+
+        # ------------------------------------------------------------------
+        # SAF selling price — isolated parameter
+        # ±10% triangular distribution around baseline MSSP.
+        # kind='isolated': price change affects revenue only, not simulation.
+        # ------------------------------------------------------------------
+        SAF_baseline_price = teA.solve_price(SAF_stream)   # USD/kg
+        lb_saf = SAF_baseline_price * 0.9
+        ub_saf = SAF_baseline_price * 1.1
+
+        @model.parameter(
+            element=SAF_stream,
+            kind='isolated',
+            units='USD/kg',
+            distribution=shape.Triangle(lb_saf, SAF_baseline_price, ub_saf),
+        )
+        def set_SAF_price(saf_price):
+            SAF_stream.price = saf_price
+
+        # ------------------------------------------------------------------
+        # Renewable naphtha selling price — isolated parameter
+        # ±10% triangular distribution around baseline price ($0.71/kg).
+        # kind='isolated': price change affects revenue only, not simulation.
+        # ------------------------------------------------------------------
+        RN_stream = F.stream.RN
+        RN_baseline_price = RN_stream.price   # USD/kg; set in build_integrated_biorefinery
+        lb_rn = RN_baseline_price * 0.9
+        ub_rn = RN_baseline_price * 1.1
+
+        @model.parameter(
+            element=RN_stream,
+            kind='isolated',
+            units='USD/kg',
+            distribution=shape.Triangle(lb_rn, RN_baseline_price, ub_rn),
+        )
+        def set_RN_price(rn_price):
+            RN_stream.price = rn_price
+
+        # ------------------------------------------------------------------
+        # Renewable diesel selling price — isolated parameter
+        # ±10% triangular distribution around baseline price ($1.888/kg).
+        # kind='isolated': price change affects revenue only, not simulation.
+        # ------------------------------------------------------------------
+        RD_stream = F.stream.RD
+        RD_baseline_price = RD_stream.price   # USD/kg; set in build_integrated_biorefinery
+        lb_rd = RD_baseline_price * 0.9
+        ub_rd = RD_baseline_price * 1.1
+
+        @model.parameter(
+            element=RD_stream,
+            kind='isolated',
+            units='USD/kg',
+            distribution=shape.Triangle(lb_rd, RD_baseline_price, ub_rd),
+        )
+        def set_RD_price(rd_price):
+            RD_stream.price = rd_price
+
+        # ------------------------------------------------------------------
+        # Ethanol split fraction — coupled parameter
+        # Controls what fraction of recovered ethanol goes to ETJ vs product.
+        # Registered on the Splitter_ETJ unit.
+        # ±10% triangular around baseline split; clamped to [0, 1].
+        # ------------------------------------------------------------------
+        splitter = F.unit.Splitter_ETJ
+        # Use the chemical index rather than string key — splitter.split is a
+        # SparseArray over the full CBP chemical set; string indexing fails when
+        # the thermo has >3 dimensions. Get the scalar split for Ethanol via
+        # the chemicals registry index.
+        _etoh_idx = splitter.chemicals.index('Ethanol')
+        baseline_split = float(splitter.split[_etoh_idx])
+        lb_split = max(0.0,  baseline_split * 0.9)
+        ub_split = min(1.0,  baseline_split * 1.1)
+
+        @model.parameter(
+            element=splitter,
+            kind='coupled',
+            units='fraction',
+            distribution=shape.Triangle(lb_split, baseline_split, ub_split),
+        )
+        def set_ethanol_split(split_fraction, _s=splitter, _idx=_etoh_idx):
+            _s.split[_idx] = split_fraction
+
+        # ------------------------------------------------------------------
+        # Fermentation reaction conversions — coupled parameters
+        # All R337 fermentation reactions registered with ±10% triangular
+        # distributions. Closure fix: _rxn=zz captures reaction by value.
+        # ------------------------------------------------------------------
+        for k in F.unit.R337.fermentation:
+            zz = k
+            lb = k.X * 0.9
+            ub = min(1.0, k.X * 1.1)
+
+            @model.parameter(
+                element=k.to_df()["Stoichiometry (by mol)"][0],
+                kind='coupled',
+                distribution=shape.Triangle(lb, k.X, ub),
+            )
+            def set_fermentation_conversion(conversion, _rxn=zz):
+                _rxn.X = conversion
+
+        # ------------------------------------------------------------------
+        # Solubilization reaction conversions — coupled parameters
+        # All R337 solubilization reactions; ±10% triangular. [1,2]
+        # ------------------------------------------------------------------
+        for k in F.unit.R337.solubilization:
+            zz = k
+            lb = k.X * 0.9
+            ub = min(1.0, k.X * 1.1)
+            print(k)
+
+            @model.parameter(
+                element=k.to_df()["Stoichiometry (by mol)"][0],
+                kind='coupled',
+                distribution=shape.Triangle(lb, k.X, ub),
+            )
+            def set_solubilization_conversion(conversion, _rxn=zz):
+                _rxn.X = conversion
+
+        # ------------------------------------------------------------------
+        # Cornstover feedstock price — isolated parameter [8,12]
+        # ------------------------------------------------------------------
+        feedstock = F.stream[feedstock_name]
+        lb_fp = feedstock.price * 0.9
+        ub_fp = feedstock.price * 1.1
+
+        @model.parameter(
+            element=feedstock,
+            kind='isolated',
+            units='USD/kg',
+            distribution=shape.Triangle(lb_fp, feedstock.price, ub_fp),
+        )
+        def set_feed_price(feedstock_price):
+            feedstock.price = feedstock_price
+
+        # ------------------------------------------------------------------
+        # Feedstock throughput — coupled parameter [12]
+        # ------------------------------------------------------------------
+        lb_tp = feedstock.F_mass * i / 10 * 0.9
+        ub_tp = feedstock.F_mass * i / 10 * 1.1
+
+        @model.parameter(
+            element=feedstock,
+            kind='coupled',
+            distribution=shape.Triangle(lb_tp, feedstock.F_mass, ub_tp),
+        )
+        def set_crushing_capacity(capacity):
+            feedstock.F_mass = capacity
+
+        models.append(model)
+
+    return models
+
+
+def Run_simulation_SAF(model, N_samples=2000, rule='L'):
+    """
+    Execute Latin Hypercube Monte Carlo uncertainty analysis for SAF model.
+
+    Samples N=2,000 parameter combinations using Latin Hypercube Sampling,
+    evaluates all metrics at each sample, and saves results to Excel.
+
+    Parameters
+    ----------
+    model : bst.Model
+    N_samples : int
+        Number of Monte Carlo samples (default 2000).
+    rule : str
+        Sampling rule: 'L' = Latin Hypercube (default).
+
+    Returns
+    -------
+    tuple of (model, problem, samples)
+    """
+    import numpy as np
+    np.seterr(all='warn', under='ignore', divide='raise')
+    np.random.seed()
+
+    problem = model.problem()
+    samples = model.sample(N_samples, rule, problem=problem)
+    model.load_samples(samples)
+
+    # BioSTEAM 2.44.3 evaluate() logic for convergence_model argument:
+    #   if isinstance(convergence_model, str) -> build ConvergenceModel from string
+    #   elif convergence_model is None        -> build ConvergenceModel from default
+    #   else                                  -> use the passed object as-is
+    #
+    # So passing a pre-built NullConvergenceModel(load_responses=False) bypasses
+    # the internal ConvergenceModel construction entirely (falls through to else).
+    # NullConvergenceModel skips load_responses() when load_responses=False, which
+    # avoids the (86,) vs (88,) shape mismatch that occurs because integrated_sys
+    # contains cbp_sys as a nested sub-System whose recycle loop count is
+    # inconsistent between the first and second evaluate_system_convergence() calls.
+    # Without convergence acceleration, BioSTEAM uses the last converged state as
+    # the initial guess for each sample — correct and safe sequential-modular behaviour.
+    from biosteam.evaluation._prediction import NullConvergenceModel
+    _null_cm = NullConvergenceModel(
+        predictors=model.parameters,
+        system=model.system,
+        load_responses=False,
+    )
+    model.evaluate(convergence_model=_null_cm, notify=1000)
+
+    df3 = model.table
+    _OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    df3.describe().to_excel(
+        str(_OUTPUT_DIR / 'Description_CBP_ETJ_SAF_CEPCI_elec_feedstock_AVG.xlsx')
+    )
+    df3.to_excel(
+        str(_OUTPUT_DIR / 'Uncertainty_CBP_ETJ_SAF_CEPCI_elec_feedstock_AVG.xlsx')
+    )
+    return (model, problem, samples)
+
+
+def Run_Morris_SAF(model, problem, num_iterations):
+    """
+    Execute Morris One-At-A-Time (OAT) elementary effects screening
+    targeting MSSP as the output variable instead of MESP.
+
+    The Morris method estimates parameter sensitivity by computing finite
+    differences (elementary effects) when one parameter is changed at a time.
+    Suitable for initial screening of large parameter spaces before running
+    full Sobol or LHS analyses [3].
+
+    Output statistics
+    -----------------
+    µ*    (mu_star)  : mean absolute elementary effect — overall influence.
+    σ     (sigma)    : standard deviation — non-linearity / interaction effects.
+
+    Parameters
+    ----------
+    model : bst.Model
+    problem : dict
+        SALib-compatible problem dict from model.problem().
+    num_iterations : int
+        Number of Morris trajectories.
+
+    Returns
+    -------
+    pd.DataFrame with columns: Feature, µ*, µ* conf, σ
+    """
+    import numpy as np
+    from SALib.sample import morris as morris_sample
+    from SALib.analyze import morris as morris_analyze
+
+    # Draw Morris samples using BioSTEAM's interface (rule='M')
+    np.random.seed()
+    samples = model.sample(num_iterations, 'M', problem=problem, num_levels=6)
+    model.load_samples(samples)
+    model.evaluate(notify=100)
+
+    # Target output: MSSP [USD/gal SAF]
+    # BioSTEAM model.table uses MultiIndex columns: (group, metric_name [units]).
+    # The top-level group for metrics with no explicit group is the empty string.
+    # Column tuple matches the Metric name and units defined in
+    # Construct_Model_At_Scales_SAF exactly.
+    mssp_col = ('-', f'{MSSP_COL} [USD/Gal]')
+    Y = model.table[mssp_col].to_numpy()
+
+    Si = morris_analyze.analyze(
+        problem,
+        samples,
+        Y,
+        conf_level=0.95,
+        print_to_console=True,
+    )
+
+    print('\nMorris Results — MSSP')
+    results_df = pd.DataFrame({
+        'Feature':  Si['names'],
+        'µ*':       Si['mu_star'],
+        'µ* conf':  Si['mu_star_conf'],
+        'σ':        Si['sigma'],
+    })
+    results_df.to_excel(str(_OUTPUT_DIR / 'Morris_MSSP_CBP_ETJ_SAF.xlsx'), index=False)
+    print(results_df.to_string(index=False))
+    return results_df

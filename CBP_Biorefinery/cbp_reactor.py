@@ -106,10 +106,11 @@ Design parameters:
     tau_0 = 4   # Cleaning and unloading time [hrs]; Humbird et al[2], Table 9
     Vol = 757   # Max vessel volume [m³] (~200,000 gal); Humbird et al[2], Appendix A
     Temp = 60 + 273.15  # Operating temperature [K] (55°C); Balch et al. 2017
-        'Flow rate': 'm3/hr',
-        'Reactor volume': 'm3',
-        'Batch duty': 'kJ/hr',
-        'Reactor duty': 'kJ/hr',
+    _units = {
+            'Flow rate': 'm3/hr',
+            'Reactor volume': 'm3',
+            'Batch duty': 'kJ/hr',
+            'Reactor duty': 'kJ/hr',
     }
 
     def _init(self, tau=days*24, N=None, V=Vol, T=Temp, P=101325,
