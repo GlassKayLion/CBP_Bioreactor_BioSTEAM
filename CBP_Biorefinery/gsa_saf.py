@@ -436,14 +436,27 @@ def Run_simulation_SAF(model, N_samples=2000, rule='L'):
     # acceleration cache. Without it, BioSTEAM falls back to using the last
     # converged state as the initial guess per sample — standard sequential-modular
     # behaviour, correct and safe. Restored unconditionally in the finally block.
-    # integrated_sys._connections is saved correctly at construction time
-    # (after M_ETJ_WWT has already been wired into WWTC.ins[0]). The full
-    # flowsheet.simulate() call above ensures the system is converged and
-    # the configuration is stable. When ConvergenceModel.load_responses()
-    # runs its two baseline simulate(design_and_cost=False) calls, both see
-    # a stable configuration with no connection changes, so get_recycle_data()
-    # returns the same variable count both times — no shape mismatch.
-    model.evaluate(notify=1000)
+    # BioSTEAM 2.44.3 always constructs a ConvergenceModel in evaluate() and
+    # calls load_responses(), which runs two simulate(design_and_cost=False)
+    # calls and compares their recycle variable counts. For the integrated
+    # CBP+ETJ system, these two calls return inconsistent counts (86 vs 88)
+    # causing a ValueError.
+    #
+    # Fix: replace load_responses with a minimal stub that only initialises
+    # self.data (required by __enter__ on every sample). With self.responses
+    # empty, all prediction loops in __enter__/__exit__ are zero-iteration
+    # no-ops. BioSTEAM falls back to using the last converged state as the
+    # initial guess per sample — correct standard sequential-modular behaviour.
+    # The original method is always restored in the finally block.
+    from biosteam.evaluation._prediction import ConvergenceModel as _CM
+    _orig_load_responses = _CM.load_responses
+    def _stub(self):
+        self.data = {'samples': [], 'actual': {}, 'predicted': {}}
+    _CM.load_responses = _stub
+    try:
+        model.evaluate(notify=1000)
+    finally:
+        _CM.load_responses = _orig_load_responses
 
     df3 = model.table
     _OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -487,11 +500,36 @@ def Run_Morris_SAF(model, problem, num_iterations):
     from SALib.sample import morris as morris_sample
     from SALib.analyze import morris as morris_analyze
 
+    # Pre-initialise dehyd_recycle before Morris sampling.
+    # Morris OAT pushes parameters to bounds in ways that can empty the
+    # ETJ dehydration recycle stream, causing a multi-phase IndexError.
+    # Re-applying the trace-vapour init before each evaluate() call ensures
+    # the recycle always has a valid starting phase for the solver.
+    import biosteam as bst
+    _F = bst.main_flowsheet
+    def _pre_init_recycle():
+        try:
+            _F.stream.dehyd_recycle.imol['g', 'Ethanol'] = 1e-6
+        except Exception:
+            pass
+    _pre_init_recycle()
+
     # Draw Morris samples using BioSTEAM's interface (rule='M')
     np.random.seed()
     samples = model.sample(num_iterations, 'M', problem=problem, num_levels=6)
     model.load_samples(samples)
-    model.evaluate(notify=100)
+
+    # Apply the same ConvergenceModel patch as Run_simulation_SAF to prevent
+    # the (86,) vs (88,) shape mismatch during Morris evaluate().
+    from biosteam.evaluation._prediction import ConvergenceModel as _CM
+    _orig_lr = _CM.load_responses
+    def _stub(self):
+        self.data = {'samples': [], 'actual': {}, 'predicted': {}}
+    _CM.load_responses = _stub
+    try:
+        model.evaluate(notify=100)
+    finally:
+        _CM.load_responses = _orig_lr
 
     # Target output: MSSP [USD/gal SAF]
     # BioSTEAM model.table uses MultiIndex columns: (group, metric_name [units]).
@@ -499,11 +537,45 @@ def Run_Morris_SAF(model, problem, num_iterations):
     # Column tuple matches the Metric name and units defined in
     # Construct_Model_At_Scales_SAF exactly.
     mssp_col = ('-', f'{MSSP_COL} [USD/Gal]')
-    Y = model.table[mssp_col].to_numpy()
+    Y_raw = model.table[mssp_col].to_numpy(dtype=float)
+
+    # Drop NaN rows (FailedEvaluations) — SALib requires a complete Y vector.
+    # Morris samples come in trajectory blocks of size (k+1); we must drop
+    # entire trajectories (not individual rows) to keep the block structure.
+    # BioSTEAM's model.table rows correspond to samples rows 1:1.
+    k_plus_1 = len(problem['names']) + 1   # trajectory block size
+    n_traj   = len(Y_raw) // k_plus_1
+    valid_mask = np.ones(n_traj, dtype=bool)
+    for t in range(n_traj):
+        block = Y_raw[t * k_plus_1 : (t + 1) * k_plus_1]
+        if np.any(np.isnan(block)):
+            valid_mask[t] = False
+
+    n_valid = valid_mask.sum()
+    print(f"  Morris: {n_valid}/{n_traj} trajectories valid "
+          f"({n_traj - n_valid} dropped due to FailedEvaluation)")
+
+    if n_valid == 0:
+        print("  ERROR: No valid Morris trajectories — cannot compute sensitivity indices.")
+        print("  Try reducing num_iterations or widening parameter bounds.")
+        return pd.DataFrame({'Feature': problem['names'],
+                             'mu_star': np.nan, 'mu_star_conf': np.nan, 'sigma': np.nan})
+
+    # Reconstruct valid samples and Y arrays (trajectory-block aligned)
+    valid_idx = np.concatenate([
+        np.arange(t * k_plus_1, (t + 1) * k_plus_1)
+        for t in range(n_traj) if valid_mask[t]
+    ])
+    samples_valid = samples[valid_idx]
+    Y = Y_raw[valid_idx]
+
+    # Update problem num_trajectories for SALib
+    problem_valid = dict(problem)
+    problem_valid['num_trajectories'] = int(n_valid)
 
     Si = morris_analyze.analyze(
-        problem,
-        samples,
+        problem_valid,
+        samples_valid,
         Y,
         conf_level=0.95,
         print_to_console=True,
