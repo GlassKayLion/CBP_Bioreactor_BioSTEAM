@@ -58,6 +58,7 @@ References
 # ---------------------------------------------------------------------------
 import sys
 from pathlib import Path
+from collections import defaultdict
 
 
 def _find_ancestor_with_file(start: Path, sentinel: str) -> Path:
@@ -89,6 +90,36 @@ from biorefineries.tea import create_cellulosic_ethanol_tea
 from chaospy import distributions as shape
 import biosteam as bst
 import pandas as pd
+
+# ---------------------------------------------------------------------------
+# Reaction-conversion normalization
+# ---------------------------------------------------------------------------
+# Morris perturbs every fermentation/solubilization reaction's conversion
+# independently within ±10%. When several reactions in a ParallelReaction
+# consume the same reactant (e.g. multiple Xylan-consuming solubilization
+# reactions), each individual X may be < 1.0 but their sum can exceed 1.0,
+# which thermosteam rejects with InfeasibleRegion("conversion … over 100%").
+#
+# `_normalize_conversions` groups reactions by `reactant` and, for each
+# group whose total conversion exceeds `cap`, rescales every reaction in
+# the group proportionally so the sum equals `cap`. This preserves the
+# relative weighting Morris sampled while staying inside the physically
+# feasible simplex.
+#
+# X is the fraction of reactant consumed (not reaction extent), so the cap
+# applies to sum(r.X) regardless of stoichiometric coefficient on the
+# reactant (e.g. "3 Xylose → 5 Ethanol" and "Xylose → ..." both use X as
+# fraction-of-Xylose-consumed and are normalized the same way).
+def _normalize_conversions(parallel_rxn, cap=0.999):
+    by_reactant = defaultdict(list)
+    for r in parallel_rxn:
+        by_reactant[r.reactant].append(r)
+    for reactant, rxns in by_reactant.items():
+        total = sum(r.X for r in rxns)
+        if total > cap:
+            scale = cap / total
+            for r in rxns:
+                r.X *= scale
 
 # ---------------------------------------------------------------------------
 # SAF physical constants
@@ -302,10 +333,10 @@ def Construct_Model_At_Scales_SAF(ranges, flowsheet, F, tea, baseline,
         # ±10% triangular around baseline split; clamped to [0, 1].
         # ------------------------------------------------------------------
         splitter = F.unit.Splitter_ETJ
-        # Use the chemical index rather than string key — splitter.split is a
-        # SparseArray over the full CBP chemical set; string indexing fails when
-        # the thermo has >3 dimensions. Get the scalar split for Ethanol via
-        # the chemicals registry index.
+        # splitter.split is a SparseArray over the full CBP chemical set.
+        # Splitter_ETJ is constructed with a scalar split (proportional split
+        # of every component), so reading any chemical's entry gives the
+        # baseline. Ethanol is used since it dominates the stream.
         _etoh_idx = splitter.chemicals.index('Ethanol')
         baseline_split = float(splitter.split[_etoh_idx])
         lb_split = max(0.0,  baseline_split * 0.9)
@@ -317,8 +348,8 @@ def Construct_Model_At_Scales_SAF(ranges, flowsheet, F, tea, baseline,
             units='fraction',
             distribution=shape.Triangle(lb_split, baseline_split, ub_split),
         )
-        def set_ethanol_split(split_fraction, _s=splitter, _idx=_etoh_idx):
-            _s.split[_idx] = split_fraction
+        def set_ethanol_split(split_fraction, _s=splitter):
+            _s.split[:] = split_fraction
 
         # ------------------------------------------------------------------
         # Fermentation reaction conversions — coupled parameters
@@ -354,6 +385,25 @@ def Construct_Model_At_Scales_SAF(ranges, flowsheet, F, tea, baseline,
             )
             def set_solubilization_conversion(conversion, _rxn=zz):
                 _rxn.X = conversion
+
+        # ------------------------------------------------------------------
+        # Pre-_run() normalization spec on R337
+        # Registered after all reaction parameters so it fires after every
+        # Morris setter has run but before _run() applies the reactions.
+        # Idempotent: removes any prior copy before re-registering so that
+        # multiple Construct_Model_At_Scales_SAF calls don't stack specs.
+        # ------------------------------------------------------------------
+        R337 = F.unit.R337
+        R337.specifications = [
+            s for s in R337.specifications
+            if getattr(s, '__name__', '') != '_renormalize_R337_conversions'
+        ]
+        R337.run_after_specifications = False  # specs fire BEFORE _run()
+
+        @R337.add_specification(run=False)
+        def _renormalize_R337_conversions(_R337=R337):
+            _normalize_conversions(_R337.solubilization)
+            _normalize_conversions(_R337.fermentation)
 
         # ------------------------------------------------------------------
         # Cornstover feedstock price — isolated parameter [8,12]
@@ -614,7 +664,9 @@ def Run_Morris_SAF(model, problem, num_iterations):
     # Morris samples come in trajectory blocks of size (k+1); we must drop
     # entire trajectories (not individual rows) to keep the block structure.
     # BioSTEAM's model.table rows correspond to samples rows 1:1.
-    k_plus_1 = len(problem['names']) + 1   # trajectory block size
+    # SALib block size: with groups, SALib uses (num_unique_groups+1) trajectories per block.
+    # Infer directly from what SALib generated to stay consistent with both grouped and ungrouped problems.
+    k_plus_1 = samples.shape[0] // num_iterations
     n_traj   = len(Y_raw) // k_plus_1
     valid_mask = np.ones(n_traj, dtype=bool)
     for t in range(n_traj):

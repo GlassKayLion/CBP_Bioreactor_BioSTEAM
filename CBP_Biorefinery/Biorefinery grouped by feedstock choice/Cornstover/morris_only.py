@@ -299,8 +299,6 @@ def build_integrated_biorefinery(
         WWT_sys = cbp_sys.find_system(FE.R602)
     except (ValueError, AttributeError):
         pass
-    if WWT_sys is None and hasattr(FE.WWTC, 'set_tolerance'):
-        WWT_sys = FE.WWTC
     if WWT_sys is not None:
         WWT_sys.set_tolerance(method='fixed-point', maxiter=1000, mol=10)
 
@@ -314,7 +312,7 @@ def build_integrated_biorefinery(
         'Splitter_ETJ',
         ins  = FE.stream.ethanol,
         outs = ('ethanol_product', 'etj_feed'),
-        split = {'Ethanol': 1.0 - ethanol_split},
+        split = 1.0 - ethanol_split,
     )
     # The splitter creates new outlet stream objects with zero price.
     # Copy the 2024-inflated ethanol price from the parent inlet stream now,

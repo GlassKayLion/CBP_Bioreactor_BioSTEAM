@@ -308,7 +308,9 @@ def Build_Flowsheet():
 
     # Save full BioSTEAM TEA report (flowsheet, itemized costs, cash flow,
     # stream table, utilities, design requirements, reactions)3.
-    teA.save_report('Cornstover_report_flation_newest.xlsx')
+    # Skipped during debugging: graphviz `dot` binary is not on PATH, which
+    # causes save_report to fail at the flowsheet.png cleanup step.
+    # teA.save_report('Cornstover_report_flation_newest.xlsx')
 
     print(teA.TCI, teA.sales-teA.AOC, teA.TCI/(teA.sales-teA.AOC))
 
