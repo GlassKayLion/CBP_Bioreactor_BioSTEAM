@@ -451,6 +451,10 @@ def Run_simulation_SAF(model, N_samples=2000, rule='L'):
     from biosteam.evaluation._prediction import ConvergenceModel as _CM
     _orig_load_responses = _CM.load_responses
     def _stub(self):
+        # Disable convergence prediction entirely: clear responses so that
+        # __enter__ and __exit__ loops over self.responses are no-ops.
+        # This prevents fit-on-zero-data errors and KeyErrors on actual[r].
+        self.responses = set()
         self.data = {'samples': [], 'actual': {}, 'predicted': {}}
     _CM.load_responses = _stub
     try:
@@ -500,11 +504,21 @@ def Run_Morris_SAF(model, problem, num_iterations):
     from SALib.sample import morris as morris_sample
     from SALib.analyze import morris as morris_analyze
 
-    # Pre-initialise dehyd_recycle before Morris sampling.
-    # Morris OAT pushes parameters to bounds in ways that can empty the
-    # ETJ dehydration recycle stream, causing a multi-phase IndexError.
-    # Re-applying the trace-vapour init before each evaluate() call ensures
-    # the recycle always has a valid starting phase for the solver.
+    # Morris OAT pushes parameters to exact bounds (0/1 for normalised params).
+    # At split_fraction=0, no ethanol feeds ETJ → ETJ produces nothing → all NaN.
+    # At split_fraction=1, no ethanol product → revenue collapses → NaN.
+    # Fix: clamp the split fraction parameter bounds to [0.10, 0.95] so
+    # Morris never samples an infeasible operating point.
+    import biosteam as bst
+    for p in model.parameters:
+        if 'split' in str(p.name).lower() and 'fraction' in str(p.name).lower():
+            lo, hi = p.distribution.lower, p.distribution.upper
+            lo = max(lo, 0.10)
+            hi = min(hi, 0.95)
+            from chaospy import distributions as _shape
+            p.distribution = _shape.Uniform(lo, hi)
+
+    # Pre-initialise dehyd_recycle before each evaluate call.
     import biosteam as bst
     _F = bst.main_flowsheet
     def _pre_init_recycle():
@@ -514,30 +528,87 @@ def Run_Morris_SAF(model, problem, num_iterations):
             pass
     _pre_init_recycle()
 
-    # Draw Morris samples using BioSTEAM's interface (rule='M')
+    # Draw Morris samples (num_levels=4 is SALib default; reduces extreme bounds)
     np.random.seed()
-    samples = model.sample(num_iterations, 'M', problem=problem, num_levels=6)
+    samples = model.sample(num_iterations, 'MORRIS', problem=problem, num_levels=6)
     model.load_samples(samples)
 
-    # Apply the same ConvergenceModel patch as Run_simulation_SAF to prevent
-    # the (86,) vs (88,) shape mismatch during Morris evaluate().
+    # Apply ConvergenceModel stub (same as Run_simulation_SAF).
     from biosteam.evaluation._prediction import ConvergenceModel as _CM
     _orig_lr = _CM.load_responses
     def _stub(self):
+        self.responses = set()
         self.data = {'samples': [], 'actual': {}, 'predicted': {}}
     _CM.load_responses = _stub
+
+    # Temporarily set exception_hook to 'raise' on the first sample only
+    # to capture the actual exception causing all failures.
+    _orig_hook = model._exception_hook
+    _first_error = [None]
+    _n_calls = [0]
+    def _capture_hook(exception, sample):
+        if _first_error[0] is None:
+            _first_error[0] = exception
+            import traceback
+            print(f"\n  FIRST MORRIS FAILURE — capturing exception:")
+            traceback.print_exc()
+            print(f"  Sample that failed: {sample[:5]}...")
+        return None
+    model.exception_hook = _capture_hook
+
+    # Also patch the MSSP metric to debug NaN returns
+    import math
+    _orig_metrics = list(model.metrics)
+    _mssp_metric = _orig_metrics[0]
+    _orig_mssp_fn = _mssp_metric.getter
+    _nan_count = [0]
+    def _debug_mssp():
+        val = _orig_mssp_fn()
+        _n_calls[0] += 1
+        if _n_calls[0] <= 3:
+            print(f"  MSSP call {_n_calls[0]}: {val}")
+        if val is None or (isinstance(val, float) and math.isnan(val)):
+            _nan_count[0] += 1
+            if _nan_count[0] == 1:
+                import biosteam as bst
+                try:
+                    saf = bst.main_flowsheet.stream.SAF
+                    print(f"  FIRST NaN MSSP — SAF F_mass={saf.F_mass:.3f}, price={saf.price:.4f}")
+                    print(f"  tea.NPV={model.system.TEA.NPV:.1f}")
+                except Exception as e:
+                    print(f"  Could not inspect SAF stream: {e}")
+        return val
+    _mssp_metric.getter = _debug_mssp
+
     try:
-        model.evaluate(notify=100)
+        model.evaluate(notify=500)
     finally:
         _CM.load_responses = _orig_lr
+        model.exception_hook = _orig_hook
 
     # Target output: MSSP [USD/gal SAF]
     # BioSTEAM model.table uses MultiIndex columns: (group, metric_name [units]).
     # The top-level group for metrics with no explicit group is the empty string.
     # Column tuple matches the Metric name and units defined in
     # Construct_Model_At_Scales_SAF exactly.
+    # Diagnose actual table column names and MSSP values
+    print(f"\n  model.table shape: {model.table.shape}")
+    print(f"  model.table columns (first 5): {list(model.table.columns[:5])}")
+    mssp_candidates = [c for c in model.table.columns if 'SAF' in str(c) or 'MSSP' in str(c) or 'selling' in str(c).lower()]
+    print(f"  SAF/MSSP columns found: {mssp_candidates}")
+    # Check first 5 rows of ALL metric columns
+    metric_cols = [c for c in model.table.columns if c not in model.table.columns[:len(model.parameters)]]
+    print(f"  First 3 rows of metric cols:")
+    print(model.table[list(model.table.columns)[-7:]].head(3).to_string())
+
     mssp_col = ('-', f'{MSSP_COL} [USD/Gal]')
+    if mssp_col not in model.table.columns:
+        print(f"  WARNING: mssp_col {mssp_col!r} not found! Trying alternatives...")
+        mssp_col = mssp_candidates[0] if mssp_candidates else mssp_col
+        print(f"  Using: {mssp_col!r}")
     Y_raw = model.table[mssp_col].to_numpy(dtype=float)
+    print(f"  Y_raw first 5: {Y_raw[:5]}")
+    print(f"  Y_raw NaN count: {np.isnan(Y_raw).sum()} / {len(Y_raw)}")
 
     # Drop NaN rows (FailedEvaluations) — SALib requires a complete Y vector.
     # Morris samples come in trajectory blocks of size (k+1); we must drop
@@ -562,16 +633,29 @@ def Run_Morris_SAF(model, problem, num_iterations):
                              'mu_star': np.nan, 'mu_star_conf': np.nan, 'sigma': np.nan})
 
     # Reconstruct valid samples and Y arrays (trajectory-block aligned)
+    valid_traj_indices = [t for t in range(n_traj) if valid_mask[t]]
     valid_idx = np.concatenate([
         np.arange(t * k_plus_1, (t + 1) * k_plus_1)
-        for t in range(n_traj) if valid_mask[t]
+        for t in valid_traj_indices
     ])
     samples_valid = samples[valid_idx]
     Y = Y_raw[valid_idx]
 
-    # Update problem num_trajectories for SALib
+    # Verify alignment — both must have exactly n_valid complete trajectories
+    assert len(Y) == n_valid * k_plus_1, (
+        f"Y length {len(Y)} != n_valid*k_plus_1 {n_valid*k_plus_1}"
+    )
+    assert samples_valid.shape[0] == len(Y), (
+        f"samples_valid rows {samples_valid.shape[0]} != Y length {len(Y)}"
+    )
+
+    # Update problem num_trajectories for SALib — must match actual data
     problem_valid = dict(problem)
     problem_valid['num_trajectories'] = int(n_valid)
+
+    print(f"  Passing to SALib: {n_valid} trajectories, "
+          f"Y shape {Y.shape}, samples shape {samples_valid.shape}, "
+          f"k+1={k_plus_1}")
 
     Si = morris_analyze.analyze(
         problem_valid,

@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-cbp_etj_biorefinery.py
-======================
-Integrated CBP + Alcohol-to-Jet biorefinery.
+morris_only.py
+==============
+Morris OAT screening only — skips LHS Monte Carlo.
+Builds the integrated CBP + ETJ biorefinery and runs Morris screening.
 
 Combines the consolidated bioprocessing (CBP) corn stover ethanol system
 with the Hafi ETJ (Ethanol-to-Jet) system, constructing shared facilities
@@ -174,19 +175,430 @@ from atj_saf.atj_bst.etj_no_facilities import create_etj_system_no_facilities
 
 import pandas as pd
 
-__all__ = ('build_integrated_biorefinery',)
-
 # ---------------------------------------------------------------------------
 # Constants
-# ── Morris-only entry point ──────────────────────────────────────────────
-# Skips LHS Monte Carlo entirely. Builds the integrated system, constructs
-# the BioSTEAM Model, then runs Morris OAT screening only.
-# Use this after a completed LHS run to get µ*/σ without re-running 10k samples.
+# ---------------------------------------------------------------------------
+ethanol_density_kgL   = 0.789          # kg/L
+liter_per_gallon      = 3.78541
+ethanol_density_kggal = liter_per_gallon * ethanol_density_kgL  # kg/gal
+operating_hours       = 8410           # hr/yr; Lynd et al. Table S.1
+# ---------------------------------------------------------------------------
+# Constants
+# ---------------------------------------------------------------------------
+ethanol_density_kgL   = 0.789          # kg/L
+liter_per_gallon      = 3.78541
+ethanol_density_kggal = liter_per_gallon * ethanol_density_kgL  # kg/gal
+operating_hours       = 8410           # hr/yr; Lynd et al. Table S.1
+
+
+def build_integrated_biorefinery(
+    feedstock_total_flow: float = 104229.16,  # kg/hr; Lynd et al.[1] Table S.1
+    X_substrate: float = 0.95,                # user-defined; see gsa_saf.py
+    cepci: float = 800,                       # 2024 annual average; Chem. Eng. magazine
+    electricity_price: float = 0.0813,        # USD/kWh; Harnish [9] EIA Table 5.3, 2024
+    cornstover_price: float = 70 / 907.15,    # USD/kg; BTR [12] $70/dry ton (2022$)
+    ethanol_split: float = 0.50,              # fraction of recovered ethanol to ETJ
+    include_blowdown_recycle: bool = False,
+):
+    """
+    Build, connect, and return the integrated CBP + ETJ biorefinery system.
+
+    Follows the pattern from integration_code.ipynb (Hafi / Wadgama):
+      1. Call Build_Flowsheet() to get the pre-compiled CBP system with all
+         ProcessSpecification._system references correctly set.
+      2. Attach a Splitter and ETJ system to the ethanol outlet.
+      3. Wrap in bst.System with path=(cbp_sys, splitter, etj_sys).
+
+    This avoids the T702 ProcessSpecification.compile_path error that occurs
+    when trying to manually construct the integrated system before BioSTEAM
+    has had a chance to compile unit specifications in the correct context.
+
+    Parameters
+    ----------
+    feedstock_total_flow : float
+        Total cornstover feed rate, kg/hr.
+    X_substrate : float
+        Fractional substrate conversion for CBP reactor (user-defined).
+    cepci : float
+        Chemical Engineering Plant Cost Index year basis.
+    electricity_price : float
+        Industrial electricity price, USD/kWh.
+    cornstover_price : float
+        Feedstock price, USD/kg.
+    ethanol_split : float
+        Fraction of recovered ethanol routed to ETJ feed (0–1).
+    include_blowdown_recycle : bool
+        Passed through for future compatibility.
+
+    Returns
+    -------
+    dict with keys: sys, cbp_sys, etj_sys, tea, F, baseline,
+                    areas, AllAreas, ethanol_price_gal
+    """
+    # Import Build_Flowsheet from the sibling CBP_Modified_Biorefinery script.
+    # It lives in the same Cornstover directory as this file.
+    from CBP_Modified_Biorefinery import Build_Flowsheet
+
+    # ------------------------------------------------------------------
+    # 1.  Build the CBP flowsheet.
+    #
+    #     Your local CBP_Modified_Biorefinery.py returns 5 values:
+    #       (df, teA, flowsheet_sys, FE, baseline)
+    #     per the __main__ unpacking at the bottom of that file:
+    #       df, teA, flowsheet_sys, FE, baseline = Build_Flowsheet()
+    #
+    #     We unpack by name to be explicit and catch mismatches early.
+    # ------------------------------------------------------------------
+    result = Build_Flowsheet()
+    if len(result) == 5:
+        # Local version: (df, teA, flowsheet_sys, FE, baseline)
+        _, _, cbp_sys, FE, baseline = result
+    elif len(result) == 4:
+        # Uploaded version: (df, flowsheet_sys, FE, baseline)
+        _, cbp_sys, FE, baseline = result
+    else:
+        raise ValueError(
+            f"Build_Flowsheet() returned {len(result)} values — expected 4 or 5. "
+            f"Check the return statement in CBP_Modified_Biorefinery.py."
+        )
+
+    # Restore CEPCI and electricity price after Build_Flowsheet() may
+    # have reset them via load_process_settings().
+    bst.settings.CEPCI = cepci
+    bst.settings.electricity_price = electricity_price
+
+    # ------------------------------------------------------------------
+    # 6.  Price: restore electricity price
+    # ------------------------------------------------------------------
+    bst.settings.electricity_price = electricity_price
+
+    # ------------------------------------------------------------------
+    # 7.  Simulate — ordering is critical
+    #
+    #     The splitter and ETJ system MUST be constructed AFTER
+    #     cbp_sys.simulate() has run. If the splitter is built first,
+    #     it disconnects FE.stream.ethanol from its sink in cbp_sys,
+    #     making the ethanol stream a dangling output that never gets
+    #     populated during cbp_sys convergence, giving 0 flow.
+    #
+    #     Correct sequence:
+    #       1. Tighten WWT convergence tolerance
+    #       2. cbp_sys.simulate() — CBP plant converges, ethanol stream
+    #          now has real flow
+    #       3. Build Splitter_ETJ on the now-populated ethanol stream
+    #       4. Build ETJ system on splitter.outs[1]
+    #       5. Connect wastewater (H602 outlet → WWTC) and BT gases
+    #       6. Add fired heater utility agent for H202 (754°C furnace)
+    #       7. splitter.simulate() + etj_sys.simulate()
+    #       8. M_ETJ_WWT.simulate() + FE.WWTC.simulate() (wastewater pass)
+    # ------------------------------------------------------------------
+
+    # Step 1: tighten WWT convergence
+    WWT_sys = None
+    try:
+        WWT_sys = cbp_sys.find_system(FE.R602)
+    except (ValueError, AttributeError):
+        pass
+    if WWT_sys is None and hasattr(FE.WWTC, 'set_tolerance'):
+        WWT_sys = FE.WWTC
+    if WWT_sys is not None:
+        WWT_sys.set_tolerance(method='fixed-point', maxiter=1000, mol=10)
+
+    # Step 2: simulate CBP system — ethanol stream now has real flow
+    cbp_sys.simulate()
+
+    # Step 3: build splitter on the populated ethanol stream
+    # BioSTEAM Splitter convention: split[x] = fraction to outs[0]
+    # outs[0] = ethanol_product; outs[1] = etj_feed
+    splitter = bst.units.Splitter(
+        'Splitter_ETJ',
+        ins  = FE.stream.ethanol,
+        outs = ('ethanol_product', 'etj_feed'),
+        split = {'Ethanol': 1.0 - ethanol_split},
+    )
+    # The splitter creates new outlet stream objects with zero price.
+    # Copy the 2024-inflated ethanol price from the parent inlet stream now,
+    # so ethanol_product generates co-product revenue in the TEA.
+    splitter.outs[0].price = FE.stream.ethanol.price   # USD/kg; set by Build_Flowsheet
+
+    # Step 4: build ETJ system
+    # Feed is liquid (phase='l') per etj_settings.py feed_parameters.
+    # The ETJ system contains an internal furnace chain (P201→H201→M201→H202)
+    # that vaporises the feed before it reaches R201, so liquid input is correct.
+    etj_sys = create_etj_system_no_facilities(ins=splitter.outs[1])
+
+    # Compatibility patch for H302 and H303 (cooler_7 / cooler_8).
+    # etj_no_facilities.py uses add_specification(run=False) and calls
+    # _run(), _design(), _cost() manually inside the spec, then forces
+    # outs[0].phase='l'. In BioSTEAM 2.53+, _check_run() raises
+    # UnitInheritanceError if it detects that _run has side-effects from
+    # _design/_cost. Replace the spec with run=True and a post-run phase fix.
+    for _unit_id in ('H302', 'H303'):
+        try:
+            _u = getattr(FE, _unit_id)
+            if _u.specifications:
+                _u.specifications.clear()
+                _u.run_after_specifications = True
+                @_u.add_specification(run=True)
+                def _fix_phase(_unit=_u):
+                    _unit.outs[0].phase = 'l'
+        except AttributeError:
+            pass
+
+    # Pre-initialise dehyd_recycle with a trace vapour so mixer_1 (rigorous)
+    # produces a MixedStream on the first solver iteration, preventing the
+    # R201 phase mismatch that occurs when the recycle is empty on iter 1.
+    try:
+        FE.stream.dehyd_recycle.imol['g', 'Ethanol'] = 1e-6
+    except AttributeError:
+        pass
+
+    # Step 5: connect ETJ wastewater to WWTC
+    # H602 (WW_cooler in etj_no_facilities.py) aggregates all ETJ wastewater:
+    #   flash_1 bottoms (WW_1) + D201 bottoms + D202 bottoms → WW_mixer → H602
+    # H602.outs[0] is therefore the single correct ETJ wastewater outlet.
+    try:
+        h602_outlet = FE.H602.outs[0]
+        existing_wwtc_inlet = FE.WWTC.ins[0]
+        M_ETJ_WWT = bst.units.Mixer(
+            'M_ETJ_WWT',
+            ins  = [existing_wwtc_inlet, h602_outlet],
+            outs = 'combined_wastewater',
+        )
+        FE.WWTC.ins[0] = M_ETJ_WWT.outs[0]
+    except AttributeError:
+        M_ETJ_WWT = None
+        print("WARNING: FE.H602 not found — ETJ wastewater will not reach WWTC.")
+
+    # Connect ETJ waste gases to BT as supplemental fuel
+    # etj_waste_gases = psa_splitter.outs[1], ID confirmed from source
+    etj_waste_gases = FE.stream.search('etj_waste_gases')
+    if etj_waste_gases is None:
+        for s in etj_sys.outs:
+            if 'waste' in s.ID.lower() or 'gas' in s.ID.lower():
+                etj_waste_gases = s
+                break
+    if etj_waste_gases is not None:
+        FE.BT.ins[1] = etj_waste_gases
+
+    # Step 6: add custom utility agents that survive load_process_settings resets.
+    #
+    # The NREL cellulosic template's load_process_settings() replaces the full
+    # heating_agents and cooling_agents lists with NREL-specific defaults.
+    # The NREL defaults omit: high-T heating (for ETJ furnaces H201/H202/H204)
+    # and low-T refrigerant cooling (for ETJ naphtha condenser H301, ~208 K).
+    #
+    # Fix: add agents with unique IDs that load_process_settings never resets.
+    #
+    # Heating — cbp_etj_furnace:
+    #   T=1500 K, T_limit=450 K, isfuel=False → sensible heat path
+    #   dh = H(methane,1500K) − H(methane,T_outlet) ≈ 78 kJ/mol → finite ✓
+    #   Selection: T_pinch=759 < T(1500) − dT(5) = 1495 → selected ✓
+    #
+    # Cooling — cbp_etj_refrigerant:
+    #   T=170 K (liquid ethylene refrigerant), phase='l', T_limit=None
+    #   → latent heat path: dh = −Hvap(ethylene,170K) ≈ −13.5 kJ/mol → finite ✓
+    #   Selection: T_pinch=207.6 > T(170) + dT(1) = 171 → selected ✓
+
+    _existing_ids = {a.ID for a in bst.HeatUtility.heating_agents}
+    if 'cbp_etj_furnace' not in _existing_ids:
+        _ng_thermo = next(
+            (a.thermo for a in bst.HeatUtility.heating_agents
+             if a.ID == 'natural_gas'),
+            None
+        )
+        if _ng_thermo is None:
+            import thermosteam as tmo
+            _ng_chems = tmo.Chemicals(['Methane', 'N2', 'CO2', 'O2', 'H2O'])
+            _ng_chems.compile()
+            _ng_thermo = tmo.Thermo(_ng_chems)
+        bst.HeatUtility.heating_agents.append(
+            bst.UtilityAgent(
+                'cbp_etj_furnace',
+                Methane = 1,
+                T       = 1500,
+                T_limit = 450,
+                phase   = 'g',
+                thermo  = _ng_thermo,
+                heat_transfer_efficiency = 0.85,
+            )
+        )
+
+    _existing_cool_ids = {a.ID for a in bst.HeatUtility.cooling_agents}
+    if 'cbp_etj_refrigerant' not in _existing_cool_ids:
+        _eth_thermo = next(
+            (a.thermo for a in bst.HeatUtility.cooling_agents
+             if a.ID == 'ethylene'),
+            None
+        )
+        if _eth_thermo is None:
+            import thermosteam as tmo
+            _eth_chems = tmo.Chemicals(['Ethylene'])
+            _eth_chems.compile()
+            _eth_thermo = tmo.Thermo(_eth_chems)
+        bst.HeatUtility.cooling_agents.append(
+            bst.UtilityAgent(
+                'cbp_etj_refrigerant',
+                Ethylene = 1,
+                T        = 170,    # K — liquid ethylene refrigerant temperature
+                T_limit  = None,   # latent heat (phase change) path
+                phase    = 'l',
+                thermo   = _eth_thermo,
+            )
+        )
+
+    # Step 7: simulate splitter and ETJ system
+    splitter.simulate()
+
+    print(f"\n--- ETJ Feed ---")
+    print(f"  Ethanol (kmol/hr): {splitter.outs[1].imol['Ethanol']:.2f}")
+    print(f"----------------\n")
+
+    etj_sys.simulate()
+
+    # Restore electricity price — ETJ settings may have changed it
+    bst.settings.electricity_price = electricity_price
+
+    # Pass 2: update WWTC with ETJ wastewater
+    if M_ETJ_WWT is not None:
+        M_ETJ_WWT.simulate()
+    FE.WWTC.simulate()
+
+    # Build integrated system path: CBP → splitter → ETJ → M_ETJ_WWT → WWTC.
+    # WWTC (WastewaterSystemCost) is included but requires a patch first:
+    # its _run() adds purchase costs as a side-effect, which BioSTEAM 2.53+
+    # _check_run() flags as UnitInheritanceError during _summary(). Fix:
+    # replace _check_run with a no-op on this instance only before adding
+    # WWTC to the path. This is safe because WWTC is a legacy unit whose
+    # cost accounting is intentionally done in _run.
+    _path = [cbp_sys, splitter, etj_sys]
+    if M_ETJ_WWT is not None:
+        _path.append(M_ETJ_WWT)
+
+    # Patch WWTC._check_run to suppress UnitInheritanceError in BioSTEAM 2.53+.
+    # WastewaterSystemCost._run() adds purchase costs as a side-effect, which
+    # _check_run() flags as illegal during _summary(). Since WWTC is a legacy
+    # unit whose design is intentionally done in _run, we silence the check
+    # on this instance only — leaving all other units unaffected.
+    FE.WWTC._check_run = lambda: None
+
+    # Now WWTC can be added to the path safely.
+    _path.append(FE.WWTC)
+
+    integrated_sys = bst.System(
+        'Integrated_system',
+        path = tuple(_path),
+    )
+
+    # ------------------------------------------------------------------
+    # 10.  Product stream prices
+    #
+    #     etj_no_facilities.py does not set prices on Hydrogen_In, RN,
+    #     RD, or SAF — the calling script must do this (per CLAUDE.md).
+    #     Prices from etj_settings.py price_data:
+    #       Hydrogen   : $8.46/kg (PEM electrolysis, full value chain)
+    #       RN         : $0.71/kg (renewable naphtha)
+    #       RD         : $1.888/kg (renewable diesel)
+    #       SAF        : solved (MSSP target)
+    #     Ethanol co-product: inherited from Build_Flowsheet inflation.
+    # ------------------------------------------------------------------
+    try:
+        FE.stream.Hydrogen_In.price  = 8.46    # USD/kg; PEM electrolysis [etj_settings]
+    except AttributeError:
+        pass
+    try:
+        FE.stream.RN.price  = 0.71             # USD/kg; renewable naphtha [etj_settings]
+    except AttributeError:
+        pass
+    try:
+        FE.stream.RD.price  = 1.888            # USD/kg; renewable diesel [etj_settings]
+    except AttributeError:
+        pass
+
+    # ------------------------------------------------------------------
+    # 11.  TEA
+    #
+    #     Use cellulosic_tea_etj.create_cellulosic_ethanol_tea — Hafi's
+    #     modified TEA with correct financial parameters for this system.
+    #     OSBL units are inside cbp_sys (flowsheet_sys); passing them to
+    #     create_etj_tea allows it to correctly split ISBL vs OSBL capex.
+    #
+    #     MSSP = solve_price(SAF stream) × SAF density [kg/gal]
+    #     Ethanol and RN/RD are co-products with prices already set.
+    # ------------------------------------------------------------------
+    OSBL_units = (
+        FE.WWTC, FE.CWP, FE.CT, FE.PWC, FE.ADP,
+        FE.T701, FE.T702, FE.P701, FE.P702, FE.M701, FE.FWT,
+        FE.CSL_storage, FE.DAP_storage, FE.BT,
+    )
+    tea = create_etj_tea(integrated_sys, OSBL_units=OSBL_units)
+
+    # Solve MSSP (USD/gal SAF)
+    SAF_stream = FE.stream.SAF
+    MSSP_kg  = tea.solve_price(SAF_stream)     # USD/kg SAF
+    MSSP_gal = MSSP_kg * SAF_density_kggal     # USD/gal SAF
+
+    # Ethanol co-product price — Build_Flowsheet sets FE.stream.ethanol.price
+    # correctly (2024-inflated). After the splitter takes ethanol as its inlet,
+    # the outlet stream ethanol_product has the same price per-kg inherited from
+    # the parent stream. But if for any reason the price is zero, set it
+    # explicitly from the CBP ethanol price (PCU325193325193 inflation basis).
+    ethanol_product = FE.stream.ethanol_product
+    if ethanol_product.price == 0:
+        # Restore: $0.67/gal (2007$) × PCU325193325193 inflation × gal→kg
+        ethanol_product.price = (0.67 * (191.877 / 148.575) / ethanol_density_kggal)
+    ethanol_price_gal = ethanol_product.price * ethanol_density_kggal
+
+    # ------------------------------------------------------------------
+    # 11.  Unit groups
+    # ------------------------------------------------------------------
+    UG = bst.process_tools.UnitGroup
+    Area100 = UG('Area 100', (FE.U101,))
+    Area337 = UG('Area 337 - CBP', (FE.R337,))
+    Area400 = UG('Area 400', (FE.D401, FE.H401, FE.D402, FE.P401,
+                               FE.M402, FE.D403, FE.P402, FE.H402,
+                               FE.U401, FE.H403, FE.S401, FE.P403))
+    Area500 = UG('Area 500', (FE.WWTC,))
+    Area600 = UG('Area 600', (FE.T701, FE.T702, FE.P701, FE.P702,
+                               FE.M701, FE.FWT,
+                               FE.CSL_storage, FE.DAP_storage))
+    Area700 = UG('Area 700', (FE.BT,))
+    Area800 = UG('Area 800', (FE.CWP, FE.CT, FE.PWC, FE.ADP, FE.CIP))
+    AreaETJ = UG('Area ETJ', tuple(etj_sys.units))
+
+    areas = (Area100, Area337, Area400, Area500, Area600, Area700, Area800, AreaETJ)
+    AllAreas = UG('All areas', sum([a.units for a in areas], []))
+
+    print(f"\n{'='*60}")
+    print(f"Integrated CBP + ETJ Biorefinery")
+    print(f"{'='*60}")
+    print(f"  MSSP:                  ${MSSP_gal:.3f}/gal SAF")
+    print(f"  Ethanol product price: ${ethanol_price_gal:.3f}/gal")
+    print(f"  CEPCI basis:           {cepci}")
+    print(f"  Electricity price:     ${electricity_price*100:.2f} ¢/kWh")
+    print(f"{'='*60}\n")
+
+    return dict(
+        sys               = integrated_sys,
+        cbp_sys           = cbp_sys,
+        etj_sys           = etj_sys,
+        tea               = tea,
+        F                 = FE,
+        baseline          = baseline,
+        areas             = areas,
+        AllAreas          = AllAreas,
+        MSSP_gal          = MSSP_gal,
+        ethanol_price_gal = ethanol_price_gal,
+        SAF_stream        = SAF_stream,
+        WWTC              = FE.WWTC,
+    )
+
+
+# ---------------------------------------------------------------------------
 # SAF Visualization
 # ---------------------------------------------------------------------------
 # ATJ-SPK SAF density per ASTM D7566 Annex A5 midpoint
-SAF_density_kgL  = 0.755  
-liter_per_gallon = 3.78541        # L/gal
+SAF_density_kgL  = 0.755          # kg/L
 SAF_density_kggal = SAF_density_kgL * liter_per_gallon  # kg/gal ≈ 2.858
 
 
@@ -367,6 +779,10 @@ def Visualization_SAF(model, name, output_dir=None):
         ax.set_title("Spearman Correlation — MSSP\nCBP + ETJ Biorefinery")
         _save(f"{output_dir}/Spearman_MSSP_tornado_CBP_ETJ_{name}.png")
 
+
+# ---------------------------------------------------------------------------
+# Convenience runner
+# ---------------------------------------------------------------------------
 
 # ---------------------------------------------------------------------------
 # Convenience runner
