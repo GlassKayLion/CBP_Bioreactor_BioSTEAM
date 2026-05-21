@@ -1,0 +1,198 @@
+digraph "CBP_Modified_Biorefinery" {
+    rankdir=TB
+    charset="utf-8"
+    node [shape=record fontname="Helvetica" fontsize=10]
+    edge [fontsize=9]
+
+    // ── Module ───────────────────────────────────────────────────────────
+    subgraph cluster_module {
+        label="CBP_Modified_Biorefinery.py"
+        style=filled fillcolor="#f0f4ff" color="#4466aa" penwidth=2
+
+        "cbp_mod_module" [
+            label="{CBP_Modified_Biorefinery\n(module)|
+                    + Build_Flowsheet() : tuple\l|
+                    bst.settings.CEPCI = 800\l
+                    bst.settings.electricity_price = 0.0813\l
+                    feedstock_name = 'cornstover'\l}"
+            style=filled fillcolor="#dce8ff"
+        ]
+    }
+
+    // ── External modules / packages ──────────────────────────────────────
+    "Cellulosic_EtOH_BioSTEAM" [
+        label="{Cellulosic_Ethanol_BioSTEAM\n(external package)|
+                + Biorefinery(name, feedstock_kwargs) : Biorefinery\l
+                + chemicals_new.create_cellulosic_ethanol_chemicals() : Chemicals\l}"
+        style=filled fillcolor="#fff0cc"
+    ]
+
+    "cellulosic_pkg" [
+        label="{biorefineries.cellulosic\n(external package)|
+                + load_process_settings()\l}"
+        style=filled fillcolor="#fff0cc"
+    ]
+
+    "cbp_reactor_mod" [
+        label="{cbp_reactor\n(external module)|
+                + Consolidated_Bioprocessing_Units(\l
+                \   ID, ins\l
+                ) : bst.Unit\l}"
+        style=filled fillcolor="#fff0cc"
+    ]
+
+    "biorefineries_tea" [
+        label="{biorefineries.tea\n(external module)|
+                + create_cellulosic_ethanol_tea(sys) : TEA\l
+                + voc_table(systems, products, unit) : DataFrame\l
+                + foc_table(tea) : DataFrame\l}"
+        style=filled fillcolor="#fff0cc"
+    ]
+
+    "gsa_mod" [
+        label="{gsa\n(external module)|
+                + Construct_Model_At_Scales(\l
+                \   scales, sys, FE, tea, baseline,\l
+                \   feedstock_name\l
+                ) : list\l
+                + Run_simulation(model, N, rule, avg) : list\l}"
+        style=filled fillcolor="#fff0cc"
+    ]
+
+    // ── BioSTEAM objects created inside Build_Flowsheet() ────────────────
+    "bst_Stream_DAP1" [
+        label="{bst.Stream\n\[DAP1\]|
+                DAP = 600000 kg/hr\l}"
+        style=filled fillcolor="#e8ffe8"
+    ]
+
+    "bst_Stream_CSL1" [
+        label="{bst.Stream\n\[CSL1\]|
+                CSL = 800000 kg/hr\l}"
+        style=filled fillcolor="#e8ffe8"
+    ]
+
+    "bst_Stream_feed" [
+        label="{bst.Stream\n\[Feedstock_Sample\]|
+                total_flow = 104000 kg/hr\l
+                Glucan=0.283, Xylan=0.158,\l
+                Lignin=0.127, Water=0.202 ...\l
+                price = 0.0516 USD/kg\l}"
+        style=filled fillcolor="#e8ffe8"
+    ]
+
+    "bst_Stream_water" [
+        label="{bst.Stream\n\[water_for_solids_loading\]|
+                total_flow = 4 x feed flow\l
+                T = 328.15 K  (55 C)\l
+                Water = 1.0\l}"
+        style=filled fillcolor="#e8ffe8"
+    ]
+
+    "R337" [
+        label="{Consolidated_Bioprocessing_Units\n\[R337\]|
+                ins[0] : Feedstock_Sample\l
+                ins[1] : CSL_storage.outs[0]\l
+                ins[2] : DAP_storage.outs[0]\l
+                ins[3] : water_for_solids_loading\l|
+                + simulate()\l
+                + diagram()\l}"
+        style=filled fillcolor="#e8ffe8"
+    ]
+
+    "flowsheet_sys" [
+        label="{bst.System\n\[flowsheet_sys\]|
+                created via FE.create_system()\l|
+                + simulate()\l
+                + products[2] : ethanol stream\l}"
+        style=filled fillcolor="#e8ffe8"
+    ]
+
+    "TEA" [
+        label="{CellulosicEthanolTEA\n\[teA\]|
+                30-yr plant life\l
+                40% equity, 8% debt\l
+                MACRS 7-yr depreciation\l
+                21% income tax\l|
+                + solve_price(stream) : float\l
+                + solve_IRR() : float\l
+                TCI, sales, AOC, FOC\l}"
+        style=filled fillcolor="#e8ffe8"
+    ]
+
+    "NREL_Area200" [
+        label="{NREL Area 200 - REMOVED|
+                H2SO4_storage, T201, M201, M203,\l
+                R201, P201, T202, F201,\l
+                Ammonia_storage, M204, T203,\l
+                M205, P202\l
+                (dilute-acid pretreatment)\l}"
+        style=filled fillcolor="#ffe0e0" color="#cc0000"
+    ]
+
+    "NREL_Area300" [
+        label="{NREL Area 300 - REMOVED|
+                S301, R302, M304, R303, T301, S302\l
+                (SSCF fermentation)\l}"
+        style=filled fillcolor="#ffe0e0" color="#cc0000"
+    ]
+
+    "InflationBlock" [
+        label="{Inflation Adjustments (2007 to 2024 USD)|
+                All streams x WPU0613: 345.7345/185.9917\l
+                Ethanol x PCU325193: 191.877/148.575\l
+                Cornstover = $70/ton x WPU0613 ratio\l
+                Electricity = 0.0813 USD/kWh\l
+                Natural gas = 0.110 USD/kg\l}"
+        style=filled fillcolor="#fff8e0" color="#997700"
+    ]
+
+    "OutputFiles" [
+        label="{Output Files|
+                VOC_cs_3.xlsx\l
+                COST_BREAKDOWN_CS_updated.xlsx\l
+                Scale_performance_CBP_final.xlsx\l}"
+        style=filled fillcolor="#f0e8ff" color="#660099"
+    ]
+
+    "BuildResult" [
+        label="{Build_Flowsheet() return tuple|
+                [0] df : DataFrame (scale performance)\l
+                [1] teA : CellulosicEthanolTEA\l
+                [2] flowsheet_sys : bst.System\l
+                [3] FE : bst.main_flowsheet\l
+                [4] baseline : float (cornstover F_mass)\l}"
+        style=filled fillcolor="#ffe8f0"
+    ]
+
+    "cbp_mod_module" -> "Cellulosic_EtOH_BioSTEAM" [label="instantiates Biorefinery + creates chemicals" style=dashed color="#cc7700"]
+    "cbp_mod_module" -> "cellulosic_pkg"            [label="calls load_process_settings()" style=dashed color="#cc7700"]
+    "cbp_mod_module" -> "cbp_reactor_mod"           [label="instantiates R337" style=dashed color="#cc7700"]
+    "cbp_mod_module" -> "biorefineries_tea"         [label="calls create_cellulosic_ethanol_tea() + voc_table() + foc_table()" style=dashed color="#cc7700"]
+    "cbp_mod_module" -> "gsa_mod"                   [label="calls Construct_Model_At_Scales() + Run_simulation()" style=dashed color="#cc7700"]
+
+    "cbp_mod_module" -> "bst_Stream_DAP1"  [label="creates" color="#006600"]
+    "cbp_mod_module" -> "bst_Stream_CSL1"  [label="creates" color="#006600"]
+    "cbp_mod_module" -> "bst_Stream_feed"  [label="creates" color="#006600"]
+    "cbp_mod_module" -> "bst_Stream_water" [label="creates" color="#006600"]
+    "cbp_mod_module" -> "R337"             [label="creates + simulates" color="#006600"]
+    "cbp_mod_module" -> "flowsheet_sys"    [label="creates + simulates" color="#006600"]
+    "cbp_mod_module" -> "TEA"              [label="creates (x2 passes)" color="#006600"]
+    "cbp_mod_module" -> "InflationBlock"   [label="applies" color="#997700"]
+    "cbp_mod_module" -> "OutputFiles"      [label="writes" color="#660099"]
+    "cbp_mod_module" -> "BuildResult"      [label="returns" color="#990033" penwidth=2]
+
+    "bst_Stream_feed"  -> "R337" [label="ins[0]" color="#336699" style=dotted]
+    "bst_Stream_CSL1"  -> "R337" [label="ins[1] -> CSL_storage" color="#336699" style=dotted]
+    "bst_Stream_DAP1"  -> "R337" [label="ins[2] -> DAP_storage" color="#336699" style=dotted]
+    "bst_Stream_water" -> "R337" [label="ins[3]" color="#336699" style=dotted]
+
+    "R337"          -> "flowsheet_sys" [label="part of flowsheet" color="#336699" style=dotted]
+    "flowsheet_sys" -> "TEA"           [label="argument" color="#336699" style=dotted]
+
+    "cbp_mod_module" -> "NREL_Area200" [label="remove_unit_and_associated_streams()" color="#cc0000" style=dashed]
+    "cbp_mod_module" -> "NREL_Area300" [label="remove_unit_and_associated_streams()" color="#cc0000" style=dashed]
+
+    "BuildResult" -> "flowsheet_sys" [label="[2]" color="#993399"]
+    "BuildResult" -> "TEA"           [label="[1]" color="#993399"]
+}

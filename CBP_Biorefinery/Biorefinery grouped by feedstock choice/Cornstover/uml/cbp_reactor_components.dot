@@ -1,0 +1,85 @@
+digraph cbp_reactor_components {
+  rankdir=TB
+  fontname="Helvetica"
+  fontsize=11
+  graph [nodesep=0.6 ranksep=0.9 margin="0.5,0.5" size="8,10"]
+  node [fontname="Helvetica" fontsize=10]
+  edge [fontname="Helvetica" fontsize=9]
+
+  // ── Local component ──────────────────────────────────────────────────────
+  "cbp_reactor" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#DDFFF0"><B>«component»</B><BR/><B>cbp_reactor</B></TD></TR>
+      <TR><TD ALIGN="LEFT">Disc_Mill_Lynd</TD></TR>
+      <TR><TD ALIGN="LEFT">Consolidated_Bioprocessing</TD></TR>
+      <TR><TD ALIGN="LEFT">Consolidated_Bioprocessing_Units</TD></TR>
+      <TR><TD ALIGN="LEFT">MJ_to_kW = 0.277777778</TD></TR>
+      <TR><TD ALIGN="LEFT">Scale = 105820 kg/hr</TD></TR>
+      <TR><TD ALIGN="LEFT">DAP1, CSL1 : bst.Stream</TD></TR>
+    </TABLE>
+  >]
+
+  // ── External library nodes ───────────────────────────────────────────────
+  "biosteam_lib" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFFACD"><B>«library»</B><BR/><B>biosteam (bst)</B></TD></TR>
+      <TR><TD ALIGN="LEFT">bst.Unit</TD></TR>
+      <TR><TD ALIGN="LEFT">bst.BatchBioreactor</TD></TR>
+      <TR><TD ALIGN="LEFT">bst.Stream</TD></TR>
+      <TR><TD ALIGN="LEFT">@cost decorator</TD></TR>
+    </TABLE>
+  >]
+
+  "thermosteam_lib" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFFACD"><B>«library»</B><BR/><B>thermosteam (tmo)</B></TD></TR>
+      <TR><TD ALIGN="LEFT">tmo.reaction.Reaction</TD></TR>
+      <TR><TD ALIGN="LEFT">tmo.reaction.ParallelReaction</TD></TR>
+    </TABLE>
+  >]
+
+  "cel_bst_lib" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFFACD"><B>«library»</B><BR/><B>Cellulosic_Ethanol_BioSTEAM</B></TD></TR>
+      <TR><TD ALIGN="LEFT">chemicals_new</TD></TR>
+      <TR><TD ALIGN="LEFT">create_cellulosic_ethanol_chemicals()</TD></TR>
+    </TABLE>
+  >]
+
+  "biorefineries_lib" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFFACD"><B>«library»</B><BR/><B>biorefineries.tea</B></TD></TR>
+      <TR><TD ALIGN="LEFT">create_cellulosic_ethanol_tea()</TD></TR>
+    </TABLE>
+  >]
+
+  // ── Consumer of this component ───────────────────────────────────────────
+  "cbp_modified_comp" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#DDFFF0"><B>«component»</B><BR/><B>CBP_Modified_Biorefinery</B></TD></TR>
+      <TR><TD ALIGN="LEFT">Build_Flowsheet()</TD></TR>
+      <TR><TD ALIGN="LEFT">instantiates R337</TD></TR>
+    </TABLE>
+  >]
+
+  // ── Dependency arrows ────────────────────────────────────────────────────
+  "cbp_reactor" -> "biosteam_lib" [arrowhead=open style=dashed color="#666666" label="«uses»"]
+  "cbp_reactor" -> "thermosteam_lib" [arrowhead=open style=dashed color="#666666" label="«uses»"]
+  "cbp_reactor" -> "cel_bst_lib" [arrowhead=open style=dashed color="#666666" label="«uses»"]
+  "cbp_reactor" -> "biorefineries_lib" [arrowhead=open style=dashed color="#666666" label="«imports»"]
+  "cbp_modified_comp" -> "cbp_reactor" [arrowhead=open style=dashed color="#666666" label="«imports»"]
+
+  // ── Rank hints ───────────────────────────────────────────────────────────
+  {rank=same; "biosteam_lib" "thermosteam_lib" "cel_bst_lib" "biorefineries_lib"}
+
+  // ── Legend ───────────────────────────────────────────────────────────────
+  "legend" [shape=none margin=0 label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="3" CELLPADDING="5" BGCOLOR="#F9F9F9">
+      <TR><TD COLSPAN="2" BGCOLOR="#444444"><FONT COLOR="white" POINT-SIZE="10"><B>LEGEND</B></FONT></TD></TR>
+      <TR><TD>——▷</TD><TD ALIGN="LEFT">Inheritance</TD></TR>
+      <TR><TD>- - ▷</TD><TD ALIGN="LEFT">Dependency / uses</TD></TR>
+      <TR><TD BGCOLOR="#DDFFF0"> comp </TD><TD ALIGN="LEFT">Local component</TD></TR>
+      <TR><TD BGCOLOR="#FFFACD"> lib </TD><TD ALIGN="LEFT">External library</TD></TR>
+    </TABLE>
+  >]
+}

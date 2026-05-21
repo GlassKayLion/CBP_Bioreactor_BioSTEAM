@@ -106,7 +106,7 @@ End-to-end constructor for the integrated CBP + ETJ biorefinery on
 | `X_substrate` | `float` | `0.95` | Fractional substrate conversion at CBP reactor. |
 | `cepci` | `float` | `800` | 2024 annual avg; restored after `load_process_settings()` resets to 525.4. |
 | `electricity_price` | `float` | `0.0813` | USD/kWh — EIA 2024. |
-| `cornstover_price` | `float` | `70 / 907.15` | USD/kg — $70/dry ton (2022$ BTR), **no inflation correction**. |
+| `cornstover_price` | `float` | `70 / 907.15 * 345.735/366.724` | USD/kg — $70/dry ton (2022$ BTR) inflated to 2024$ via WPU0613. Set by `Build_Flowsheet()`; `_43` does not override it further. |
 | `ethanol_split` | `float` | `0.50` | Fraction of recovered ethanol routed to ETJ. |
 | `include_blowdown_recycle` | `bool` | `False` | Reserved/future use. |
 
@@ -157,9 +157,11 @@ Same shape as the inflation-adjusted variant. See
     combines the existing `WWTC.ins[0]` with `FE.H602.outs[0]` (which
     aggregates flash_1 + D201 + D202 bottoms via an internal `WW_mixer`).
     `FE.WWTC.ins[0]` is rewired to the mixer outlet.
-12. **ETJ waste gases → BT.** `FE.stream.search('etj_waste_gases')`
-    with fallback to scanning `etj_sys.outs` for IDs containing
-    `'waste'` or `'gas'`. Assigned to `FE.BT.ins[1]`.
+12. **ETJ waste gases → BT.** Three-tier lookup: (1) `FE.stream.search('etj_waste_gases')`
+    by stream ID; (2) `FE.unit.S203.outs[1]` direct unit reference (S203 is always
+    `psa_splitter` per `etj_no_facilities.py:176`); (3) scan `etj_sys.outs` for IDs
+    containing `'waste'` or `'gas'`. If all three fail, raises `RuntimeError` — the run
+    does not continue with a disconnected BT inlet.
 13. **Custom utility agents** with unique IDs that survive
     `load_process_settings` resets:
     - `cbp_etj_furnace` — Methane @ T=1500 K, T_limit=450 K,
@@ -209,17 +211,14 @@ Same shape as the inflation-adjusted variant. See
 - **`F` (parameter passed in code) and `FE` (returned dict key) refer to
   the same object** — the local name `FE` is a legacy from the original
   Hafi/Wadgama notebook.
-- **`cornstover_price` formula uses 2022$ /ton with no inflation.** If
-  you compare MSSP from `_43` against the IA sibling, this is the most
-  arithmetically significant difference: the feedstock price is roughly
-  0.5949× higher here than the inflation-adjusted file would compute
-  for the same year basis. (Yes — un-inflated 2022$ feed is *cheaper*
-  per 2024$ than an inflation-adjusted price would be? No: the IA file
-  multiplies by 0.5949 *of an already-inflated 2024 figure*, i.e. it
-  *reduces* the 2024-blanket-inflated price down to a corn-specific 2025
-  level. The `_43` script uses raw 2022 USD with no correction at all,
-  giving the lowest feedstock cost of the three scenarios. Test this
-  carefully when interpreting MSSP differences.)
+- **`cornstover_price` uses 2022$ inflated to 2024$ via WPU0613.** `Build_Flowsheet()` sets
+  `cornstover.price = 70/907.15 * 345.735/366.724` — the BTR 2022$ baseline scaled to 2024$
+  using the WPU0613 (Basic Inorganic Chemicals) PPI ratio (~0.9418). The `_43` script leaves
+  this value in place with no further correction. The IA sibling overrides it with
+  `70/907.15 * 172.287/289.609`, using the corn-specific WPU012202 PPI series (factor ~0.5949),
+  which gives a *lower* price than `_43`. As a result, **`_43` has the higher feedstock cost
+  at runtime** — roughly 1.58× the IA sibling value. Test this carefully when interpreting
+  MSSP differences between the two scripts.
 - **InfeasibleRegion on CSL/DAP** is avoided by `Build_Flowsheet`
   connecting storage units with realistic flows before `simulate()`.
 - **CEPCI resets to 525.4 inside `load_process_settings()`** — the
@@ -346,9 +345,9 @@ ensures `_OUTPUT_DIR` exists, then defers all GSA work to `gsa_saf.py`.
 6. **Three electricity-price restores** is intentional, not paranoia.
 7. **CEPCI override** must happen *after* `load_process_settings()` or
    it gets reset to NREL's 2007 basis (525.4).
-8. **`etj_waste_gases` resolution has two fallbacks**; if the search
-   fails the stream is left disconnected and no warning is emitted to
-   BT itself — only the WWTC missing-`H602` branch warns.
+8. **`etj_waste_gases` resolution has three tiers** (stream ID → `FE.unit.S203.outs[1]` →
+   `etj_sys.outs` pattern scan); if all three fail a `RuntimeError` is raised and the run
+   stops — a disconnected BT inlet would silently corrupt the energy balance.
 9. **`_check_run` patch order** in the system-path build is deliberate:
    patch before append.
 10. **`include_blowdown_recycle`** parameter is declared but never

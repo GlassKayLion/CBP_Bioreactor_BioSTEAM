@@ -1,0 +1,171 @@
+digraph "cbp_etj_biorefinery" {
+    rankdir=TB
+    charset="utf-8"
+    node [shape=record fontname="Helvetica" fontsize=10]
+    edge [fontsize=9]
+
+    // ── Module (procedural, no class body) ──────────────────────────────
+    subgraph cluster_module {
+        label="cbp_etj_biorefinery.py"
+        style=filled fillcolor="#f0f4ff" color="#4466aa" penwidth=2
+
+        "cbp_etj_module" [
+            label="{cbp_etj_biorefinery\n(module)|
+                    + build_integrated_biorefinery(\l
+                    \   feedstock_total_flow,\l
+                    \   X_substrate,\l
+                    \   cepci,\l
+                    \   electricity_price,\l
+                    \   cornstover_price,\l
+                    \   ethanol_split,\l
+                    \   include_blowdown_recycle\l
+                    ) : dict\l|
+                    - _find_ancestor_with_file(\l
+                    \   start : Path,\l
+                    \   sentinel : str\l
+                    ) : Path\l}"
+            shape=record style=filled fillcolor="#dce8ff"
+        ]
+    }
+
+    // ── External modules called ──────────────────────────────────────────
+    "CBP_Modified_Biorefinery" [
+        label="{CBP_Modified_Biorefinery\n(external module)|
+                + Build_Flowsheet() : tuple\l}"
+        style=filled fillcolor="#fff0cc"
+    ]
+
+    "etj_no_facilities" [
+        label="{etj_no_facilities\n(external module)|
+                + create_etj_system_no_facilities(\l
+                \   ins : Stream\l
+                ) : bst.System\l}"
+        style=filled fillcolor="#fff0cc"
+    ]
+
+    "cellulosic_tea_etj" [
+        label="{cellulosic_tea_etj\n(external module)|
+                + create_cellulosic_ethanol_tea(\l
+                \   sys : bst.System,\l
+                \   OSBL_units : tuple\l
+                ) : TEA\l}"
+        style=filled fillcolor="#fff0cc"
+    ]
+
+    // ── BioSTEAM objects created ─────────────────────────────────────────
+    "bst_System" [
+        label="{bst.System|
+                + ID : str\l
+                + path : tuple\l|
+                + simulate()\l
+                + find_system(unit) : System\l
+                + save_report(path, tea)\l
+                + set_tolerance(method, maxiter, mol)\l}"
+        style=filled fillcolor="#e8ffe8"
+    ]
+
+    "bst_Splitter" [
+        label="{bst.units.Splitter\n\[Splitter_ETJ\]|
+                + ins : Stream  (ethanol)\l
+                + outs[0] : ethanol_product\l
+                + outs[1] : etj_feed\l
+                + split : dict\l|
+                + simulate()\l}"
+        style=filled fillcolor="#e8ffe8"
+    ]
+
+    "bst_Mixer" [
+        label="{bst.units.Mixer\n\[M_ETJ_WWT\]|
+                + ins[0] : existing WWTC inlet\l
+                + ins[1] : H602.outs[0]\l
+                + outs : combined_wastewater\l|
+                + simulate()\l}"
+        style=filled fillcolor="#e8ffe8"
+    ]
+
+    "bst_UtilityAgent_furnace" [
+        label="{bst.UtilityAgent\n\[cbp_etj_furnace\]|
+                + T = 1500 K\l
+                + T_limit = 450 K\l
+                + phase = 'g'\l
+                + heat_transfer_efficiency = 0.85\l}"
+        style=filled fillcolor="#e8ffe8"
+    ]
+
+    "bst_UtilityAgent_refrig" [
+        label="{bst.UtilityAgent\n\[cbp_etj_refrigerant\]|
+                + T = 170 K\l
+                + T_limit = None\l
+                + phase = 'l'\l}"
+        style=filled fillcolor="#e8ffe8"
+    ]
+
+    "UnitGroup" [
+        label="{bst.process_tools.UnitGroup|
+                Area100 : U101\l
+                Area337 : R337 (CBP reactor)\l
+                Area400 : D401..S401 (distillation)\l
+                Area500 : WWTC\l
+                Area600 : storage tanks\l
+                Area700 : BT (boiler/turbogen)\l
+                Area800 : CWP, CT, PWC, ADP, CIP\l
+                AreaETJ : etj_sys.units\l}"
+        style=filled fillcolor="#e8ffe8"
+    ]
+
+    // ── Return dict ──────────────────────────────────────────────────────
+    "IntegratedResult" [
+        label="{build_integrated_biorefinery return dict|
+                + sys : Integrated_system\l
+                + cbp_sys : bst.System\l
+                + etj_sys : bst.System\l
+                + tea : CellulosicEthanolTEA\l
+                + F : Flowsheet\l
+                + baseline\l
+                + areas : tuple\[UnitGroup\]\l
+                + AllAreas : UnitGroup\l
+                + MSSP_gal : float\l
+                + ethanol_price_gal : float\l
+                + SAF_stream : Stream\l
+                + WWTC : WastewaterSystemCost\l}"
+        style=filled fillcolor="#ffe8f0"
+    ]
+
+    // ── Integrated_system composition ────────────────────────────────────
+    "Integrated_system" [
+        label="{bst.System\n\[Integrated_system\]|
+                path = (\l
+                \   cbp_sys,\l
+                \   Splitter_ETJ,\l
+                \   etj_sys,\l
+                \   M_ETJ_WWT,\l
+                \   WWTC\l
+                )\l}"
+        style=filled fillcolor="#d4f7d4"
+    ]
+
+    // ── Edges: module calls ──────────────────────────────────────────────
+    "cbp_etj_module" -> "CBP_Modified_Biorefinery" [label="calls Build_Flowsheet()" style=dashed color="#cc7700"]
+    "cbp_etj_module" -> "etj_no_facilities"        [label="calls create_etj_system_no_facilities()" style=dashed color="#cc7700"]
+    "cbp_etj_module" -> "cellulosic_tea_etj"       [label="calls create_cellulosic_ethanol_tea()" style=dashed color="#cc7700"]
+
+    "cbp_etj_module" -> "bst_Splitter"              [label="creates" color="#006600"]
+    "cbp_etj_module" -> "bst_Mixer"                 [label="creates" color="#006600"]
+    "cbp_etj_module" -> "Integrated_system"         [label="creates" color="#006600"]
+    "cbp_etj_module" -> "bst_UtilityAgent_furnace"  [label="creates (idempotent)" color="#006600"]
+    "cbp_etj_module" -> "bst_UtilityAgent_refrig"   [label="creates (idempotent)" color="#006600"]
+    "cbp_etj_module" -> "UnitGroup"                 [label="creates x8" color="#006600"]
+    "cbp_etj_module" -> "IntegratedResult"          [label="returns" color="#990033" penwidth=2]
+
+    "Integrated_system" -> "CBP_Modified_Biorefinery" [label="path[0]: cbp_sys" style=dotted color="#336699"]
+    "Integrated_system" -> "bst_Splitter"              [label="path[1]" style=dotted color="#336699"]
+    "Integrated_system" -> "etj_no_facilities"         [label="path[2]: etj_sys" style=dotted color="#336699"]
+    "Integrated_system" -> "bst_Mixer"                 [label="path[3]" style=dotted color="#336699"]
+
+    "IntegratedResult" -> "Integrated_system" [label="sys" color="#993399"]
+    "IntegratedResult" -> "UnitGroup"         [label="areas / AllAreas" color="#993399"]
+
+    "bst_System" -> "bst_System" [label="" style=invis]
+    "bst_UtilityAgent_furnace" -> "bst_System" [label="" style=invis]
+    "bst_UtilityAgent_refrig"  -> "bst_System" [label="" style=invis]
+}

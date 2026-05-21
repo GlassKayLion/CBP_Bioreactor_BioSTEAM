@@ -1,0 +1,124 @@
+digraph gsa_saf_classes {
+  rankdir=TB
+  fontname="Helvetica"
+  fontsize=11
+  graph [nodesep=0.6 ranksep=0.9 margin="0.5,0.5" size="8,10"]
+  node [fontname="Helvetica" fontsize=10]
+  edge [fontname="Helvetica" fontsize=9]
+
+  // ── Module node ──────────────────────────────────────────────────────────
+  "gsa_saf_module" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#DDFFF0"><B>«module»</B><BR/><B>gsa_saf</B></TD></TR>
+      <TR><TD ALIGN="LEFT">- _normalize_conversions(parallel_rxn, cap=0.999)</TD></TR>
+      <TR><TD ALIGN="LEFT">+ Construct_Model_At_Scales_SAF(ranges, flowsheet,</TD></TR>
+      <TR><TD ALIGN="LEFT">    F, tea, baseline, feedstock_name)</TD></TR>
+      <TR><TD ALIGN="LEFT">    → list[bst.Model]</TD></TR>
+      <TR><TD ALIGN="LEFT">+ Run_simulation_SAF(model, N_samples=2000,</TD></TR>
+      <TR><TD ALIGN="LEFT">    rule='L') → (model, problem, samples)</TD></TR>
+      <TR><TD ALIGN="LEFT">+ Run_Morris_SAF(model, problem, num_iterations)</TD></TR>
+      <TR><TD ALIGN="LEFT">    → pd.DataFrame</TD></TR>
+    </TABLE>
+  >]
+
+  // ── External types used ──────────────────────────────────────────────────
+  "bst.Model" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFFACD"><B>«external»</B><BR/><B>bst.evaluation.Model</B></TD></TR>
+      <TR><TD ALIGN="LEFT">+ metrics : list[Metric]</TD></TR>
+      <TR><TD ALIGN="LEFT">+ parameters : list[Parameter]</TD></TR>
+      <TR><TD ALIGN="LEFT">+ evaluate() : void</TD></TR>
+    </TABLE>
+  >]
+
+  "ConvergenceModel" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFFACD"><B>«external»</B><BR/><B>bst.evaluation._prediction.ConvergenceModel</B></TD></TR>
+      <TR><TD ALIGN="LEFT">load_responses() — patched to stub</TD></TR>
+      <TR><TD ALIGN="LEFT">BioSTEAM 2.44.3 shape-mismatch fix</TD></TR>
+    </TABLE>
+  >]
+
+  "SALib_morris" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFFACD"><B>«external»</B><BR/><B>SALib</B></TD></TR>
+      <TR><TD ALIGN="LEFT">sample.morris.sample(problem, N)</TD></TR>
+      <TR><TD ALIGN="LEFT">analyze.morris.analyze(problem, X, Y)</TD></TR>
+    </TABLE>
+  >]
+
+  "chaospy_dists" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFFACD"><B>«external»</B><BR/><B>chaospy</B></TD></TR>
+      <TR><TD ALIGN="LEFT">distributions.Triangle()</TD></TR>
+      <TR><TD ALIGN="LEFT">distributions.Uniform()</TD></TR>
+    </TABLE>
+  >]
+
+  // ── Metrics created ──────────────────────────────────────────────────────
+  "SAFMetricsGroup" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#DDFFF0"><B>«group»</B><BR/><B>gsa_saf Metrics</B></TD></TR>
+      <TR><TD ALIGN="LEFT">MSSP (USD/Gal) ← Morris target</TD></TR>
+      <TR><TD ALIGN="LEFT">IRR (%)</TD></TR>
+      <TR><TD ALIGN="LEFT">utility_cost (MM$/yr)</TD></TR>
+      <TR><TD ALIGN="LEFT">payback_period (yr)</TD></TR>
+      <TR><TD ALIGN="LEFT">PBP_BST (yr)</TD></TR>
+      <TR><TD ALIGN="LEFT">SAF_production (MM Gal/yr)</TD></TR>
+      <TR><TD ALIGN="LEFT">ethanol_coproduct (MM Gal/yr)</TD></TR>
+    </TABLE>
+  >]
+
+  // ── Parameters created ───────────────────────────────────────────────────
+  "SAFParametersGroup" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#DDFFF0"><B>«group»</B><BR/><B>gsa_saf Parameters</B></TD></TR>
+      <TR><TD ALIGN="LEFT">SAF price (isolated)</TD></TR>
+      <TR><TD ALIGN="LEFT">RN price (isolated)</TD></TR>
+      <TR><TD ALIGN="LEFT">RD price (isolated)</TD></TR>
+      <TR><TD ALIGN="LEFT">ethanol split fraction (coupled, Splitter_ETJ)</TD></TR>
+      <TR><TD ALIGN="LEFT">fermentation Xs (coupled, R337)</TD></TR>
+      <TR><TD ALIGN="LEFT">solubilization Xs (coupled, R337)</TD></TR>
+      <TR><TD ALIGN="LEFT">feedstock price (isolated)</TD></TR>
+      <TR><TD ALIGN="LEFT">throughput (coupled)</TD></TR>
+      <TR><TD ALIGN="LEFT">R337 normalization spec (renormalize)</TD></TR>
+    </TABLE>
+  >]
+
+  // ── Cross-module access ──────────────────────────────────────────────────
+  "crossmod_access" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#AACCFF"><B>«utility»</B><BR/><B>Cross-module accesses</B></TD></TR>
+      <TR><TD ALIGN="LEFT">F.unit.R337 (Consolidated_Bioprocessing_Units)</TD></TR>
+      <TR><TD ALIGN="LEFT">  .fermentation : ParallelReaction</TD></TR>
+      <TR><TD ALIGN="LEFT">  .solubilization : ParallelReaction</TD></TR>
+      <TR><TD ALIGN="LEFT">F.unit.Splitter_ETJ (bst.units.Splitter)</TD></TR>
+      <TR><TD ALIGN="LEFT">  .split : dict (ethanol_split)</TD></TR>
+    </TABLE>
+  >]
+
+  // ── Dependency arrows ────────────────────────────────────────────────────
+  "gsa_saf_module" -> "bst.Model" [arrowhead=open style=dashed color="#666666" label="«creates model»"]
+  "gsa_saf_module" -> "ConvergenceModel" [arrowhead=open style=dashed color="#666666" label="«patches load_responses»"]
+  "gsa_saf_module" -> "SALib_morris" [arrowhead=open style=dashed color="#666666" label="«uses»"]
+  "gsa_saf_module" -> "chaospy_dists" [arrowhead=open style=dashed color="#666666" label="«uses»"]
+  "gsa_saf_module" -> "SAFMetricsGroup" [arrowhead=open style=solid color="#666666" label="defines"]
+  "gsa_saf_module" -> "SAFParametersGroup" [arrowhead=open style=solid color="#666666" label="defines"]
+  "gsa_saf_module" -> "crossmod_access" [arrowhead=open style=dashed color="#666666" label="«accesses»"]
+
+  // ── Rank hints ───────────────────────────────────────────────────────────
+  {rank=same; "bst.Model" "ConvergenceModel" "SALib_morris" "chaospy_dists"}
+  {rank=same; "SAFMetricsGroup" "SAFParametersGroup" "crossmod_access"}
+
+  // ── Legend ───────────────────────────────────────────────────────────────
+  "legend" [shape=none margin=0 label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="3" CELLPADDING="5" BGCOLOR="#F9F9F9">
+      <TR><TD COLSPAN="2" BGCOLOR="#444444"><FONT COLOR="white" POINT-SIZE="10"><B>LEGEND</B></FONT></TD></TR>
+      <TR><TD>- - ▷</TD><TD ALIGN="LEFT">Dependency / uses</TD></TR>
+      <TR><TD>——▷</TD><TD ALIGN="LEFT">Defines</TD></TR>
+      <TR><TD BGCOLOR="#DDFFF0"> mod </TD><TD ALIGN="LEFT">Local module</TD></TR>
+      <TR><TD BGCOLOR="#FFFACD"> ext </TD><TD ALIGN="LEFT">External lib</TD></TR>
+      <TR><TD BGCOLOR="#AACCFF"> util </TD><TD ALIGN="LEFT">Cross-module access</TD></TR>
+    </TABLE>
+  >]
+}

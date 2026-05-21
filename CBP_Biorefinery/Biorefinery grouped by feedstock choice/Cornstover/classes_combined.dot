@@ -1,0 +1,303 @@
+digraph "CBP_ETJ_Combined" {
+    rankdir=TB
+    charset="utf-8"
+    compound=true
+    node [shape=record fontname="Helvetica" fontsize=9]
+    edge [fontname="Helvetica" fontsize=8]
+
+    // =========================================================================
+    // EXTERNAL BASE CLASSES (BioSTEAM / thermosteam)
+    // =========================================================================
+    subgraph cluster_biosteam {
+        label="biosteam / thermosteam (external)"
+        style=filled fillcolor="#f5f5f5" color="#999999" penwidth=1.5
+
+        "bst_Unit" [
+            label="{bst.Unit|+ simulate()\l+ _run()\l+ _design()\l+ _cost()\l}"
+            style=filled fillcolor="#eeeeee"
+        ]
+        "bst_BatchBioreactor" [
+            label="{bst.BatchBioreactor|inherits bst.Unit\l+ _init(tau,N,V,T,P,...)\l+ _design()\l+ _cost()\l}"
+            style=filled fillcolor="#eeeeee"
+        ]
+        "tmo_ParallelReaction" [
+            label="{tmo.reaction.ParallelReaction|+ __call__(stream)\l+ X : array\l}"
+            style=filled fillcolor="#eeeeee"
+        ]
+        "tmo_Reaction" [
+            label="{tmo.reaction.Reaction|+ reactant : str\l+ X : float\l+ __call__(stream)\l}"
+            style=filled fillcolor="#eeeeee"
+        ]
+        "bst_Model" [
+            label="{bst.Model|+ parameter(...)\l+ load_default_parameters(...)\l+ sample(N, rule)\l+ load_samples(samples)\l+ evaluate(...)\l+ problem() : dict\l+ spearman_r() : DataFrame\l+ table : DataFrame\l}"
+            style=filled fillcolor="#eeeeee"
+        ]
+        "bst_Metric" [
+            label="{bst.Metric|+ name : str\l+ getter : callable\l+ units : str\l}"
+            style=filled fillcolor="#eeeeee"
+        ]
+
+        "bst_BatchBioreactor" -> "bst_Unit" [arrowhead=empty label="inherits"]
+    }
+
+    // =========================================================================
+    // cbp_reactor.py
+    // =========================================================================
+    subgraph cluster_cbp_reactor {
+        label="cbp_reactor.py"
+        style=filled fillcolor="#e8f4e8" color="#2a6e2a" penwidth=2
+
+        "Disc_Mill_Lynd" [
+            label="{Disc_Mill_Lynd\n@cost(Flow rate, CE=575.4, n=0.63, BM=1.56)|
+                    _N_ins = 2\l
+                    _N_outs = 2\l
+                    kW = 0.5 MJ/kg x Scale\l|
+                    + _run()\l}"
+            style=filled fillcolor="#c8e6c9"
+        ]
+
+        "Consolidated_Bioprocessing" [
+            label="{Consolidated_Bioprocessing\n(subclass of bst.BatchBioreactor)|
+                    V_wf = 0.80\l
+                    days = 6  (tau = 144 hr)\l
+                    tau_0 = 4 hr\l
+                    Vol = 757 m3\l
+                    Temp = 333.15 K\l
+                    _N_ins = 4\l|
+                    + _init(tau, N, V, T, P, Nmin, Nmax)\l
+                    + _run()\l
+                    + _design()\l
+                    + _cost()\l|
+                    loss : ParallelReaction\l
+                    solubilization : ParallelReaction  (16 rxns)\l
+                    fermentation : ParallelReaction  (9 rxns)\l
+                    CSL_to_constituents : Reaction\l
+                    disc_mill : Disc_Mill_Lynd  (auxiliary)\l}"
+            style=filled fillcolor="#a5d6a7"
+        ]
+
+        "Consolidated_Bioprocessing_Units" [
+            label="{Consolidated_Bioprocessing_Units\n@cost(Flow rate, CE=575.4, n=0.63, BM=1.56)|
+                    _ins_size_is_fixed = False\l
+                    S_ref = 105820/1222 m3/hr\l|
+                    + _run()  calls super()\l
+                    + _design()  calls super()\l
+                    + _cost()  calls super() + _decorated_cost()\l}"
+            style=filled fillcolor="#81c784"
+        ]
+    }
+
+    // =========================================================================
+    // gsa.py
+    // =========================================================================
+    subgraph cluster_gsa {
+        label="gsa.py"
+        style=filled fillcolor="#fff8e1" color="#b07a00" penwidth=2
+
+        "gsa_module" [
+            label="{gsa  (module)|
+                    + Construct_Model_At_Scales(\l
+                    \  ranges, flowsheet, F, tea,\l
+                    \  baseline, feedstock_name\l
+                    ) : list of bst.Model\l
+                    Metrics: IRR, MESP, utility cost,\l
+                    payback period, PBP_BST,\l
+                    ethanol production\l
+                    Params: ethanol price (isolated),\l
+                    fermentation Xs (coupled),\l
+                    solubilization Xs (coupled),\l
+                    feedstock price (isolated),\l
+                    throughput (coupled)\l|
+                    + Run_simulation(\l
+                    \  model, N_samples, rule, conv_model\l
+                    ) : tuple\l
+                    N=2000, LHS rule='L'\l
+                    convergence_model='Average'\l|
+                    + Run_Morris(\l
+                    \  model, problem, Num_iterations\l
+                    ) : DataFrame\l
+                    target: MESP (USD/Gal)\l
+                    output: mu*, mu* conf, sigma\l}"
+            style=filled fillcolor="#fff3cd"
+        ]
+    }
+
+    // =========================================================================
+    // gsa_saf.py
+    // =========================================================================
+    subgraph cluster_gsa_saf {
+        label="gsa_saf.py"
+        style=filled fillcolor="#fce4ec" color="#880e4f" penwidth=2
+
+        "gsa_saf_module" [
+            label="{gsa_saf  (module)|
+                    SAF_density_kgL = 0.755 kg/L\l
+                    operating_hours = 8410 hr/yr\l|
+                    - _normalize_conversions(\l
+                    \  parallel_rxn, cap=0.999\l
+                    ) : void\l
+                    Groups reactions by reactant;\l
+                    rescales proportionally if sum(X) \> cap\l|
+                    + Construct_Model_At_Scales_SAF(\l
+                    \  ranges, flowsheet, F, tea,\l
+                    \  baseline, feedstock_name\l
+                    ) : list of bst.Model\l
+                    Metrics: MSSP, IRR, utility cost,\l
+                    payback period, PBP_BST,\l
+                    SAF production, ethanol co-product\l
+                    Params: SAF price (isolated),\l
+                    RN price (isolated),\l
+                    RD price (isolated),\l
+                    ethanol split fraction (coupled),\l
+                    fermentation Xs (coupled),\l
+                    solubilization Xs (coupled),\l
+                    feedstock price (isolated),\l
+                    throughput (coupled),\l
+                    + R337 normalization spec\l|
+                    + Run_simulation_SAF(\l
+                    \  model, N_samples=2000, rule='L'\l
+                    ) : tuple\l
+                    Patches ConvergenceModel stub\l
+                    to fix shape-mismatch bug in v2.44.3\l|
+                    + Run_Morris_SAF(\l
+                    \  model, problem, num_iterations\l
+                    ) : DataFrame\l
+                    target: MSSP (USD/gal SAF)\l
+                    output: mu*, mu* conf, sigma\l}"
+            style=filled fillcolor="#f8bbd0"
+        ]
+    }
+
+    // =========================================================================
+    // CBP_Modified_Biorefinery.py
+    // =========================================================================
+    subgraph cluster_cbp_mod {
+        label="CBP_Modified_Biorefinery.py"
+        style=filled fillcolor="#e8eaf6" color="#1a237e" penwidth=2
+
+        "cbp_mod_module" [
+            label="{CBP_Modified_Biorefinery  (module)|
+                    CEPCI = 800\l
+                    electricity_price = 0.0813 USD/kWh\l|
+                    + Build_Flowsheet() : tuple\l
+                    \  Creates: Biorefinery, R337, feed/water/nutrient streams\l
+                    \  Removes: NREL Areas 200 and 300\l
+                    \  Inflation: WPU0613, PCU325193\l
+                    \  Simulates: flowsheet_sys  (2 passes)\l
+                    \  Creates: TEA; solves MESP\l
+                    \  Saves: VOC_cs_3.xlsx,\l
+                    \         COST_BREAKDOWN_CS_updated.xlsx\l
+                    \  Returns: (df, teA, sys, FE, baseline)\l|
+                    Visualization(model, name)  [viz; excluded]\l}"
+            style=filled fillcolor="#c5cae9"
+        ]
+
+        "cbp_mod_result" [
+            label="{Build_Flowsheet  return tuple|
+                    \[0\] df : DataFrame\l
+                    \[1\] teA : CellulosicEthanolTEA\l
+                    \[2\] flowsheet_sys : bst.System\l
+                    \[3\] FE : bst.Flowsheet\l
+                    \[4\] baseline : float  (cornstover F_mass)\l}"
+            style=filled fillcolor="#9fa8da"
+        ]
+    }
+
+    // =========================================================================
+    // cbp_etj_biorefinery.py
+    // =========================================================================
+    subgraph cluster_cbp_etj {
+        label="cbp_etj_biorefinery.py"
+        style=filled fillcolor="#e3f2fd" color="#0d47a1" penwidth=2
+
+        "cbp_etj_module" [
+            label="{cbp_etj_biorefinery  (module)|
+                    - _find_ancestor_with_file(start, sentinel) : Path\l|
+                    + build_integrated_biorefinery(\l
+                    \  feedstock_total_flow, X_substrate,\l
+                    \  cepci, electricity_price,\l
+                    \  cornstover_price, ethanol_split,\l
+                    \  include_blowdown_recycle\l
+                    ) : dict\l
+                    \  1. Build_Flowsheet() yields cbp_sys\l
+                    \  2. cbp_sys.simulate()\l
+                    \  3. Create Splitter_ETJ\l
+                    \  4. Create ETJ system\l
+                    \  5. Wire wastewater via M_ETJ_WWT\l
+                    \  6. Add utility agents (furnace, refrigerant)\l
+                    \  7. Simulate splitter + ETJ\l
+                    \  8. bst.System('Integrated_system')\l
+                    \  9. create_etj_tea()\l
+                    \  10. Solve MSSP\l|
+                    Visualization_SAF(model, name)  [viz; excluded]\l}"
+            style=filled fillcolor="#bbdefb"
+        ]
+
+        "cbp_etj_result" [
+            label="{build_integrated_biorefinery  return dict|
+                    sys : Integrated_system\l
+                    cbp_sys : bst.System\l
+                    etj_sys : bst.System\l
+                    tea : CellulosicEthanolTEA\l
+                    F : bst.Flowsheet\l
+                    baseline : float\l
+                    areas : tuple of UnitGroup\l
+                    AllAreas : UnitGroup\l
+                    MSSP_gal : float\l
+                    ethanol_price_gal : float\l
+                    SAF_stream : Stream\l
+                    WWTC : WastewaterSystemCost\l}"
+            style=filled fillcolor="#90caf9"
+        ]
+    }
+
+    // =========================================================================
+    // INHERITANCE EDGES
+    // =========================================================================
+    "Disc_Mill_Lynd"              -> "bst_Unit"              [arrowhead=empty style=solid color="#2a6e2a" penwidth=1.5 label="inherits"]
+    "Consolidated_Bioprocessing"  -> "bst_BatchBioreactor"   [arrowhead=empty style=solid color="#2a6e2a" penwidth=1.5 label="inherits"]
+    "Consolidated_Bioprocessing_Units" -> "Consolidated_Bioprocessing" [arrowhead=empty style=solid color="#2a6e2a" penwidth=1.5 label="inherits"]
+
+    // =========================================================================
+    // COMPOSITION inside Consolidated_Bioprocessing
+    // =========================================================================
+    "Consolidated_Bioprocessing" -> "Disc_Mill_Lynd"         [arrowhead=odiamond style=dashed color="#2a6e2a" label="auxiliary\nunit"]
+    "Consolidated_Bioprocessing" -> "tmo_ParallelReaction"   [arrowhead=odiamond style=dashed color="#2a6e2a" label="loss /\nsolubilization /\nfermentation"]
+    "Consolidated_Bioprocessing" -> "tmo_Reaction"           [arrowhead=odiamond style=dashed color="#2a6e2a" label="CSL_to\n_constituents"]
+
+    "cbp_mod_module" -> "Consolidated_Bioprocessing_Units" [
+        label="instantiates\nR337"
+        style=dashed color="#1a237e" penwidth=1.5
+    ]
+    "cbp_mod_module" -> "gsa_module" [
+        label="calls Construct_Model_At_Scales\nRun_simulation  Run_Morris\n(__main__ only)"
+        style=dashed color="#1a237e" penwidth=1.5
+    ]
+    "cbp_mod_module" -> "cbp_mod_result" [
+        label="returns"
+        color="#1a237e" penwidth=2
+    ]
+
+    "cbp_etj_module" -> "cbp_mod_module" [
+        label="calls Build_Flowsheet()"
+        style=dashed color="#0d47a1" penwidth=1.5
+    ]
+    "cbp_etj_module" -> "gsa_saf_module" [
+        label="calls Construct_Model_At_Scales_SAF\nRun_simulation_SAF  Run_Morris_SAF\n(__main__ only)"
+        style=dashed color="#0d47a1" penwidth=1.5
+    ]
+    "cbp_etj_module" -> "cbp_etj_result" [
+        label="returns"
+        color="#0d47a1" penwidth=2
+    ]
+
+    "gsa_module"     -> "bst_Model"  [label="creates" style=dashed color="#b07a00"]
+    "gsa_module"     -> "bst_Metric" [label="creates" style=dashed color="#b07a00"]
+    "gsa_saf_module" -> "bst_Model"  [label="creates" style=dashed color="#880e4f"]
+    "gsa_saf_module" -> "bst_Metric" [label="creates" style=dashed color="#880e4f"]
+
+    "gsa_saf_module" -> "Consolidated_Bioprocessing" [
+        label="_normalize_conversions\non R337.solubilization\nand R337.fermentation"
+        style=dotted color="#880e4f"
+    ]
+}

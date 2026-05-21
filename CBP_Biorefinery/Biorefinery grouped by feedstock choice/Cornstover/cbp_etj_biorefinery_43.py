@@ -365,15 +365,27 @@ def build_integrated_biorefinery(
         print("WARNING: FE.H602 not found — ETJ wastewater will not reach WWTC.")
 
     # Connect ETJ waste gases to BT as supplemental fuel
-    # etj_waste_gases = psa_splitter.outs[1], ID confirmed from source
+    # Tier 1: stream ID lookup — works if ETJ and CBP are on the same flowsheet
     etj_waste_gases = FE.stream.search('etj_waste_gases')
+    # Tier 2: direct unit reference — S203 is always psa_splitter per etj_no_facilities.py:176
+    if etj_waste_gases is None:
+        try:
+            etj_waste_gases = FE.unit.S203.outs[1]
+        except Exception:
+            pass
+    # Tier 3: scan etj_sys outlets by name pattern
     if etj_waste_gases is None:
         for s in etj_sys.outs:
             if 'waste' in s.ID.lower() or 'gas' in s.ID.lower():
                 etj_waste_gases = s
                 break
-    if etj_waste_gases is not None:
-        FE.BT.ins[1] = etj_waste_gases
+    if etj_waste_gases is None:
+        raise RuntimeError(
+            "etj_waste_gases stream could not be located via stream ID, FE.unit.S203.outs[1], "
+            "or etj_sys.outs scan. FE.BT.ins[1] is disconnected — energy balance is invalid. "
+            "Most likely cause: ETJ and CBP systems are registered on different flowsheets."
+        )
+    FE.BT.ins[1] = etj_waste_gases
 
     # Step 6: add custom utility agents that survive load_process_settings resets.
     #
@@ -529,7 +541,8 @@ def build_integrated_biorefinery(
 
     # Solve MSSP (USD/gal SAF)
     SAF_stream = FE.stream.SAF
-    MSSP_kg  = tea.solve_price(SAF_stream)     # USD/kg SAF
+    MSSP_kg  = tea.solve_price(SAF_stream)
+    SAF_stream.price = MSSP_kg  # explicit: solve_price mutates stream price; must precede solve_IRR()
     MSSP_gal = MSSP_kg * SAF_density_kggal     # USD/gal SAF
 
     # Ethanol co-product price — Build_Flowsheet sets FE.stream.ethanol.price

@@ -1,0 +1,108 @@
+digraph gsa_objects {
+  rankdir=TB
+  fontname="Helvetica"
+  fontsize=11
+  graph [nodesep=0.6 ranksep=0.9 margin="0.5,0.5" size="8,10"]
+  node [fontname="Helvetica" fontsize=10]
+  edge [fontname="Helvetica" fontsize=9]
+
+  // ── Runtime instances for one scale iteration ────────────────────────────
+  "model_inst" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFEEDD"><B>«instance»</B><BR/><U>model : bst.Model</U></TD></TR>
+      <TR><TD ALIGN="LEFT">system = flowsheet_sys</TD></TR>
+      <TR><TD ALIGN="LEFT">metrics = [IRR, utility_cost, MESP, PBP, EP]</TD></TR>
+      <TR><TD ALIGN="LEFT">N_samples = 2000</TD></TR>
+      <TR><TD ALIGN="LEFT">rule = 'L' (Latin Hypercube)</TD></TR>
+      <TR><TD ALIGN="LEFT">conv_model = 'Average'</TD></TR>
+    </TABLE>
+  >]
+
+  "flowsheet_sys_inst" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFEEDD"><B>«instance»</B><BR/><U>flowsheet_sys : bst.System</U></TD></TR>
+      <TR><TD ALIGN="LEFT">F_mass = baseline * scale / 10</TD></TR>
+      <TR><TD ALIGN="LEFT">re-created per scale iteration</TD></TR>
+    </TABLE>
+  >]
+
+  "tea_inst" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFEEDD"><B>«instance»</B><BR/><U>teA : CellulosicEthanolTEA</U></TD></TR>
+      <TR><TD ALIGN="LEFT">per-scale TEA object</TD></TR>
+      <TR><TD ALIGN="LEFT">used by MESP metric getter</TD></TR>
+    </TABLE>
+  >]
+
+  "problem_inst" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFEEDD"><B>«instance»</B><BR/><U>problem : dict (SALib)</U></TD></TR>
+      <TR><TD ALIGN="LEFT">num_vars : int</TD></TR>
+      <TR><TD ALIGN="LEFT">names : list[str]</TD></TR>
+      <TR><TD ALIGN="LEFT">bounds : list[list[float]]</TD></TR>
+    </TABLE>
+  >]
+
+  "samples_inst" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFEEDD"><B>«instance»</B><BR/><U>samples : np.ndarray</U></TD></TR>
+      <TR><TD ALIGN="LEFT">shape = (N_samples, num_vars)</TD></TR>
+      <TR><TD ALIGN="LEFT">Latin Hypercube sampled</TD></TR>
+    </TABLE>
+  >]
+
+  "morris_result_inst" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFEEDD"><B>«instance»</B><BR/><U>morris_df : pd.DataFrame</U></TD></TR>
+      <TR><TD ALIGN="LEFT">columns: Feature, mu_star, mu_star_conf, sigma</TD></TR>
+      <TR><TD ALIGN="LEFT">target metric: MESP [USD/Gal]</TD></TR>
+    </TABLE>
+  >]
+
+  "desc_xlsx" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#DDFFF0"><B>«artifact»</B><BR/><B>Description_*.xlsx</B></TD></TR>
+      <TR><TD ALIGN="LEFT">Parameter descriptions</TD></TR>
+    </TABLE>
+  >]
+
+  "uncert_xlsx" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#DDFFF0"><B>«artifact»</B><BR/><B>Uncertainty_*.xlsx</B></TD></TR>
+      <TR><TD ALIGN="LEFT">Monte Carlo results</TD></TR>
+    </TABLE>
+  >]
+
+  "morris_xlsx" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#DDFFF0"><B>«artifact»</B><BR/><B>Morris_MSSP_CBP_ETJ_SAF.xlsx</B></TD></TR>
+      <TR><TD ALIGN="LEFT">Morris sensitivity indices</TD></TR>
+    </TABLE>
+  >]
+
+  // ── Association arrows ───────────────────────────────────────────────────
+  "flowsheet_sys_inst" -> "model_inst" [arrowhead=open style=solid color="#666666" label="system"]
+  "tea_inst" -> "model_inst" [arrowhead=open style=solid color="#666666" label="used by metrics"]
+  "model_inst" -> "problem_inst" [arrowhead=open style=solid color="#666666" label="generates"]
+  "model_inst" -> "samples_inst" [arrowhead=open style=solid color="#666666" label="sample()"]
+  "model_inst" -> "morris_result_inst" [arrowhead=open style=solid color="#666666" label="Run_Morris()"]
+  "model_inst" -> "desc_xlsx" [arrowhead=open style=dashed color="#666666" label="«saves»"]
+  "model_inst" -> "uncert_xlsx" [arrowhead=open style=dashed color="#666666" label="«saves»"]
+  "morris_result_inst" -> "morris_xlsx" [arrowhead=open style=dashed color="#666666" label="«saves»"]
+
+  // ── Rank hints ───────────────────────────────────────────────────────────
+  {rank=same; "flowsheet_sys_inst" "tea_inst"}
+  {rank=same; "problem_inst" "samples_inst" "morris_result_inst"}
+  {rank=same; "desc_xlsx" "uncert_xlsx" "morris_xlsx"}
+
+  // ── Legend ───────────────────────────────────────────────────────────────
+  "legend" [shape=none margin=0 label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="3" CELLPADDING="5" BGCOLOR="#F9F9F9">
+      <TR><TD COLSPAN="2" BGCOLOR="#444444"><FONT COLOR="white" POINT-SIZE="10"><B>LEGEND</B></FONT></TD></TR>
+      <TR><TD>——▷</TD><TD ALIGN="LEFT">Association</TD></TR>
+      <TR><TD>- - ▷</TD><TD ALIGN="LEFT">Produces artifact</TD></TR>
+      <TR><TD BGCOLOR="#FFEEDD"> inst </TD><TD ALIGN="LEFT">Runtime instance</TD></TR>
+      <TR><TD BGCOLOR="#DDFFF0"> art </TD><TD ALIGN="LEFT">Output artifact</TD></TR>
+    </TABLE>
+  >]
+}

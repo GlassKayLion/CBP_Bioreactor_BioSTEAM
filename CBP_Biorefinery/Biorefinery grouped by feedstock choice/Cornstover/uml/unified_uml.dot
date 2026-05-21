@@ -1,0 +1,77 @@
+// CBP+ETJ Biorefinery — Module Dependency Overview
+// Render:
+//   dot -Tsvg unified_uml.dot -o unified_uml.svg
+//   dot -Tpng -Gdpi=150 unified_uml.dot -o unified_uml.png
+
+digraph module_overview {
+    rankdir=TB
+    bgcolor=white
+    fontname="Helvetica"
+    graph [
+        nodesep=1.4
+        ranksep=1.1
+        margin="0.8,0.7"
+        splines=spline
+        label="CBP+ETJ Biorefinery — Module Dependency Overview"
+        labelloc=t
+        labeljust=c
+        fontsize=17
+        fontname="Helvetica-Bold"
+    ]
+    node [
+        shape=box
+        style="rounded,filled"
+        fontname="Helvetica"
+        fontsize=12
+        margin="0.45,0.25"
+        penwidth=2.0
+    ]
+    edge [
+        fontname="Helvetica"
+        fontsize=9.5
+        penwidth=1.4
+    ]
+
+    cbp_etj [
+        label="cbp_etj_biorefinery.py\n«orchestrator»"
+        fillcolor="#c8e6e0"
+        color="#2e7d74"
+        fontname="Helvetica-Bold"
+        fontsize=13
+    ]
+    cbp_mod [
+        label="CBP_Modified_Biorefinery.py\n«CBP flowsheet builder»"
+        fillcolor="#c8e6e0"
+        color="#2e7d74"
+    ]
+    gsa_saf [
+        label="gsa_saf.py\n«SAF global sensitivity analysis»"
+        fillcolor="#c8e6e0"
+        color="#2e7d74"
+    ]
+    cbp_rx [
+        label="cbp_reactor.py\n«reactor class definitions»"
+        fillcolor="#c8e6e0"
+        color="#2e7d74"
+    ]
+    gsa [
+        label="gsa.py\n«ethanol global sensitivity analysis»"
+        fillcolor="#c8e6e0"
+        color="#2e7d74"
+    ]
+
+    {rank=source; cbp_etj}
+    {rank=same;   cbp_mod; gsa_saf}
+    {rank=same;   cbp_rx;  gsa}
+
+    cbp_etj -> cbp_mod [label="calls Build_Flowsheet()"]
+    cbp_etj -> gsa_saf [label="calls Run_simulation_SAF\nRun_Morris_SAF  (in __main__)"]
+    cbp_mod -> cbp_rx  [label="imports & instantiates\nConsolidated_Bioprocessing_Units\n(as R337)"]
+    cbp_mod -> gsa     [label="calls Construct_Model_At_Scales\nRun_simulation  Run_Morris  (in __main__)"]
+    gsa_saf -> cbp_rx  [
+        label="_normalize_conversions on\nR337.solubilization & R337.fermentation"
+        style=dashed
+        color="#666666"
+        fontcolor="#444444"
+    ]
+}

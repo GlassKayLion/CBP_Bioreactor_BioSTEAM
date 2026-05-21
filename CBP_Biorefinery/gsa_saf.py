@@ -549,6 +549,18 @@ def Run_Morris_SAF(model, problem, num_iterations):
     Returns
     -------
     pd.DataFrame with columns: Feature, µ*, µ* conf, σ
+
+    Warning
+    -------
+    Trajectory retention degrades rapidly with per-sample failure rate.
+    Each Morris trajectory block contains k+1 samples (where k = number of parameters).
+    A block is discarded if any single sample fails (NaN). Expected retention:
+
+        P(retention) = (1 - p)^(k+1)
+
+    where p is the per-sample failure rate. At k=30 and p=0.05, retention is ~20%.
+    Retention drops below 50% at p ≈ 2.2%. Always check NaN counts before
+    interpreting sensitivity rankings. Recommended: num_iterations ≥ 100 for k > 20.
     """
     import numpy as np
     from SALib.sample import morris as morris_sample
@@ -578,7 +590,9 @@ def Run_Morris_SAF(model, problem, num_iterations):
             pass
     _pre_init_recycle()
 
-    # Draw Morris samples (num_levels=4 is SALib default; reduces extreme bounds)
+    # Draw Morris samples (num_levels=6; higher than SALib default of 4 — better coverage of
+    # nonlinear regions in the biochemical/economic response surface.
+    # Do not reduce to 4 without re-validating sensitivity rankings.)
     np.random.seed()
     samples = model.sample(num_iterations, 'MORRIS', problem=problem, num_levels=6)
     model.load_samples(samples)

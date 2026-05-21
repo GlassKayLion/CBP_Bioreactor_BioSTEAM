@@ -1,0 +1,113 @@
+digraph cbp_etj_classes {
+  rankdir=TB
+  fontname="Helvetica"
+  fontsize=11
+  graph [nodesep=0.6 ranksep=0.9 margin="0.5,0.5" size="8,10"]
+  node [fontname="Helvetica" fontsize=10]
+  edge [fontname="Helvetica" fontsize=9]
+
+  // ── Module node ──────────────────────────────────────────────────────────
+  "cbp_etj_module" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#DDFFF0"><B>«module»</B><BR/><B>cbp_etj_biorefinery</B></TD></TR>
+      <TR><TD ALIGN="LEFT">- _find_ancestor_with_file(start, sentinel) : Path</TD></TR>
+      <TR><TD ALIGN="LEFT">+ build_integrated_biorefinery(...) : dict</TD></TR>
+      <TR><TD ALIGN="LEFT">  params: feedstock_total_flow, X_substrate</TD></TR>
+      <TR><TD ALIGN="LEFT">  params: cepci, electricity_price</TD></TR>
+      <TR><TD ALIGN="LEFT">  params: cornstover_price, ethanol_split</TD></TR>
+      <TR><TD ALIGN="LEFT">  params: include_blowdown_recycle</TD></TR>
+    </TABLE>
+  >]
+
+  // ── External unit types used ─────────────────────────────────────────────
+  "bst.Splitter" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFFACD"><B>«external»</B><BR/><B>bst.units.Splitter</B></TD></TR>
+      <TR><TD ALIGN="LEFT">+ split : dict</TD></TR>
+      <TR><TD ALIGN="LEFT">+ outs : list[Stream]</TD></TR>
+      <TR><TD ALIGN="LEFT">+ simulate() : void</TD></TR>
+    </TABLE>
+  >]
+
+  "bst.Mixer" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFFACD"><B>«external»</B><BR/><B>bst.units.Mixer</B></TD></TR>
+      <TR><TD ALIGN="LEFT">+ ins : list[Stream]</TD></TR>
+      <TR><TD ALIGN="LEFT">+ simulate() : void</TD></TR>
+    </TABLE>
+  >]
+
+  "bst.UtilityAgent" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFFACD"><B>«external»</B><BR/><B>bst.UtilityAgent</B></TD></TR>
+      <TR><TD ALIGN="LEFT">+ T : float (K)</TD></TR>
+      <TR><TD ALIGN="LEFT">+ phase : str</TD></TR>
+      <TR><TD ALIGN="LEFT">+ heat_transfer_efficiency : float</TD></TR>
+    </TABLE>
+  >]
+
+  "bst.UnitGroup" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFFACD"><B>«external»</B><BR/><B>bst.process_tools.UnitGroup</B></TD></TR>
+      <TR><TD ALIGN="LEFT">+ name : str</TD></TR>
+      <TR><TD ALIGN="LEFT">+ units : list[Unit]</TD></TR>
+    </TABLE>
+  >]
+
+  "etj_system" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFFACD"><B>«external»</B><BR/><B>atj_saf.etj_no_facilities</B></TD></TR>
+      <TR><TD ALIGN="LEFT">create_etj_system_no_facilities(ins)</TD></TR>
+      <TR><TD ALIGN="LEFT">returns bst.System</TD></TR>
+    </TABLE>
+  >]
+
+  "etj_tea" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFFACD"><B>«external»</B><BR/><B>atj_saf.cellulosic_tea_etj</B></TD></TR>
+      <TR><TD ALIGN="LEFT">create_cellulosic_ethanol_tea() as create_etj_tea()</TD></TR>
+      <TR><TD ALIGN="LEFT">returns TEA object</TD></TR>
+    </TABLE>
+  >]
+
+  // ── Return type ──────────────────────────────────────────────────────────
+  "ReturnDict" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#DDFFF0"><B>«return dict»</B><BR/><B>build_integrated_biorefinery returns</B></TD></TR>
+      <TR><TD ALIGN="LEFT">sys : bst.System (Integrated)</TD></TR>
+      <TR><TD ALIGN="LEFT">cbp_sys, etj_sys : bst.System</TD></TR>
+      <TR><TD ALIGN="LEFT">tea : ETJ TEA object</TD></TR>
+      <TR><TD ALIGN="LEFT">F : bst.Flowsheet</TD></TR>
+      <TR><TD ALIGN="LEFT">baseline : float</TD></TR>
+      <TR><TD ALIGN="LEFT">areas : dict[str, UnitGroup]</TD></TR>
+      <TR><TD ALIGN="LEFT">MSSP_gal : float</TD></TR>
+      <TR><TD ALIGN="LEFT">ethanol_price_gal : float</TD></TR>
+      <TR><TD ALIGN="LEFT">SAF_stream : bst.Stream</TD></TR>
+      <TR><TD ALIGN="LEFT">WWTC : bst.Unit</TD></TR>
+    </TABLE>
+  >]
+
+  // ── Dependency arrows ────────────────────────────────────────────────────
+  "cbp_etj_module" -> "bst.Splitter" [arrowhead=open style=dashed color="#666666" label="«creates Splitter_ETJ»"]
+  "cbp_etj_module" -> "bst.Mixer" [arrowhead=open style=dashed color="#666666" label="«creates M_ETJ_WWT»"]
+  "cbp_etj_module" -> "bst.UtilityAgent" [arrowhead=open style=dashed color="#666666" label="«creates furnace+refrigerant»"]
+  "cbp_etj_module" -> "bst.UnitGroup" [arrowhead=open style=dashed color="#666666" label="«creates 8 areas»"]
+  "cbp_etj_module" -> "etj_system" [arrowhead=open style=dashed color="#666666" label="«calls»"]
+  "cbp_etj_module" -> "etj_tea" [arrowhead=open style=dashed color="#666666" label="«calls»"]
+  "cbp_etj_module" -> "ReturnDict" [arrowhead=open style=solid color="#666666" label="returns"]
+
+  // ── Rank hints ───────────────────────────────────────────────────────────
+  {rank=same; "bst.Splitter" "bst.Mixer" "bst.UtilityAgent" "bst.UnitGroup"}
+  {rank=same; "etj_system" "etj_tea"}
+
+  // ── Legend ───────────────────────────────────────────────────────────────
+  "legend" [shape=none margin=0 label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="3" CELLPADDING="5" BGCOLOR="#F9F9F9">
+      <TR><TD COLSPAN="2" BGCOLOR="#444444"><FONT COLOR="white" POINT-SIZE="10"><B>LEGEND</B></FONT></TD></TR>
+      <TR><TD>- - ▷</TD><TD ALIGN="LEFT">Dependency / uses</TD></TR>
+      <TR><TD>——▷</TD><TD ALIGN="LEFT">Returns</TD></TR>
+      <TR><TD BGCOLOR="#DDFFF0"> mod </TD><TD ALIGN="LEFT">Local module</TD></TR>
+      <TR><TD BGCOLOR="#FFFACD"> ext </TD><TD ALIGN="LEFT">External lib</TD></TR>
+    </TABLE>
+  >]
+}

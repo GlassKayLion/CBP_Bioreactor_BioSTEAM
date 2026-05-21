@@ -1,0 +1,116 @@
+digraph gsa_classes {
+  rankdir=TB
+  fontname="Helvetica"
+  fontsize=11
+  graph [nodesep=0.6 ranksep=0.9 margin="0.5,0.5" size="8,10"]
+  node [fontname="Helvetica" fontsize=10]
+  edge [fontname="Helvetica" fontsize=9]
+
+  // ── Module node ──────────────────────────────────────────────────────────
+  "gsa_module" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#DDFFF0"><B>«module»</B><BR/><B>gsa</B></TD></TR>
+      <TR><TD ALIGN="LEFT">+ Construct_Model_At_Scales(ranges, flowsheet,</TD></TR>
+      <TR><TD ALIGN="LEFT">    F, tea, baseline, feedstock_name)</TD></TR>
+      <TR><TD ALIGN="LEFT">    → list[bst.Model]</TD></TR>
+      <TR><TD ALIGN="LEFT">+ Run_simulation(model, N_samples, rule,</TD></TR>
+      <TR><TD ALIGN="LEFT">    conv_model) → (model, problem, samples)</TD></TR>
+      <TR><TD ALIGN="LEFT">+ Run_Morris(model, problem, Num_iterations)</TD></TR>
+      <TR><TD ALIGN="LEFT">    → pd.DataFrame</TD></TR>
+    </TABLE>
+  >]
+
+  // ── External types used ──────────────────────────────────────────────────
+  "bst.Model" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFFACD"><B>«external»</B><BR/><B>bst.evaluation.Model</B></TD></TR>
+      <TR><TD ALIGN="LEFT">+ metrics : list[Metric]</TD></TR>
+      <TR><TD ALIGN="LEFT">+ parameters : list[Parameter]</TD></TR>
+      <TR><TD ALIGN="LEFT">+ load_default_parameters(chemicals)</TD></TR>
+      <TR><TD ALIGN="LEFT">+ sample(N, rule) : array</TD></TR>
+      <TR><TD ALIGN="LEFT">+ evaluate() : void</TD></TR>
+    </TABLE>
+  >]
+
+  "bst.Metric" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFFACD"><B>«external»</B><BR/><B>bst.evaluation.Metric</B></TD></TR>
+      <TR><TD ALIGN="LEFT">+ name : str</TD></TR>
+      <TR><TD ALIGN="LEFT">+ units : str</TD></TR>
+      <TR><TD ALIGN="LEFT">+ getter : callable</TD></TR>
+    </TABLE>
+  >]
+
+  "SALib_morris" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFFACD"><B>«external»</B><BR/><B>SALib</B></TD></TR>
+      <TR><TD ALIGN="LEFT">sample.morris.sample(problem, N)</TD></TR>
+      <TR><TD ALIGN="LEFT">analyze.morris.analyze(problem, X, Y)</TD></TR>
+    </TABLE>
+  >]
+
+  "chaospy_dist" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFFACD"><B>«external»</B><BR/><B>chaospy</B></TD></TR>
+      <TR><TD ALIGN="LEFT">distributions.Triangle(lo, mid, hi)</TD></TR>
+    </TABLE>
+  >]
+
+  // ── Metrics created ──────────────────────────────────────────────────────
+  "MetricsGroup" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#DDFFF0"><B>«group»</B><BR/><B>gsa Metrics</B></TD></TR>
+      <TR><TD ALIGN="LEFT">IRR (%)</TD></TR>
+      <TR><TD ALIGN="LEFT">utility_cost (MM$/yr)</TD></TR>
+      <TR><TD ALIGN="LEFT">payback_period (yr)</TD></TR>
+      <TR><TD ALIGN="LEFT">MESP (USD/Gal) ← Morris target</TD></TR>
+      <TR><TD ALIGN="LEFT">PBP_BST (yr)</TD></TR>
+      <TR><TD ALIGN="LEFT">Ethanol_Production (MM Gal/yr)</TD></TR>
+    </TABLE>
+  >]
+
+  // ── Parameters created ───────────────────────────────────────────────────
+  "ParametersGroup" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#DDFFF0"><B>«group»</B><BR/><B>gsa Parameters</B></TD></TR>
+      <TR><TD ALIGN="LEFT">ethanol price (isolated, ±10% Triangle)</TD></TR>
+      <TR><TD ALIGN="LEFT">fermentation Xs (coupled, ±10% Triangle)</TD></TR>
+      <TR><TD ALIGN="LEFT">solubilization Xs (coupled, ±10% Triangle)</TD></TR>
+      <TR><TD ALIGN="LEFT">feedstock price (isolated)</TD></TR>
+      <TR><TD ALIGN="LEFT">throughput (coupled)</TD></TR>
+    </TABLE>
+  >]
+
+  "OutputFiles" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#DDFFF0"><B>«artifact»</B><BR/><B>Output Files (gsa)</B></TD></TR>
+      <TR><TD ALIGN="LEFT">Description_*.xlsx</TD></TR>
+      <TR><TD ALIGN="LEFT">Uncertainty_*.xlsx</TD></TR>
+      <TR><TD ALIGN="LEFT">Morris_MSSP_*.xlsx</TD></TR>
+    </TABLE>
+  >]
+
+  // ── Dependency arrows ────────────────────────────────────────────────────
+  "gsa_module" -> "bst.Model" [arrowhead=open style=dashed color="#666666" label="«creates model»"]
+  "gsa_module" -> "bst.Metric" [arrowhead=open style=dashed color="#666666" label="«creates metrics»"]
+  "gsa_module" -> "SALib_morris" [arrowhead=open style=dashed color="#666666" label="«uses»"]
+  "gsa_module" -> "chaospy_dist" [arrowhead=open style=dashed color="#666666" label="«uses Triangle()»"]
+  "gsa_module" -> "MetricsGroup" [arrowhead=open style=solid color="#666666" label="defines"]
+  "gsa_module" -> "ParametersGroup" [arrowhead=open style=solid color="#666666" label="defines"]
+  "gsa_module" -> "OutputFiles" [arrowhead=open style=dashed color="#666666" label="«produces»"]
+
+  // ── Rank hints ───────────────────────────────────────────────────────────
+  {rank=same; "bst.Model" "bst.Metric" "SALib_morris" "chaospy_dist"}
+  {rank=same; "MetricsGroup" "ParametersGroup" "OutputFiles"}
+
+  // ── Legend ───────────────────────────────────────────────────────────────
+  "legend" [shape=none margin=0 label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="3" CELLPADDING="5" BGCOLOR="#F9F9F9">
+      <TR><TD COLSPAN="2" BGCOLOR="#444444"><FONT COLOR="white" POINT-SIZE="10"><B>LEGEND</B></FONT></TD></TR>
+      <TR><TD>- - ▷</TD><TD ALIGN="LEFT">Dependency / uses</TD></TR>
+      <TR><TD>——▷</TD><TD ALIGN="LEFT">Defines / creates</TD></TR>
+      <TR><TD BGCOLOR="#DDFFF0"> mod </TD><TD ALIGN="LEFT">Local module</TD></TR>
+      <TR><TD BGCOLOR="#FFFACD"> ext </TD><TD ALIGN="LEFT">External lib</TD></TR>
+    </TABLE>
+  >]
+}

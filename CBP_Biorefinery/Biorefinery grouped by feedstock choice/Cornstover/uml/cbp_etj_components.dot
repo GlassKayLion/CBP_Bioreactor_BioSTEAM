@@ -1,0 +1,102 @@
+digraph cbp_etj_components {
+  rankdir=TB
+  fontname="Helvetica"
+  fontsize=11
+  graph [nodesep=0.6 ranksep=0.9 margin="0.5,0.5" size="8,10"]
+  node [fontname="Helvetica" fontsize=10]
+  edge [fontname="Helvetica" fontsize=9]
+
+  // ── Central component ────────────────────────────────────────────────────
+  "cbp_etj_comp" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#DDFFF0"><B>«component»</B><BR/><B>cbp_etj_biorefinery</B></TD></TR>
+      <TR><TD ALIGN="LEFT">build_integrated_biorefinery()</TD></TR>
+      <TR><TD ALIGN="LEFT">_find_ancestor_with_file()</TD></TR>
+      <TR><TD ALIGN="LEFT">Creates Splitter_ETJ, M_ETJ_WWT</TD></TR>
+      <TR><TD ALIGN="LEFT">Creates UtilityAgent: furnace+refrigerant</TD></TR>
+      <TR><TD ALIGN="LEFT">Creates 8 UnitGroups (Areas)</TD></TR>
+      <TR><TD ALIGN="LEFT">Sets H₂/RN/RD prices</TD></TR>
+    </TABLE>
+  >]
+
+  // ── Local module dependencies ────────────────────────────────────────────
+  "cbp_modified_comp" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#DDFFF0"><B>«component»</B><BR/><B>CBP_Modified_Biorefinery</B></TD></TR>
+      <TR><TD ALIGN="LEFT">Build_Flowsheet() → cbp_sys, FE, baseline</TD></TR>
+    </TABLE>
+  >]
+
+  "gsa_saf_comp" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#DDFFF0"><B>«component»</B><BR/><B>gsa_saf</B></TD></TR>
+      <TR><TD ALIGN="LEFT">Construct_Model_At_Scales_SAF()</TD></TR>
+      <TR><TD ALIGN="LEFT">Run_Morris_SAF()</TD></TR>
+      <TR><TD ALIGN="LEFT">Run_simulation_SAF()</TD></TR>
+    </TABLE>
+  >]
+
+  // ── External library nodes ───────────────────────────────────────────────
+  "atj_saf_lib" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFFACD"><B>«library»</B><BR/><B>atj_saf</B></TD></TR>
+      <TR><TD ALIGN="LEFT">atj_bst.etj_no_facilities</TD></TR>
+      <TR><TD ALIGN="LEFT">create_etj_system_no_facilities()</TD></TR>
+      <TR><TD ALIGN="LEFT">atj_bst.cellulosic_tea_etj</TD></TR>
+      <TR><TD ALIGN="LEFT">create_cellulosic_ethanol_tea()</TD></TR>
+    </TABLE>
+  >]
+
+  "biosteam_lib" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFFACD"><B>«library»</B><BR/><B>biosteam (bst)</B></TD></TR>
+      <TR><TD ALIGN="LEFT">bst.units.Splitter</TD></TR>
+      <TR><TD ALIGN="LEFT">bst.units.Mixer</TD></TR>
+      <TR><TD ALIGN="LEFT">bst.System</TD></TR>
+      <TR><TD ALIGN="LEFT">bst.UtilityAgent</TD></TR>
+      <TR><TD ALIGN="LEFT">bst.HeatUtility</TD></TR>
+      <TR><TD ALIGN="LEFT">bst.process_tools.UnitGroup</TD></TR>
+    </TABLE>
+  >]
+
+  "cel_bst_lib" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFFACD"><B>«library»</B><BR/><B>Cellulosic_Ethanol_BioSTEAM</B></TD></TR>
+      <TR><TD ALIGN="LEFT">chemicals_new</TD></TR>
+    </TABLE>
+  >]
+
+  // ── Output artifacts ─────────────────────────────────────────────────────
+  "output_artifacts" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#DDFFF0"><B>«artifact»</B><BR/><B>Output/CBP_ETJ/</B></TD></TR>
+      <TR><TD ALIGN="LEFT">Cashflow_CBP_ETJ.xlsx</TD></TR>
+      <TR><TD ALIGN="LEFT">VOC_Table_CBP_ETJ.xlsx</TD></TR>
+      <TR><TD ALIGN="LEFT">Morris_MSSP_CBP_ETJ_SAF.xlsx</TD></TR>
+      <TR><TD ALIGN="LEFT">Uncertainty_CBP_ETJ_SAF_*.xlsx</TD></TR>
+      <TR><TD ALIGN="LEFT">kde_*.png, Spearman_*.png</TD></TR>
+    </TABLE>
+  >]
+
+  // ── Dependency arrows ────────────────────────────────────────────────────
+  "cbp_etj_comp" -> "cbp_modified_comp" [arrowhead=open style=dashed color="#666666" label="«calls Build_Flowsheet»"]
+  "cbp_etj_comp" -> "atj_saf_lib" [arrowhead=open style=dashed color="#666666" label="«uses»"]
+  "cbp_etj_comp" -> "biosteam_lib" [arrowhead=open style=dashed color="#666666" label="«uses»"]
+  "cbp_etj_comp" -> "cel_bst_lib" [arrowhead=open style=dashed color="#666666" label="«uses»"]
+  "cbp_etj_comp" -> "gsa_saf_comp" [arrowhead=open style=dashed color="#666666" label="«calls (__main__)»"]
+  "cbp_etj_comp" -> "output_artifacts" [arrowhead=open style=dashed color="#666666" label="«produces (via gsa_saf)»"]
+
+  // ── Rank hints ───────────────────────────────────────────────────────────
+  {rank=same; "atj_saf_lib" "biosteam_lib" "cel_bst_lib"}
+  {rank=same; "cbp_modified_comp" "gsa_saf_comp"}
+
+  // ── Legend ───────────────────────────────────────────────────────────────
+  "legend" [shape=none margin=0 label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="3" CELLPADDING="5" BGCOLOR="#F9F9F9">
+      <TR><TD COLSPAN="2" BGCOLOR="#444444"><FONT COLOR="white" POINT-SIZE="10"><B>LEGEND</B></FONT></TD></TR>
+      <TR><TD>- - ▷</TD><TD ALIGN="LEFT">Dependency / uses</TD></TR>
+      <TR><TD BGCOLOR="#DDFFF0"> comp </TD><TD ALIGN="LEFT">Local component</TD></TR>
+      <TR><TD BGCOLOR="#FFFACD"> lib </TD><TD ALIGN="LEFT">External library</TD></TR>
+    </TABLE>
+  >]
+}

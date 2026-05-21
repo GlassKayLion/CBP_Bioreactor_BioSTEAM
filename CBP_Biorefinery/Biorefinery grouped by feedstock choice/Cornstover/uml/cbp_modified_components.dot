@@ -1,0 +1,112 @@
+digraph cbp_modified_components {
+  rankdir=TB
+  fontname="Helvetica"
+  fontsize=11
+  graph [nodesep=0.6 ranksep=0.9 margin="0.5,0.5" size="8,10"]
+  node [fontname="Helvetica" fontsize=10]
+  edge [fontname="Helvetica" fontsize=9]
+
+  // ── Central component ────────────────────────────────────────────────────
+  "cbp_modified_comp" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#DDFFF0"><B>«component»</B><BR/><B>CBP_Modified_Biorefinery</B></TD></TR>
+      <TR><TD ALIGN="LEFT">Build_Flowsheet() : tuple</TD></TR>
+      <TR><TD ALIGN="LEFT">Visualization() : void</TD></TR>
+      <TR><TD ALIGN="LEFT">Applies WPU0613 inflation to streams</TD></TR>
+      <TR><TD ALIGN="LEFT">Applies PCU325193 to ethanol price</TD></TR>
+    </TABLE>
+  >]
+
+  // ── Local module dependencies ────────────────────────────────────────────
+  "cbp_reactor_comp" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#DDFFF0"><B>«component»</B><BR/><B>cbp_reactor</B></TD></TR>
+      <TR><TD ALIGN="LEFT">Consolidated_Bioprocessing_Units</TD></TR>
+      <TR><TD ALIGN="LEFT">Disc_Mill_Lynd</TD></TR>
+    </TABLE>
+  >]
+
+  "gsa_comp" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#DDFFF0"><B>«component»</B><BR/><B>gsa</B></TD></TR>
+      <TR><TD ALIGN="LEFT">Construct_Model_At_Scales()</TD></TR>
+      <TR><TD ALIGN="LEFT">Run_simulation()</TD></TR>
+      <TR><TD ALIGN="LEFT">Run_Morris()</TD></TR>
+    </TABLE>
+  >]
+
+  // ── External library nodes ───────────────────────────────────────────────
+  "biosteam_lib" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFFACD"><B>«library»</B><BR/><B>biosteam (bst)</B></TD></TR>
+      <TR><TD ALIGN="LEFT">bst.Stream, bst.System</TD></TR>
+      <TR><TD ALIGN="LEFT">bst.settings, bst.main_flowsheet</TD></TR>
+    </TABLE>
+  >]
+
+  "cel_bst_lib" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFFACD"><B>«library»</B><BR/><B>Cellulosic_Ethanol_BioSTEAM</B></TD></TR>
+      <TR><TD ALIGN="LEFT">Biorefinery</TD></TR>
+      <TR><TD ALIGN="LEFT">chemicals_new</TD></TR>
+    </TABLE>
+  >]
+
+  "biorefineries_lib" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFFACD"><B>«library»</B><BR/><B>biorefineries</B></TD></TR>
+      <TR><TD ALIGN="LEFT">tea.create_cellulosic_ethanol_tea()</TD></TR>
+      <TR><TD ALIGN="LEFT">tea.voc_table(), foc_table()</TD></TR>
+      <TR><TD ALIGN="LEFT">cellulosic.load_process_settings()</TD></TR>
+    </TABLE>
+  >]
+
+  "chaospy_lib" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFFACD"><B>«library»</B><BR/><B>chaospy</B></TD></TR>
+      <TR><TD ALIGN="LEFT">distributions</TD></TR>
+    </TABLE>
+  >]
+
+  // ── Output artifacts ─────────────────────────────────────────────────────
+  "output_artifacts" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#DDFFF0"><B>«artifact»</B><BR/><B>Output Files</B></TD></TR>
+      <TR><TD ALIGN="LEFT">VOC_cs_3.xlsx</TD></TR>
+      <TR><TD ALIGN="LEFT">COST_BREAKDOWN_CS_updated.xlsx</TD></TR>
+      <TR><TD ALIGN="LEFT">Scale_performance_CBP_final.xlsx</TD></TR>
+    </TABLE>
+  >]
+
+  // ── Consumer ─────────────────────────────────────────────────────────────
+  "cbp_etj_comp" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#DDFFF0"><B>«component»</B><BR/><B>cbp_etj_biorefinery</B></TD></TR>
+      <TR><TD ALIGN="LEFT">build_integrated_biorefinery()</TD></TR>
+    </TABLE>
+  >]
+
+  // ── Dependency arrows ────────────────────────────────────────────────────
+  "cbp_modified_comp" -> "cbp_reactor_comp" [arrowhead=open style=dashed color="#666666" label="«imports»"]
+  "cbp_modified_comp" -> "biosteam_lib" [arrowhead=open style=dashed color="#666666" label="«uses»"]
+  "cbp_modified_comp" -> "cel_bst_lib" [arrowhead=open style=dashed color="#666666" label="«uses»"]
+  "cbp_modified_comp" -> "biorefineries_lib" [arrowhead=open style=dashed color="#666666" label="«uses»"]
+  "cbp_modified_comp" -> "chaospy_lib" [arrowhead=open style=dashed color="#666666" label="«uses»"]
+  "cbp_modified_comp" -> "output_artifacts" [arrowhead=open style=dashed color="#666666" label="«produces»"]
+  "cbp_etj_comp" -> "cbp_modified_comp" [arrowhead=open style=dashed color="#666666" label="«calls Build_Flowsheet»"]
+  "cbp_modified_comp" -> "gsa_comp" [arrowhead=open style=dashed color="#666666" label="«calls (__main__)»"]
+
+  // ── Rank hints ───────────────────────────────────────────────────────────
+  {rank=same; "biosteam_lib" "cel_bst_lib" "biorefineries_lib" "chaospy_lib"}
+  {rank=same; "cbp_reactor_comp" "gsa_comp"}
+
+  // ── Legend ───────────────────────────────────────────────────────────────
+  "legend" [shape=none margin=0 label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="3" CELLPADDING="5" BGCOLOR="#F9F9F9">
+      <TR><TD COLSPAN="2" BGCOLOR="#444444"><FONT COLOR="white" POINT-SIZE="10"><B>LEGEND</B></FONT></TD></TR>
+      <TR><TD>- - ▷</TD><TD ALIGN="LEFT">Dependency / uses</TD></TR>
+      <TR><TD BGCOLOR="#DDFFF0"> comp </TD><TD ALIGN="LEFT">Local component</TD></TR>
+      <TR><TD BGCOLOR="#FFFACD"> lib </TD><TD ALIGN="LEFT">External library</TD></TR>
+    </TABLE>
+  >]
+}

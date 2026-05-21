@@ -1,0 +1,129 @@
+digraph cbp_etj_objects {
+  rankdir=TB
+  fontname="Helvetica"
+  fontsize=11
+  graph [nodesep=0.6 ranksep=0.9 margin="0.5,0.5" size="8,10"]
+  node [fontname="Helvetica" fontsize=10]
+  edge [fontname="Helvetica" fontsize=9]
+
+  // ── Runtime instances created by build_integrated_biorefinery() ──────────
+  "cbp_sys_inst" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFEEDD"><B>«instance»</B><BR/><U>cbp_sys : bst.System</U></TD></TR>
+      <TR><TD ALIGN="LEFT">source: Build_Flowsheet()</TD></TR>
+      <TR><TD ALIGN="LEFT">simulated before splitter</TD></TR>
+    </TABLE>
+  >]
+
+  "splitter_etj" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFEEDD"><B>«instance»</B><BR/><U>Splitter_ETJ : bst.units.Splitter</U></TD></TR>
+      <TR><TD ALIGN="LEFT">ins[0] = FE.stream.ethanol</TD></TR>
+      <TR><TD ALIGN="LEFT">outs[0] = ethanol_product</TD></TR>
+      <TR><TD ALIGN="LEFT">outs[1] = etj_feed</TD></TR>
+      <TR><TD ALIGN="LEFT">split = {Ethanol: 1 - ethanol_split}</TD></TR>
+    </TABLE>
+  >]
+
+  "etj_sys_inst" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFEEDD"><B>«instance»</B><BR/><U>etj_sys : bst.System</U></TD></TR>
+      <TR><TD ALIGN="LEFT">ins = [splitter.outs[1]]</TD></TR>
+      <TR><TD ALIGN="LEFT">H302/H303 specs patched</TD></TR>
+      <TR><TD ALIGN="LEFT">dehyd_recycle pre-initialized</TD></TR>
+    </TABLE>
+  >]
+
+  "m_etj_wwt" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFEEDD"><B>«instance»</B><BR/><U>M_ETJ_WWT : bst.units.Mixer</U></TD></TR>
+      <TR><TD ALIGN="LEFT">ins[0] = CBP wastewater</TD></TR>
+      <TR><TD ALIGN="LEFT">ins[1] = H602.outs[0] (ETJ WW)</TD></TR>
+    </TABLE>
+  >]
+
+  "integrated_sys" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFEEDD"><B>«instance»</B><BR/><U>Integrated_system : bst.System</U></TD></TR>
+      <TR><TD ALIGN="LEFT">path = (cbp_sys, splitter, etj_sys,</TD></TR>
+      <TR><TD ALIGN="LEFT">        M_ETJ_WWT, WWTC)</TD></TR>
+    </TABLE>
+  >]
+
+  "tea_inst" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFEEDD"><B>«instance»</B><BR/><U>tea : ETJ TEA</U></TD></TR>
+      <TR><TD ALIGN="LEFT">OSBL_units included</TD></TR>
+      <TR><TD ALIGN="LEFT">MSSP = tea.solve_price(SAF) * density</TD></TR>
+    </TABLE>
+  >]
+
+  "furnace_inst" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFEEDD"><B>«instance»</B><BR/><U>cbp_etj_furnace : bst.UtilityAgent</U></TD></TR>
+      <TR><TD ALIGN="LEFT">T = 1500 K</TD></TR>
+      <TR><TD ALIGN="LEFT">phase = 'g'</TD></TR>
+      <TR><TD ALIGN="LEFT">heat_transfer_efficiency = 0.85</TD></TR>
+    </TABLE>
+  >]
+
+  "refrigerant_inst" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFEEDD"><B>«instance»</B><BR/><U>cbp_etj_refrigerant : bst.UtilityAgent</U></TD></TR>
+      <TR><TD ALIGN="LEFT">T = 170 K</TD></TR>
+      <TR><TD ALIGN="LEFT">phase = 'l'</TD></TR>
+      <TR><TD ALIGN="LEFT">ID = 'Ethylene'</TD></TR>
+    </TABLE>
+  >]
+
+  "areas_inst" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFEEDD"><B>«instance»</B><BR/><U>areas : dict[str, UnitGroup]</U></TD></TR>
+      <TR><TD ALIGN="LEFT">Area100: U101</TD></TR>
+      <TR><TD ALIGN="LEFT">Area337: R337</TD></TR>
+      <TR><TD ALIGN="LEFT">Area400: distillation</TD></TR>
+      <TR><TD ALIGN="LEFT">Area500: WWTC</TD></TR>
+      <TR><TD ALIGN="LEFT">Area600: storage</TD></TR>
+      <TR><TD ALIGN="LEFT">Area700: BT</TD></TR>
+      <TR><TD ALIGN="LEFT">Area800: utilities</TD></TR>
+      <TR><TD ALIGN="LEFT">AreaETJ: etj_sys.units</TD></TR>
+    </TABLE>
+  >]
+
+  // ── Prices set ───────────────────────────────────────────────────────────
+  "prices_inst" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFEEDD"><B>«instance»</B><BR/><U>Product Prices (~2022 USD)</U></TD></TR>
+      <TR><TD ALIGN="LEFT">Hydrogen_In = $8.46/kg</TD></TR>
+      <TR><TD ALIGN="LEFT">RN = $0.71/kg</TD></TR>
+      <TR><TD ALIGN="LEFT">RD = $1.888/kg</TD></TR>
+    </TABLE>
+  >]
+
+  // ── Association arrows ───────────────────────────────────────────────────
+  "cbp_sys_inst" -> "splitter_etj" [arrowhead=open style=solid color="#666666" label="ethanol out"]
+  "splitter_etj" -> "etj_sys_inst" [arrowhead=open style=solid color="#666666" label="etj_feed"]
+  "cbp_sys_inst" -> "m_etj_wwt" [arrowhead=open style=solid color="#666666" label="WW out"]
+  "etj_sys_inst" -> "m_etj_wwt" [arrowhead=open style=solid color="#666666" label="H602 WW out"]
+  "cbp_sys_inst" -> "integrated_sys" [arrowhead=open style=solid color="#666666" label="path[0]"]
+  "splitter_etj" -> "integrated_sys" [arrowhead=open style=solid color="#666666" label="path[1]"]
+  "etj_sys_inst" -> "integrated_sys" [arrowhead=open style=solid color="#666666" label="path[2]"]
+  "m_etj_wwt" -> "integrated_sys" [arrowhead=open style=solid color="#666666" label="path[3]"]
+  "integrated_sys" -> "tea_inst" [arrowhead=open style=solid color="#666666" label="input to TEA"]
+  "tea_inst" -> "areas_inst" [arrowhead=open style=dashed color="#666666" label="«for cost allocation»"]
+
+  // ── Rank hints ───────────────────────────────────────────────────────────
+  {rank=same; "furnace_inst" "refrigerant_inst" "prices_inst"}
+  {rank=same; "cbp_sys_inst" "splitter_etj" "etj_sys_inst"}
+  {rank=same; "m_etj_wwt" "integrated_sys"}
+
+  // ── Legend ───────────────────────────────────────────────────────────────
+  "legend" [shape=none margin=0 label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="3" CELLPADDING="5" BGCOLOR="#F9F9F9">
+      <TR><TD COLSPAN="2" BGCOLOR="#444444"><FONT COLOR="white" POINT-SIZE="10"><B>LEGEND</B></FONT></TD></TR>
+      <TR><TD>——▷</TD><TD ALIGN="LEFT">Association (data flow)</TD></TR>
+      <TR><TD>- - ▷</TD><TD ALIGN="LEFT">Dependency</TD></TR>
+      <TR><TD BGCOLOR="#FFEEDD"> inst </TD><TD ALIGN="LEFT">Runtime instance</TD></TR>
+    </TABLE>
+  >]
+}

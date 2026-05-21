@@ -1,0 +1,132 @@
+digraph cbp_reactor_classes {
+  rankdir=TB
+  fontname="Helvetica"
+  fontsize=11
+  graph [nodesep=0.6 ranksep=0.9 margin="0.5,0.5" size="8,10"]
+  node [fontname="Helvetica" fontsize=10]
+  edge [fontname="Helvetica" fontsize=9]
+
+  // ── External base classes ────────────────────────────────────────────────
+  "bst.Unit" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFFACD"><B>«external»</B><BR/><B>bst.Unit</B></TD></TR>
+      <TR><TD ALIGN="LEFT">+ ID : str</TD></TR>
+      <TR><TD ALIGN="LEFT">+ ins : list[Stream]</TD></TR>
+      <TR><TD ALIGN="LEFT">+ outs : list[Stream]</TD></TR>
+      <TR><TD ALIGN="LEFT">+ _run() : void</TD></TR>
+      <TR><TD ALIGN="LEFT">+ simulate() : void</TD></TR>
+    </TABLE>
+  >]
+
+  "bst.BatchBioreactor" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFFACD"><B>«external»</B><BR/><B>bst.BatchBioreactor</B></TD></TR>
+      <TR><TD ALIGN="LEFT">+ V_wf : float</TD></TR>
+      <TR><TD ALIGN="LEFT">+ tau : float</TD></TR>
+      <TR><TD ALIGN="LEFT">+ N : int</TD></TR>
+      <TR><TD ALIGN="LEFT">+ _design() : void</TD></TR>
+      <TR><TD ALIGN="LEFT">+ _cost() : void</TD></TR>
+    </TABLE>
+  >]
+
+  "tmo.ParallelReaction" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFFACD"><B>«external»</B><BR/><B>tmo.ParallelReaction</B></TD></TR>
+      <TR><TD ALIGN="LEFT">+ X : float</TD></TR>
+      <TR><TD ALIGN="LEFT">+ __call__(stream) : void</TD></TR>
+    </TABLE>
+  >]
+
+  "tmo.Reaction" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFFACD"><B>«external»</B><BR/><B>tmo.Reaction</B></TD></TR>
+      <TR><TD ALIGN="LEFT">+ X : float</TD></TR>
+      <TR><TD ALIGN="LEFT">+ __call__(stream) : void</TD></TR>
+    </TABLE>
+  >]
+
+  // ── Local classes ─────────────────────────────────────────────────────────
+  "Disc_Mill_Lynd" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#AACCFF"><B>«class»</B><BR/><B>Disc_Mill_Lynd</B></TD></TR>
+      <TR><TD ALIGN="LEFT">+ _N_ins : int = 2</TD></TR>
+      <TR><TD ALIGN="LEFT">+ _N_outs : int = 2</TD></TR>
+      <TR><TD ALIGN="LEFT">+ _ins_size_is_fixed : bool = False</TD></TR>
+      <TR><TD ALIGN="LEFT">@cost(S=105820, CE=575.4, n=0.63)</TD></TR>
+      <TR><TD ALIGN="LEFT">+ _run() : void</TD></TR>
+    </TABLE>
+  >]
+
+  "Consolidated_Bioprocessing" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#AACCFF"><B>«class»</B><BR/><B>Consolidated_Bioprocessing</B></TD></TR>
+      <TR><TD ALIGN="LEFT">+ V_wf : float = 0.80</TD></TR>
+      <TR><TD ALIGN="LEFT">+ days : int = 6</TD></TR>
+      <TR><TD ALIGN="LEFT">+ tau_0 : float = 4</TD></TR>
+      <TR><TD ALIGN="LEFT">+ Vol : float = 757 m³</TD></TR>
+      <TR><TD ALIGN="LEFT">+ Temp : float = 333.15 K</TD></TR>
+      <TR><TD ALIGN="LEFT">+ _N_ins : int = 4</TD></TR>
+      <TR><TD ALIGN="LEFT">+ disc_mill : Disc_Mill_Lynd</TD></TR>
+      <TR><TD ALIGN="LEFT">+ loss : ParallelReaction (5 rxns)</TD></TR>
+      <TR><TD ALIGN="LEFT">+ solubilization : ParallelReaction (16 rxns)</TD></TR>
+      <TR><TD ALIGN="LEFT">+ fermentation : ParallelReaction (9 rxns)</TD></TR>
+      <TR><TD ALIGN="LEFT">+ CSL_to_constituents : Reaction</TD></TR>
+      <TR><TD ALIGN="LEFT">+ _init(tau, N, V, T, P) : void</TD></TR>
+      <TR><TD ALIGN="LEFT">+ _run() : void</TD></TR>
+      <TR><TD ALIGN="LEFT">+ _design() : void</TD></TR>
+      <TR><TD ALIGN="LEFT">+ _cost() : void</TD></TR>
+    </TABLE>
+  >]
+
+  "Consolidated_Bioprocessing_Units" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#AACCFF"><B>«class»</B><BR/><B>Consolidated_Bioprocessing_Units</B></TD></TR>
+      <TR><TD ALIGN="LEFT">+ _ins_size_is_fixed : bool = False</TD></TR>
+      <TR><TD ALIGN="LEFT">@cost('Flow rate','Disc Mill', CE=575.4)</TD></TR>
+      <TR><TD ALIGN="LEFT">+ _run() : void</TD></TR>
+      <TR><TD ALIGN="LEFT">+ _design() : void</TD></TR>
+      <TR><TD ALIGN="LEFT">+ _cost() : void</TD></TR>
+    </TABLE>
+  >]
+
+  // ── Module-level objects ──────────────────────────────────────────────────
+  "ModuleConstants" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#DDFFF0"><B>«module»</B><BR/><B>cbp_reactor (constants)</B></TD></TR>
+      <TR><TD ALIGN="LEFT">MJ_to_kW = 0.277777778</TD></TR>
+      <TR><TD ALIGN="LEFT">Scale = 105820</TD></TR>
+      <TR><TD ALIGN="LEFT">Cost = 4700000</TD></TR>
+      <TR><TD ALIGN="LEFT">DAP1 : bst.Stream</TD></TR>
+      <TR><TD ALIGN="LEFT">CSL1 : bst.Stream</TD></TR>
+    </TABLE>
+  >]
+
+  // ── Inheritance arrows ───────────────────────────────────────────────────
+  "Disc_Mill_Lynd" -> "bst.Unit" [arrowhead=empty style=solid color="#333333" penwidth=1.5]
+  "Consolidated_Bioprocessing" -> "bst.BatchBioreactor" [arrowhead=empty style=solid color="#333333" penwidth=1.5]
+  "Consolidated_Bioprocessing_Units" -> "Consolidated_Bioprocessing" [arrowhead=empty style=solid color="#333333" penwidth=1.5]
+
+  // ── Composition arrows ───────────────────────────────────────────────────
+  "Consolidated_Bioprocessing" -> "Disc_Mill_Lynd" [arrowhead=none arrowtail=diamond dir=both style=solid color="#333333" label="disc_mill (auxiliary)"]
+  "Consolidated_Bioprocessing" -> "tmo.ParallelReaction" [arrowhead=none arrowtail=diamond dir=both style=solid color="#333333" label="loss/solubilization/fermentation"]
+  "Consolidated_Bioprocessing" -> "tmo.Reaction" [arrowhead=none arrowtail=diamond dir=both style=solid color="#333333" label="CSL_to_constituents"]
+
+  // ── Rank hints ───────────────────────────────────────────────────────────
+  {rank=same; "bst.Unit" "bst.BatchBioreactor"}
+  {rank=same; "tmo.ParallelReaction" "tmo.Reaction"}
+  {rank=same; "Disc_Mill_Lynd" "Consolidated_Bioprocessing"}
+
+  // ── Legend ───────────────────────────────────────────────────────────────
+  "legend" [shape=none margin=0 label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="3" CELLPADDING="5" BGCOLOR="#F9F9F9">
+      <TR><TD COLSPAN="2" BGCOLOR="#444444"><FONT COLOR="white" POINT-SIZE="10"><B>LEGEND</B></FONT></TD></TR>
+      <TR><TD>——▷</TD><TD ALIGN="LEFT">Inheritance</TD></TR>
+      <TR><TD>- - ▷</TD><TD ALIGN="LEFT">Dependency</TD></TR>
+      <TR><TD>——◆</TD><TD ALIGN="LEFT">Composition</TD></TR>
+      <TR><TD>——◇</TD><TD ALIGN="LEFT">Aggregation</TD></TR>
+      <TR><TD BGCOLOR="#DDEEFF"> class </TD><TD ALIGN="LEFT">Local class</TD></TR>
+      <TR><TD BGCOLOR="#FFFACD"> ext </TD><TD ALIGN="LEFT">External lib</TD></TR>
+      <TR><TD BGCOLOR="#DDFFF0"> mod </TD><TD ALIGN="LEFT">Local module</TD></TR>
+    </TABLE>
+  >]
+}

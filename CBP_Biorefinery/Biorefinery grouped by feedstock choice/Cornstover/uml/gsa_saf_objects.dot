@@ -1,0 +1,110 @@
+digraph gsa_saf_objects {
+  rankdir=TB
+  fontname="Helvetica"
+  fontsize=11
+  graph [nodesep=0.6 ranksep=0.9 margin="0.5,0.5" size="8,10"]
+  node [fontname="Helvetica" fontsize=10]
+  edge [fontname="Helvetica" fontsize=9]
+
+  // ── Runtime instances ────────────────────────────────────────────────────
+  "saf_model_inst" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFEEDD"><B>«instance»</B><BR/><U>model : bst.Model (SAF)</U></TD></TR>
+      <TR><TD ALIGN="LEFT">system = Integrated_system</TD></TR>
+      <TR><TD ALIGN="LEFT">metrics = [MSSP, IRR, SAF_prod, EtOH_coprod, ...]</TD></TR>
+      <TR><TD ALIGN="LEFT">N_samples = 2000</TD></TR>
+      <TR><TD ALIGN="LEFT">rule = 'L' (Latin Hypercube)</TD></TR>
+      <TR><TD ALIGN="LEFT">ConvergenceModel patched</TD></TR>
+    </TABLE>
+  >]
+
+  "integrated_sys_inst" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFEEDD"><B>«instance»</B><BR/><U>Integrated_system : bst.System</U></TD></TR>
+      <TR><TD ALIGN="LEFT">used directly (NOT re-created per scale)</TD></TR>
+      <TR><TD ALIGN="LEFT">F.stream[feedstock].F_mass adjusted per scale</TD></TR>
+    </TABLE>
+  >]
+
+  "r337_accessed" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFEEDD"><B>«instance»</B><BR/><U>F.unit.R337 : Consolidated_Bioprocessing_Units</U></TD></TR>
+      <TR><TD ALIGN="LEFT">fermentation.X — parameter target</TD></TR>
+      <TR><TD ALIGN="LEFT">solubilization.X — parameter target</TD></TR>
+      <TR><TD ALIGN="LEFT">_renormalize spec attached</TD></TR>
+    </TABLE>
+  >]
+
+  "splitter_accessed" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFEEDD"><B>«instance»</B><BR/><U>F.unit.Splitter_ETJ : bst.units.Splitter</U></TD></TR>
+      <TR><TD ALIGN="LEFT">split['Ethanol'] — parameter target</TD></TR>
+      <TR><TD ALIGN="LEFT">bounds clamped to [0.10, 0.95]</TD></TR>
+    </TABLE>
+  >]
+
+  "saf_problem_inst" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFEEDD"><B>«instance»</B><BR/><U>problem : dict (SALib)</U></TD></TR>
+      <TR><TD ALIGN="LEFT">includes SAF/RN/RD prices</TD></TR>
+      <TR><TD ALIGN="LEFT">includes ethanol_split bounds</TD></TR>
+    </TABLE>
+  >]
+
+  "morris_saf_result" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFEEDD"><B>«instance»</B><BR/><U>morris_df : pd.DataFrame (SAF)</U></TD></TR>
+      <TR><TD ALIGN="LEFT">target metric: MSSP [USD/gal SAF]</TD></TR>
+      <TR><TD ALIGN="LEFT">NaN-aware trajectory filtering applied</TD></TR>
+      <TR><TD ALIGN="LEFT">columns: Feature, mu_star, mu_star_conf, sigma</TD></TR>
+    </TABLE>
+  >]
+
+  // ── Output artifacts ─────────────────────────────────────────────────────
+  "saf_desc_xlsx" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#DDFFF0"><B>«artifact»</B><BR/><B>Description_CBP_ETJ_SAF_*.xlsx</B></TD></TR>
+      <TR><TD ALIGN="LEFT">Output/CBP_ETJ/</TD></TR>
+    </TABLE>
+  >]
+
+  "saf_uncert_xlsx" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#DDFFF0"><B>«artifact»</B><BR/><B>Uncertainty_CBP_ETJ_SAF_*.xlsx</B></TD></TR>
+      <TR><TD ALIGN="LEFT">Output/CBP_ETJ/</TD></TR>
+    </TABLE>
+  >]
+
+  "morris_saf_xlsx" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#DDFFF0"><B>«artifact»</B><BR/><B>Morris_MSSP_CBP_ETJ_SAF.xlsx</B></TD></TR>
+      <TR><TD ALIGN="LEFT">Output/CBP_ETJ/</TD></TR>
+    </TABLE>
+  >]
+
+  // ── Association arrows ───────────────────────────────────────────────────
+  "integrated_sys_inst" -> "saf_model_inst" [arrowhead=open style=solid color="#666666" label="system"]
+  "r337_accessed" -> "saf_model_inst" [arrowhead=open style=solid color="#666666" label="param targets"]
+  "splitter_accessed" -> "saf_model_inst" [arrowhead=open style=solid color="#666666" label="param targets"]
+  "saf_model_inst" -> "saf_problem_inst" [arrowhead=open style=solid color="#666666" label="generates"]
+  "saf_model_inst" -> "morris_saf_result" [arrowhead=open style=solid color="#666666" label="Run_Morris_SAF()"]
+  "saf_model_inst" -> "saf_desc_xlsx" [arrowhead=open style=dashed color="#666666" label="«saves»"]
+  "saf_model_inst" -> "saf_uncert_xlsx" [arrowhead=open style=dashed color="#666666" label="«saves»"]
+  "morris_saf_result" -> "morris_saf_xlsx" [arrowhead=open style=dashed color="#666666" label="«saves»"]
+
+  // ── Rank hints ───────────────────────────────────────────────────────────
+  {rank=same; "integrated_sys_inst" "r337_accessed" "splitter_accessed"}
+  {rank=same; "saf_problem_inst" "morris_saf_result"}
+  {rank=same; "saf_desc_xlsx" "saf_uncert_xlsx" "morris_saf_xlsx"}
+
+  // ── Legend ───────────────────────────────────────────────────────────────
+  "legend" [shape=none margin=0 label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="3" CELLPADDING="5" BGCOLOR="#F9F9F9">
+      <TR><TD COLSPAN="2" BGCOLOR="#444444"><FONT COLOR="white" POINT-SIZE="10"><B>LEGEND</B></FONT></TD></TR>
+      <TR><TD>——▷</TD><TD ALIGN="LEFT">Association</TD></TR>
+      <TR><TD>- - ▷</TD><TD ALIGN="LEFT">Produces artifact</TD></TR>
+      <TR><TD BGCOLOR="#FFEEDD"> inst </TD><TD ALIGN="LEFT">Runtime instance</TD></TR>
+      <TR><TD BGCOLOR="#DDFFF0"> art </TD><TD ALIGN="LEFT">Output artifact</TD></TR>
+    </TABLE>
+  >]
+}

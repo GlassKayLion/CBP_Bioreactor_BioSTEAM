@@ -1,0 +1,107 @@
+digraph cbp_modified_objects {
+  rankdir=TB
+  fontname="Helvetica"
+  fontsize=11
+  graph [nodesep=0.6 ranksep=0.9 margin="0.5,0.5" size="8,10"]
+  node [fontname="Helvetica" fontsize=10]
+  edge [fontname="Helvetica" fontsize=9]
+
+  // ── Runtime instances created by Build_Flowsheet() ───────────────────────
+  "FE_flowsheet" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFEEDD"><B>«instance»</B><BR/><U>FE : bst.Flowsheet</U></TD></TR>
+      <TR><TD ALIGN="LEFT">name = 'flowsheet_sys'</TD></TR>
+      <TR><TD ALIGN="LEFT">CEPCI = 800</TD></TR>
+      <TR><TD ALIGN="LEFT">contains NREL areas 100, 400–700</TD></TR>
+      <TR><TD ALIGN="LEFT">R337 in FE.unit.R337</TD></TR>
+    </TABLE>
+  >]
+
+  "flowsheet_sys" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFEEDD"><B>«instance»</B><BR/><U>flowsheet_sys : bst.System</U></TD></TR>
+      <TR><TD ALIGN="LEFT">simulated = True</TD></TR>
+      <TR><TD ALIGN="LEFT">NREL areas 200+300 removed</TD></TR>
+      <TR><TD ALIGN="LEFT">R337 reconnected</TD></TR>
+    </TABLE>
+  >]
+
+  "R337_inst" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFEEDD"><B>«instance»</B><BR/><U>R337 : Consolidated_Bioprocessing_Units</U></TD></TR>
+      <TR><TD ALIGN="LEFT">ID = 'R337'</TD></TR>
+      <TR><TD ALIGN="LEFT">replaces NREL areas 200+300</TD></TR>
+      <TR><TD ALIGN="LEFT">ins = [feed, water, DAP1, CSL1]</TD></TR>
+    </TABLE>
+  >]
+
+  "teA_inst" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFEEDD"><B>«instance»</B><BR/><U>teA : CellulosicEthanolTEA</U></TD></TR>
+      <TR><TD ALIGN="LEFT">MESP solved (2 passes)</TD></TR>
+      <TR><TD ALIGN="LEFT">cost year updated via CEPCI=800</TD></TR>
+    </TABLE>
+  >]
+
+  "feed_stream" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFEEDD"><B>«instance»</B><BR/><U>feed : bst.Stream (Feedstock_Sample)</U></TD></TR>
+      <TR><TD ALIGN="LEFT">F_mass = baseline (cornstover kg/hr)</TD></TR>
+      <TR><TD ALIGN="LEFT">price adjusted by WPU0613 ratio</TD></TR>
+    </TABLE>
+  >]
+
+  "ethanol_stream" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFEEDD"><B>«instance»</B><BR/><U>ethanol : bst.Stream</U></TD></TR>
+      <TR><TD ALIGN="LEFT">price adjusted by PCU325193 ratio</TD></TR>
+    </TABLE>
+  >]
+
+  "voc_xlsx" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#DDFFF0"><B>«artifact»</B><BR/><B>VOC_cs_3.xlsx</B></TD></TR>
+      <TR><TD ALIGN="LEFT">Variable Operating Costs</TD></TR>
+    </TABLE>
+  >]
+
+  "cost_xlsx" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#DDFFF0"><B>«artifact»</B><BR/><B>COST_BREAKDOWN_CS_updated.xlsx</B></TD></TR>
+      <TR><TD ALIGN="LEFT">Equipment cost breakdown</TD></TR>
+    </TABLE>
+  >]
+
+  "scale_xlsx" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#DDFFF0"><B>«artifact»</B><BR/><B>Scale_performance_CBP_final.xlsx</B></TD></TR>
+      <TR><TD ALIGN="LEFT">Scale sensitivity results</TD></TR>
+    </TABLE>
+  >]
+
+  // ── Association arrows ───────────────────────────────────────────────────
+  "FE_flowsheet" -> "flowsheet_sys" [arrowhead=open style=solid color="#666666" label="creates_system"]
+  "FE_flowsheet" -> "R337_inst" [arrowhead=open style=solid color="#666666" label="FE.unit.R337"]
+  "flowsheet_sys" -> "R337_inst" [arrowhead=open style=solid color="#666666" label="contains"]
+  "flowsheet_sys" -> "teA_inst" [arrowhead=open style=solid color="#666666" label="input to TEA"]
+  "feed_stream" -> "R337_inst" [arrowhead=open style=solid color="#666666" label="ins[0]"]
+  "teA_inst" -> "voc_xlsx" [arrowhead=open style=dashed color="#666666" label="«saves»"]
+  "teA_inst" -> "cost_xlsx" [arrowhead=open style=dashed color="#666666" label="«saves»"]
+  "flowsheet_sys" -> "scale_xlsx" [arrowhead=open style=dashed color="#666666" label="«saves»"]
+  "ethanol_stream" -> "teA_inst" [arrowhead=open style=solid color="#666666" label="MESP product"]
+
+  // ── Rank hints ───────────────────────────────────────────────────────────
+  {rank=same; "feed_stream" "ethanol_stream"}
+  {rank=same; "voc_xlsx" "cost_xlsx" "scale_xlsx"}
+
+  // ── Legend ───────────────────────────────────────────────────────────────
+  "legend" [shape=none margin=0 label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="3" CELLPADDING="5" BGCOLOR="#F9F9F9">
+      <TR><TD COLSPAN="2" BGCOLOR="#444444"><FONT COLOR="white" POINT-SIZE="10"><B>LEGEND</B></FONT></TD></TR>
+      <TR><TD>——▷</TD><TD ALIGN="LEFT">Association</TD></TR>
+      <TR><TD>- - ▷</TD><TD ALIGN="LEFT">Produces artifact</TD></TR>
+      <TR><TD BGCOLOR="#FFEEDD"> inst </TD><TD ALIGN="LEFT">Runtime instance</TD></TR>
+      <TR><TD BGCOLOR="#DDFFF0"> art </TD><TD ALIGN="LEFT">Artifact (output file)</TD></TR>
+    </TABLE>
+  >]
+}

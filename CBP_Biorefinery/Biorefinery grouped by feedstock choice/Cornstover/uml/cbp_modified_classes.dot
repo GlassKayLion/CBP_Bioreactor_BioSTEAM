@@ -1,0 +1,106 @@
+digraph cbp_modified_classes {
+  rankdir=TB
+  fontname="Helvetica"
+  fontsize=11
+  graph [nodesep=0.6 ranksep=0.9 margin="0.5,0.5" size="8,10"]
+  node [fontname="Helvetica" fontsize=10]
+  edge [fontname="Helvetica" fontsize=9]
+
+  // ── Module node (no classes defined here) ───────────────────────────────
+  "CBP_Modified_Biorefinery" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#DDFFF0"><B>«module»</B><BR/><B>CBP_Modified_Biorefinery</B></TD></TR>
+      <TR><TD ALIGN="LEFT">+ Build_Flowsheet() : tuple</TD></TR>
+      <TR><TD ALIGN="LEFT">  returns (df, teA, flowsheet_sys, FE, baseline)</TD></TR>
+      <TR><TD ALIGN="LEFT">+ Visualization(model, name) : void</TD></TR>
+    </TABLE>
+  >]
+
+  // ── External types used ──────────────────────────────────────────────────
+  "bst.System" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFFACD"><B>«external»</B><BR/><B>bst.System</B></TD></TR>
+      <TR><TD ALIGN="LEFT">+ simulate() : void</TD></TR>
+      <TR><TD ALIGN="LEFT">+ units : list[Unit]</TD></TR>
+    </TABLE>
+  >]
+
+  "bst.Stream" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFFACD"><B>«external»</B><BR/><B>bst.Stream</B></TD></TR>
+      <TR><TD ALIGN="LEFT">+ F_mass : float</TD></TR>
+      <TR><TD ALIGN="LEFT">+ price : float</TD></TR>
+    </TABLE>
+  >]
+
+  "CellulosicEthanolTEA" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFFACD"><B>«external»</B><BR/><B>CellulosicEthanolTEA</B></TD></TR>
+      <TR><TD ALIGN="LEFT">+ solve_price() : float</TD></TR>
+      <TR><TD ALIGN="LEFT">+ IRR : float</TD></TR>
+      <TR><TD ALIGN="LEFT">+ NPV : float</TD></TR>
+    </TABLE>
+  >]
+
+  "CBP_Units_class" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#AACCFF"><B>«class»</B><BR/><B>Consolidated_Bioprocessing_Units</B></TD></TR>
+      <TR><TD ALIGN="LEFT">(defined in cbp_reactor)</TD></TR>
+      <TR><TD ALIGN="LEFT">+ _run() : void</TD></TR>
+      <TR><TD ALIGN="LEFT">+ _design() : void</TD></TR>
+      <TR><TD ALIGN="LEFT">+ _cost() : void</TD></TR>
+    </TABLE>
+  >]
+
+  "Biorefinery_class" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFFACD"><B>«external»</B><BR/><B>Cellulosic_Ethanol_BioSTEAM.Biorefinery</B></TD></TR>
+      <TR><TD ALIGN="LEFT">+ flowsheet : bst.Flowsheet</TD></TR>
+      <TR><TD ALIGN="LEFT">+ system : bst.System</TD></TR>
+    </TABLE>
+  >]
+
+  "pd.DataFrame" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFFACD"><B>«external»</B><BR/><B>pd.DataFrame</B></TD></TR>
+      <TR><TD ALIGN="LEFT">+ to_excel(path) : void</TD></TR>
+    </TABLE>
+  >]
+
+  // ── Return-value aggregation ─────────────────────────────────────────────
+  "BuildFlowsheetReturn" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#DDFFF0"><B>«return tuple»</B><BR/><B>Build_Flowsheet() returns</B></TD></TR>
+      <TR><TD ALIGN="LEFT">df : pd.DataFrame</TD></TR>
+      <TR><TD ALIGN="LEFT">teA : CellulosicEthanolTEA</TD></TR>
+      <TR><TD ALIGN="LEFT">flowsheet_sys : bst.System</TD></TR>
+      <TR><TD ALIGN="LEFT">FE : bst.Flowsheet</TD></TR>
+      <TR><TD ALIGN="LEFT">baseline : float (kg/hr)</TD></TR>
+    </TABLE>
+  >]
+
+  // ── Dependency arrows ────────────────────────────────────────────────────
+  "CBP_Modified_Biorefinery" -> "CBP_Units_class" [arrowhead=open style=dashed color="#666666" label="«instantiates R337»"]
+  "CBP_Modified_Biorefinery" -> "Biorefinery_class" [arrowhead=open style=dashed color="#666666" label="«uses»"]
+  "CBP_Modified_Biorefinery" -> "bst.System" [arrowhead=open style=dashed color="#666666" label="«creates»"]
+  "CBP_Modified_Biorefinery" -> "bst.Stream" [arrowhead=open style=dashed color="#666666" label="«creates»"]
+  "CBP_Modified_Biorefinery" -> "CellulosicEthanolTEA" [arrowhead=open style=dashed color="#666666" label="«creates teA»"]
+  "CBP_Modified_Biorefinery" -> "pd.DataFrame" [arrowhead=open style=dashed color="#666666" label="«produces df»"]
+  "CBP_Modified_Biorefinery" -> "BuildFlowsheetReturn" [arrowhead=open style=solid color="#666666" label="returns"]
+
+  // ── Rank hints ───────────────────────────────────────────────────────────
+  {rank=same; "bst.System" "bst.Stream" "CellulosicEthanolTEA"}
+  {rank=same; "CBP_Units_class" "Biorefinery_class" "pd.DataFrame"}
+
+  // ── Legend ───────────────────────────────────────────────────────────────
+  "legend" [shape=none margin=0 label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="3" CELLPADDING="5" BGCOLOR="#F9F9F9">
+      <TR><TD COLSPAN="2" BGCOLOR="#444444"><FONT COLOR="white" POINT-SIZE="10"><B>LEGEND</B></FONT></TD></TR>
+      <TR><TD>- - ▷</TD><TD ALIGN="LEFT">Dependency / uses</TD></TR>
+      <TR><TD>——▷</TD><TD ALIGN="LEFT">Returns / produces</TD></TR>
+      <TR><TD BGCOLOR="#DDEEFF"> class </TD><TD ALIGN="LEFT">Local class</TD></TR>
+      <TR><TD BGCOLOR="#FFFACD"> ext </TD><TD ALIGN="LEFT">External lib</TD></TR>
+      <TR><TD BGCOLOR="#DDFFF0"> mod </TD><TD ALIGN="LEFT">Local module</TD></TR>
+    </TABLE>
+  >]
+}

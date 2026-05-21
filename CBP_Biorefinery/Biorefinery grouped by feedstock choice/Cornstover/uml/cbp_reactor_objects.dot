@@ -1,0 +1,106 @@
+digraph cbp_reactor_objects {
+  rankdir=TB
+  fontname="Helvetica"
+  fontsize=11
+  graph [nodesep=0.6 ranksep=0.9 margin="0.5,0.5" size="8,10"]
+  node [fontname="Helvetica" fontsize=10]
+  edge [fontname="Helvetica" fontsize=9]
+
+  // ── Instance nodes ───────────────────────────────────────────────────────
+  "R337" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFEEDD"><B>«instance»</B><BR/><U>R337 : Consolidated_Bioprocessing_Units</U></TD></TR>
+      <TR><TD ALIGN="LEFT">ID = 'R337'</TD></TR>
+      <TR><TD ALIGN="LEFT">V_wf = 0.80</TD></TR>
+      <TR><TD ALIGN="LEFT">Vol = 757 m³</TD></TR>
+      <TR><TD ALIGN="LEFT">Temp = 333.15 K (60 °C)</TD></TR>
+      <TR><TD ALIGN="LEFT">days = 6</TD></TR>
+      <TR><TD ALIGN="LEFT">_N_ins = 4</TD></TR>
+    </TABLE>
+  >]
+
+  "disc_mill_inst" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFEEDD"><B>«instance»</B><BR/><U>disc_mill : Disc_Mill_Lynd</U></TD></TR>
+      <TR><TD ALIGN="LEFT">role = auxiliary unit</TD></TR>
+      <TR><TD ALIGN="LEFT">cost = $4,700,000 (@ S=105820)</TD></TR>
+      <TR><TD ALIGN="LEFT">CE = 575.4</TD></TR>
+      <TR><TD ALIGN="LEFT">n = 0.63</TD></TR>
+      <TR><TD ALIGN="LEFT">BM = 1.56</TD></TR>
+    </TABLE>
+  >]
+
+  "loss_rxn" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFEEDD"><B>«instance»</B><BR/><U>loss : ParallelReaction</U></TD></TR>
+      <TR><TD ALIGN="LEFT">reactions = 5</TD></TR>
+      <TR><TD ALIGN="LEFT">role = biomass loss</TD></TR>
+    </TABLE>
+  >]
+
+  "solubilization_rxn" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFEEDD"><B>«instance»</B><BR/><U>solubilization : ParallelReaction</U></TD></TR>
+      <TR><TD ALIGN="LEFT">reactions = 16</TD></TR>
+      <TR><TD ALIGN="LEFT">role = cellulose/hemicellulose breakdown</TD></TR>
+    </TABLE>
+  >]
+
+  "fermentation_rxn" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFEEDD"><B>«instance»</B><BR/><U>fermentation : ParallelReaction</U></TD></TR>
+      <TR><TD ALIGN="LEFT">reactions = 9</TD></TR>
+      <TR><TD ALIGN="LEFT">role = sugar → ethanol</TD></TR>
+    </TABLE>
+  >]
+
+  "csl_rxn" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFEEDD"><B>«instance»</B><BR/><U>CSL_to_constituents : Reaction</U></TD></TR>
+      <TR><TD ALIGN="LEFT">role = nutrient hydrolysis</TD></TR>
+    </TABLE>
+  >]
+
+  "DAP1_stream" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFEEDD"><B>«instance»</B><BR/><U>DAP1 : bst.Stream</U></TD></TR>
+      <TR><TD ALIGN="LEFT">role = DAP nutrient feed</TD></TR>
+      <TR><TD ALIGN="LEFT">ins[2] of R337</TD></TR>
+    </TABLE>
+  >]
+
+  "CSL1_stream" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFEEDD"><B>«instance»</B><BR/><U>CSL1 : bst.Stream</U></TD></TR>
+      <TR><TD ALIGN="LEFT">role = corn steep liquor feed</TD></TR>
+      <TR><TD ALIGN="LEFT">ins[3] of R337</TD></TR>
+    </TABLE>
+  >]
+
+  // ── Association arrows ───────────────────────────────────────────────────
+  "R337" -> "disc_mill_inst" [arrowhead=open style=solid color="#666666" label="owns (auxiliary)"]
+  "R337" -> "loss_rxn" [arrowhead=open style=solid color="#666666" label="loss"]
+  "R337" -> "solubilization_rxn" [arrowhead=open style=solid color="#666666" label="solubilization"]
+  "R337" -> "fermentation_rxn" [arrowhead=open style=solid color="#666666" label="fermentation"]
+  "R337" -> "csl_rxn" [arrowhead=open style=solid color="#666666" label="CSL_to_constituents"]
+  "DAP1_stream" -> "R337" [arrowhead=open style=solid color="#666666" label="ins[2]"]
+  "CSL1_stream" -> "R337" [arrowhead=open style=solid color="#666666" label="ins[3]"]
+
+  // ── Rank hints ───────────────────────────────────────────────────────────
+  {rank=same; "loss_rxn" "solubilization_rxn" "fermentation_rxn" "csl_rxn"}
+  {rank=same; "DAP1_stream" "CSL1_stream"}
+
+  // ── Legend ───────────────────────────────────────────────────────────────
+  "legend" [shape=none margin=0 label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="3" CELLPADDING="5" BGCOLOR="#F9F9F9">
+      <TR><TD COLSPAN="2" BGCOLOR="#444444"><FONT COLOR="white" POINT-SIZE="10"><B>LEGEND</B></FONT></TD></TR>
+      <TR><TD>——▷</TD><TD ALIGN="LEFT">Inheritance</TD></TR>
+      <TR><TD>- - ▷</TD><TD ALIGN="LEFT">Dependency</TD></TR>
+      <TR><TD>——◆</TD><TD ALIGN="LEFT">Composition</TD></TR>
+      <TR><TD>——◇</TD><TD ALIGN="LEFT">Aggregation</TD></TR>
+      <TR><TD BGCOLOR="#DDEEFF"> class </TD><TD ALIGN="LEFT">Local class</TD></TR>
+      <TR><TD BGCOLOR="#FFFACD"> ext </TD><TD ALIGN="LEFT">External lib</TD></TR>
+      <TR><TD BGCOLOR="#FFEEDD"> inst </TD><TD ALIGN="LEFT">Instance</TD></TR>
+    </TABLE>
+  >]
+}

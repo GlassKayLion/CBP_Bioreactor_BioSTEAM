@@ -28,12 +28,9 @@ from biorefineries.tea import create_cellulosic_ethanol_tea
 from chaospy import distributions as shape
 import biosteam as bst
 import matplotlib as mpl
-import biosteam as bst
 import thermosteam as tmo
 from biosteam import stream_kwargs
 import pandas as pd
-import biosteam as bst
-import thermosteam as tmo
 Rxn = tmo.reaction.Reaction
 ParallelRxn = tmo.reaction.ParallelReaction
 from biosteam.units.decorators import cost
@@ -81,6 +78,12 @@ class Disc_Mill_Lynd(bst.Unit):
         stream1, stream2 = (feed.copy(), recycle.copy())
         ground.copy_like(stream1['l'])
         stream2 = self.outs[1]
+        mass_in  = self.ins[0].F_mass
+        mass_out = sum(s.F_mass for s in self.outs)
+        assert abs(mass_in - mass_out) < 1e-3, (
+            f"Disc_Mill_Lynd mass not conserved: in={mass_in:.2f} kg/hr, "
+            f"out={mass_out:.2f} kg/hr. Check feed phase representation."
+        )
 
 
 class Consolidated_Bioprocessing(bst.BatchBioreactor):
@@ -96,9 +99,8 @@ Design parameters:
     Vol       Maximum individual vessel volume [m³] (~200,000 gal);
               Humbird et al[2], Appendix A, Area 300 equipment list.
               N=None: BioSTEAM3 auto-sizes the number of vessels required.
-    Temp      Operating temperature [K] (55°C); Lynd et al[1], Table S.2
+    Temp      Operating temperature [K] (60°C); Balch et al. 2017
     V_wf      Working volume fraction; BioSTEAM default3 / Humbird et al[2]"""
-    auxiliary_unit_names = ('disc_mill')
     V_wf = 0.80
     _N_ins = 4
     _ins_size_is_fixed = False

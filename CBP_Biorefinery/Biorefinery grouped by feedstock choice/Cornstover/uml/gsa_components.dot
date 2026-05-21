@@ -1,0 +1,98 @@
+digraph gsa_components {
+  rankdir=TB
+  fontname="Helvetica"
+  fontsize=11
+  graph [nodesep=0.6 ranksep=0.9 margin="0.5,0.5" size="8,10"]
+  node [fontname="Helvetica" fontsize=10]
+  edge [fontname="Helvetica" fontsize=9]
+
+  // ── Central component ────────────────────────────────────────────────────
+  "gsa_comp" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#DDFFF0"><B>«component»</B><BR/><B>gsa</B></TD></TR>
+      <TR><TD ALIGN="LEFT">Construct_Model_At_Scales()</TD></TR>
+      <TR><TD ALIGN="LEFT">Run_simulation() N=2000, rule='L'</TD></TR>
+      <TR><TD ALIGN="LEFT">Run_Morris() target: MESP [USD/Gal]</TD></TR>
+      <TR><TD ALIGN="LEFT">Iterates over scale ranges</TD></TR>
+    </TABLE>
+  >]
+
+  // ── Local caller ─────────────────────────────────────────────────────────
+  "cbp_modified_comp" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#DDFFF0"><B>«component»</B><BR/><B>CBP_Modified_Biorefinery</B></TD></TR>
+      <TR><TD ALIGN="LEFT">calls gsa in __main__ block</TD></TR>
+    </TABLE>
+  >]
+
+  // ── External library nodes ───────────────────────────────────────────────
+  "biosteam_eval_lib" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFFACD"><B>«library»</B><BR/><B>biosteam.evaluation</B></TD></TR>
+      <TR><TD ALIGN="LEFT">Model, Metric</TD></TR>
+      <TR><TD ALIGN="LEFT">load_default_parameters()</TD></TR>
+    </TABLE>
+  >]
+
+  "biorefineries_tea_lib" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFFACD"><B>«library»</B><BR/><B>biorefineries.tea</B></TD></TR>
+      <TR><TD ALIGN="LEFT">create_cellulosic_ethanol_tea()</TD></TR>
+    </TABLE>
+  >]
+
+  "salib_lib" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFFACD"><B>«library»</B><BR/><B>SALib</B></TD></TR>
+      <TR><TD ALIGN="LEFT">sample.morris.sample()</TD></TR>
+      <TR><TD ALIGN="LEFT">analyze.morris.analyze()</TD></TR>
+    </TABLE>
+  >]
+
+  "chaospy_lib" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFFACD"><B>«library»</B><BR/><B>chaospy</B></TD></TR>
+      <TR><TD ALIGN="LEFT">distributions.Triangle()</TD></TR>
+    </TABLE>
+  >]
+
+  "cel_bst_lib" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#FFFACD"><B>«library»</B><BR/><B>Cellulosic_Ethanol_BioSTEAM</B></TD></TR>
+      <TR><TD ALIGN="LEFT">lignocellulose chemicals</TD></TR>
+    </TABLE>
+  >]
+
+  // ── Output artifacts ─────────────────────────────────────────────────────
+  "output_files" [shape=none margin=0 label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+      <TR><TD BGCOLOR="#DDFFF0"><B>«artifact»</B><BR/><B>GSA Output Files</B></TD></TR>
+      <TR><TD ALIGN="LEFT">Description_CBP_ETJ_*.xlsx</TD></TR>
+      <TR><TD ALIGN="LEFT">Uncertainty_CBP_ETJ_*.xlsx</TD></TR>
+      <TR><TD ALIGN="LEFT">Morris_MSSP_CBP_ETJ_SAF.xlsx</TD></TR>
+    </TABLE>
+  >]
+
+  // ── Dependency arrows ────────────────────────────────────────────────────
+  "cbp_modified_comp" -> "gsa_comp" [arrowhead=open style=dashed color="#666666" label="«calls»"]
+  "gsa_comp" -> "biosteam_eval_lib" [arrowhead=open style=dashed color="#666666" label="«uses»"]
+  "gsa_comp" -> "biorefineries_tea_lib" [arrowhead=open style=dashed color="#666666" label="«uses»"]
+  "gsa_comp" -> "salib_lib" [arrowhead=open style=dashed color="#666666" label="«uses»"]
+  "gsa_comp" -> "chaospy_lib" [arrowhead=open style=dashed color="#666666" label="«uses»"]
+  "gsa_comp" -> "cel_bst_lib" [arrowhead=open style=dashed color="#666666" label="«uses»"]
+  "gsa_comp" -> "output_files" [arrowhead=open style=dashed color="#666666" label="«produces»"]
+
+  // ── Rank hints ───────────────────────────────────────────────────────────
+  {rank=same; "biosteam_eval_lib" "biorefineries_tea_lib" "salib_lib"}
+  {rank=same; "chaospy_lib" "cel_bst_lib"}
+
+  // ── Legend ───────────────────────────────────────────────────────────────
+  "legend" [shape=none margin=0 label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="3" CELLPADDING="5" BGCOLOR="#F9F9F9">
+      <TR><TD COLSPAN="2" BGCOLOR="#444444"><FONT COLOR="white" POINT-SIZE="10"><B>LEGEND</B></FONT></TD></TR>
+      <TR><TD>- - ▷</TD><TD ALIGN="LEFT">Dependency / uses</TD></TR>
+      <TR><TD BGCOLOR="#DDFFF0"> comp </TD><TD ALIGN="LEFT">Local component</TD></TR>
+      <TR><TD BGCOLOR="#FFFACD"> lib </TD><TD ALIGN="LEFT">External library</TD></TR>
+    </TABLE>
+  >]
+}
