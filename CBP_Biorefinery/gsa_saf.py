@@ -330,7 +330,15 @@ def Construct_Model_At_Scales_SAF(ranges, flowsheet, F, tea, baseline,
         # Ethanol split fraction — coupled parameter
         # Controls what fraction of recovered ethanol goes to ETJ vs product.
         # Registered on the Splitter_ETJ unit.
-        # ±10% triangular around baseline split; clamped to [0, 1].
+        #
+        # Bounds widened to [0.10, 0.90] (from ±10% around baseline) to
+        # capture the full plausible design space and allow GSA to rank
+        # split fraction against other parameters (e.g. disc mill exponent)
+        # across the true range of process design choices.
+        # Mode at baseline_split (0.50 default); bounds are hard process limits
+        # — below 0.10 ETJ feed is negligible; above 0.90 ethanol revenue
+        # collapses. Morris clamp at [0.10, 0.95] in Run_Morris_SAF is
+        # consistent with these bounds.
         # ------------------------------------------------------------------
         splitter = F.unit.Splitter_ETJ
         # splitter.split is a SparseArray over the full CBP chemical set.
@@ -339,8 +347,8 @@ def Construct_Model_At_Scales_SAF(ranges, flowsheet, F, tea, baseline,
         # baseline. Ethanol is used since it dominates the stream.
         _etoh_idx = splitter.chemicals.index('Ethanol')
         baseline_split = float(splitter.split[_etoh_idx])
-        lb_split = max(0.0,  baseline_split * 0.9)
-        ub_split = min(1.0,  baseline_split * 1.1)
+        lb_split = 0.10   # hard lower limit: below this ETJ feed is negligible
+        ub_split = 0.90   # hard upper limit: above this ethanol co-product revenue collapses
 
         @model.parameter(
             element=splitter,
@@ -350,6 +358,40 @@ def Construct_Model_At_Scales_SAF(ranges, flowsheet, F, tea, baseline,
         )
         def set_ethanol_split(split_fraction, _s=splitter):
             _s.split[:] = split_fraction
+
+        # ------------------------------------------------------------------
+        # Ethanol co-product price — isolated parameter
+        #
+        # Baseline: Humbird MESP adjusted to 2024$ ≈ $2.777/gal.
+        # This is the standard NREL cellulosic ethanol reference and is
+        # internally consistent with the CBP model's Humbird-derived
+        # assumptions. The solved model price (tea.solve_price) is NOT
+        # used here because it returns the minimum break-even price (NPV=0
+        # floor), which underestimates realistic market selling prices.
+        #
+        # Lower bound ($1.50/gal): D3 RIN support collapses entirely and
+        # cellulosic ethanol must compete directly with corn ethanol.
+        # Upper bound ($5.277/gal): Humbird baseline + full 2025 average
+        # D3 RIN value (~$2.50/gal) — maximum subsidised scenario.
+        #
+        # kind='isolated': ethanol price affects co-product revenue only,
+        # not mass/energy balances, so re-simulation is not needed.
+        # ------------------------------------------------------------------
+        eth_stream = F.stream.ethanol_product
+        ethanol_density_kggal_local = 2.98668  # kg/gal at 20°C (pure ethanol)
+
+        eth_price_baseline = 2.777 / ethanol_density_kggal_local  # USD/kg (~$0.9297/kg)
+        lb_eth = 1.50  / ethanol_density_kggal_local              # USD/kg (~$0.502/kg)
+        ub_eth = 5.277 / ethanol_density_kggal_local              # USD/kg (~$1.766/kg)
+
+        @model.parameter(
+            element=eth_stream,
+            kind='isolated',
+            units='USD/kg',
+            distribution=shape.Triangle(lb_eth, eth_price_baseline, ub_eth),
+        )
+        def set_ethanol_price(eth_price):
+            eth_stream.price = eth_price
 
         # ------------------------------------------------------------------
         # Fermentation reaction conversions — coupled parameters
@@ -424,8 +466,8 @@ def Construct_Model_At_Scales_SAF(ranges, flowsheet, F, tea, baseline,
         # ------------------------------------------------------------------
         # Feedstock throughput — coupled parameter [12]
         # ------------------------------------------------------------------
-        lb_tp = feedstock.F_mass * i / 10 * 0.9
-        ub_tp = feedstock.F_mass * i / 10 * 1.1
+        lb_tp = feedstock.F_mass * 0.9
+        ub_tp = feedstock.F_mass * 1.1
 
         @model.parameter(
             element=feedstock,

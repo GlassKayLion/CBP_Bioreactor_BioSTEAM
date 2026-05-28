@@ -311,9 +311,9 @@ def build_integrated_biorefinery(
         split = {'Ethanol': 1.0 - ethanol_split},
     )
     # The splitter creates new outlet stream objects with zero price.
-    # Copy the 2024-inflated ethanol price from the parent inlet stream now,
-    # so ethanol_product generates co-product revenue in the TEA.
-    splitter.outs[0].price = FE.stream.ethanol.price   # USD/kg; set by Build_Flowsheet
+    # Set co-product price explicitly: $2.15/gal (2007$) × PCU325193325193 inflation → 2024$
+    # SENSITIVITY FLAG: alt. basis $0.67/kg (2007$) → $0.865/kg (2024$), ~7.4% lower — run LSA sweep
+    splitter.outs[0].price = 2.15 * (191.877 / 148.575) / ethanol_density_kggal  # ~$0.9297/kg (2024$)
 
     # Step 4: build ETJ system
     # Feed is liquid (phase='l') per etj_settings.py feed_parameters.
@@ -545,15 +545,11 @@ def build_integrated_biorefinery(
     SAF_stream.price = MSSP_kg  # explicit: solve_price mutates stream price; must precede solve_IRR()
     MSSP_gal = MSSP_kg * SAF_density_kggal     # USD/gal SAF
 
-    # Ethanol co-product price — Build_Flowsheet sets FE.stream.ethanol.price
-    # correctly (2024-inflated). After the splitter takes ethanol as its inlet,
-    # the outlet stream ethanol_product has the same price per-kg inherited from
-    # the parent stream. But if for any reason the price is zero, set it
-    # explicitly from the CBP ethanol price (PCU325193325193 inflation basis).
+    # Ethanol co-product price — always set explicitly after solve_price to ensure
+    # the correct 2024$ basis is used regardless of what Build_Flowsheet inherited.
     ethanol_product = FE.stream.ethanol_product
-    if ethanol_product.price == 0:
-        # Restore: $0.67/gal (2007$) × PCU325193325193 inflation × gal→kg
-        ethanol_product.price = (0.67 * (191.877 / 148.575) / ethanol_density_kggal)
+    # $2.15/gal (2007$) × PCU325193325193 (191.877/148.575) → 2024$ ≈ $2.777/gal
+    ethanol_product.price = 2.15 * (191.877 / 148.575) / ethanol_density_kggal
     ethanol_price_gal = ethanol_product.price * ethanol_density_kggal
 
     # ------------------------------------------------------------------
@@ -898,8 +894,18 @@ if __name__ == '__main__':
     # Output goes to CBP_Biorefinery/Output/CBP_ETJ/ (resolved via _OUTPUT_DIR)
     # ------------------------------------------------------------------
 
+    SCALE_RANGES = [5, 7, 10, 15, 20]   # → 0.5×, 0.7×, 1.0×, 1.5×, 2.0× baseline
+    SCALE_LABELS = [
+        'scale_050pct',   # 0.5× baseline throughput
+        'scale_070pct',   # 0.7× baseline throughput
+        'scale_100pct',   # 1.0× baseline (original single-scale result)
+        'scale_150pct',   # 1.5× baseline throughput
+        'scale_200pct',   # 2.0× baseline throughput
+    ]
+
     models = Construct_Model_At_Scales_SAF(
-        [10], integrated_sys, FE, tea, baseline, feedstock_name='cornstover'
+        SCALE_RANGES, integrated_sys, FE, tea, baseline,
+        feedstock_name='cornstover'
     )
 
     # ------------------------------------------------------------------
@@ -910,10 +916,10 @@ if __name__ == '__main__':
     # ------------------------------------------------------------------
     simulations = []
     for m in models:
-        simulations.append(Run_simulation_SAF(m, N_samples=10000, rule='L'))
+        simulations.append(Run_simulation_SAF(m, N_samples=7000, rule='L'))
 
-    for countvar, sim in enumerate(simulations):
-        Visualization_SAF(sim[0], str(countvar))
+    for scale_label, sim in zip(SCALE_LABELS, simulations):
+        Visualization_SAF(sim[0], scale_label)
 
     # ------------------------------------------------------------------
     # Morris OAT screening — non-linearity and interaction detection
@@ -934,10 +940,10 @@ if __name__ == '__main__':
     print("\n" + "="*60)
     print("Morris OAT Screening — non-linearity and interaction effects")
     print("="*60)
-    for countvar, sim in enumerate(simulations):
+    for scale_label, sim in zip(SCALE_LABELS, simulations):
         model   = sim[0]
         problem = sim[1]
-        print(f"\n  Running Morris screening (scale {countvar}) ...")
+        print(f"\n  Running Morris screening ({scale_label}) ...")
         morris_results = Run_Morris_SAF(model, problem, num_iterations=100)
 
         # Save a µ*/σ ratio plot to help identify non-linear/interactive terms
@@ -969,13 +975,13 @@ if __name__ == '__main__':
             ax.set_xlabel('µ* (mean absolute elementary effect)', fontsize=10)
             ax.set_ylabel('σ (std of elementary effects)', fontsize=10)
             ax.set_title(
-                'Morris Screening — µ* vs σ\nCBP + ETJ Biorefinery (scale ' + str(countvar) + ')',
+                'Morris Screening — µ* vs σ\nCBP + ETJ Biorefinery (' + scale_label + ')',
                 fontsize=11
             )
             ax.legend(fontsize=8)
             plt.tight_layout()
             morris_plot_path = str(
-                _OUTPUT_DIR / f'Morris_mustar_sigma_CBP_ETJ_{countvar}.png'
+                _OUTPUT_DIR / f'Morris_mustar_sigma_CBP_ETJ_{scale_label}.png'
             )
             plt.savefig(morris_plot_path, dpi=150, bbox_inches='tight')
             plt.close()

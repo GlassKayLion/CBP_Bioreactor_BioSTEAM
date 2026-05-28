@@ -303,7 +303,40 @@ def Run_simulation_SAF(model, N_samples=2000, rule='L', output_suffix=''):
 
 
 def Run_Morris_SAF(model, problem, num_iterations, output_suffix=''):
-    """Morris OAT against MSSP."""
+    """
+    Morris OAT screening against Minimum SAF Selling Price (MSSP).
+
+    Parameters
+    ----------
+    model : bst.Model
+        BioSTEAM uncertainty model (already constructed and sampled).
+    problem : dict
+        SALib problem dict returned by model.problem().
+    num_iterations : int
+        Number of Morris trajectories to generate.
+    output_suffix : str, optional
+        Appended to output filenames to distinguish runs.
+
+    Warning
+    -------
+    Trajectory retention degrades rapidly with per-sample failure rate.
+    Each Morris trajectory block contains k+1 samples (where k = number
+    of parameters). A block is discarded if any single sample fails (NaN).
+    Expected retention:
+
+        P(retention) = (1 - p)^(k+1)
+
+    where p is the per-sample failure rate. At k=30 and p=0.05, retention
+    is ~20%. Retention drops below 50% at p ≈ 2.2%. Always check NaN
+    counts before interpreting sensitivity rankings. Recommended:
+    num_iterations ≥ 100 for k > 20.
+
+    Returns
+    -------
+    pd.DataFrame
+        DataFrame with columns Feature, µ*, µ* conf, σ for each parameter.
+        Also written to Output/CBP_ETJ_v2/Morris_MSSP_CBP_ETJ_SAF_v2{suffix}.xlsx.
+    """
     import numpy as np
     import math
     from SALib.sample  import morris as morris_sample

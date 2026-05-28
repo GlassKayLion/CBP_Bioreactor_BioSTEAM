@@ -3,36 +3,35 @@
 """
 cbp_etj_biorefinery_poplar_BTR_inflation_adjusted.py
 =====================================================
-Integrated CBP + Alcohol-to-Jet biorefinery — Poplar BTR, 2025 price basis.
+Integrated CBP + Alcohol-to-Jet biorefinery — Poplar BTR, 2024 price basis.
 
-INFLATION-ADJUSTED VERSION — all stream and catalyst prices updated to 2025$
+INFLATION-ADJUSTED VERSION — all stream and catalyst prices updated to 2024$
 using commodity-specific BLS PPI series and spot price data. See the
 "Price basis" section below for full rationale and index citations.
 
-Price basis (2025$)
+Price basis (2024$)
 -------------------
 CBP streams (post-Build_Flowsheet correction; Build_Flowsheet applies WPU0613
 2007→2024 factor 1.8589; corrections below bring each stream to its own
-specific 2007→2025 index level):
-  DAP        : × 1.1037  PCU325312325312 (Phosphatic Fertilizer Mfg) 2007→2025
-  CSL        : × 0.6553  WPU012202 (Farm Products: Corn) 2007→2025
-  NaOH       : × 0.9013  PCU3251803251804 (Sodium Hydroxide) 2007→2025
-  Denaturant : × 0.5163  WPU0571 (Gasoline) 2007→2025
+specific 2007→2024 index level):
+  DAP        : × 1.0011  PCU325312325312 (Phosphatic Fertilizer Mfg) 2007→2024
+  CSL        : × 0.6480  WPU012202 (Farm Products: Corn) 2007→2024
+  NaOH       : × 0.8632  PCU3251803251804 (Sodium Hydroxide) 2007→2024
+  Denaturant : × 0.5745  WPU0571 (Gasoline) 2007→2024
 
-ETJ streams (2022→2025 correction applied after create_etj_system_no_facilities):
-  Hydrogen_In: $8.46  → $11.038/kg  WPU06790309 ratio 1.3047
-  RN         : $0.71  → $0.5228/kg  BASF annual naphtha ratio 0.7364
-  RD         : $1.888 → $1.1959/kg  DDFUELUSGULF spot ratio 0.6334
-  R201 dehydration catalyst : $36.81 → $31.02/kg  WPU061 ratio 0.8427
-  R202 oligo catalyst       : $158.4 → $184.31/kg WPU102 ratio 1.1636
-  R203 hydgn catalyst       : $59.12 → $68.74/kg  WPU102 ratio 1.1636
+ETJ streams (2022→2024 correction applied after create_etj_system_no_facilities):
+  Hydrogen_In: $8.46  → $9.5529/kg   WPU06790309 ratio 1.1295 (94.549/83.732)
+  RN         : $0.71  → $0.6049/kg   BASF annual naphtha ratio 0.8519 (656/770 USD/MT)
+  RD         : $1.888 → $1.2725/kg   DDFUELUSGULF spot ratio 0.6737 (2.365/3.509 USD/gal)
+  R201 dehydration catalyst : $36.81 → $31.40/kg  WPU061 ratio 0.8531 (301.685/353.625)
+  R202 oligo catalyst       : $158.4 → $158.20/kg WPU102 ratio 0.9987 (342.318/342.758)
+  R203 hydgn catalyst       : $59.12 → $59.04/kg  WPU102 ratio 0.9987 (342.318/342.758)
 
 Utilities:
-  Natural gas: $0.110/kg (2024) → $0.1768/kg (MHHNGSP 2025 avg $3.527/MMBtu)
-  Electricity: $0.0813/kWh (2024 EIA) → $0.08608/kWh (EIA Table 5.3, 2025
-               industrial sector annual average, Jan–Dec 2025 avg 8.6075 ¢/kWh)
+  Natural gas: $0.1099/kg  MHHNGSP 2024 avg $2.193/MMBtu × 0.05013 MMBtu/kg
+  Electricity: $0.0813/kWh  EIA Table 5.3, 2024 annual avg
   Feedstock  : $70/dry ton (2022$) → WPU0812 (BLS Hardwood Lumber PPI)
-               2022→2025 ratio 0.9626 (278.837/289.664)
+               2022→2024 ratio 0.9092 (263.337/289.664)
 
 Combines the consolidated bioprocessing (CBP) poplar ethanol system
 (CBP_Biorefinery_Poplar_BTR.py) with the Hafi ETJ (Ethanol-to-Jet) system,
@@ -45,8 +44,8 @@ Poplar (hybrid poplar), composition from McKendry 2002 [13]:
   Arabinan 1.20%, Galactan 1.24%, Glucan 38.48%, Xylan 23.56%,
   Mannan 1.20%, Lignin 22.36%, Ash 0.21%, Extract 3.90%, Water 16.12%
 Feedstock price: $70/dry ton (2022$) DOE 2023 Billion-Ton Report [12],
-  woody biomass scenario. Inflated to 2025$ via WPU0812 BLS Hardwood
-  Lumber PPI (278.837 / 289.664; 2022→2025 ratio 0.9626).
+  woody biomass scenario. Inflated to 2024$ via WPU0812 BLS Hardwood
+  Lumber PPI (263.337 / 289.664; 2022→2024 ratio 0.9092).
 
 Workflow attribution
 --------------------
@@ -220,8 +219,8 @@ def build_integrated_biorefinery(
     feedstock_total_flow: float = 104229.16,  # kg/hr; Lynd et al.[1] Table S.1
     X_substrate: float = 0.95,                # user-defined; see gsa_saf.py
     cepci: float = 800,                       # 2024 annual average; Chem. Eng. magazine
-    electricity_price: float = 0.08608,       # USD/kWh; EIA Table 5.3, 2025 industrial annual avg
-    poplar_price: float = 70/907.185 * 278.837/289.664,  # USD/kg; BTR [12] $70/dry ton (2022$); WPU0812 2022→2025
+    electricity_price: float = 0.0813,        # USD/kWh; EIA Table 5.3, 2024 annual avg
+    poplar_price: float = 70/907.185 * 263.337/289.664,  # USD/kg; BTR [12] $70/dry ton (2022$); WPU0812 2022→2024
     # Inflated to 2024$ via WPU0812 BLS Hardwood Lumber PPI:
     # 263.337 = WPU0812 2024 annual avg; 289.664 = WPU0812 2022 annual avg
     ethanol_split: float = 0.50,              # fraction of recovered ethanol to ETJ
@@ -249,7 +248,7 @@ def build_integrated_biorefinery(
         Industrial electricity price, USD/kWh.
     poplar_price : float
         Feedstock price, USD/kg. Default: BTR 2022$ $70/dry ton inflated
-        to 2024$ via WPU0812.
+        to 2024$ via WPU0812 (263.337/289.664).
     ethanol_split : float
         Fraction of recovered ethanol routed to ETJ feed (0–1).
     include_blowdown_recycle : bool
@@ -279,41 +278,42 @@ def build_integrated_biorefinery(
     bst.settings.electricity_price = electricity_price
 
     # ------------------------------------------------------------------
-    # INFLATION ADJUSTMENT — CBP stream corrections (2025 price basis)
+    # INFLATION ADJUSTMENT — CBP stream corrections (2024 price basis)
     #
     # Build_Flowsheet() applies a blanket WPU0613 (Basic Inorganic Chemicals)
-    # 2007→2024 factor (345.7345/185.9917 = 1.8589) to all NREL template
-    # streams. The multipliers below correct four streams to their own
-    # commodity-specific 2007→2025 index levels.
+    # 2007→2024 factor (345.780/185.992 = 1.8591 ≈ 1.8589) to all NREL
+    # template streams. The multipliers below correct four streams to their
+    # own commodity-specific 2007→2024 index levels.
     #
-    # Multiplier = specific_index_2007→2025 / WPU0613_2007→2024
+    # Multiplier = (specific_2024_avg / specific_2007_avg) / WPU0613_blanket
+    # WPU0613 blanket: 1.8589 (345.734/185.992)
     # ------------------------------------------------------------------
     try:
-        FE.stream.DAP.price         *= 1.1037  # PCU325312325312: 2.0517/1.8589
+        FE.stream.DAP.price         *= 1.0011  # PCU325312325312: 479.042/257.425 / 1.8589
     except AttributeError:
         pass
     try:
-        FE.stream.CSL.price         *= 0.6553  # WPU012202 corn: 1.2181/1.8589
+        FE.stream.CSL.price         *= 0.6480  # WPU012202 corn: 170.373/141.442 / 1.8589
     except AttributeError:
         pass
     try:
-        FE.stream.NaOH.price        *= 0.9013  # PCU3251803251804: 1.6754/1.8589
+        FE.stream.NaOH.price        *= 0.8632  # PCU3251803251804: 432.205/269.367 / 1.8589
     except AttributeError:
         pass
     try:
-        FE.stream.denaturant.price  *= 0.5163  # WPU0571 gasoline: 0.9598/1.8589
+        FE.stream.denaturant.price  *= 0.5745  # WPU0571 gasoline: 237.027/221.933 / 1.8589
     except AttributeError:
         pass
-    # Natural gas — MHHNGSP 2025 annual average $3.527/MMBtu → $0.1768/kg
-    # Replaces the 2024 EIA value ($0.110/kg) set inside Build_Flowsheet().
+    # Natural gas — MHHNGSP 2024 annual average $2.193/MMBtu × 0.05013 MMBtu/kg → $0.1099/kg
+    # Replaces the 2024 EIA value set inside Build_Flowsheet() with MHHNGSP-based value.
     try:
-        FE.BT.natural_gas_price = 0.1768
+        FE.BT.natural_gas_price = 0.1099
     except AttributeError:
         pass
-    # Feedstock — poplar, WPU0812 (BLS Hardwood Lumber PPI) 2022→2025 ratio 0.9626
-    # Build_Flowsheet() sets price via WPU0812 2022→2024; override to 2025 level.
+    # Feedstock — poplar, WPU0812 (BLS Hardwood Lumber PPI) 2022→2024 ratio 0.9092
+    # (263.337/289.664); Build_Flowsheet() may use a different vintage — override here.
     try:
-        FE.stream["poplar"].price = 70/907.185 * 278.837/289.664
+        FE.stream["poplar"].price = 70/907.185 * 263.337/289.664
     except (AttributeError, KeyError):
         pass
     # ------------------------------------------------------------------
@@ -345,31 +345,39 @@ def build_integrated_biorefinery(
         outs = ('ethanol_product', 'etj_feed'),
         split = {'Ethanol': 1.0 - ethanol_split},
     )
-    splitter.outs[0].price = FE.stream.ethanol.price   # USD/kg; set by Build_Flowsheet
+    # Lock ethanol co-product price at $2.15/gal (2007$) inflated to 2024$
+    # via PCU325193325193 (PPI Ethyl Alcohol Manufacturing).
+    # Set unconditionally — overrides whatever Build_Flowsheet() placed on
+    # FE.stream.ethanol so the target price is guaranteed at runtime.
+    splitter.outs[0].price = 2.15 * (191.877 / 148.575) / ethanol_density_kggal
+    # USD/kg → $0.9297/kg (2024$); authoritative basis: $2.15/gal (2007$) via PCU325193325193
+    # SENSITIVITY FLAG: alt. basis $0.67/kg (2007$) → $0.865/kg (2024$), ~7.4% lower — run LSA sweep
 
     # Step 4: build ETJ system
     etj_sys = create_etj_system_no_facilities(ins=splitter.outs[1])
 
     # ------------------------------------------------------------------
-    # INFLATION ADJUSTMENT — ETJ catalyst prices (2022→2025)
+    # INFLATION ADJUSTMENT — ETJ catalyst prices (2022→2024)
     #
     # etj_no_facilities.py sets catalyst_price from etj_settings.price_data
     # at import time (~2022 USD). Override each reactor's catalyst_price
-    # attribute here so _cost() uses the 2025-corrected values.
+    # attribute here so _cost() uses the 2024-corrected values.
     #
     # Source index: WPU061 (Industrial Chemicals) for dehydration catalyst;
     #               WPU102 (Nonferrous Metals) for oligo and hydgn catalysts.
+    # WPU061: 2022 avg=353.625, 2024 avg=301.685 → ratio 0.8531
+    # WPU102: 2022 avg=342.758, 2024 avg=342.318 → ratio 0.9987
     # ------------------------------------------------------------------
     try:
-        FE.R201.catalyst_price = 31.02   # USD/kg; $36.81 × WPU061 ratio 0.8427
+        FE.R201.catalyst_price = 31.40   # USD/kg; $36.81 × WPU061 ratio 0.8531 (301.685/353.625)
     except AttributeError:
         pass
     try:
-        FE.R202.catalyst_price = 184.31  # USD/kg; $158.4 × WPU102 ratio 1.1636
+        FE.R202.catalyst_price = 158.20  # USD/kg; $158.4 × WPU102 ratio 0.9987 (342.318/342.758)
     except AttributeError:
         pass
     try:
-        FE.R203.catalyst_price = 68.74   # USD/kg; $59.12 × WPU102 ratio 1.1636
+        FE.R203.catalyst_price = 59.04   # USD/kg; $59.12 × WPU102 ratio 0.9987 (342.318/342.758)
     except AttributeError:
         pass
     # ------------------------------------------------------------------
@@ -411,14 +419,29 @@ def build_integrated_biorefinery(
         print("WARNING: FE.H602 not found — ETJ wastewater will not reach WWTC.")
 
     # Connect ETJ waste gases to BT as supplemental fuel
+    # Tier 1: stream ID lookup — works if ETJ and CBP share the same flowsheet
     etj_waste_gases = FE.stream.search('etj_waste_gases')
+    # Tier 2: direct unit reference — S203 is always psa_splitter per etj_no_facilities.py:176
+    if etj_waste_gases is None:
+        try:
+            etj_waste_gases = FE.unit.S203.outs[1]
+        except Exception:
+            pass
+    # Tier 3: scan etj_sys outlets by name pattern
     if etj_waste_gases is None:
         for s in etj_sys.outs:
             if 'waste' in s.ID.lower() or 'gas' in s.ID.lower():
                 etj_waste_gases = s
                 break
-    if etj_waste_gases is not None:
-        FE.BT.ins[1] = etj_waste_gases
+    if etj_waste_gases is None:
+        raise RuntimeError(
+            "etj_waste_gases stream could not be located via stream ID, "
+            "FE.unit.S203.outs[1], or etj_sys.outs scan. "
+            "FE.BT.ins[1] is disconnected — energy balance is invalid. "
+            "Most likely cause: ETJ and CBP systems are registered on "
+            "different flowsheets."
+        )
+    FE.BT.ins[1] = etj_waste_gases
 
     # Step 6: add custom utility agents
     _existing_ids = {a.ID for a in bst.HeatUtility.heating_agents}
@@ -500,17 +523,20 @@ def build_integrated_biorefinery(
     # ------------------------------------------------------------------
     # Product stream prices
     # ------------------------------------------------------------------
-    # INFLATION ADJUSTMENT — ETJ product stream prices (2022→2025)
+    # INFLATION ADJUSTMENT — ETJ product stream prices (2022→2024)
+    # WPU06790309: 2022 avg=83.732, 2024 avg=94.549 → ratio 1.1295
+    # BASF naphtha: 2022=770 USD/MT, 2024=656 USD/MT → ratio 0.8519
+    # DDFUELUSGULF: 2022 avg=$3.509/gal, 2024 avg=$2.365/gal → ratio 0.6737
     try:
-        FE.stream.Hydrogen_In.price  = 11.038  # USD/kg; $8.46 × WPU06790309 ratio 1.3047
+        FE.stream.Hydrogen_In.price  = 9.5529  # USD/kg; $8.46 × WPU06790309 ratio 1.1295 (94.549/83.732)
     except AttributeError:
         pass
     try:
-        FE.stream.RN.price  = 0.5228           # USD/kg; $0.71 × BASF naphtha ratio 0.7364
+        FE.stream.RN.price  = 0.6049           # USD/kg; $0.71 × BASF naphtha ratio 0.8519 (656/770 USD/MT)
     except AttributeError:
         pass
     try:
-        FE.stream.RD.price  = 1.1959           # USD/kg; $1.888 × DDFUELUSGULF ratio 0.6334
+        FE.stream.RD.price  = 1.2725           # USD/kg; $1.888 × DDFUELUSGULF ratio 0.6737 (2.365/3.509 USD/gal)
     except AttributeError:
         pass
 
@@ -527,12 +553,15 @@ def build_integrated_biorefinery(
     # Solve MSSP (USD/gal SAF)
     SAF_stream = FE.stream.SAF
     MSSP_kg  = tea.solve_price(SAF_stream)     # USD/kg SAF
+    SAF_stream.price = MSSP_kg  # explicit: solve_price mutates stream price; must precede solve_IRR()
     MSSP_gal = MSSP_kg * SAF_density_kggal     # USD/gal SAF
 
     # Ethanol co-product price
     ethanol_product = FE.stream.ethanol_product
     if ethanol_product.price == 0:
-        ethanol_product.price = (0.67 * (191.877 / 148.575) / ethanol_density_kggal)
+        # Restore: $2.15/gal (2007$) × PCU325193325193 (Ethyl Alcohol Mfg PPI) × gal→kg
+        # 191.877 = 2024 annual avg; 148.575 = 2007 annual avg → 2024$ ≈ $2.777/gal
+        ethanol_product.price = (2.15 * (191.877 / 148.575) / ethanol_density_kggal)
     ethanol_price_gal = ethanol_product.price * ethanol_density_kggal
 
     # ------------------------------------------------------------------
@@ -556,7 +585,7 @@ def build_integrated_biorefinery(
     AllAreas = UG('All areas', sum([a.units for a in areas], []))
 
     print(f"\n{'='*60}")
-    print(f"Integrated CBP + ETJ Biorefinery — Poplar BTR (2025$ IA)")
+    print(f"Integrated CBP + ETJ Biorefinery — Poplar BTR (2024$ IA)")
     print(f"{'='*60}")
     print(f"  MSSP:                  ${MSSP_gal:.3f}/gal SAF")
     print(f"  Ethanol product price: ${ethanol_price_gal:.3f}/gal")
@@ -756,12 +785,15 @@ if __name__ == '__main__':
 
     _OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
+    SCALE_RANGES = [5, 7, 10, 15, 20]
+    SCALE_LABELS = ['scale_050pct', 'scale_070pct', 'scale_100pct', 'scale_150pct', 'scale_200pct']
+
     models = Construct_Model_At_Scales_SAF(
-        [10], integrated_sys, FE, tea, baseline, feedstock_name='poplar'
+        SCALE_RANGES, integrated_sys, FE, tea, baseline, feedstock_name='poplar'
     )
     simulations = []
     for m in models:
-        simulations.append(Run_simulation_SAF(m, N_samples=2000, rule='L'))
+        simulations.append(Run_simulation_SAF(m, N_samples=7000, rule='L'))
 
-    for countvar, sim in enumerate(simulations):
-        Visualization_SAF(sim[0], str(countvar))
+    for scale_label, sim in zip(SCALE_LABELS, simulations):
+        Visualization_SAF(sim[0], scale_label)

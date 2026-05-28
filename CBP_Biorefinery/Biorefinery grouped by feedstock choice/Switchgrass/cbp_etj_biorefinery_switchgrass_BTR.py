@@ -276,7 +276,13 @@ def build_integrated_biorefinery(
         outs = ('ethanol_product', 'etj_feed'),
         split = {'Ethanol': 1.0 - ethanol_split},
     )
-    splitter.outs[0].price = FE.stream.ethanol.price   # USD/kg; set by Build_Flowsheet
+    # Lock ethanol co-product price at $2.15/gal (2007$) inflated to 2024$
+    # via PCU325193325193 (PPI Ethyl Alcohol Manufacturing).
+    # Set unconditionally — overrides whatever Build_Flowsheet() placed on
+    # FE.stream.ethanol so the target price is guaranteed at runtime.
+    splitter.outs[0].price = 2.15 * (191.877 / 148.575) / ethanol_density_kggal
+    # USD/kg → $0.9297/kg (2024$); authoritative basis: $2.15/gal (2007$) via PCU325193325193
+    # SENSITIVITY FLAG: alt. basis $0.67/kg (2007$) → $0.865/kg (2024$), ~7.4% lower — run LSA sweep
 
     # Step 4: build ETJ system
     etj_sys = create_etj_system_no_facilities(ins=splitter.outs[1])
@@ -316,14 +322,29 @@ def build_integrated_biorefinery(
         print("WARNING: FE.H602 not found — ETJ wastewater will not reach WWTC.")
 
     # Connect ETJ waste gases to BT as supplemental fuel
+    # Tier 1: stream ID lookup — works if ETJ and CBP share the same flowsheet
     etj_waste_gases = FE.stream.search('etj_waste_gases')
+    # Tier 2: direct unit reference — S203 is always psa_splitter per etj_no_facilities.py:176
+    if etj_waste_gases is None:
+        try:
+            etj_waste_gases = FE.unit.S203.outs[1]
+        except Exception:
+            pass
+    # Tier 3: scan etj_sys outlets by name pattern
     if etj_waste_gases is None:
         for s in etj_sys.outs:
             if 'waste' in s.ID.lower() or 'gas' in s.ID.lower():
                 etj_waste_gases = s
                 break
-    if etj_waste_gases is not None:
-        FE.BT.ins[1] = etj_waste_gases
+    if etj_waste_gases is None:
+        raise RuntimeError(
+            "etj_waste_gases stream could not be located via stream ID, "
+            "FE.unit.S203.outs[1], or etj_sys.outs scan. "
+            "FE.BT.ins[1] is disconnected — energy balance is invalid. "
+            "Most likely cause: ETJ and CBP systems are registered on "
+            "different flowsheets."
+        )
+    FE.BT.ins[1] = etj_waste_gases
 
     # Step 6: add custom utility agents
     _existing_ids = {a.ID for a in bst.HeatUtility.heating_agents}
@@ -430,13 +451,16 @@ def build_integrated_biorefinery(
 
     # Solve MSSP (USD/gal SAF)
     SAF_stream = FE.stream.SAF
-    MSSP_kg  = tea.solve_price(SAF_stream)     # USD/kg SAF
+    MSSP_kg  = tea.solve_price(SAF_stream)
+    SAF_stream.price = MSSP_kg  # explicit: solve_price mutates stream price; must precede solve_IRR()
     MSSP_gal = MSSP_kg * SAF_density_kggal     # USD/gal SAF
 
     # Ethanol co-product price
     ethanol_product = FE.stream.ethanol_product
     if ethanol_product.price == 0:
-        ethanol_product.price = (0.67 * (191.877 / 148.575) / ethanol_density_kggal)
+        # Restore: $2.15/gal (2007$) × PCU325193325193 (Ethyl Alcohol Mfg PPI) × gal→kg
+        # 191.877 = 2024 annual avg; 148.575 = 2007 annual avg → 2024$ ≈ $2.777/gal
+        ethanol_product.price = (2.15 * (191.877 / 148.575) / ethanol_density_kggal)
     ethanol_price_gal = ethanol_product.price * ethanol_density_kggal
 
     # ------------------------------------------------------------------
@@ -660,12 +684,22 @@ if __name__ == '__main__':
 
     _OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
+    SCALE_RANGES = [5, 7, 10, 15, 20]   # → 0.5×, 0.7×, 1.0×, 1.5×, 2.0× baseline
+    SCALE_LABELS = [
+        'scale_050pct',   # 0.5× baseline throughput
+        'scale_070pct',   # 0.7× baseline throughput
+        'scale_100pct',   # 1.0× baseline (original single-scale result)
+        'scale_150pct',   # 1.5× baseline throughput
+        'scale_200pct',   # 2.0× baseline throughput
+    ]
+
     models = Construct_Model_At_Scales_SAF(
-        [10], integrated_sys, FE, tea, baseline, feedstock_name='switchgrass'
+        SCALE_RANGES, integrated_sys, FE, tea, baseline,
+        feedstock_name='switchgrass'
     )
     simulations = []
     for m in models:
-        simulations.append(Run_simulation_SAF(m, N_samples=2000, rule='L'))
+        simulations.append(Run_simulation_SAF(m, N_samples=7000, rule='L'))
 
-    for countvar, sim in enumerate(simulations):
-        Visualization_SAF(sim[0], str(countvar))
+    for scale_label, sim in zip(SCALE_LABELS, simulations):
+        Visualization_SAF(sim[0], scale_label)

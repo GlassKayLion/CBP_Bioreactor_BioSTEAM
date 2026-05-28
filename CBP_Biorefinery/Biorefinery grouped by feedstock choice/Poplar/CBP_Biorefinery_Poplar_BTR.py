@@ -162,7 +162,11 @@ def Build_Flowsheet():
     alright.ins[2] = CSL1
     alright.ins[3] = water_for_solids_loading
     alright.simulate()
-    alright.diagram()
+    try:
+        if get_ipython() is not None:
+            alright.diagram()
+    except NameError:
+        pass
 
     F = bst.main_flowsheet
     FE = F
