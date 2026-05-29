@@ -121,6 +121,30 @@ def _normalize_conversions(parallel_rxn, cap=0.999):
             for r in rxns:
                 r.X *= scale
 
+def _widen_equipment_costs(model, factor=0.25):
+    """
+    Replace ±10% triangular distributions on equipment base cost parameters
+    with ±factor distributions, consistent with AACE Class 4 uncertainty
+    (~±25% TCI) documented in Humbird et al. 2011 (NREL/TP-5100-47764).
+
+    Only affects parameters whose name contains 'base cost' (case-insensitive).
+    Leaves exponents, electricity rates, conversion efficiencies, and stream
+    prices unchanged.
+    """
+    from chaospy import distributions as _shape
+    n_widened = 0
+    for p in model.parameters:
+        if 'base cost' not in str(p.name).lower():
+            continue
+        try:
+            mid = (p.distribution.lower + p.distribution.upper) / 2
+        except Exception:
+            continue
+        p.distribution = _shape.Triangle(mid * (1 - factor), mid, mid * (1 + factor))
+        n_widened += 1
+    print(f"  _widen_equipment_costs: widened {n_widened} base cost parameters to ±{factor*100:.0f}%")
+
+
 # ---------------------------------------------------------------------------
 # SAF physical constants
 # ---------------------------------------------------------------------------
@@ -269,6 +293,7 @@ def Construct_Model_At_Scales_SAF(ranges, flowsheet, F, tea, baseline,
         lignocellulose = F.stream[feedstock_name]
         model = Model(flowsheet, metrics)
         model.load_default_parameters(lignocellulose, operating_days=False)
+        _widen_equipment_costs(model, factor=0.10)
 
         # ------------------------------------------------------------------
         # SAF selling price — isolated parameter
@@ -380,9 +405,9 @@ def Construct_Model_At_Scales_SAF(ranges, flowsheet, F, tea, baseline,
         eth_stream = F.stream.ethanol_product
         ethanol_density_kggal_local = 2.98668  # kg/gal at 20°C (pure ethanol)
 
-        eth_price_baseline = 2.777 / ethanol_density_kggal_local  # USD/kg (~$0.9297/kg)
-        lb_eth = 1.50  / ethanol_density_kggal_local              # USD/kg (~$0.502/kg)
-        ub_eth = 5.277 / ethanol_density_kggal_local              # USD/kg (~$1.766/kg)
+        eth_price_baseline = float(2.777 / ethanol_density_kggal_local)  # USD/kg (~$0.9297/kg)
+        lb_eth = float(1.50  / ethanol_density_kggal_local)              # USD/kg (~$0.502/kg)
+        ub_eth = float(5.277 / ethanol_density_kggal_local)              # USD/kg (~$1.766/kg)
 
         @model.parameter(
             element=eth_stream,

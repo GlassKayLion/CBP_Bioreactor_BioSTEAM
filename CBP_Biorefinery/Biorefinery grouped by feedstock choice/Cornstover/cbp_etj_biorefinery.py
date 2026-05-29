@@ -789,6 +789,9 @@ def Visualization_SAF(model, name, output_dir=None):
 if __name__ == '__main__':
     from gsa_saf import Construct_Model_At_Scales_SAF, Run_Morris_SAF, Run_simulation_SAF
 
+    #Flag for only wanting to run the baseline feedstock case, and not investigate effects of scale on impacts.
+    BASELINE_ONLY = True
+
     result         = build_integrated_biorefinery()
     integrated_sys = result['sys']
     tea            = result['tea']
@@ -796,6 +799,8 @@ if __name__ == '__main__':
     baseline       = result['baseline']
     SAF_stream     = result['SAF_stream']
     MSSP_gal       = result['MSSP_gal']
+    areas= result['areas']
+    AllAreas = result['AllAreas']    
 
     # ------------------------------------------------------------------
     # SAF production metrics
@@ -826,7 +831,7 @@ if __name__ == '__main__':
     # Saves an Excel workbook with: Itemized costs, Cash flow, and stream tables
     try:
         report_path = str(_OUTPUT_DIR / 'System_Report_CBP_ETJ.xlsx')
-        integrated_sys.save_report(report_path, tea=tea)
+        integrated_sys.save_report(report_path)
         print(f"  System report saved: {report_path}")
     except Exception as e:
         print(f"  WARNING: System report failed — {e}")
@@ -893,7 +898,7 @@ if __name__ == '__main__':
     # Uncertainty and sensitivity analysis
     # Output goes to CBP_Biorefinery/Output/CBP_ETJ/ (resolved via _OUTPUT_DIR)
     # ------------------------------------------------------------------
-
+    
     SCALE_RANGES = [5, 7, 10, 15, 20]   # → 0.5×, 0.7×, 1.0×, 1.5×, 2.0× baseline
     SCALE_LABELS = [
         'scale_050pct',   # 0.5× baseline throughput
@@ -902,6 +907,9 @@ if __name__ == '__main__':
         'scale_150pct',   # 1.5× baseline throughput
         'scale_200pct',   # 2.0× baseline throughput
     ]
+    if BASELINE_ONLY:
+        SCALE_RANGES = [10]  # Only 1.0× baseline
+        SCALE_LABELS = ['scale_100pct']    
 
     models = Construct_Model_At_Scales_SAF(
         SCALE_RANGES, integrated_sys, FE, tea, baseline,

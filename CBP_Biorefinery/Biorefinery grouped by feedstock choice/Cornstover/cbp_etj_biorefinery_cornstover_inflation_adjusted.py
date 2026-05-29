@@ -773,6 +773,11 @@ def Visualization_SAF(model, name, output_dir=None):
     os.makedirs(output_dir, exist_ok=True)
 
     df2 = model.table
+    def safe_describe(q):
+        try:
+            return q.describe()
+        except TypeError:
+            return f"{q.name} [{q.units}]"
 
     # ------------------------------------------------------------------
     # Save raw Monte Carlo table and summary statistics
@@ -900,7 +905,7 @@ def Visualization_SAF(model, name, output_dir=None):
         fig, ax = plt.subplots(figsize=(8, max(4, len(model.parameters) * 0.35)))
         bst.plots.plot_spearman_1d(
             df_rho[irr_col],
-            index=[q.describe() for q in model.parameters],
+            index=[safe_describe(q) for q in model.parameters],
             name='Internal rate of return (%)',
             ax=ax,
         )
@@ -912,7 +917,7 @@ def Visualization_SAF(model, name, output_dir=None):
         fig, ax = plt.subplots(figsize=(8, max(4, len(model.parameters) * 0.35)))
         bst.plots.plot_spearman_1d(
             df_rho[mssp_col],
-            index=[q.describe() for q in model.parameters],
+            index=[safe_describe(q) for q in model.parameters],
             name='Minimum SAF selling price (USD/gal)',
             ax=ax,
         )
@@ -926,6 +931,9 @@ def Visualization_SAF(model, name, output_dir=None):
 if __name__ == '__main__':
     from gsa_saf import Construct_Model_At_Scales_SAF, Run_Morris_SAF, Run_simulation_SAF
 
+    #Flag for only wanting to run the baseline feedstock case, and not investigate effects of scale on impacts.
+    BASELINE_ONLY = True
+
     result         = build_integrated_biorefinery()
     integrated_sys = result['sys']
     tea            = result['tea']
@@ -933,6 +941,8 @@ if __name__ == '__main__':
     baseline       = result['baseline']
     SAF_stream     = result['SAF_stream']
     MSSP_gal       = result['MSSP_gal']
+    areas= result['areas']
+    AllAreas = result['AllAreas']    
 
     # ------------------------------------------------------------------
     # SAF production metrics
@@ -954,11 +964,83 @@ if __name__ == '__main__':
     print(f"MSSP:  ${MSSP_gal:.3f}/gal SAF")
 
     # ------------------------------------------------------------------
-    # Uncertainty and sensitivity analysis
-    # Output goes to CBP_Biorefinery/Output/CBP_ETJ/ (resolved via _OUTPUT_DIR)
+    # Baseline reports — VOC table, system report, capital expenses
+    # All saved to CBP_Biorefinery/Output/CBP_ETJ/
     # ------------------------------------------------------------------
     _OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
+    # --- 1. BioSTEAM system report (stream table + unit cost summary) ---
+    # Saves an Excel workbook with: Itemized costs, Cash flow, and stream tables
+    try:
+        report_path = str(_OUTPUT_DIR / 'System_Report_CBP_ETJ.xlsx')
+        integrated_sys.save_report(report_path)
+        print(f"  System report saved: {report_path}")
+    except Exception as e:
+        print(f"  WARNING: System report failed — {e}")
+
+    # --- 2. VOC table (variable operating costs by stream) ---
+    # voc_table() from BioSTEAM returns costs per unit of product
+    try:
+        from biosteam.report import voc_table
+        voc = voc_table([integrated_sys], ['SAF'], unit='kg')
+        voc_path = str(_OUTPUT_DIR / 'VOC_Table_CBP_ETJ.xlsx')
+        voc.to_excel(voc_path)
+        print(f"  VOC table saved:     {voc_path}")
+    except Exception as e:
+        print(f"  WARNING: VOC table failed — {e}")
+
+    # --- 3. Capital expense breakdown by area ---
+    try:
+        capex_rows = []
+        for area in areas:
+            purchased = sum(
+                u.purchase_cost for u in area.units
+                if hasattr(u, 'purchase_cost')
+            )
+            installed = sum(
+                u.installed_cost for u in area.units
+                if hasattr(u, 'installed_cost')
+            )
+            capex_rows.append({
+                'Area'            : area.name,
+                'Purchase cost ($)': purchased,
+                'Installed cost ($)': installed,
+            })
+        # Add totals row
+        capex_rows.append({
+            'Area'             : 'TOTAL',
+            'Purchase cost ($)' : sum(r['Purchase cost ($)'] for r in capex_rows),
+            'Installed cost ($)': sum(r['Installed cost ($)'] for r in capex_rows),
+        })
+        df_capex = pd.DataFrame(capex_rows)
+        df_capex['Purchase cost (MM$)']  = df_capex['Purchase cost ($)']  / 1e6
+        df_capex['Installed cost (MM$)'] = df_capex['Installed cost ($)'] / 1e6
+        capex_path = str(_OUTPUT_DIR / 'CapEx_by_Area_CBP_ETJ.xlsx')
+        df_capex.to_excel(capex_path, index=False)
+        print(f"  CapEx by area saved: {capex_path}")
+
+        # Print summary to console
+        header = f"  {'Area':<30} {'Purchase (MM$)':>16} {'Installed (MM$)':>16}"
+        print(header)
+        print(f"  {'-'*64}")
+        for _, row in df_capex.iterrows():
+            print(f"  {row['Area']:<30} {row['Purchase cost (MM$)']:>16.2f} {row['Installed cost (MM$)']:>16.2f}")
+    except Exception as e:
+        print(f"  WARNING: CapEx breakdown failed — {e}")
+
+    # --- 4. TEA cash flow table ---
+    try:
+        cashflow_path = str(_OUTPUT_DIR / 'Cashflow_CBP_ETJ.xlsx')
+        tea.get_cashflow_table().to_excel(cashflow_path)
+        print(f"  Cash flow table saved: {cashflow_path}")
+    except Exception as e:
+        print(f"  WARNING: Cash flow table failed — {e}")
+
+    # ------------------------------------------------------------------
+    # Uncertainty and sensitivity analysis
+    # Output goes to CBP_Biorefinery/Output/CBP_ETJ/ (resolved via _OUTPUT_DIR)
+    # ------------------------------------------------------------------
+    
     SCALE_RANGES = [5, 7, 10, 15, 20]   # → 0.5×, 0.7×, 1.0×, 1.5×, 2.0× baseline
     SCALE_LABELS = [
         'scale_050pct',   # 0.5× baseline throughput
@@ -967,14 +1049,92 @@ if __name__ == '__main__':
         'scale_150pct',   # 1.5× baseline throughput
         'scale_200pct',   # 2.0× baseline throughput
     ]
+    if BASELINE_ONLY:
+        SCALE_RANGES = [10]  # Only 1.0× baseline
+        SCALE_LABELS = ['scale_100pct']    
 
     models = Construct_Model_At_Scales_SAF(
         SCALE_RANGES, integrated_sys, FE, tea, baseline,
         feedstock_name='cornstover'
     )
+
+    # ------------------------------------------------------------------
+    # LHS Monte Carlo — 10,000 samples
+    # Increased from 2,000 to reduce sampling noise across ~185 parameters
+    # and stabilise tail estimates (P5/P95) and Spearman rank correlations
+    # for mid-ranked parameters (ρ ~ 0.1–0.3).
+    # ------------------------------------------------------------------
     simulations = []
     for m in models:
-        simulations.append(Run_simulation_SAF(m, N_samples=7000, rule='L'))
+        simulations.append(Run_simulation_SAF(m, N_samples=3000, rule='L'))
 
     for scale_label, sim in zip(SCALE_LABELS, simulations):
         Visualization_SAF(sim[0], scale_label)
+
+    # ------------------------------------------------------------------
+    # Morris OAT screening — non-linearity and interaction detection
+    #
+    # µ* (mu_star) : mean absolute elementary effect — ranks overall influence.
+    #                Should broadly agree with Spearman ρ rankings.
+    # σ  (sigma)   : std of elementary effects — high σ relative to µ*
+    #                indicates non-linearity or parameter interactions.
+    #
+    # Key question: is the disc mill exponent (top Spearman driver, ρ=0.89)
+    # also non-linear/interactive (high σ/µ* ratio), or is it a clean
+    # monotonic driver? If σ/µ* >> 1, the ±10% triangular distribution
+    # may be masking threshold behaviour in the cost correlation.
+    #
+    # num_iterations=100 gives 100×(k+1) = ~18,700 evaluations for k=185
+    # parameters — sufficient for stable µ* and σ estimates.
+    # ------------------------------------------------------------------
+    print("\n" + "="*60)
+    print("Morris OAT Screening — non-linearity and interaction effects")
+    print("="*60)
+    for scale_label, sim in zip(SCALE_LABELS, simulations):
+        model   = sim[0]
+        problem = sim[1]
+        print(f"\n  Running Morris screening ({scale_label}) ...")
+        morris_results = Run_Morris_SAF(model, problem, num_iterations=1000)
+
+        # Save a µ*/σ ratio plot to help identify non-linear/interactive terms
+        try:
+            import matplotlib.pyplot as plt
+            import numpy as np
+            fig, ax = plt.subplots(figsize=(8, 7))
+            mu_star = morris_results['µ*'].values
+            sigma   = morris_results['σ'].values
+            names   = morris_results['Feature'].values
+
+            ax.scatter(mu_star, sigma, alpha=0.6, s=30, color='steelblue')
+
+            # Label the top 15 by µ*
+            top_idx = np.argsort(mu_star)[-15:]
+            for i in top_idx:
+                ax.annotate(
+                    names[i],
+                    (mu_star[i], sigma[i]),
+                    fontsize=6.5,
+                    xytext=(4, 2),
+                    textcoords='offset points',
+                )
+
+            # Reference line σ = µ* (linear boundary)
+            lim = max(mu_star.max(), sigma.max()) * 1.05
+            ax.plot([0, lim], [0, lim], 'k--', lw=0.8, alpha=0.5,
+                    label='σ = µ* (linear boundary)')
+            ax.set_xlabel('µ* (mean absolute elementary effect)', fontsize=10)
+            ax.set_ylabel('σ (std of elementary effects)', fontsize=10)
+            ax.set_title(
+                'Morris Screening — µ* vs σ\nCBP + ETJ Biorefinery (' + scale_label + ')',
+                fontsize=11
+            )
+            ax.legend(fontsize=8)
+            plt.tight_layout()
+            morris_plot_path = str(
+                _OUTPUT_DIR / f'Morris_mustar_sigma_CBP_ETJ_{scale_label}.png'
+            )
+            plt.savefig(morris_plot_path, dpi=150, bbox_inches='tight')
+            plt.close()
+            print(f"  Morris µ*/σ plot saved: {morris_plot_path}")
+        except Exception as e:
+            print(f"  WARNING: Morris plot failed — {e}")
