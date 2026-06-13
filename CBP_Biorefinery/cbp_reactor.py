@@ -242,12 +242,43 @@ Design parameters:
         effluent.mix_from(feeds, energy_balance=False)
         self.solubilization(effluent)
         self.loss(effluent)
-        self.fermentation(effluent)
+        self._fermentation_with_nutrient_guard(effluent)
         effluent.empty_negative_flows()
         if self.CSL_to_constituents:
             self.CSL_to_constituents(effluent)
         vent.empty()
         vent.receive_vent(effluent, energy_balance=False)
+
+    def _fermentation_with_nutrient_guard(self, effluent):
+        # Biomass growth reactions at indices 1 (Glucose-based) and 5 (Xylose-based)
+        # co-consume CSL and DAP. During convergence iterations the nutrient streams
+        # may be transiently under-populated, making consumption > available.
+        # Scale both growth reactions down proportionally when a nutrient limits,
+        # then restore original X so converged results are unaffected.
+        rxn_glu = self.fermentation[1]
+        rxn_xyl = self.fermentation[5]
+        csl     = effluent.imol['CSL']
+        dap     = effluent.imol['DAP']
+        glucose = effluent.imol['Glucose']
+        xylose  = effluent.imol['Xylose']
+        csl_demand = 0.047 * rxn_glu.X * glucose + 0.039 * rxn_xyl.X * xylose
+        dap_demand = 0.018 * rxn_glu.X * glucose + 0.015 * rxn_xyl.X * xylose
+        scale = 1.0
+        if csl_demand > 0 and csl < csl_demand:
+            scale = min(scale, csl / csl_demand)
+        if dap_demand > 0 and dap < dap_demand:
+            scale = min(scale, dap / dap_demand)
+        if scale < 1.0:
+            orig_X_glu, orig_X_xyl = rxn_glu.X, rxn_xyl.X
+            rxn_glu.X = orig_X_glu * scale * 0.999
+            rxn_xyl.X = orig_X_xyl * scale * 0.999
+            try:
+                self.fermentation(effluent)
+            finally:
+                rxn_glu.X = orig_X_glu
+                rxn_xyl.X = orig_X_xyl
+        else:
+            self.fermentation(effluent)
 
     def _design(self):
         # BioSTEAM BatchBioreactor sizing:

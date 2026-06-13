@@ -548,21 +548,21 @@ def build_integrated_biorefinery(
         FE.T701, FE.T702, FE.P701, FE.P702, FE.M701, FE.FWT,
         FE.CSL_storage, FE.DAP_storage, FE.BT,
     )
-    tea = create_etj_tea(integrated_sys, OSBL_units=OSBL_units)
-
-    # Solve MSSP (USD/gal SAF)
-    SAF_stream = FE.stream.SAF
-    MSSP_kg  = tea.solve_price(SAF_stream)     # USD/kg SAF
-    SAF_stream.price = MSSP_kg  # explicit: solve_price mutates stream price; must precede solve_IRR()
-    MSSP_gal = MSSP_kg * SAF_density_kggal     # USD/gal SAF
-
-    # Ethanol co-product price
+    #added a line to make sure the new system simulates before the TEA is created
+    integrated_sys.simulate()
     ethanol_product = FE.stream.ethanol_product
     if ethanol_product.price == 0:
         # Restore: $2.15/gal (2007$) × PCU325193325193 (Ethyl Alcohol Mfg PPI) × gal→kg
         # 191.877 = 2024 annual avg; 148.575 = 2007 annual avg → 2024$ ≈ $2.777/gal
         ethanol_product.price = (2.15 * (191.877 / 148.575) / ethanol_density_kggal)
     ethanol_price_gal = ethanol_product.price * ethanol_density_kggal
+    tea = create_etj_tea(integrated_sys, OSBL_units=OSBL_units)
+
+    # Solve MSSP (USD/gal SAF)
+    SAF_stream = FE.stream.SAF
+    MSSP_kg  = tea.solve_price(SAF_stream)
+    SAF_stream.price = MSSP_kg  # explicit: solve_price mutates stream price; must precede solve_IRR()
+    MSSP_gal = MSSP_kg * SAF_density_kggal     # USD/gal SAF
 
     # ------------------------------------------------------------------
     # Unit groups
@@ -762,7 +762,7 @@ def Visualization_SAF(model, name, output_dir=None):
 # Convenience runner
 # ---------------------------------------------------------------------------
 if __name__ == '__main__':
-    from gsa_saf import Construct_Model_At_Scales_SAF, Run_Morris_SAF, Run_simulation_SAF
+    from gsa_saf_hafi import Construct_Model_At_Scales_SAF, Run_Morris_SAF, Run_simulation_SAF
 
     result         = build_integrated_biorefinery()
     integrated_sys = result['sys']

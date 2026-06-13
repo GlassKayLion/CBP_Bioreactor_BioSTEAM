@@ -48,8 +48,9 @@ Rxn = tmo.reaction.Reaction
 ParallelRxn = tmo.reaction.ParallelReaction
 from biosteam.units.decorators import cost
 from biorefineries.tea import cellulosic_ethanol_tea
-from cbp_reactor_C_therm_reactions import Consolidated_Bioprocessing_Units
-from biorefineries import cellulosic
+from cbp_reactor import Consolidated_Bioprocessing_Units
+from feedstock_composition import calc_feedstock_kwargs, calc_solids_loading_water, SOLIDS_LOADING, AS_DELIVERED_MOISTURE, TOTAL_FLOW
+from Cellulosic_Ethanol_BioSTEAM import load_process_settings_kay as load_process_settings
 from gsa import Construct_Model_At_Scales, Run_Morris, Run_simulation
 
 
@@ -81,23 +82,21 @@ def Build_Flowsheet():
     # Instantiate the NREL cellulosic ethanol biorefinery template[3,2].
     # Feedstock flow rate and solids loading from Lynd et al.1, Table S.1 (corn stover at 20%
     # moisture, 2,756 dry tons/day = 104,229 kg/hr).
-   
+    load_process_settings.load_settings()
+    # Feedstock composition from INL BFL data sheet via feedstock_composition.py.
+    # Replaces hardcoded McKendry 2002 values. Moisture standardized to 20 wt%
+    # per Humbird et al. 2011 Table 4 design basis.
+    _poplar_kwargs = calc_feedstock_kwargs('Hybrid Poplar')
     cs = Cellulosic_Ethanol_BioSTEAM.Biorefinery("poplar ethanol", feedstock_kwargs=stream_kwargs(
         'poplar',
-                Arabinan=0.012006,
-        Galactan=0.012354,
-        Glucan=0.384801,    # Literature poplar composition; McKendry 2002
-        Xylan=0.235596,
-        Mannan=0.012006,
-        Lignin=0.22359,
-        Ash=0.002088,
-        Extract=0.038976,
-        Water=0.161223,
-        total_flow=104229.16,  # kg/hr; same design throughput as corn stover base[1], Table S.1
+        **{k: v for k, v in _poplar_kwargs.items() if k not in ('total_flow', 'units', 'price')},
+        total_flow=TOTAL_FLOW,
         units='kg/hr',
         price=70/907.185,       # $/kg placeholder; overwritten below
     ))
-
+    poplar_stream = cs.flowsheet.stream['poplar']
+    cs.U101.ins[0] = poplar_stream
+    cs.U101.ins[0].price = 70/907.15 * 263.337/289.664  # $/kg; BTR[12] price basis (2022) adjusted to 2024 using CEPCI[6,8]
     # Register modified chemical property package with BioSTEAM[3] global settings.
     chemicals = Cellulosic_Ethanol_BioSTEAM.chemicals_new.create_cellulosic_ethanol_chemicals()
     bst.settings.set_thermo(chemicals)
@@ -105,7 +104,7 @@ def Build_Flowsheet():
     # cellulosic.load_process_settings() loads NREL[2] utility costs and process
     # defaults but resets bst.CE to 525.4 (NREL 2007 basis[2]). Must reset CEPCI
     # immediately after to restore the 2024 value.
-    cellulosic.load_process_settings()
+    
     print("bst.CE after load_process_settings:", bst.CE)  # confirms reset to 525.4
     bst.settings.CEPCI = 800  # restore 2024 CEPCI after load_process_settings() override
     print("bst.CE after reset:", bst.CE)  # confirms 800
@@ -125,42 +124,47 @@ def Build_Flowsheet():
     # Total flow of 104,000 kg/hr corresponds to ~2,000 dry MT/day.
     # Operating temperature = 60°C = 328.15 K (CBP reactor condition).
     # Water loading: 4× feedstock mass to achieve ~20 wt% total solids[1], Table S.2.
+    # Feed stream composition from INL BFL via feedstock_composition.py.
+    # Moisture = 20 wt% design basis (Humbird et al. 2011 Table 4).
+    # Solids loading water calculated explicitly below (Lynd et al. 2017 Table S.2).
     feed = bst.Stream(
         ID='Feedstock_Sample',
         price=0.0516,          # placeholder; overwritten below at ref.[12,8] value
-        total_flow=104000,     # kg/hr; Lynd et al.[1], Table S.1
-        units='kg/hr',
-                 Arabinan=0.012006,
-        Galactan=0.012354,
-        Glucan=0.384801,    # Literature poplar composition; McKendry 2002
-        Xylan=0.235596,
-        Mannan=0.012006,
-        Lignin=0.22359,
-        Ash=0.002088,
-        Extract=0.038976,
-        Water=0.161223
+        **_poplar_kwargs,
         )
 
     # Process water for solids loading dilution.
     # Volume = 4× feedstock mass to achieve ~20 wt% [1], Table S.2.
+    # Process water calculated to achieve SOLIDS_LOADING (20 wt% insoluble solids)
+    # at CBP inlet per Lynd et al. 2017 Table S.2. Replaces fixed 4x ratio assumption.
+    # SOLIDS_LOADING is an explicit named parameter in feedstock_composition.py.
     water_for_solids_loading = bst.Stream(
         ID="water_for_solids_loading",
         price=0.00025353160151260924,  # $/kg; process water cost basis[2]
-        total_flow=feed.get_flow('kg/hr')[0] * 4,  # 4× feedstock for 20 wt% solids[1]
+        Water=calc_solids_loading_water(feed, solids_loading=SOLIDS_LOADING),
         T=60 + 273.15,  # K; CBP operating temperature[1], Table S.2
-        units='kg/hr',
-        Water=1)
+        units='kg/hr')
 
     # Instantiate the CBP reactor (R337) defined in cbp_reactor.py.
     # Consolidated_Bioprocessing_Units combines disc mill [1,4,5] with the
     # C. thermocellum fermentation and solubilization reactions[1,2,3].
-    alright = Consolidated_Bioprocessing_Units(
-        ID='R337', ins=[feed.ID, DAP1.ID, CSL1.ID, water_for_solids_loading.ID])
+    # Mix feedstock and process water before CBP reactor.
+    # Analogous to M301 enzyme hydrolysate mixer in NREL cellulosic model.
+    # Mixer upstream of pasteurization: cheaper to heat diluted slurry.
+    M_slurry = bst.Mixer(
+        'M_slurry',
+        ins=[feed, water_for_solids_loading],
+        outs='slurry_mixed',
+    )
+    M_slurry.simulate()
 
-    alright.ins[0] = feed
+    # R337 takes mixed slurry as ins[0]; nutrients as ins[1] and ins[2].
+    alright = Consolidated_Bioprocessing_Units(
+        ID='R337', ins=[M_slurry-0, DAP1.ID, CSL1.ID])
+
+    alright.ins[0] = M_slurry-0
     alright.ins[1] = DAP1
     alright.ins[2] = CSL1
-    alright.ins[3] = water_for_solids_loading
     alright.simulate()
     try:
         if get_ipython() is not None:
@@ -172,12 +176,15 @@ def Build_Flowsheet():
     FE = F
 
     # Reconnect R337 into the NREL[2] flowsheet topology.
-    FE.R337.ins[2] = FE.DAP_storage.outs[0]
-    FE.D401.ins[1] = FE.R337.outs[0]
-    FE.R337.ins[0] = FE.U101.outs[0]
-    FE.R337.ins[1] = FE.CSL_storage.outs[0]
-    FE.M401.ins[0] = FE.R337.outs[1]
-    FE.M401.ins[1] = FE.D401.outs[1]
+    # M_slurry mixes feedstock (from U101) and process water upstream of R337.
+    # Pasteurization train will be inserted between M_slurry and R337.
+    FE.M_slurry.ins[0] = FE.U101.outs[0]   # feedstock handling -> mixer
+    FE.R337.ins[0]     = FE.M_slurry-0      # mixed slurry -> R337 ins[0]
+    FE.R337.ins[1]     = FE.CSL_storage.outs[0]
+    FE.R337.ins[2]     = FE.DAP_storage.outs[0]
+    FE.D401.ins[1]     = FE.R337.outs[0]
+    FE.M401.ins[0]     = FE.R337.outs[1]
+    FE.M401.ins[1]     = FE.D401.outs[1]
 
     # Remove NREL Area 200 (dilute-acid pretreatment) units[2].
     for i in [FE.H2SO4_storage, FE.T201, FE.M201, FE.M203, FE.R201, FE.P201,

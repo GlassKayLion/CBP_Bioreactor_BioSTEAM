@@ -34,7 +34,7 @@ from run_all_scenarios_parallel import SCENARIO_OUTPUT_DIRS, _CBP_BIOREFINERY
 # Constants
 # ---------------------------------------------------------------------------
 
-SAF_MARKET_PRICE_GAL = 3.00  # USD/gal reference line
+SAF_MARKET_PRICE_GAL = 8.00  # USD/gal reference line
 
 MSSP_COL = ('-', 'Minimum SAF selling price [USD/Gal]')
 
@@ -266,10 +266,10 @@ def plot_all(records: list[dict]) -> None:
             legend_label=legend_label,
         ))
 
-    _add_market_line(ax)
+    #_add_market_line(ax)
     _standard_axes(ax)
     ax.set_title(
-        'MSSP Distribution — All Feedstock Scenarios × Scales (2024$ basis)',
+        'MJSP Distribution — All Feedstock Scenarios × Scales (2024$ basis)',
         fontsize=12,
     )
 
@@ -327,10 +327,10 @@ def plot_baseline(records: list[dict]) -> None:
             legend_label=legend_label,
         ))
 
-    _add_market_line(ax)
+    #_add_market_line(ax)
     _standard_axes(ax)
     ax.set_title(
-        'MSSP Distribution — Baseline Scale (100%) — All Feedstock Scenarios (2024$ basis)',
+        'MJSP Distribution — Baseline Scale (100%) — All Feedstock Scenarios (2024$ basis)',
         fontsize=12,
     )
 
@@ -345,7 +345,7 @@ def plot_baseline(records: list[dict]) -> None:
     )
 
     fig.tight_layout()
-    out_path = OUTPUT_DIR / 'MSSP_comparison_baseline_only.png'
+    out_path = OUTPUT_DIR / 'MJSP_comparison_baseline_only.png'
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_path, dpi=150, bbox_inches='tight')
     print(f"Saved: {out_path}")

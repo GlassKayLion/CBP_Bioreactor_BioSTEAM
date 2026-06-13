@@ -1,0 +1,437 @@
+#!/usr/bin/env python
+# coding: utf-8
+"""
+CBP_Biorefinery_Switchgrass_BTR.py
+=============================
+CBP biorefinery model — Switchgrass Billion Ton Report feedstock scenario.
+Derived from CBP_Modified_Biorefinery_C_therm.py.
+Feedstock-specific changes: composition, price, stream name, output filenames.
+
+References:
+[1]  Lynd, L. R. et al. Cellulosic ethanol: status and innovation.
+     Current Opinion in Biotechnology 45, 202–211 (2017).
+[2]  Humbird, D. et al. Process Design and Economics for Biochemical Conversion of
+     Lignocellulosic Biomass to Ethanol: Dilute-Acid Pretreatment and Enzymatic
+     Hydrolysis of Corn Stover. NREL/TP-5100-47764 (2011) doi:10.2172/1013269.
+[3]  Cortes-Peña, Y., Kumar, D., Singh, V. & Guest, J. S. BioSTEAM: A Fast and
+     Flexible Platform for the Design, Simulation, and Techno-Economic Analysis of
+     Biorefineries under Uncertainty. ACS Sustainable Chem. Eng. 8, 3302–3310 (2020).
+[6]  U.S. Bureau of Labor Statistics. Producer Price Index by Commodity: Chemicals
+     and Allied Products: Basic Inorganic Chemicals. FRED (2026).
+[7]  U.S. Bureau of Labor Statistics. Producer Price Index by Industry: Ethyl Alcohol
+     Manufacturing. FRED.
+[8]  U.S. Bureau of Labor Statistics. Producer Price Index by Commodity: Farm
+     Products: Corn. FRED.
+[9]  Harnish, M. Electric Power Monthly, Table 5.3 Average Price of Electricity to
+     Ultimate Customers. (2026).
+[10] US Energy Information Administration. Henry Hub Natural Gas Spot Price.
+     Henry Hub Natural Gas Spot Price (Dollars per Million Btu) (2026).
+[12] Langholtz, M. 2023 Billion-Ton Report. Oak Ridge National Laboratory (ORNL)
+     https://doi.org/10.23720/BT2023/2316165 (2024).
+[13] McKendry, P. Energy production from biomass (part 1): overview of biomass.
+     Bioresource Technology 83, 37–46 (2002).
+     [Switchgrass feedstock composition basis]
+"""
+
+import Cellulosic_Ethanol_BioSTEAM  # Modified from Cortes-Peña et al [3]
+from biorefineries.tea import create_cellulosic_ethanol_tea
+from chaospy import distributions as shape
+import biosteam as bst
+import matplotlib as mpl
+import biosteam as bst
+import thermosteam as tmo
+from biosteam import stream_kwargs
+import pandas as pd
+import biosteam as bst
+import thermosteam as tmo
+Rxn = tmo.reaction.Reaction
+ParallelRxn = tmo.reaction.ParallelReaction
+from Cellulosic_Ethanol_BioSTEAM import load_process_settings_kay as load_process_settings
+from biosteam.units.decorators import cost
+from biorefineries.tea import cellulosic_ethanol_tea
+from cbp_reactor import Consolidated_Bioprocessing_Units
+from feedstock_composition import calc_feedstock_kwargs, calc_solids_loading_water, SOLIDS_LOADING, AS_DELIVERED_MOISTURE, TOTAL_FLOW
+from gsa import Construct_Model_At_Scales, Run_Morris, Run_simulation
+
+
+# =============================================================================
+# GLOBAL CONFIGURATION
+# These settings apply to all BioSTEAM[3] cost calculations in this session
+# and must be set before any flowsheet is constructed.
+# =============================================================================
+
+# Chemical Engineering Plant Cost Index (CEPCI), 2024 annual average ≈ 800.
+# All equipment purchase costs are scaled to 2024 USD using this index.
+# Source: Chemical Engineering magazine, CEPCI annual index 2024.
+bst.settings.CEPCI = 800
+
+# U.S. average industrial electricity price, 2024 annual average = 8.13 ¢/kWh.
+# Source: Harnish[9], Electric Power Monthly, Table 5.3, Industrial sector, 2024 annual avg.
+bst.settings.electricity_price = 0.0813  # USD/kWh;[9]
+
+feedstock_name = "switchgrass"
+def Build_Flowsheet():
+    """
+    Construct the CBP switchgrass ethanol flowsheet, simulate, and run TEA.
+
+    Feedstock: Switchgrass BTR. Builds on the NREL cellulosic ethanol
+    baseline[2] using the BioSTEAM[3] simulation framework. Replaces Areas 200
+    and 300 with the CBP reactor R337 per Lynd et al[1] Scenario 3.
+    """
+
+    # Instantiate the NREL cellulosic ethanol biorefinery template[3,2].
+    # Feedstock flow rate and solids loading from Lynd et al.1, Table S.1 (corn stover at 20%
+    # moisture, 2,756 dry tons/day = 104,229 kg/hr).
+    load_process_settings.load_settings()
+    # Feedstock composition from INL BFL data sheet via feedstock_composition.py.
+    # Moisture standardized to 20 wt% per Humbird et al. 2011 Table 4 design basis.
+    _switchgrass_kwargs = calc_feedstock_kwargs('Switchgrass')
+    cs = Cellulosic_Ethanol_BioSTEAM.Biorefinery("switchgrass ethanol", feedstock_kwargs=stream_kwargs(
+        'switchgrass',
+        **{k: v for k, v in _switchgrass_kwargs.items() if k not in ('total_flow', 'units', 'price')},
+        total_flow=TOTAL_FLOW,
+        units='kg/hr',
+        price=70/907.15,       # $/kg placeholder; overwritten below
+    ))
+    # Force U101 to use switchgrass after sys.simulate() resets it
+    switchgrass_stream = cs.flowsheet.stream['switchgrass']
+    cs.U101.ins[0] = switchgrass_stream
+    # Verify it stuck before any simulate
+    print("\n\n\n\n :( After assignment:", cs.U101.ins[0].ID)
+    cs.U101.ins[0].price = 70/907.15 * 222.757/250.700
+    print(cs.flowsheet.stream['switchgrass'] is cs.sys.feeds[0])
+    print(cs.sys.feeds[0].ID)
+    print(bst.main_flowsheet.unit.U101.ins[0].ID)
+    print(id(cs.flowsheet.stream['switchgrass']), id(cs.sys.feeds[0]))
+    print(cs.U101.ins[0].ID)
+    print([s.ID for s in cs.flowsheet.stream])
+    # Register modified chemical property package with BioSTEAM[3] global settings.
+    chemicals = Cellulosic_Ethanol_BioSTEAM.chemicals_new.create_cellulosic_ethanol_chemicals()
+    bst.settings.set_thermo(chemicals)
+
+    # cellulosic.load_process_settings() loads NREL[2] utility costs and process
+    # defaults but resets bst.CE to 525.4 (NREL 2007 basis[2]). Must reset CEPCI
+    # immediately after to restore the 2024 value.
+    print("bst.CE after load_process_settings:", bst.CE)  # confirms reset to 525.4
+    bst.settings.CEPCI = 800  # restore 2024 CEPCI after load_process_settings() override
+    print("bst.CE after reset:", bst.CE)  # confirms 800
+
+    # Placeholder nutrient feed streams for the CBP reactor.
+    # Flow rates are large placeholders; actual flows are set by storage unit
+    # connections below. Nutrient loadings from Humbird et al[2], Table 14.
+    DAP1 = bst.Stream('DAP1', DAP=600000, units='kg/hr')   # [2]
+    CSL1 = bst.Stream('CSL1', CSL=800000, units='kg/hr')   # [2]
+
+    # Unit conversion and disc mill reference parameters.
+    MJ_to_kW = 0.277777778  # MJ to kW conversion factor
+    Scale = 105820           # Reference throughput [kg/hr]; Lynd et al[1], Table S.2 (citing [4])
+    Cost = 4700000           # Reference purchase cost [$]; Lynd et al[1], Table S.2 (citing [4])
+
+    # Primary CBP feedstock stream — Switchgrass BTR scenario.
+    # Total flow of 104,000 kg/hr corresponds to ~2,000 dry MT/day.
+    # Operating temperature = 60°C = 328.15 K (CBP reactor condition).
+    # Water loading: 4× feedstock mass to achieve ~20 wt% total solids[1], Table S.2.
+    # Feed stream composition from INL BFL via feedstock_composition.py.
+    # Moisture = 20 wt% design basis (Humbird et al. 2011 Table 4).
+    feed = bst.Stream(
+        ID='Feedstock_Sample',          # placeholder; overwritten below at ref.[12,8] value
+        **_switchgrass_kwargs,
+        )
+
+    # Process water for solids loading dilution.
+    # Volume = 4× feedstock mass to achieve ~20 wt% [1], Table S.2.
+    # Process water calculated to achieve SOLIDS_LOADING (20 wt% insoluble solids)
+    # at CBP inlet per Lynd et al. 2017 Table S.2.
+    water_for_solids_loading = bst.Stream(
+        ID="water_for_solids_loading",
+        price=0.00025353160151260924,  # $/kg; process water cost basis[2]
+        Water=calc_solids_loading_water(feed, solids_loading=SOLIDS_LOADING),
+        T=60 + 273.15,  # K; CBP operating temperature[1], Table S.2
+        units='kg/hr')
+
+    # Instantiate the CBP reactor (R337) defined in cbp_reactor.py.
+    # Consolidated_Bioprocessing_Units combines disc mill [1,4,5] with the
+    # C. thermocellum fermentation and solubilization reactions[1,2,3].
+    alright = Consolidated_Bioprocessing_Units(
+        ID='R337', ins=[feed.ID, DAP1.ID, CSL1.ID, water_for_solids_loading.ID])
+
+    alright.ins[0] = feed
+    alright.ins[1] = DAP1
+    alright.ins[2] = CSL1
+    alright.ins[3] = water_for_solids_loading
+    alright.simulate()
+    try:
+        if get_ipython() is not None:
+            alright.diagram()
+    except NameError:
+        pass
+
+    F = bst.main_flowsheet
+    FE = F
+
+    # Reconnect R337 into the NREL[2] flowsheet topology.
+    print("\n\n\n",FE.stream.s1.source, FE.stream.s1.F_mass, {c.ID: FE.stream.s1.imass[c.ID] for c in FE.stream.s1.chemicals if FE.stream.s1.imass[c.ID] > 0})
+    FE.R337.ins[2] = FE.DAP_storage.outs[0]
+    FE.D401.ins[1] = FE.R337.outs[0]
+    FE.R337.ins[0] = FE.U101.outs[0]
+    FE.R337.ins[1] = FE.CSL_storage.outs[0]
+    FE.M401.ins[0] = FE.R337.outs[1]
+    FE.M401.ins[1] = FE.D401.outs[1]
+
+    # Remove NREL Area 200 (dilute-acid pretreatment) units[2].
+    for i in [FE.H2SO4_storage, FE.T201, FE.M201, FE.M203, FE.R201, FE.P201,
+              FE.T202, FE.F201, FE.P201, FE.T201, FE.F201,
+              FE.Ammonia_storage, FE.M204, FE.T203, FE.M205, FE.P202,
+              FE.M301, FE.H301, FE.R301]:
+        FE.remove_unit_and_associated_streams(i)  #[1,2]
+
+    # Remove NREL Area 300 (SSCF fermentation) units[2].
+    # These are replaced entirely by R337 (CBP reactor)[1].
+    FE.remove_unit_and_associated_streams(FE.S301)
+    FE.remove_unit_and_associated_streams(FE.R302)
+    FE.remove_unit_and_associated_streams(FE.M304)
+    FE.remove_unit_and_associated_streams(FE.R303)
+    FE.remove_unit_and_associated_streams(FE.T301)
+    FE.remove_unit_and_associated_streams(FE.S302)
+
+    # Natural gas price for the boiler/turbogenerator (Area 800).
+    # EIA Henry Hub 2024 annual average = $2.197/MMBtu[10].
+    # Conversion: 1 MMBtu = 1055 MJ; natural gas HHV ≈ 52.9 MJ/kg
+    # → $2.197/MMBtu ÷ (1055/52.9) = $0.110/kg.
+    FE.BT.natural_gas_price = 0.110        # USD/kg; EIA Henry Hub 2024 annual average[10]
+
+    # Placeholder feedstock price — overwritten below at scenario-specific value.
+
+    df = pd.DataFrame(columns=["Scale (MM Gallons of Etoh/year)",
+                                "Payback Period (years)",
+                                "Internal rate of return"])
+
+    # ==========================================================================
+    # INFLATION ADJUSTMENTS
+    # All stream prices in the NREL[2] template are in 2007 USD (Humbird basis[2]).
+    # The following adjustments bring all prices to 2024 USD.
+    # ==========================================================================
+
+    # General PPI inflation multiplier for all streams: WPU0613 2024/2007.
+    # WPU0613: BLS PPI for Basic Inorganic Chemicals[6].
+    # 2024 annual avg = 345.7345; 2007 annual avg = 185.9917.
+    for i in FE.stream:
+        i.price *= 345.7345/185.9916667  # WPU0613 2024 avg / 2007 avg; ref.6
+
+    # Ethanol price: commodity-specific inflation via PCU325193325193.
+    # BLS PPI for Ethyl Alcohol Manufacturing (NAICS 325193)[7].
+    # Base price $0.67/gal (2007$)[2]; 2024 avg = 191.877; 2007 avg = 148.575.
+    # Source: FRED, series PCU3251933251937.
+    FE.stream["ethanol"].price = 0.67 * 191.877/148.575  #[2,7]
+
+    # Natural gas: EIA Henry Hub 2024 annual average[10].
+    # $2.197/MMBtu × (1 MMBtu/1055 MJ) × (52.9 MJ/kg) = $0.110/kg.
+    # Overrides the Lynd et al.[1] inflated value set above.
+    FE.BT.natural_gas_price = 0.110  # USD/kg; [10] (see note: verify active value)
+
+    # Electricity: U.S. industrial average 2024, 8.13 ¢/kWh[9].
+    # Source: Harnish[9], EIA Electric Power Monthly, Table 5.3, 2024 annual avg.
+    bst.settings.electricity_price = 0.0813  # USD/kWh;[9]
+
+    # Switchgrass price: $70/dry ton (2022$) from the 2023 Billion-Ton Report[12],
+    # mature-market medium scenario for cellulosic agricultural residues.
+    FE.stream["switchgrass"].price = 70/907.15 * 222.757/250.700  # [8,12]
+    
+    # $70/dry ton (2022$) DOE 2023 Billion-Ton Report[12], herbaceous bioenergy crops
+    # Inflated to 2024$ via WPU01 BLS Agricultural Products PPI[8]:
+    # 222.757 = WPU01 2024 annual avg; 250.700 = WPU01 2022 annual avg
+    # (2022 is the BTR[12] cost year; WPU01 is appropriate for an agricultural residue)
+
+    print("Before simulate:", cs.U101.ins[0].ID)
+    baseline = FE.stream.switchgrass.F_mass  # Switchgrass_BTR baseline throughput [kg/hr]
+    df = pd.DataFrame(columns=["Scale (MM Gallons of Etoh/year)",
+                                "Payback Period (years)",
+                                "Internal rate of return"])
+    flowsheet_sys = FE.create_system('flowsheet_sys')
+    flowsheet_sys.simulate()
+    flowsheet_sys.show()
+
+    # ==========================================================================
+    # TEA — MINIMUM ETHANOL SELLING PRICE
+    # TEA uses BioSTEAM[3] cellulosic ethanol TEA template with NREL[2] financial
+    # assumptions: 30-yr plant life, 40% equity, 8% debt, MACRS 7-yr depreciation,
+    # 21% income tax. MESP solved via NPV=0 iteration at 10% discount rate.
+    # ==========================================================================
+    teA = create_cellulosic_ethanol_tea(flowsheet_sys)  # [2,3]
+    # Pass 1: solve for MESP (ethanol price at NPV=0, 10% IRR)[2,3].
+    Etoh_price = teA.solve_price(flowsheet_sys.products[2])
+
+    # Annual ethanol production [MM Gal/yr].
+    # Conversion: F_mass [kg/hr] / 789 [kg/m³] × 264.172 [gal/m³]
+    #             × 8,410 [hr/yr] / 1e6 = MM Gal/yr.
+    # Operating hours 8,410 hr/yr from [1], Table S.1.
+    total_gallons = FE.stream["ethanol"].F_mass/789*264.172*8410/1e6  # [1], Table S.1
+
+    # Fixed Operating Cost (FOC) decomposition per NREL[2] methodology.
+    burden = teA.labor_burden * teA.labor_cost
+    labor = teA.labor_cost
+    maintainence = teA.maintenance * teA.ISBL_installed_equipment_cost
+    property_insurance = teA.property_insurance * teA.FCI
+    other = teA.FOC - (burden + labor + maintainence + property_insurance)
+    FOC_dict = {"index": 0, "labor [MM$]/yr": labor,
+                "labor burden [MM$]/yr": burden,
+                "maintainence [MM$]/yr": maintainence,
+                "property insurance and taxes [MM$]/yr": property_insurance,
+                "Gallons of Etoh [MM Gal]/yr": total_gallons}
+
+    # Pass 2: re-simulate at MESP and verify convergence[2,3].
+    flowsheet_sys.products[2].price = Etoh_price
+    flowsheet_sys.simulate()
+    teA = create_cellulosic_ethanol_tea(flowsheet_sys)
+    Etoh_price = teA.solve_price(flowsheet_sys.products[2])
+    print("\n\n\nEthanol price:", Etoh_price)
+
+    # Export Variable Operating Cost (VOC) and Fixed Operating Cost (FOC) tables.
+    from biorefineries.tea import voc_table, foc_table
+    df45 = voc_table([flowsheet_sys], ["ethanol"], unit="kg")
+    foc = cellulosic_ethanol_tea.foc_table(teA)
+    df45 = pd.concat([df45, foc], ignore_index=False)
+    for j in range(0, len(df45["flowsheet_sys\n[MM$ / yr]"])):
+        df45["flowsheet_sys\n[MM$ / yr]"].iloc[j] = float(
+            df45["flowsheet_sys\n[MM$ / yr]"].iloc[j])
+    a = list(df45["flowsheet_sys [MM$/yr]"].iloc[:-5]/total_gallons*100)
+    a.extend(list(df45["flowsheet_sys\n[MM$ / yr]"].iloc[-5:]/total_gallons*100))
+    df45["cents per gallon"] = a
+    df45.to_excel("VOC_switchgrass_BTR.xlsx")
+
+    # Depreciation per MACRS 7-yr schedule.
+    d = []
+    D = 0
+    teA._fill_depreciation_array(d, 2024, 30, teA.TDC)
+    for i in range(0, len(d)):
+        d[i] = d[i]/(30*total_gallons*1e6)*100
+        D += d[i]
+    df46 = pd.concat([df45, pd.DataFrame({"cents per gallon": [D]},
+                     index=["Depreciation"])], ignore_index=False, axis=1)
+    df46.to_excel("COST_BREAKDOWN_switchgrass_BTR.xlsx")
+
+    # Save full BioSTEAM TEA report (flowsheet, itemized costs, cash flow,
+    # stream table, utilities, design requirements, reactions)3.
+    teA.save_report('Switchgrass_report_BTR_therm.xlsx')
+
+    print(teA.TCI, teA.sales-teA.AOC, teA.TCI/(teA.sales-teA.AOC))
+
+    # Internal Rate of Return (IRR): discount rate at which NPV=0 over 30 yr[2,3].
+    x = teA.solve_IRR()
+
+    # Scale performance table (future work — pandas .append deprecated).
+    df.to_excel("Scale_performance_CBP_switchgrass_BTR.xlsx")
+    return (df, teA, flowsheet_sys, FE, baseline)
+
+
+def Visualization(model, name):
+    """
+    Generate KDE uncertainty plots and Spearman sensitivity analysis[3].
+
+    Produces CDF and PDF plots for IRR, MESP, and payback period from the
+    2,000-sample Monte Carlo evaluation table. Computes Spearman rank
+    correlations between all input parameters and output metrics[3].
+    filter='omit nan' required in BioSTEAM 2.44 to prevent NaN propagation
+    from the <1% of simulation samples that fail to converge.
+    """
+    import matplotlib.pyplot as plt
+    import matplotlib.colors as colors
+    import seaborn as sns
+    import matplotlib.ticker as tk
+    df2 = model.table
+    df2.describe().to_excel(
+        "Output/CBP_Only/Description_CBP_switchgrass_BTR"
+        + str(name) + ".xlsx")
+    df2.to_excel(
+        "Output/CBP_Only/Validation_Uncertainty_CBP_switchgrass_BTR"
+        + str(name) + ".xlsx")
+
+    # Conditional Value at Risk (CVaR): mean of worst-case 5% outcomes.
+    cvar = df2.sort_values(by=("-", "Minimum ethanol fuel selling price [USD/Gal]"))
+    MESP_Cvar_val = cvar["-", "Minimum ethanol fuel selling price [USD/Gal]"].iloc[1900:-1].mean()
+    cvar = df2.sort_values(by=("-", "Payback period [yr]"))
+    PBP_Cvar_val = cvar["-", "Payback period [yr]"].iloc[1900:-1].mean()
+    PBP_5_best = cvar["-", "Payback period [yr]"].iloc[0:100].mean()
+
+    # KDE (kernel density estimate) probability plots[3].
+    ax = sns.kdeplot(data=df2, x=("-", "Internal rate of return [%]"),
+                     fill=True, cumulative=True)
+    ax.xaxis.set_major_formatter(tk.PercentFormatter(1, 0.5))
+    ax.yaxis.set_major_formatter(tk.PercentFormatter(1, 0.5))
+    ax.set_xlabel("Internal rate of return (%)")
+    ax.set_ylabel("Probability ≤ IRR")
+    plt.savefig(
+        "Output/CBP_Only/kde_plot_IRR_CDF_switchgrass_BTR"
+        + str(name) + ".png")
+    plt.show()
+    ax = sns.kdeplot(data=df2, x=("-", "Internal rate of return [%]"),
+                     fill=True, cumulative=False)
+    ax.xaxis.set_major_formatter(tk.PercentFormatter(1, 0.5))
+    ax.set_xlabel("Internal rate of return (%)")
+    ax.set_ylabel("Probability density")
+    plt.savefig(
+        "Output/CBP_Only/kde_plot_IRR_PDF_switchgrass_BTR"
+        + str(name) + ".png")
+    plt.show()
+    ax = sns.kdeplot(data=df2, x=("-", "Minimum ethanol fuel selling price [USD/Gal]"),
+                     fill=True)
+    ax.set_xlabel("Minimum ethanol fuel selling price (USD/Gal)")
+    ax.set_ylabel("Probability density")
+    plt.savefig(
+        "Output/CBP_Only/kde_plot_MESP_PDF_switchgrass_BTR"
+        + str(name) + ".png")
+    plt.show()
+    ax = sns.kdeplot(data=df2, x=("-", "Minimum ethanol fuel selling price [USD/Gal]"),
+                     fill=True, cumulative=True)
+    ax.yaxis.set_major_formatter(tk.PercentFormatter(1, 0.5))
+    ax.set_xlabel("Minimum ethanol fuel selling price (USD/Gal)")
+    ax.set_ylabel("Probability ≤ MESP")
+    plt.savefig(
+        "Output/CBP_Only/kde_plot_MESP_CDF_switchgrass_BTR"
+        + str(name) + ".png")
+    plt.show()
+    ax = sns.kdeplot(data=df2, x=("-", "Payback period [yr]"),
+                     fill=True, cumulative=True)
+    ax.set_xlabel("Payback period (yr)")
+    ax.set_ylabel("Probability ≤ PBP")
+    ax.yaxis.set_major_formatter(tk.PercentFormatter(1, 0.5))
+    plt.savefig(
+        "Output/CBP_Only/kde_plot_PBP_CDF_switchgrass_BTR"
+        + str(name) + ".png")
+    plt.show()
+    ax = sns.kdeplot(data=df2, x=("-", "Payback period [yr]"), fill=True)
+    ax.set_xlabel("Payback period (yr)")
+    ax.set_ylabel("Probability density of payback period")
+    plt.savefig(
+        "Output/CBP_Only/kde_plot_PBP_PDF_switchgrass_BTR"
+        + str(name) + ".png")
+    plt.show()
+
+    # Spearman rank correlation coefficients between all input parameters and
+    # output metrics across 2,000 Monte Carlo samples.
+    # filter='omit nan': drops rows where any output is NaN before computing
+    # correlation, required in BioSTEAM v2.44 to avoid NaN propagation from
+    # the default 'propagate' behaviour.
+    df_rho, df_p = model.spearman_r(filter="omit nan")  # ref.3
+    print("Model table shape:", model.table.shape)
+    print("Non-null values:", model.table.notna().sum().sum())
+    print(df_rho["-", "Payback period [yr]"])
+    df_rho.to_excel(
+        "GSA_ELEC_CEPCI_CBP_therm_switchgrass_BTR_RHO.xlsx")
+    bst.plots.plot_spearman_1d(
+        df_rho['-', 'Internal rate of return [%]'],
+        index=[q.describe() for q in model.parameters],
+        name='Internal rate of return [yr]')
+    plt.savefig("Spearman_C_therm_switchgrass_BTR.png")
+
+
+if __name__ == "__main__":
+    df, teA, flowsheet_sys, FE, baseline = Build_Flowsheet()
+    models = Construct_Model_At_Scales([10], flowsheet_sys, FE, teA, baseline,feedstock_name)
+    simulations = []
+    for i in models:
+        simulations.append(Run_simulation(i, 2000, "L", "average"))
+    countvar = 0
+    for j in simulations:
+        Visualization(j[0], str(countvar))
+        countvar += 1

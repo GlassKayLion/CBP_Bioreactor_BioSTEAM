@@ -14,13 +14,13 @@ __all__ = (
 def load_settings():
     bst.process_tools.default_utilities()
     bst.settings.CEPCI = 800 # CEPCI: 2024
-    bst.settings.electricity_price = 0.07
+    bst.settings.electricity_price = 0.0813
     lps = bst.settings.get_heating_agent('low_pressure_steam')
     lps.heat_transfer_efficiency = 0.9
     lps.P = 4.4e6
     lps.T = 529.2
     lps.regeneration_price = 0 #because its produced from burning waste
-    cw = bst.get_cooling_agent('cooling_water')
+    cw = bst.settings.get_cooling_agent('cooling_water')
     cw.T = 303.15 #30°C
-    cw.T_limit = cooling_water.T + 9 #following example from https://github.com/BioSTEAMDevelopmentGroup/Bioindustrial-Park/blob/master/biorefineries/cellulosic/process_settings.py
+    cw.T_limit = cw.T + 9 #following example from https://github.com/BioSTEAMDevelopmentGroup/Bioindustrial-Park/blob/master/biorefineries/cellulosic/process_settings.py
     bst.settings.get_cooling_agent('chilled_water').heat_transfer_price = 0

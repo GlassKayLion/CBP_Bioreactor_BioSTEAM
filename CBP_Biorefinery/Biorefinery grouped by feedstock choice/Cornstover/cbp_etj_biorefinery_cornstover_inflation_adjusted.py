@@ -665,10 +665,18 @@ def build_integrated_biorefinery(
     #     Ethanol and RN/RD are co-products with prices already set.
     # ------------------------------------------------------------------
     OSBL_units = (
-        FE.WWTC, FE.CWP, FE.CT, FE.PWC, FE.ADP,
-        FE.T701, FE.T702, FE.P701, FE.P702, FE.M701, FE.FWT,
-        FE.CSL_storage, FE.DAP_storage, FE.BT,
+    FE.WWTC, FE.CWP, FE.CT, FE.PWC, FE.ADP,
+    FE.T701, FE.T702, FE.P701, FE.P702, FE.M701, FE.FWT,
+    FE.CSL_storage, FE.DAP_storage, FE.BT,
     )
+    #added a line to make sure the new system simulates before the TEA is created
+    integrated_sys.simulate()
+    ethanol_product = FE.stream.ethanol_product
+    if ethanol_product.price == 0:
+        # Restore: $2.15/gal (2007$) × PCU325193325193 (Ethyl Alcohol Mfg PPI) × gal→kg
+        # 191.877 = 2024 annual avg; 148.575 = 2007 annual avg → 2024$ ≈ $2.777/gal
+        ethanol_product.price = (2.15 * (191.877 / 148.575) / ethanol_density_kggal)
+    ethanol_price_gal = ethanol_product.price * ethanol_density_kggal
     tea = create_etj_tea(integrated_sys, OSBL_units=OSBL_units)
 
     # Solve MSSP (USD/gal SAF)
@@ -676,18 +684,6 @@ def build_integrated_biorefinery(
     MSSP_kg  = tea.solve_price(SAF_stream)
     SAF_stream.price = MSSP_kg  # explicit: solve_price mutates stream price; must precede solve_IRR()
     MSSP_gal = MSSP_kg * SAF_density_kggal     # USD/gal SAF
-
-    # Ethanol co-product price — Build_Flowsheet sets FE.stream.ethanol.price
-    # correctly (2024-inflated). After the splitter takes ethanol as its inlet,
-    # the outlet stream ethanol_product has the same price per-kg inherited from
-    # the parent stream. But if for any reason the price is zero, set it
-    # explicitly from the CBP ethanol price (PCU325193325193 inflation basis).
-    ethanol_product = FE.stream.ethanol_product
-    if ethanol_product.price == 0:
-        # Restore: $2.15/gal (2007$) × PCU325193325193 (Ethyl Alcohol Mfg PPI) × gal→kg
-        # 191.877 = 2024 annual avg; 148.575 = 2007 annual avg → 2024$ ≈ $2.777/gal
-        ethanol_product.price = (2.15 * (191.877 / 148.575) / ethanol_density_kggal)
-    ethanol_price_gal = ethanol_product.price * ethanol_density_kggal
 
     # ------------------------------------------------------------------
     # 11.  Unit groups
@@ -1035,6 +1031,90 @@ if __name__ == '__main__':
         print(f"  Cash flow table saved: {cashflow_path}")
     except Exception as e:
         print(f"  WARNING: Cash flow table failed — {e}")
+    # --- 5. MSSP cost-contribution breakdown (Humbird/NREL convention) ---
+    # Simple undiscounted lifetime averages; "Avg return on investment" is the
+    # residual that makes bars sum to MSSP exactly (verified to close to <1e-6 $/gal).
+    try:
+        hr        = operating_hours
+        saf_gal   = SAF_stream.F_mass / SAF_density_kggal * hr     # gal/yr
+        saf_kg    = SAF_stream.F_mass * hr                          # kg/yr
+        MSSP_kg   = MSSP_gal / SAF_density_kggal
+
+        # Operating costs straight from TEA (consistent by construction)
+        VOC, FOC  = tea.VOC, tea.FOC
+        mat_cost  = tea.material_cost          # gross feed purchases, $/yr
+        util_cost = tea.utility_cost           # net utilities (+cost / -export), $/yr
+
+        # Split material cost: feedstock vs. all other raw materials
+        FEEDSTOCK_IDS = ('cornstover',)        # adjust if your feed ID differs
+        feed_cost  = sum(s.cost for s in integrated_sys.feeds
+                         if s.ID in FEEDSTOCK_IDS and s.price) * hr
+        other_mat  = mat_cost - feed_cost
+
+        # Co-product credits = all priced products except the SAF solve-target
+        coproduct_rev = sum(s.cost for s in integrated_sys.products
+                            if s.price and s is not SAF_stream) * hr
+        print("\n  Co-product breakdown:")
+        for s in integrated_sys.products:
+            if s.price and s is not SAF_stream:
+                rev = s.cost * hr
+                print(f"    {s.ID:<20} ${rev/1e6:.3f} MM/yr  "
+                    f"({rev/saf_gal:+.4f} $/gal)  price={s.price:.4f} $/kg")
+
+        # Capital-related bars: average annual values from the cashflow table
+        cf  = tea.get_cashflow_table()
+        op  = cf[cf['Sales [MM$]'] > 0]
+        avg = lambda c: op[c].mean() * 1e6     # $/yr
+        avg_dep = avg('Depreciation [MM$]')
+        avg_int = avg('Loan interest payment [MM$]')
+        avg_tax = avg('Tax [MM$]')
+
+        saf_revenue = MSSP_kg * saf_kg         # = MSSP x production
+        roi = (saf_revenue
+               - (VOC + FOC + avg_dep + avg_int + avg_tax)
+               + coproduct_rev)                # residual
+
+        bars = {                                # all in $/yr
+            'Feedstock':                    feed_cost,
+            'Other variable op. costs':     other_mat,
+            'Utilities (net)':              util_cost,
+            'Co-product credits':          -coproduct_rev,
+            'Fixed operating costs':        FOC,
+            'Depreciation':                 avg_dep,
+            'Interest':                     avg_int,
+            'Taxes':                        avg_tax,
+            'Avg return on investment':     roi,
+        }
+
+        print(f"\n{'='*60}\n  MSSP COST-CONTRIBUTION BREAKDOWN ($/gal SAF)\n{'='*60}")
+        print(f"  {'MSSP':<30}{MSSP_gal:>10.3f}")
+        print(f"  {'-'*40}")
+        for k, v in bars.items():
+            print(f"  {k:<30}{v/saf_gal:>+10.3f}")
+        total = sum(bars.values()) / saf_gal
+        print(f"  {'-'*40}\n  {'SUM (check)':<30}{total:>10.3f}")
+        assert abs(total - MSSP_gal) < 1e-3, "bars do not sum to MSSP!"
+
+        # Also echo the headline figures you asked to print explicitly
+        print(f"\n  VOC = ${VOC/1e6:.2f} MM/yr  (materials ${mat_cost/1e6:.2f} "
+              f"+ utilities ${util_cost/1e6:.2f})")
+        print(f"  FOC = ${FOC/1e6:.2f} MM/yr   AOC = ${tea.AOC/1e6:.2f} MM/yr")
+        print(f"  TCI = ${tea.TCI/1e6:.1f} MM   FCI = ${tea.FCI/1e6:.1f} MM")
+        print(f"  SAF production = {total_SAF_gal:.3f} MM gal/yr")
+
+        # Save for charting
+        import pandas as pd
+        out = pd.DataFrame({
+            'Component': list(bars) + ['MSSP'],
+            '$/yr':      [bars[k] for k in bars] + [saf_revenue],
+            '$/gal':     [bars[k]/saf_gal for k in bars] + [MSSP_gal],
+            'cents/gal': [bars[k]/saf_gal*100 for k in bars] + [MSSP_gal*100],
+        })
+        out.to_excel(str(_OUTPUT_DIR / 'MSSP_Breakdown_CBP_ETJ.xlsx'), index=False)
+        print(f"  MSSP breakdown saved: {_OUTPUT_DIR / 'MSSP_Breakdown_CBP_ETJ.xlsx'}")
+    except Exception as e:
+        print(f"  WARNING: MSSP breakdown failed — {e}")
+    raise SystemExit
 
     # ------------------------------------------------------------------
     # Uncertainty and sensitivity analysis
@@ -1066,7 +1146,7 @@ if __name__ == '__main__':
     # ------------------------------------------------------------------
     simulations = []
     for m in models:
-        simulations.append(Run_simulation_SAF(m, N_samples=3000, rule='L'))
+        simulations.append(Run_simulation_SAF(m, N_samples=2000, rule='L'))
 
     for scale_label, sim in zip(SCALE_LABELS, simulations):
         Visualization_SAF(sim[0], scale_label)

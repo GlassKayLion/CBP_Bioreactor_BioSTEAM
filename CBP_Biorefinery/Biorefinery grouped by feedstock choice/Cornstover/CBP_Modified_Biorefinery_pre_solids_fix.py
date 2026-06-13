@@ -45,9 +45,8 @@ ParallelRxn = tmo.reaction.ParallelReaction
 from biosteam.units.decorators import cost
 from biorefineries.tea import cellulosic_ethanol_tea
 from cbp_reactor import Consolidated_Bioprocessing_Units
-from biorefineries import cellulosic
 from gsa import Construct_Model_At_Scales, Run_Morris, Run_simulation
-
+from Cellulosic_Ethanol_BioSTEAM import load_process_settings_kay as load_process_settings
 
 # =============================================================================
 # GLOBAL CONFIGURATION
@@ -64,7 +63,7 @@ bst.settings.CEPCI = 800
 # Source: Harnish[9], Electric Power Monthly, Table 5.3, Industrial sector, 2024 annual avg.
 bst.settings.electricity_price = 0.0813  # USD/kWh;[9]
 
-feedstock_name = "cornstover"  # default feedstock name; overwritten in specific biorefinery scripts
+feedstock_name = "corn_stover"  # default feedstock name; overwritten in specific biorefinery scripts
 def Build_Flowsheet():
     """
     Construct the CBP corn stover ethanol flowsheet, simulate, and run TEA.
@@ -78,8 +77,9 @@ def Build_Flowsheet():
     # Instantiate the NREL cellulosic ethanol biorefinery template[3,2].
     # Feedstock composition from Lynd et al.1, Table S.1 (corn stover at 20%
     # moisture, 2,756 dry tons/day = 104,229 kg/hr).
+    load_process_settings.load_settings()
     cs = Cellulosic_Ethanol_BioSTEAM.Biorefinery("corn stover ethanol", feedstock_kwargs=stream_kwargs(
-        'cornstover',
+        'corn_stover',
         Glucan=0.28856,
         Xylan=0.18248,
         Galactan=0.01232,
@@ -95,7 +95,9 @@ def Build_Flowsheet():
         units='kg/hr',
         price=70/907.15,       # $/kg placeholder; overwritten below at [12] value
     ))
-
+    cornstover_stream = cs.flowsheet.stream['corn_stover']
+    cs.U101.ins[0] = cornstover_stream
+    cs.U101.ins[0].show()
     # Register modified chemical property package with BioSTEAM[3] global settings.
     chemicals = Cellulosic_Ethanol_BioSTEAM.chemicals_new.create_cellulosic_ethanol_chemicals()
     bst.settings.set_thermo(chemicals)
@@ -103,7 +105,6 @@ def Build_Flowsheet():
     # cellulosic.load_process_settings() loads NREL[2] utility costs and process
     # defaults but resets bst.CE to 525.4 (NREL 2007 basis[2]). Must reset CEPCI
     # immediately after to restore the 2024 value.
-    cellulosic.load_process_settings()
     print("bst.CE after load_process_settings:", bst.CE)  # confirms reset to 525.4
     bst.settings.CEPCI = 800  # restore 2024 CEPCI after load_process_settings() override
     print("bst.CE after reset:", bst.CE)  # confirms 800
@@ -204,7 +205,7 @@ def Build_Flowsheet():
     FE.BT.natural_gas_price = 0.110        # USD/kg; EIA Henry Hub 2024 annual average[10]
 
     # Placeholder cornstover price — overwritten below at Billion-Ton Report value.
-    FE.stream["cornstover"].price = 0.087  #[1] placeholder; overwritten below
+    FE.stream["corn_stover"].price = 0.087  #[1] placeholder; overwritten below
 
     df = pd.DataFrame(columns=["Scale (MM Gallons of Etoh/year)",
                                 "Payback Period (years)",
@@ -242,9 +243,9 @@ def Build_Flowsheet():
     # Inflated to 2024$ using WPU0613 (BLS Basic Inorganic Chemicals PPI)[6]:
     #   Numerator   345.735 = WPU0613 2024 annual avg (ref.6)
     #   Denominator 366.724 = WPU0613 2022 annual avg (ref.6; matches BTR12 cost year)
-    FE.stream["cornstover"].price = 70/907.15 * 345.735/366.724  # [6,12]
+    FE.stream["corn_stover"].price = 70/907.15 * 345.735/366.724  # [6,12]
 
-    baseline = FE.stream.cornstover.F_mass
+    baseline = FE.stream.corn_stover.F_mass
     df = pd.DataFrame(columns=["Scale (MM Gallons of Etoh/year)",
                                 "Payback Period (years)",
                                 "Internal rate of return"])
