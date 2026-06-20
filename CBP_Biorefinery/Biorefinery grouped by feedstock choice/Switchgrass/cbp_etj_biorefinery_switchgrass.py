@@ -227,7 +227,7 @@ for _p in [str(_CBP_BIOREFINERY), str(_ATJ_ROOT)]:
         sys.path.insert(0, _p)
 
 # Output directory: CBP_Biorefinery/Output/CBP_ETJ_IA_past/
-_OUTPUT_DIR = _CBP_BIOREFINERY / 'Output' / 'CBP_ETJ_IA_past_switchgrass'
+_OUTPUT_DIR = _CBP_BIOREFINERY / 'Output' / 'switchgrass_2'
 
 print("--- Path bootstrap ---")
 print(f"  CBP_Biorefinery : {_CBP_BIOREFINERY}")
@@ -315,7 +315,7 @@ def _insert_pasteurization_unit(FE, cbp_sys, verbose: bool = True):
     R337 = FE.R337
 
     # ------------------------------------------------------------------
-    # 1. Identify the bulk slurry inlet (largest mass flow).
+    # 1. Identify the bulk slurry inlet.
     # ------------------------------------------------------------------
     _flows = []
     for s in R337.ins:
@@ -331,7 +331,11 @@ def _insert_pasteurization_unit(FE, cbp_sys, verbose: bool = True):
             "called AFTER cbp_sys.simulate() has populated stream flows."
         )
 
-    _slurry_idx = max(range(len(_flows)), key=lambda i: _flows[i])
+    # Hardcoded to ins[0]: M_slurry output is always R337.ins[0] by design.
+    # Previous heuristic (largest mass flow) broke after solids loading water
+    # fix — process water (~312k kg/hr) exceeded feedstock (~104k kg/hr),
+    # causing pasteurization to be inserted on the wrong inlet (Bug 6 fix).
+    _slurry_idx = 0
     slurry = R337.ins[_slurry_idx]
 
     if verbose:
@@ -1212,6 +1216,8 @@ if __name__ == '__main__':
     areas= result['areas']
     AllAreas = result['AllAreas']
     import biosteam as bst
+    print("Switchgrass price $/kg:", FE.stream['switchgrass'].price)
+    print("Switchgrass price $/dry ton:", FE.stream['switchgrass'].price * 907.185)
     print("\n\n\nokidoki\n",integrated_sys.feeds[0].ID, integrated_sys.feeds[0].source, integrated_sys.feeds[0].sink,"\n\n\n")
     print([(s.ID, s.price) for s in bst.main_flowsheet.stream 
         if 'corn' in s.ID.lower() or 'switch' in s.ID.lower()])

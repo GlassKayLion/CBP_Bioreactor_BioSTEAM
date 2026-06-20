@@ -1,0 +1,41 @@
+{
+  "components": [
+    {
+      "name": "Feedstock",
+      "usd_per_gal": 1.532671
+    },
+    {
+      "name": "Other variable op. costs",
+      "usd_per_gal": 1.114468
+    },
+    {
+      "name": "Utilities (net)",
+      "usd_per_gal": -0.929134
+    },
+    {
+      "name": "Co-product credits",
+      "usd_per_gal": -0.993379
+    },
+    {
+      "name": "Fixed operating costs",
+      "usd_per_gal": 0.576729
+    },
+    {
+      "name": "Depreciation",
+      "usd_per_gal": 0.788441
+    },
+    {
+      "name": "Interest",
+      "usd_per_gal": 0.247404
+    },
+    {
+      "name": "Taxes",
+      "usd_per_gal": 0.316204
+    },
+    {
+      "name": "Avg. return on investment",
+      "usd_per_gal": 1.712883
+    }
+  ],
+  "mssp_usd_per_gal": 4.366287
+}

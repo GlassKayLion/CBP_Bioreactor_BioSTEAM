@@ -775,6 +775,44 @@ def run_pellet_scenario(
     pellet_streams        = pellet_result['pellet_streams']
 
     # ------------------------------------------------------------------
+    # 2b. Consistency re-simulation (BUGFIX)
+    #
+    #     apply_pellet_scenario() patches BT CAPEX and simulates only the
+    #     pellet-train units; it never re-runs the boiler energy balance
+    #     after feed_solids (lignin) is diverted. BoilerTurbogenerator._design
+    #     therefore stays frozen at the baseline solid-fueled state (no NG
+    #     backfill, full power export), making the FIRST solve_price() read an
+    #     artificially low MSSP. Any later full simulate() — the breakeven
+    #     sweep or the GSA Monte Carlo below — re-runs _design with the solid
+    #     fuel gone, the boiler buys natural gas to backfill steam + plant
+    #     electricity, and MSSP jumps. Comparing the pre- and post-resim
+    #     numbers looks like "raising pellet price increased MSSP" when it is
+    #     really two different simulation states.
+    #
+    #     Forcing ONE full re-sim here puts every downstream solve_price (this
+    #     step, the sweep, the GSA, and the Step-3 2024-price comparison) on
+    #     the same consistent boiler balance, so pellet-price increases move
+    #     MSSP in the correct (downward) direction.
+    #
+    #     update_configuration=False re-runs balances along the existing
+    #     in-place _path without re-deriving the network (preserving the manual
+    #     stream diversion and the appended pellet units). The CAPEX override
+    #     survives this: BT._cost() repopulates baseline_purchase_costs every
+    #     pass and GasFiredBoilerTurbogenerator.installed_cost reads from it.
+    #
+    #     NOTE: this changes the Step-2 MSSP off the old (artifact) value to
+    #     the consistent one — that is expected, not a regression.
+    # ------------------------------------------------------------------
+    try:
+        integrated_sys_pellet.simulate(update_configuration=False)
+        if verbose:
+            _bt = pellet_result['F'].BT
+            print("  [pellet] Consistency re-sim complete "
+                  f"(BT installed cost: ${_bt.installed_cost/1e6:.1f} MM)")
+    except Exception as e:
+        print(f"  WARNING: consistency re-sim failed — {e}")
+
+    # ------------------------------------------------------------------
     # 3. Solve and display MSSP for the pellet scenario
     # ------------------------------------------------------------------
     if verbose:

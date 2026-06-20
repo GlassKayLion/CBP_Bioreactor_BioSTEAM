@@ -344,7 +344,7 @@ def Construct_Model_At_Scales_SAF(ranges, flowsheet, F, tea, baseline,
             })
         pd.DataFrame(rows).to_csv('parameters_before_purge.csv', index=False)
         _purge_ids = {
-            'SAF', 'RN', 'RD', 'ethanol_product', feedstock_name, 'Hydrogen_In',
+            'SAF', 'RN', 'RD', 'ethanol_product', feedstock_name, 'Hydrogen_In',"corn_stover"
         }
         model._parameters = [
             p for p in model._parameters
@@ -368,18 +368,18 @@ def Construct_Model_At_Scales_SAF(ranges, flowsheet, F, tea, baseline,
         # Uniform distribution per Hafi Parameters.xlsx:
         # kind='isolated': price change affects revenue only, not simulation.
         # ------------------------------------------------------------------
-        SAF_baseline_price = teA.solve_price(SAF_stream)   # USD/kg
+        SAF_baseline_price = teA.solve_price(F.stream.SAF)   # USD/kg
         lb_saf = SAF_baseline_price * UNCERTAINTY_LB_MULT
         ub_saf = SAF_baseline_price * UNCERTAINTY_UB_MULT
 
         @model.parameter(
-            element=SAF_stream,
+            element=F.stream.SAF,
             kind='isolated',
             units='USD/kg',
             distribution=shape.Triangle(lb_saf, SAF_baseline_price, ub_saf),
         )
         def set_SAF_price(saf_price):
-            SAF_stream.price = saf_price
+            F.stream.SAF.price = saf_price
 
 
 
@@ -397,7 +397,7 @@ def Construct_Model_At_Scales_SAF(ranges, flowsheet, F, tea, baseline,
         # the $70/ton BTR baseline, so we use those multipliers directly.
         # This is feedstock-agnostic and inflation-correct for all three.
         _feedstock_baseline_price = lignocellulose.price  # 2024$ $/kg
-        lb_FEEDSTOCK = _feedstock_baseline_price * (50 / 70)   # lower: $50/ton equiv.
+        lb_FEEDSTOCK = _feedstock_baseline_price * (50 / 70)  # lower: $50/ton equiv.
         ub_FEEDSTOCK = _feedstock_baseline_price * (100 / 70)  # upper: $100/ton equiv.
 
         @model.parameter(

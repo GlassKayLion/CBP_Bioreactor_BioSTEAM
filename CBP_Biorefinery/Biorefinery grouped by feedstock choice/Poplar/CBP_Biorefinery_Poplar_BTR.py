@@ -128,8 +128,7 @@ def Build_Flowsheet():
     # Moisture = 20 wt% design basis (Humbird et al. 2011 Table 4).
     # Solids loading water calculated explicitly below (Lynd et al. 2017 Table S.2).
     feed = bst.Stream(
-        ID='Feedstock_Sample',
-        price=0.0516,          # placeholder; overwritten below at ref.[12,8] value
+        ID='Feedstock_Sample',          # placeholder; overwritten below at ref.[12,8] value
         **_poplar_kwargs,
         )
 
@@ -166,6 +165,8 @@ def Build_Flowsheet():
     alright.ins[1] = DAP1
     alright.ins[2] = CSL1
     alright.simulate()
+    alright.simulate()
+    
     try:
         if get_ipython() is not None:
             alright.diagram()
@@ -174,7 +175,8 @@ def Build_Flowsheet():
 
     F = bst.main_flowsheet
     FE = F
-
+    print("Disc mill baseline_purchase_costs:", FE.R337.baseline_purchase_costs.get('Disc mill'))
+    print("Disc mill installed_costs:", FE.R337.installed_costs.get('Disc mill'))
     # Reconnect R337 into the NREL[2] flowsheet topology.
     # M_slurry mixes feedstock (from U101) and process water upstream of R337.
     # Pasteurization train will be inserted between M_slurry and R337.

@@ -84,6 +84,8 @@ class Disc_Mill_Lynd(bst.Unit):
             f"Disc_Mill_Lynd mass not conserved: in={mass_in:.2f} kg/hr, "
             f"out={mass_out:.2f} kg/hr. Check feed phase representation."
         )
+    def _design(self):
+        self.design_results['Flow rate'] = self.ins[0].F_mass  # kg/hr, all phases
 
 
 class Consolidated_Bioprocessing(bst.BatchBioreactor):
@@ -96,18 +98,25 @@ single vessel, eliminating separate pretreatment and enzymatic hydrolysis1.
 Design parameters:
     days      Batch residence time [days]; Lynd et al[1], Table S.2
     tau_0     Cleaning and unloading time [hrs]; Humbird et al[2], Table 9
-    Vol       Maximum individual vessel volume [m³] (~200,000 gal);
+    Vol       Maximum individual vessel volume [m³] (~1,000,000 gal);
               Humbird et al[2], Appendix A, Area 300 equipment list.
               N=None: BioSTEAM3 auto-sizes the number of vessels required.
     Temp      Operating temperature [K] (60°C); Balch et al. 2017
     V_wf      Working volume fraction; BioSTEAM default3 / Humbird et al[2]"""
     V_wf = 0.80
-    _N_ins = 4
+    _N_ins = 3   # ins[0]: mixed slurry from M_slurry; ins[1]: CSL; ins[2]: DAP
     _ins_size_is_fixed = False
     days = 6    # Batch residence time [days]; Lynd et al [1], Table S.2
     tau_0 = 4   # Cleaning and unloading time [hrs]; Humbird et al[2], Table 9
-    Vol = 757   # Max vessel volume [m³] (~200,000 gal); Humbird et al[2], Appendix A
-    Temp = 60 + 273.15  # Operating temperature [K] (55°C); Balch et al. 2017
+    Vol = 3785  # Max vessel volume [m³] (~1,000,000 gal)
+              # Source: Lynd et al. 2017 [1] Case 4 spreadsheet,
+              #         "Max fermenter volume = 1,000,000 gallons"
+              #         Cost basis: Humbird et al. 2011 [2] NREL Area 300
+              #         SSCF fermenters (1,000,000 gal each).
+              # Previous value 757 m³ (~200,000 gal) incorrectly referenced
+              # Humbird Appendix A pretreatment vessel sizing rather than
+              # fermentation vessel sizing. Corrected June 2026.
+    Temp = 60 + 273.15  # Operating temperature [K] (60°C); Balch et al. 2017
     _units = {
             'Flow rate': 'm3/hr',
             'Reactor volume': 'm3',
@@ -123,10 +132,19 @@ Design parameters:
 
         # Disc mill registered as auxiliary unit so BioSTEAM includes its
         # capital cost and utilities in the R337 cost summary.
+        # Pass only ins[0] (feedstock/slurry) as the scaling stream.
+        # Disc_Mill_Lynd scales on ins[0].F_mass per @cost decorator.
+        # Previously passed self.ins (all inlets including dilution water),
+        # which inflated the scaling basis after M_slurry mixer was added.
+        # A dummy empty recycle stream satisfies Disc_Mill_Lynd._N_ins=2.
+        _disc_mill_recycle = bst.Stream()   # empty; Disc_Mill_Lynd ins[1:] unused
+        # Disc mill scales on ins[0] = mixed slurry (~417k kg/hr at 20% solids loading).
+        # Physically appropriate: mill processes full diluted slurry in CBP cotreatment.
+        # (Ramirez[4] S=105,820 was dry feedstock basis for dry milling — not applicable here.)
         disc_mill = self.auxiliary(
             "disc_mill",
             Disc_Mill_Lynd,
-            ins=self.ins)
+            ins=[self.ins[0], _disc_mill_recycle])
 
         # ── Contamination loss reactions ──────────────────────────────────────
         # Represents unavoidable microbial contamination converting fermentable
@@ -153,7 +171,7 @@ Design parameters:
         # Minor degradation products: Humbird et al[2], Table 20
         #   (oligomers, HMF, furfural, acetate, soluble lignin)
         self.solubilization = ParallelRxn([
-            Rxn('Glucan + H2O -> Glucose',             'Glucan',   0.88,   chemicals),  # ref[1], Table S.2
+            Rxn('Glucan + H2O -> Glucose',             'Glucan',   0.60,   chemicals),  # ref[1], Table S.2 #originally set to 0.88, 0.6 represents a near term "base case" scenario
             Rxn('Glucan + H2O -> GlucoseOligomer',     'Glucan',   0.0030, chemicals),  # ref[2], Table 20; ref[3]
             Rxn('Glucan -> HMF + 2 H2O',               'Glucan',   0.0030, chemicals),  # ref[2], Table 20; ref[3]
             Rxn('Galactan + H2O -> GalactoseOligomer', 'Galactan', 0.0240, chemicals),  # ref[2], Table 20; ref[3]
@@ -161,7 +179,7 @@ Design parameters:
             Rxn('Mannan + H2O -> MannoseOligomer',     'Mannan',   0.0030, chemicals),  # ref[2], Table 20; ref[3]
             Rxn('Mannan -> HMF + 2 H2O',               'Mannan',   0.0030, chemicals),  # ref[2], Table 20; ref[3]
             Rxn('Sucrose -> HMF + Glucose + 2H2O',     'Sucrose',  1.0000, chemicals),  # ref[2], Table 20; ref[3]
-            Rxn('Xylan + H2O -> Xylose',               'Xylan',    0.8800, chemicals),  # ref[1], Table S.2
+            Rxn('Xylan + H2O -> Xylose',               'Xylan',    0.6000, chemicals),  # ref[1], Table S.2 #originally set to 0.88, 0.6 represents a near term "base case" scenario
             Rxn('Xylan + H2O -> XyloseOligomer',       'Xylan',    0.0240, chemicals),  # ref[2], Table 20; ref[3]
             Rxn('Xylan -> Furfural + 2 H2O',           'Xylan',    0.0500, chemicals),  # ref[2], Table 20; ref[3]
             Rxn('Arabinan + H2O -> Arabinose',         'Arabinan', 0.8800, chemicals),  # ref[1], Table S.2
@@ -282,31 +300,56 @@ Design parameters:
 
     def _design(self):
         # BioSTEAM BatchBioreactor sizing:
-        #   Total volume = flow_rate × tau / V_wf
+        #   Total volume = flow_rate [m3/hr] × tau [hr] / V_wf
         #   N_reactors   = ceil(total_volume / Vol)
         # Vessel volume basis: Humbird et al[2], Appendix A, Area 300.
+        #
+        # Flow rate must be in m3/hr to match _units declaration and
+        # BatchBioreactor sizing formula. Previous use of liq.F_mol
+        # (molar flow, mol/hr) was dimensionally inconsistent — BioSTEAM
+        # interpreted moles as m3/hr, massively inflating vessel count.
+        # Fix: use liq.F_vol (volumetric flow, m3/hr) at CBP conditions.
         Design = self.design_results
         vap, liq, *_ = self._outs
-        flow_rate = liq.F_mol
+        flow_rate = liq.F_vol   # m3/hr; consistent with _units declaration
         Design['Flow rate'] = flow_rate
         super()._design()
 
     def _cost(self):
         super()._cost()
+        # Disc mill cost computed directly; BioSTEAM auxiliary costing mechanism
+        # does not reliably fire _load_costs() on auxiliary units in this version.
+        # Formula: purchase_cost = cost_ref * (S / S_ref)^n * (CE / CE_ref)
+        # Parameters: Lynd et al[1] Table S.2, Ramirez et al[4], Humbird et al[2] BM=1.56
+        CE_ref = 575.4
+        cost_ref = 4700000
+        S_ref = 105820
+        n = 0.63
+        BM = 1.56
+        S = self.ins[0].F_mass  # mixed slurry [kg/hr]; physically appropriate for wet cotreatment
+        disc_mill_purchase = cost_ref * (S / S_ref)**n * (bst.CE / CE_ref)
+        self.baseline_purchase_costs['Disc mill'] = disc_mill_purchase
+        self.F_BM['Disc mill'] = BM
 
 
-
-@cost('Flow rate', 'Disc Mill', units='m3/hr', cost=4700000, CE=575.4,  # [1,4]
-      n=0.63, S=105820/1222, kW=0.5*MJ_to_kW*Scale/1222, BM=1.56, lifetime=30)
 class Consolidated_Bioprocessing_Units(Consolidated_Bioprocessing):
     """
     CONSOLIDATED_BIOPROCESSING_UNITS
-    Disc mill cost scaled from Ramirez et al[4] (via Lynd et al[1], Table S.2):
-    S_ref   = 105,820/1222 m³/hr  (kg/hr divided by approximate slurry density)
-    CE_ref  = 575.4 (year 2009); Lynd et al[1], Table S.2
-    n       = 0.63  (six-tenths rule)
-    kW      = 0.5 MJ/kg; Lynd et al[1], Table S.2 (citing Hideno et al[5])
-    BM      = 1.56; Humbird et al[2]"""
+    Disc mill cost handled by Disc_Mill_Lynd auxiliary unit registered in
+    Consolidated_Bioprocessing._init() via self.auxiliary().
+    BioSTEAM includes auxiliary unit capital cost in parent unit cost summary.
+
+    Previous @cost decorator on this class duplicated the disc mill cost —
+    removed to prevent double counting.
+
+    Disc mill reference parameters (via auxiliary Disc_Mill_Lynd):
+    cost    = $4,700,000; Ramirez et al[4] via Lynd et al[1], Table S.2
+    CE_ref  = 575.4 (year 2009)
+    S_ref   = 105,820 kg/hr dry feedstock throughput
+    n       = 0.63 (six-tenths rule)
+    kW      = 0.5 MJ/kg; Hideno et al[5] via Lynd et al[1]
+    BM      = 1.56; Humbird et al[2]
+    """
     _ins_size_is_fixed = False
 
     def _run(self):
@@ -317,4 +360,5 @@ class Consolidated_Bioprocessing_Units(Consolidated_Bioprocessing):
 
     def _cost(self):
         super()._cost()
-        self._decorated_cost()
+        # disc_mill._design() and _cost() called in Consolidated_Bioprocessing._cost().
+        # No additional action needed here.

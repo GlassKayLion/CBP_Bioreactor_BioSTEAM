@@ -230,7 +230,7 @@ for _p in [str(_CBP_BIOREFINERY), str(_ATJ_ROOT)]:
         sys.path.insert(0, _p)
 
 # Output directory: CBP_Biorefinery/Output/CBP_ETJ_IA_past/
-_OUTPUT_DIR = _CBP_BIOREFINERY / 'Output' / 'poplar_solids_adjustment'
+_OUTPUT_DIR = _CBP_BIOREFINERY / 'Output' / 'poplar_solids_adjustment_2'
 
 print("--- Path bootstrap ---")
 print(f"  CBP_Biorefinery : {_CBP_BIOREFINERY}")
@@ -1218,6 +1218,8 @@ if __name__ == '__main__':
 
     print(f"\nAnnual SAF production:  {total_SAF_gal:.3f} MM gal/yr")
     print(f"TCI:   ${tea.TCI/1e6:.1f} MM")
+    print("Poplar price $/dry ton:", FE.stream['poplar'].price * 907.185)
+
     # Re-set SAF_stream.price to MSSP before calling solve_IRR().
     # Re-simulations that occur between solve_price() and here (e.g. during
     # Build_Flowsheet or report generation) reset stream states, so the price

@@ -397,6 +397,24 @@ def _swap_to_gas_boiler(FE, press_cake_stream, ad_cake_stream=None,
         if verbose:
             print("  [pellet] WARNING: BT.natural_gas_price not settable")
 
+    # --- Scenario assumption: gas boiler sizes for PROCESS HEAT, not plant power ---
+    # In BioSTEAM 2.44.3 BoilerTurbogenerator defaults satisfy_system_electricity_demand=True,
+    # so once the lignin (feed_solids) is diverted, _design buys natural gas until the
+    # turbogenerator covers the WHOLE plant's electricity demand. That is not the Lynd 2017
+    # Case 4 intent — Case 4 replaces process heat with NG and lets the plant draw its
+    # electricity shortfall from the grid (priced automatically via the power utility).
+    # Leaving this True is what pushes MSSP far above baseline (~$7/gal) instead of ~$3.4/gal.
+    # Set False so NG is sized for steam only; biogas (BT.ins[1]) still co-fires.
+    # Comment this line out to revert to the cogeneration-backfill assumption.
+    try:
+        BT.satisfy_system_electricity_demand = False
+        if verbose:
+            print("  [pellet] BT.satisfy_system_electricity_demand = False "
+                  "(gas boiler sized for process heat; grid covers power shortfall)")
+    except AttributeError:
+        if verbose:
+            print("  [pellet] WARNING: BT.satisfy_system_electricity_demand not settable")
+
     # Swap BT to the Kubis Scenario II gas-fired boiler/turbogenerator cost basis.
     # GasFiredBoilerTurbogenerator is defined at module level.
     # _design() is not overridden — energy balance and electricity generation

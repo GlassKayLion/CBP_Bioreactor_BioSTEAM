@@ -134,8 +134,8 @@ def Build_Flowsheet():
     # Feed stream composition from INL BFL via feedstock_composition.py.
     # Moisture = 20 wt% design basis (Humbird et al. 2011 Table 4).
     feed = bst.Stream(
-        ID='Feedstock_Sample',          # placeholder; overwritten below at ref.[12,8] value
-        **_switchgrass_kwargs,
+        ID='Feedstock_Sample',
+        **{k: v for k, v in _switchgrass_kwargs.items() if k not in ('price',)},
         )
 
     # Process water for solids loading dilution.
@@ -152,13 +152,23 @@ def Build_Flowsheet():
     # Instantiate the CBP reactor (R337) defined in cbp_reactor.py.
     # Consolidated_Bioprocessing_Units combines disc mill [1,4,5] with the
     # C. thermocellum fermentation and solubilization reactions[1,2,3].
-    alright = Consolidated_Bioprocessing_Units(
-        ID='R337', ins=[feed.ID, DAP1.ID, CSL1.ID, water_for_solids_loading.ID])
+    # Mix feedstock and process water before CBP reactor.
+    # Analogous to M301 enzyme hydrolysate mixer in NREL cellulosic model.
+    # Mixer upstream of pasteurization: cheaper to heat diluted slurry.
+    M_slurry = bst.Mixer(
+        'M_slurry',
+        ins=[feed, water_for_solids_loading],
+        outs='slurry_mixed',
+    )
+    M_slurry.simulate()
 
-    alright.ins[0] = feed
+    # R337 takes mixed slurry as ins[0]; nutrients as ins[1] and ins[2].
+    alright = Consolidated_Bioprocessing_Units(
+        ID='R337', ins=[M_slurry-0, DAP1.ID, CSL1.ID])
+
+    alright.ins[0] = M_slurry-0
     alright.ins[1] = DAP1
     alright.ins[2] = CSL1
-    alright.ins[3] = water_for_solids_loading
     alright.simulate()
     try:
         if get_ipython() is not None:
@@ -170,13 +180,14 @@ def Build_Flowsheet():
     FE = F
 
     # Reconnect R337 into the NREL[2] flowsheet topology.
-    print("\n\n\n",FE.stream.s1.source, FE.stream.s1.F_mass, {c.ID: FE.stream.s1.imass[c.ID] for c in FE.stream.s1.chemicals if FE.stream.s1.imass[c.ID] > 0})
-    FE.R337.ins[2] = FE.DAP_storage.outs[0]
-    FE.D401.ins[1] = FE.R337.outs[0]
-    FE.R337.ins[0] = FE.U101.outs[0]
-    FE.R337.ins[1] = FE.CSL_storage.outs[0]
-    FE.M401.ins[0] = FE.R337.outs[1]
-    FE.M401.ins[1] = FE.D401.outs[1]
+    # M_slurry mixes feedstock (from U101) and process water upstream of R337.
+    FE.M_slurry.ins[0] = FE.U101.outs[0]   # feedstock handling -> mixer
+    FE.R337.ins[0]     = FE.M_slurry-0      # mixed slurry -> R337 ins[0]
+    FE.R337.ins[1]     = FE.CSL_storage.outs[0]
+    FE.R337.ins[2]     = FE.DAP_storage.outs[0]
+    FE.D401.ins[1]     = FE.R337.outs[0]
+    FE.M401.ins[0]     = FE.R337.outs[1]
+    FE.M401.ins[1]     = FE.D401.outs[1]
 
     # Remove NREL Area 200 (dilute-acid pretreatment) units[2].
     for i in [FE.H2SO4_storage, FE.T201, FE.M201, FE.M203, FE.R201, FE.P201,

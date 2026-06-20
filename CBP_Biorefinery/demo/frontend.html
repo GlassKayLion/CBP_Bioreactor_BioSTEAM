@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CBAI - Computational Biorefinery-model AI Interface Demo</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* CBI (Center for Bioenergy Innovation) brand tokens */
+    --bg: #ffffff;            /* page background */
+    --panel: #f4f6fa;         /* section surface (cool light) */
+    --panel-2: #e9eef4;       /* chips, tool-call & summary fill */
+    --border: #eaeaea;        /* CBI hairline border */
+    --text: #1f1f1f;          /* CBI body/heading text on light */
+    --muted: #555555;         /* CBI muted gray */
+    --accent: #001d47;        /* navy — slider values, chip hover */
+    --navy: #001d47;          /* dominant brand color */
+    --gold: #f6b329;          /* warm amber CTA */
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: 'Open Sans', Arial, Helvetica, sans-serif;
+    --heading: 'Lato', 'Open Sans', Arial, Helvetica, sans-serif;
+    --tool: #568a3d;          /* bioenergy forest green — agent/tool accent */
+    --err: #b3261e;
+    --shadow: 0 4px 6px -1px var(--border);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    font-size: 16px;
+  }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 24px 20px 80px; }
+  header h1 { font-family: var(--heading); font-size: 30px; margin: 0 0 6px; font-weight: 700; color: var(--navy); letter-spacing: -0.01em; }
+  header p { margin: 0 0 22px; color: var(--muted); font-size: 16px; max-width: 48rem; }
+  section {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px 20px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  section h2 {
+    font-family: var(--heading);
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--navy);
+    margin: 0 0 14px;
+    font-weight: 700;
+  }
+  /* Sliders */
+  .sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 28px; }
+  @media (max-width: 720px) { .sliders { grid-template-columns: 1fr; } }
+  .slider-row label { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 14px; font-weight: 500; }
+  .slider-row .val { font-family: var(--mono); font-size: 13px; color: var(--accent); font-weight: 600; }
+  .slider-row .unit { color: var(--muted); font-weight: 400; font-size: 12px; }
+  .slider-row input[type=range] { width: 100%; margin: 8px 0 0; accent-color: var(--tool); }
+  .slider-row .note { font-size: 12px; color: var(--muted); margin-top: 4px; font-style: italic; }
+  /* Actions */
+  .chat-row { display: flex; align-items: stretch; gap: 12px; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--border); }
+  .chat-row textarea {
+    flex: 1; resize: vertical; min-height: 44px; padding: 10px 12px;
+    border: 1px solid var(--border); border-radius: 8px;
+    background: var(--bg); color: var(--text);
+    font-family: var(--sans); font-size: 14px; line-height: 1.4;
+  }
+  .chat-row textarea:focus { outline: 2px solid var(--navy); outline-offset: -1px; }
+  .suggestions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .chip {
+    font-size: 12px; padding: 5px 11px; border-radius: 4px;
+    background: var(--panel-2); border: 1px solid var(--border); color: var(--muted);
+    cursor: pointer; font-family: var(--sans);
+  }
+  .chip:hover { color: var(--navy); border-color: var(--navy); }
+  .btns { display: flex; gap: 10px; margin-left: auto; }
+  button {
+    font-family: var(--heading);
+    font-size: 14px;
+    font-weight: 700;
+    padding: calc(0.667em + 2px) calc(1.333em + 2px);
+    border-radius: 0;
+    border: 1px solid transparent;
+    cursor: pointer;
+    line-height: 1.2;
+    transition: background .12s, opacity .12s, filter .12s;
+  }
+  button.primary { background: var(--gold); color: var(--navy); border-color: var(--gold); }
+  button.primary:hover:not(:disabled) { background: #e0a423; border-color: #e0a423; }
+  button.secondary { background: var(--navy); color: #fff; border-color: var(--navy); }
+  button.secondary:hover:not(:disabled) { opacity: 0.92; }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 12px; }
+  .mc-note { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  /* Agent panel */
+  #agentPanel {
+    height: 280px;
+    overflow-y: auto;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-size: 14px;
+  }
+  #agentPanel .thought { margin: 0 0 4px; white-space: pre-wrap; }
+  #agentPanel .toolcall {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--tool);
+    background: var(--panel-2);
+    border-left: 3px solid var(--tool);
+    padding: 4px 10px;
+    margin: 8px 0;
+    border-radius: 0 4px 4px 0;
+    white-space: pre-wrap;
+  }
+  #agentPanel .summary {
+    margin: 14px 0 0;
+    padding: 12px 14px;
+    background: var(--panel-2);
+    border-radius: 6px;
+    white-space: pre-wrap;
+  }
+  #agentPanel .errline { color: var(--err); font-weight: 600; white-space: pre-wrap; margin: 8px 0; }
+  #agentPanel .placeholder { color: var(--muted); font-style: italic; }
+  /* Progress */
+  #progressSection { display: none; }
+  .bar-track { height: 14px; background: var(--panel-2); border-radius: 7px; overflow: hidden; border: 1px solid var(--border); }
+  .bar-fill { height: 100%; width: 0%; background: var(--tool); transition: width .3s ease; }
+  #progressText { font-size: 13px; color: var(--muted); margin-top: 8px; font-family: var(--mono); }
+  /* Results */
+  .results-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  @media (max-width: 720px) { .results-grid { grid-template-columns: 1fr 1fr; } }
+  .metric { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
+  .metric .k { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .metric .v { font-size: 22px; font-weight: 700; margin-top: 4px; font-family: var(--mono); color: var(--navy); }
+  .metric .v.empty { color: var(--muted); font-weight: 400; }
+  .metric .u { font-size: 12px; color: var(--muted); }
+  /* Figures */
+  .figures { display: grid; grid-template-columns: 1fr; gap: 22px; }
+  .fig { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
+  .fig h3 { font-family: var(--heading); font-size: 15px; margin: 0 0 10px; font-weight: 700; color: var(--navy); }
+  .fig .canvas-box { position: relative; }
+  .fig.skeleton .canvas-box::after {
+    content: "Run a simulation to populate this figure.";
+    color: var(--muted); font-style: italic; font-size: 13px;
+    display: flex; align-items: center; justify-content: center;
+    position: absolute; inset: 0;
+  }
+  .fig.skeleton canvas { opacity: 0.15; }
+  canvas { max-width: 100%; }
+  .legend { display: flex; flex-wrap: wrap; gap: 10px 16px; margin-top: 10px; font-size: 12px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+  .legend .sw { width: 12px; height: 12px; border-radius: 2px; display: inline-block; }
+  .notebook-msg { font-size: 13px; margin-top: 10px; }
+  .notebook-msg.err { color: var(--err); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Computational Biorefinery-model AI Interface Demo (CBAI)</h1>
+    <p>Use the prompt or sliders to communicate with an agent to run a CBP-ETJ BioSTEAM biorefinery model.</p>
+  </header>
+
+  <!-- 1. CONTROLS -->
+  <section id="controls">
+    <h2>Parameters</h2>
+    <div class="sliders" id="sliders"></div>
+
+    <div class="chat-row">
+      <textarea id="userMsg" rows="2" placeholder="Ask the agent. For example: 'run a single point at these settings', 'what if hydrogen were free?', 'run a Monte Carlo with the current parameters'"></textarea>
+      <div class="btns">
+        <button class="secondary" id="notebookBtn">Download notebook</button>
+        <button class="primary" id="runBtn">Send</button>
+      </div>
+    </div>
+    <div class="suggestions">
+      <button class="chip" data-msg="Run a single deterministic simulation at the current slider settings.">Single point</button>
+      <button class="chip" data-msg="Run a Monte Carlo uncertainty analysis (N=100) with the current sliders as the baseline.">Monte Carlo</button>
+      <button class="chip" data-msg="Run both a deterministic simulation and a Monte Carlo with the current parameters.">Both</button>
+    </div>
+    <p class="mc-note">Monte Carlo is corn stover only and varies all parameters across their literature/engineering bounds around the current slider values.</p>
+    <p class="hint">First run after server start takes longer due to BioSTEAM import. Single point: 30-60 seconds. Monte Carlo: about 5 minutes.</p>
+    <p class="notebook-msg" id="notebookMsg" style="display:none"></p>
+    <p class="hint">Downloads a self-contained Jupyter notebook hydrated with current slider values and most recent results.</p>
+  </section>
+
+  <!-- 2. AGENT REASONING -->
+  <section id="agentSection">
+    <h2>Agent reasoning</h2>
+    <div id="agentPanel"><span class="placeholder">The agent's reasoning will stream here when you run a simulation.</span></div>
+  </section>
+
+  <!-- 3. PROGRESS -->
+  <section id="progressSection">
+    <h2>Monte Carlo progress</h2>
+    <div class="bar-track"><div class="bar-fill" id="barFill"></div></div>
+    <div id="progressText">Waiting to start...</div>
+  </section>
+
+  <!-- 4. RESULTS -->
+  <section id="resultsSection">
+    <h2>Results</h2>
+    <div class="results-grid">
+      <div class="metric"><div class="k">MFSP</div><div class="v empty" id="mMfsp">--</div><div class="u">USD/gal</div></div>
+      <div class="metric"><div class="k">SAF production</div><div class="v empty" id="mSaf">--</div><div class="u">MM gal/yr</div></div>
+      <div class="metric"><div class="k">Simulation time</div><div class="v empty" id="mTime">--</div><div class="u">seconds</div></div>
+    </div>
+  </section>
+
+  <!-- 5. FIGURES -->
+  <section id="figuresSection">
+    <h2>Figures</h2>
+    <div class="figures">
+      <div class="fig skeleton" id="figDecompWrap">
+        <h3>MFSP cost decomposition</h3>
+        <div class="canvas-box"><canvas id="figDecomp" height="160"></canvas></div>
+        <div class="legend" id="decompLegend"></div>
+      </div>
+      <div class="fig skeleton" id="figDistWrap">
+        <h3>MSSP distribution (Monte Carlo)</h3>
+        <div class="canvas-box"><canvas id="figDist" height="200"></canvas></div>
+      </div>
+      <div class="fig skeleton" id="figTornadoWrap">
+        <h3>Spearman correlation tornado</h3>
+        <div class="canvas-box"><canvas id="figTornado" height="320"></canvas></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+"use strict";
+
+// ---- Slider config (matches backend parameter names) ----
+const SLIDERS = [
+  { id: "glucose_to_ethanol_yield", label: "Glucose to ethanol yield", min: 0.30, max: 0.95, step: 0.01, def: 0.88, unit: "fraction", dec: 2 },
+  { id: "ethanol_titer_gL", label: "Ethanol titer", min: 20, max: 120, step: 1, def: 55, unit: "g/L", dec: 0 },
+  { id: "feedstock_price_usd_per_kg", label: "Feedstock price", min: 0.01, max: 0.12, step: 0.001, def: 0.0454, unit: "USD/kg", dec: 4 },
+  { id: "h2_price_usd_per_kg", label: "Hydrogen price", min: 1.50, max: 12.00, step: 0.05, def: 5.32, unit: "USD/kg", dec: 2 },
+  { id: "electricity_price_usd_kwh", label: "Electricity price", min: 0.04, max: 0.15, step: 0.001, def: 0.0782, unit: "USD/kWh", dec: 4 },
+  { id: "solubilization_fraction", label: "Solubilization fraction", min: 0.30, max: 0.95, step: 0.01, def: 0.88, unit: "fraction", dec: 2,
+    note: "60% = realistic near-term, 88% = optimistic literature ceiling" },
+];
+
+// ---- Color palette (cost decomposition) ----
+const DECOMP_COLORS = {
+  "Feedstock": "#F3C354",
+  "Other variable op. costs": "#E08B3A",
+  "Fixed operating costs": "#79BF82",
+  "Depreciation": "#888880",
+  "Interest": "#B5B2A9",
+  "Taxes": "#D3D0C7",
+  "Avg. return on investment": "#4A4A48",
+  "Utilities (net)": "#60C2CF",
+  "Co-product credits": "#A280B9",
+};
+const CREDIT_KEYS = ["Utilities (net)", "Co-product credits"];
+
+// ---- Rounding helpers ----
+const r2 = v => (v == null || isNaN(v)) ? "--" : Number(v).toFixed(2);
+const r4 = v => (v == null || isNaN(v)) ? "--" : Number(v).toFixed(4);
+const r1 = v => (v == null || isNaN(v)) ? "--" : Number(v).toFixed(1);
+
+// ---- State ----
+let sessionId = "sess-" + Math.random().toString(36).slice(2, 10) + "-" + Date.now().toString(36);
+let evtSource = null;
+let mcStartMs = null;
+let charts = { decomp: null, dist: null, tornado: null };
+
+// ---- Build sliders ----
+const slidersEl = document.getElementById("sliders");
+SLIDERS.forEach(s => {
+  const row = document.createElement("div");
+  row.className = "slider-row";
+  row.innerHTML =
+    `<label><span>${s.label}</span>` +
+    `<span class="val" id="val_${s.id}"></span></label>` +
+    `<input type="range" id="sl_${s.id}" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.def}">` +
+    `<div class="unit" id="unit_${s.id}">${s.unit}</div>` +
+    (s.note ? `<div class="note">${s.note}</div>` : "");
+  slidersEl.appendChild(row);
+  const input = row.querySelector(`#sl_${s.id}`);
+  const valEl = row.querySelector(`#val_${s.id}`);
+  const fmt = () => { valEl.textContent = Number(input.value).toFixed(s.dec); };
+  input.addEventListener("input", fmt);
+  fmt();
+});
+
+function getParams() {
+  const p = {};
+  SLIDERS.forEach(s => { p[s.id] = Number(document.getElementById(`sl_${s.id}`).value); });
+  return p;
+}
+function getUserMessage() {
+  return document.getElementById("userMsg").value.trim();
+}
+
+// Suggestion chips fill the textarea
+document.querySelectorAll(".chip").forEach(b => {
+  b.addEventListener("click", () => {
+    document.getElementById("userMsg").value = b.dataset.msg;
+    document.getElementById("userMsg").focus();
+  });
+});
+
+// ---- Agent panel ----
+const agentPanel = document.getElementById("agentPanel");
+let panelCleared = false;
+function ensureCleared() {
+  if (!panelCleared) { agentPanel.innerHTML = ""; panelCleared = true; }
+}
+function nearBottom() {
+  return agentPanel.scrollHeight - agentPanel.scrollTop - agentPanel.clientHeight < 50;
+}
+function autoScroll(wasNear) { if (wasNear) agentPanel.scrollTop = agentPanel.scrollHeight; }
+
+let currentThoughtEl = null;
+function appendThought(text) {
+  ensureCleared();
+  const wasNear = nearBottom();
+  if (!currentThoughtEl) {
+    currentThoughtEl = document.createElement("p");
+    currentThoughtEl.className = "thought";
+    agentPanel.appendChild(currentThoughtEl);
+  }
+  currentThoughtEl.textContent += text;
+  autoScroll(wasNear);
+}
+function appendToolCall(text) {
+  ensureCleared();
+  const wasNear = nearBottom();
+  currentThoughtEl = null; // break the prose run
+  const el = document.createElement("div");
+  el.className = "toolcall";
+  el.textContent = text;
+  agentPanel.appendChild(el);
+  autoScroll(wasNear);
+}
+function appendSummary(text) {
+  ensureCleared();
+  const wasNear = nearBottom();
+  currentThoughtEl = null;
+  const el = document.createElement("div");
+  el.className = "summary";
+  el.textContent = text;
+  agentPanel.appendChild(el);
+  autoScroll(wasNear);
+}
+function appendError(text) {
+  ensureCleared();
+  const wasNear = nearBottom();
+  currentThoughtEl = null;
+  const el = document.createElement("div");
+  el.className = "errline";
+  el.textContent = "Error: " + text;
+  agentPanel.appendChild(el);
+  autoScroll(wasNear);
+}
+
+// ---- Tool-call translation ----
+function translateToolCall(payload) {
+  // payload may be {name, input} or a raw string.
+  if (typeof payload === "string") return payload;
+  const name = payload && payload.name;
+  const input = (payload && payload.input) || {};
+  if (name === "run_monte_carlo" || (input && input.action === "monte_carlo")) {
+    return "Running Monte Carlo (about 5 minutes)...";
+  }
+  if (name === "run_simulation" || name === "run_point") {
+    return "Running BioSTEAM simulation...";
+  }
+  if (name === "set_parameter" || (input && "parameter" in input && "value" in input)) {
+    const slider = SLIDERS.find(s => s.id === input.parameter);
+    const dec = slider ? slider.dec : 4;
+    const v = (typeof input.value === "number") ? Number(input.value).toFixed(dec) : input.value;
+    const lbl = slider ? slider.label : input.parameter;
+    return `Setting ${lbl} to ${v}...`;
+  }
+  // Generic set: input is a dict of param->value
+  if (name === "set_parameters" && input) {
+    const parts = Object.keys(input).map(k => {
+      const slider = SLIDERS.find(s => s.id === k);
+      const dec = slider ? slider.dec : 4;
+      const v = (typeof input[k] === "number") ? Number(input[k]).toFixed(dec) : input[k];
+      const lbl = slider ? slider.label : k;
+      return `${lbl} to ${v}`;
+    });
+    return "Setting " + parts.join(", ") + "...";
+  }
+  // Fallback: describe by name + JSON
+  if (name) return `${name}(${JSON.stringify(input)})`;
+  return JSON.stringify(payload);
+}
+
+// ---- Results card ----
+function setMetric(id, value, formatter) {
+  const el = document.getElementById(id);
+  if (value == null || (typeof value === "number" && isNaN(value))) {
+    el.textContent = "--"; el.classList.add("empty"); return;
+  }
+  el.textContent = formatter(value);
+  el.classList.remove("empty");
+}
+function populateResults(res) {
+  if (!res) return;
+  if ("mfsp" in res) setMetric("mMfsp", res.mfsp, r2);
+  if ("ethanol_production" in res) setMetric("mEth", res.ethanol_production, r2);
+  if ("saf_production" in res) setMetric("mSaf", res.saf_production, r2);
+  if ("simulation_time" in res) setMetric("mTime", res.simulation_time, r1);
+}
+
+// ---- Figure 2: cost decomposition (stacked bar) ----
+function renderDecomposition(data) {
+  // data: {components: {name: value, ...}, mssp: number} OR {positive:{}, credits:{}, mssp}
+  const wrap = document.getElementById("figDecompWrap");
+  wrap.classList.remove("skeleton");
+
+  let comps = {};
+  if (Array.isArray(data.components)) {
+    data.components.forEach(c => { comps[c.name] = c.usd_per_gal; });
+  } else if (data.components) {
+    comps = data.components;
+  } else {
+    Object.assign(comps, data.positive || {}, data.credits || {});
+  }
+  const mssp = data.mssp_usd_per_gal != null ? data.mssp_usd_per_gal
+             : (data.mssp != null ? data.mssp : data.MSSP);
+
+  // Build one dataset per component so they stack in a single bar.
+  const order = Object.keys(DECOMP_COLORS).filter(k => k in comps);
+  // include any extra keys not in palette
+  Object.keys(comps).forEach(k => { if (!order.includes(k)) order.push(k); });
+
+  const datasets = order.map(k => {
+    let v = comps[k];
+    if (CREDIT_KEYS.includes(k) && v > 0) v = -v; // credits below zero
+    return {
+      label: k,
+      data: [v],
+      backgroundColor: DECOMP_COLORS[k] || "#999",
+      borderWidth: 0,
+      stack: "cost",
+    };
+  });
+
+  if (charts.decomp) charts.decomp.destroy();
+  const ctx = document.getElementById("figDecomp").getContext("2d");
+  const cssText = getComputedStyle(document.body).getPropertyValue("color");
+  charts.decomp = new Chart(ctx, {
+    type: "bar",
+    data: { labels: ["MFSP build-up"], datasets },
+    options: {
+      indexAxis: "x",
+      responsive: true,
+      maintainAspectRatio: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: c => `${c.dataset.label}: ${r2(c.parsed.y)} USD/gal` } },
+        msspLine: { value: mssp },
+      },
+      scales: {
+        x: { stacked: true, ticks: { color: cssText } },
+        y: { stacked: true, title: { display: true, text: "USD/gal", color: cssText }, ticks: { color: cssText } },
+      },
+    },
+    plugins: [msspLinePlugin],
+  });
+
+  // HTML legend
+  const legend = document.getElementById("decompLegend");
+  legend.innerHTML = order.map(k =>
+    `<span><span class="sw" style="background:${DECOMP_COLORS[k] || "#999"}"></span>${k}</span>`
+  ).join("") + (mssp != null ? `<span><span class="sw" style="background:#000"></span>MSSP = ${r2(mssp)} USD/gal</span>` : "");
+}
+
+// Plugin: horizontal black line at MSSP with value label
+const msspLinePlugin = {
+  id: "msspLine",
+  afterDraw(chart, args, opts) {
+    const v = opts && opts.value;
+    if (v == null || isNaN(v)) return;
+    const { ctx, chartArea, scales } = chart;
+    const y = scales.y.getPixelForValue(v);
+    if (y < chartArea.top || y > chartArea.bottom) return;
+    ctx.save();
+    ctx.strokeStyle = "#000";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(chartArea.left, y);
+    ctx.lineTo(chartArea.right, y);
+    ctx.stroke();
+    ctx.fillStyle = "#000";
+    ctx.font = "bold 11px " + getComputedStyle(document.body).fontFamily;
+    ctx.textAlign = "right";
+    ctx.fillText("MSSP " + r2(v), chartArea.right - 4, y - 4);
+    ctx.restore();
+  }
+};
+
+// ---- KDE (Gaussian, Scott's rule) ----
+function gaussianKDE(samples, gridMin, gridMax, nGrid) {
+  const n = samples.length;
+  if (n === 0) return { x: [], y: [] };
+  const mean = samples.reduce((a, b) => a + b, 0) / n;
+  const sd = Math.sqrt(samples.reduce((a, b) => a + (b - mean) ** 2, 0) / Math.max(1, n - 1)) || 1;
+  const h = sd * Math.pow(n, -1 / 5) || 1; // Scott's rule bandwidth
+  const x = [], y = [];
+  const inv = 1 / (n * h * Math.sqrt(2 * Math.PI));
+  for (let i = 0; i < nGrid; i++) {
+    const xi = gridMin + (gridMax - gridMin) * i / (nGrid - 1);
+    let s = 0;
+    for (let j = 0; j < n; j++) {
+      const u = (xi - samples[j]) / h;
+      s += Math.exp(-0.5 * u * u);
+    }
+    x.push(xi); y.push(s * inv);
+  }
+  return { x, y };
+}
+function median(arr) {
+  if (!arr.length) return null;
+  const a = arr.slice().sort((x, y) => x - y);
+  const m = Math.floor(a.length / 2);
+  return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+}
+
+// ---- Figure 5: MSSP distribution (histogram + KDE) ----
+function renderDistribution(mc) {
+  // mc: {samples: [...], deterministic_mfsp: number}
+  const wrap = document.getElementById("figDistWrap");
+  wrap.classList.remove("skeleton");
+  const samples = (mc.samples || mc.mssp_samples || []).filter(v => v != null && !isNaN(v));
+  const detPoint = mc.deterministic_mfsp != null ? mc.deterministic_mfsp : mc.point_mfsp;
+
+  const X_MIN = 0, X_MAX = 14, NBINS = 28;
+  const binW = (X_MAX - X_MIN) / NBINS;
+  const counts = new Array(NBINS).fill(0);
+  samples.forEach(v => {
+    let idx = Math.floor((v - X_MIN) / binW);
+    if (idx < 0) idx = 0; if (idx >= NBINS) idx = NBINS - 1;
+    counts[idx]++;
+  });
+  // density-normalize histogram so it overlays the KDE
+  const total = samples.length || 1;
+  const histDensity = counts.map(c => c / (total * binW));
+  const binCenters = counts.map((_, i) => X_MIN + binW * (i + 0.5));
+
+  const kde = gaussianKDE(samples, X_MIN, X_MAX, 100);
+  const med = median(samples);
+
+  const cssText = getComputedStyle(document.body).getPropertyValue("color");
+  if (charts.dist) charts.dist.destroy();
+  const ctx = document.getElementById("figDist").getContext("2d");
+  charts.dist = new Chart(ctx, {
+    data: {
+      labels: binCenters.map(c => c.toFixed(1)),
+      datasets: [
+        {
+          type: "bar",
+          label: "Histogram",
+          data: histDensity,
+          backgroundColor: "rgba(243,195,84,0.4)",
+          borderColor: "#F3C354",
+          borderWidth: 1,
+          barPercentage: 1.0,
+          categoryPercentage: 1.0,
+          order: 2,
+        },
+        {
+          type: "line",
+          label: "KDE",
+          data: kde.x.map((xv, i) => ({ x: xv, y: kde.y[i] })),
+          parsing: false,
+          borderColor: "#C99A1F",
+          backgroundColor: "transparent",
+          borderWidth: 2,
+          pointRadius: 0,
+          tension: 0.2,
+          order: 1,
+          xAxisID: "xLinear",
+        },
+      ],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: true,
+      plugins: {
+        legend: { display: false },
+        vlines: { median: med, point: detPoint },
+        tooltip: { enabled: false },
+      },
+      scales: {
+        x: { display: true, title: { display: true, text: "MSSP (USD/gal)", color: cssText },
+             ticks: { color: cssText, callback: function(val, idx) {
+               const c = binCenters[idx]; return (c != null && Math.abs(c % 2) < binW / 2) ? Math.round(c) : "";
+             } } },
+        xLinear: { type: "linear", min: X_MIN, max: X_MAX, display: false },
+        y: { title: { display: true, text: "Density", color: cssText }, ticks: { color: cssText } },
+      },
+    },
+    plugins: [vlinesPlugin],
+  });
+}
+
+// Plugin: dotted vertical at median, solid black at deterministic point
+const vlinesPlugin = {
+  id: "vlines",
+  afterDraw(chart, args, opts) {
+    const { ctx, chartArea, scales } = chart;
+    const lin = scales.xLinear;
+    if (!lin) return;
+    const drawV = (val, dashed, label, color) => {
+      if (val == null || isNaN(val)) return;
+      const x = lin.getPixelForValue(val);
+      if (x < chartArea.left || x > chartArea.right) return;
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.setLineDash(dashed ? [4, 4] : []);
+      ctx.beginPath();
+      ctx.moveTo(x, chartArea.top);
+      ctx.lineTo(x, chartArea.bottom);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = color;
+      ctx.font = "11px " + getComputedStyle(document.body).fontFamily;
+      ctx.textAlign = "left";
+      ctx.fillText(label, x + 4, chartArea.top + 12);
+      ctx.restore();
+    };
+    drawV(opts.median, true, "median", "#888");
+    drawV(opts.point, false, "your point", "#000");
+  }
+};
+
+// ---- Figure 3: Spearman tornado ----
+function renderTornado(mc) {
+  // mc.tornado: [{driver, rho, range}] or mc.spearman
+  const wrap = document.getElementById("figTornadoWrap");
+  wrap.classList.remove("skeleton");
+  let rows = mc.tornado || mc.spearman || [];
+  rows = rows.filter(r => r && r.rho != null && !isNaN(r.rho));
+  rows.sort((a, b) => Math.abs(b.rho) - Math.abs(a.rho));
+
+  const labels = rows.map(r => {
+    const base = r.driver || r.name || r.parameter || "";
+    return r.range ? `${base}  [${r.range}]` : base;
+  });
+  const values = rows.map(r => r.rho);
+  const colors = rows.map(r => r.rho >= 0 ? "#F3C354" : "#8A6B1A");
+
+  const cssText = getComputedStyle(document.body).getPropertyValue("color");
+  if (charts.tornado) charts.tornado.destroy();
+  const ctx = document.getElementById("figTornado").getContext("2d");
+  charts.tornado = new Chart(ctx, {
+    type: "bar",
+    data: { labels, datasets: [{ data: values, backgroundColor: colors, borderWidth: 0 }] },
+    options: {
+      indexAxis: "y",
+      responsive: true,
+      maintainAspectRatio: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: c => `rho = ${Number(c.parsed.x).toFixed(2)}` } },
+        zeroLine: {},
+      },
+      scales: {
+        x: { min: -1, max: 1, title: { display: true, text: "Spearman rho", color: cssText },
+             ticks: { color: cssText, callback: v => Number(v).toFixed(2) } },
+        y: { ticks: { color: cssText, font: { size: 11 } } },
+      },
+    },
+    plugins: [zeroLinePlugin],
+  });
+}
+const zeroLinePlugin = {
+  id: "zeroLine",
+  afterDraw(chart) {
+    const { ctx, chartArea, scales } = chart;
+    const x = scales.x.getPixelForValue(0);
+    ctx.save();
+    ctx.strokeStyle = getComputedStyle(document.body).getPropertyValue("color");
+    ctx.globalAlpha = 0.6;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x, chartArea.top);
+    ctx.lineTo(x, chartArea.bottom);
+    ctx.stroke();
+    ctx.restore();
+  }
+};
+
+// ---- tool_result dispatch ----
+function handleToolResult(payload) {
+  if (!payload) return;
+  const data = payload.result || payload;
+  if (!data) return;
+
+  if (data.decomposition) renderDecomposition(data.decomposition);
+  else if (data.components || data.positive) renderDecomposition(data);
+
+  if (data.monte_carlo) {
+    renderDistribution(data.monte_carlo);
+    renderTornado(data.monte_carlo);
+  } else if (data.samples || data.mssp_samples) {
+    renderDistribution(data);
+    renderTornado(data);
+  } else if (data.tornado || data.spearman) {
+    renderTornado(data);
+  }
+
+  if (data.mfsp_usd_per_gal != null) {
+    populateResults({
+      mfsp: data.mfsp_usd_per_gal,
+      ethanol_production: data.ethanol_production_mm_gal_yr,
+      saf_production: data.saf_production_mm_gal_yr,
+      simulation_time: data.simulation_seconds,
+    });
+  }
+}
+
+// ---- Progress bar ----
+function showProgress() {
+  document.getElementById("progressSection").style.display = "block";
+  document.getElementById("barFill").style.width = "0%";
+  document.getElementById("progressText").textContent = "Starting Monte Carlo...";
+  mcStartMs = Date.now();
+}
+function hideProgress() {
+  document.getElementById("progressSection").style.display = "none";
+}
+function fmtElapsed(sec) {
+  const m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+  return `${m}m ${s}s`;
+}
+function updateProgress(p) {
+  const cur = p.current, total = p.total || 1;
+  const pct = Math.max(0, Math.min(100, (cur / total) * 100));
+  document.getElementById("barFill").style.width = pct.toFixed(1) + "%";
+  const elapsed = p.elapsed_seconds != null ? p.elapsed_seconds : (mcStartMs ? (Date.now() - mcStartMs) / 1000 : 0);
+  let remTxt = "";
+  if (cur > 0 && cur < total) {
+    const perSample = elapsed / cur;
+    const remaining = perSample * (total - cur);
+    remTxt = ` Est. remaining ${fmtElapsed(remaining)}.`;
+  }
+  const mfsp = p.current_mfsp != null ? r2(p.current_mfsp) : "--";
+  document.getElementById("progressText").textContent =
+    `Sample ${cur}/${total} complete. Latest MFSP $${mfsp}/gal. Elapsed ${fmtElapsed(elapsed)}.${remTxt}`;
+}
+
+// ---- Run ----
+const runBtn = document.getElementById("runBtn");
+const notebookBtn = document.getElementById("notebookBtn");
+
+function setRunning(on) {
+  runBtn.disabled = on;
+  runBtn.textContent = on ? "Thinking..." : "Send";
+}
+
+function closeStream() {
+  if (evtSource) { evtSource.close(); evtSource = null; }
+}
+
+function startStream() {
+  closeStream();
+  const es = new EventSource(`/stream/${encodeURIComponent(sessionId)}`);
+  evtSource = es;
+
+  es.addEventListener("thought", e => {
+    try { appendThought(JSON.parse(e.data).text ?? e.data); }
+    catch { appendThought(e.data); }
+  });
+  es.addEventListener("tool_call", e => {
+    let payload;
+    try { payload = JSON.parse(e.data); } catch { payload = e.data; }
+    appendToolCall(translateToolCall(payload));
+  });
+  es.addEventListener("tool_result", e => {
+    try { handleToolResult(JSON.parse(e.data)); } catch (err) { /* ignore non-JSON */ }
+  });
+  es.addEventListener("mc_progress", e => {
+    try { updateProgress(JSON.parse(e.data)); } catch {}
+  });
+  es.addEventListener("final", e => {
+    let payload = {};
+    try { payload = JSON.parse(e.data); } catch {}
+    const summaryText = payload.summary || payload.text;
+    if (summaryText) appendSummary(summaryText);
+    if (payload.results) {
+      populateResults(payload.results);
+      handleToolResult(payload.results);
+    }
+    finish();
+  });
+  es.addEventListener("error", e => {
+    // SSE error event from server carries data; connection errors do not.
+    let msg = "stream connection lost";
+    if (e.data) { try { msg = JSON.parse(e.data).message || e.data; } catch { msg = e.data; } }
+    appendError(msg);
+    finish();
+  });
+  // Native EventSource onerror (network/connection failure)
+  es.onerror = () => {
+    if (es.readyState === EventSource.CLOSED) {
+      // closed cleanly after final, or dropped
+      finish();
+    }
+  };
+}
+
+function finish() {
+  setRunning(false);
+  hideProgress();
+  closeStream();
+}
+
+runBtn.addEventListener("click", async () => {
+  const userMessage = getUserMessage();
+  if (!userMessage) {
+    document.getElementById("userMsg").focus();
+    return;
+  }
+  const params = getParams();
+  agentPanel.innerHTML = "";
+  panelCleared = true;
+  currentThoughtEl = null;
+  setRunning(true);
+
+  // Heuristic: if the user mentions Monte Carlo language, show the progress
+  // bar pre-emptively. The agent still decides which tool to actually call.
+  if (/monte\s*carlo|uncertainty|distribution/i.test(userMessage)) showProgress();
+
+  startStream();
+
+  try {
+    const resp = await fetch("/simulate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        parameters: params,
+        session_id: sessionId,
+        user_message: userMessage,
+      }),
+    });
+    if (!resp.ok) {
+      let detail = `server returned ${resp.status}`;
+      try { const j = await resp.json(); if (j.detail || j.message) detail = j.detail || j.message; } catch {}
+      appendError(detail);
+      finish();
+    }
+  } catch (err) {
+    appendError("could not reach the server. " + (err && err.message ? err.message : ""));
+    finish();
+  }
+});
+
+// ---- Notebook download ----
+const notebookMsg = document.getElementById("notebookMsg");
+function showNotebookMsg(text, isErr) {
+  notebookMsg.textContent = text;
+  notebookMsg.className = "notebook-msg" + (isErr ? " err" : "");
+  notebookMsg.style.display = "block";
+}
+notebookBtn.addEventListener("click", async () => {
+  notebookMsg.style.display = "none";
+  notebookBtn.disabled = true;
+  const orig = notebookBtn.textContent;
+  notebookBtn.textContent = "Preparing...";
+  try {
+    const resp = await fetch("/notebook");
+    if (resp.status === 503) {
+      showNotebookMsg("Run a simulation first, then download a notebook hydrated with your results.", true);
+      return;
+    }
+    if (!resp.ok) { showNotebookMsg(`Notebook request failed (${resp.status}).`, true); return; }
+    // filename from Content-Disposition
+    let filename = "cbp_etj_biorefinery.ipynb";
+    const cd = resp.headers.get("Content-Disposition") || "";
+    const m = cd.match(/filename\*?=(?:UTF-8'')?["']?([^"';]+)/i);
+    if (m && m[1]) filename = decodeURIComponent(m[1]);
+    const blob = await resp.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+    showNotebookMsg("Downloaded " + filename + ".", false);
+  } catch (err) {
+    showNotebookMsg("Could not download notebook. " + (err && err.message ? err.message : ""), true);
+  } finally {
+    notebookBtn.disabled = false;
+    notebookBtn.textContent = orig;
+  }
+});
+</script>
+</body>
+</html>

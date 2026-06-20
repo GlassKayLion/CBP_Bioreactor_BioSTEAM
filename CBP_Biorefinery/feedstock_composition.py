@@ -49,7 +49,10 @@
 #               INL reports Struct. Protein + Ext. Protein; both excluded
 #               Poplar and pine: protein reported as "-" (not measured by INL)
 #   Mass balance: dry fractions normalized to sum to 1.0 after mapping
-#                 normalization absorbs excluded protein and WE fractions
+#                 per Humbird et al. 2011 convention. Protein and WE fractions
+#                 are now included in mapped components (not excluded).
+#                 Remaining closure gap (~4-6%) is analytical wet chemistry error,
+#                 redistributed proportionally via normalization.
 
 import pandas as pd
 from pathlib import Path
@@ -240,26 +243,28 @@ def map_bfl_to_biosteam(feedstock_name, bfl_df=None, filepath=FEEDSTOCK_MASTER_D
         #      INL preprocessing and feedstock logistics
         'Ash'      : get(_COL_ASH),
 
-        # EXTRACT: INL "EtOH Ext. (%)" + "Water Ext. (%)" combined
+        # EXTRACT: INL "EtOH Ext. (%)" + "Water Ext. (%)" + WE Glucan + WE Xylan
         #          per Humbird et al. 2011 Table 4 convention:
         #          "water- and ethanol-soluble fractions combined under extractives;
         #           assumed organic, average composition CH2O"
-        #          WE_Glucan and WE_Xylan are excluded (minor, not tracked separately)
-        'Extract'  : get(_COL_ETOH_EXT) + get(_COL_WATER_EXT),
+        #          WE_Glucan and WE_Xylan included here: they are water-extractable
+        #          fractions and belong under extractives by definition.
+        'Extract'  : (get(_COL_ETOH_EXT) + get(_COL_WATER_EXT)
+                      + get(_COL_WE_GLUCAN) + get(_COL_WE_XYLAN)),
 
-        # EXCLUDED (documented for transparency):
-        # Struct. Protein : not in BioSTEAM chemicals list for this model
-        # Ext. Protein    : not in BioSTEAM chemicals list for this model
-        # WE Glucan       : minor water-extractable glucan; not tracked separately
-        # WE Xylan        : minor water-extractable xylan; not tracked separately
+        # PROTEIN: Struct. Protein + Ext. Protein combined.
+        #          Protein is present in the BioSTEAM chemicals list and flows
+        #          through the system as an inert (no fermentation reactions consume it).
+        #          Previously excluded in error; included here per Humbird 2011 Table 4.
+        'Protein'  : get(_COL_S_PROTEIN) + get(_COL_E_PROTEIN),
     }
 
     # -- Mass balance report --
-    excluded = (
-        get(_COL_S_PROTEIN) + get(_COL_E_PROTEIN)
-        + get(_COL_WE_GLUCAN) + get(_COL_WE_XYLAN)
-    )
+    # Closure gap: analytical wet chemistry rarely sums to 100% due to uronic acids,
+    # acetyl groups, measurement overlap. Remaining gap after including all tracked
+    # components is normalized away proportionally, consistent with Humbird et al. 2011.
     mapped_sum = sum(components.values())
+    closure_gap = 100.0 - mapped_sum
 
     print(f"\n{feedstock_name} — BFL composition mapping:")
     print(f"  {'Component':<12} {'dry wt %':>10}")
@@ -268,12 +273,10 @@ def map_bfl_to_biosteam(feedstock_name, bfl_df=None, filepath=FEEDSTOCK_MASTER_D
         print(f"  {name:<12} {val:>10.4f}")
     print(f"  {'-'*24}")
     print(f"  {'Mapped sum':<12} {mapped_sum:>10.4f}")
-    print(f"  {'Excluded':<12} {excluded:>10.4f}  "
-          f"(protein {get(_COL_S_PROTEIN)+get(_COL_E_PROTEIN):.4f}, "
-          f"WE fractions {get(_COL_WE_GLUCAN)+get(_COL_WE_XYLAN):.4f})")
-    print(f"  {'Total':<12} {mapped_sum + excluded:>10.4f}")
+    print(f"  {'Closure gap':<12} {closure_gap:>10.4f}  "
+          f"(analytical, normalized proportionally per Humbird 2011)")
 
-    # -- Normalize to 1.0 --
+    # -- Normalize to 1.0 per Humbird et al. 2011 convention --
     normalized = {k: v / mapped_sum for k, v in components.items()}
 
     return normalized
