@@ -1,8 +1,8 @@
 {
-  "glucose_to_ethanol_yield": 0.95,
-  "ethanol_titer_gL": 120.0,
-  "feedstock_price_usd_per_kg": 0.12,
-  "h2_price_usd_per_kg": 12.0,
-  "electricity_price_usd_kwh": 0.15,
-  "solubilization_fraction": 0.93
+  "glucose_to_ethanol_yield": 0.88,
+  "ethanol_titer_gL": 55.0,
+  "feedstock_price_usd_per_kg": 0.045,
+  "h2_price_usd_per_kg": 5.3,
+  "electricity_price_usd_kwh": 0.078,
+  "solubilization_fraction": 0.88
 }

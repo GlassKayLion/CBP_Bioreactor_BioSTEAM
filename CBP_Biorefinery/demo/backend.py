@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+#Written by Kay Glass 2026 MIT License
 """
 backend.py
 ==========
@@ -47,7 +48,7 @@ MAX_ITERATIONS = 8
 SIMULATION_TIMEOUT_S = 120
 MONTE_CARLO_TIMEOUT_S = 600
 
-# Allowed parameters and their clip bounds.
+# Allowed parameters and their clip bounds. These can be edited if there is a need, but for now, I used these bounds.
 PARAM_BOUNDS: Dict[str, tuple] = {
     "glucose_to_ethanol_yield": (0.30, 0.95),
     "ethanol_titer_gL": (20.0, 120.0),
@@ -66,7 +67,7 @@ Your job:
 2. Call set_parameter for each one that needs to change. Skip parameters that are already at the requested value.
 3. Branch on the action:
    - "point": call run_simulation, then call run_decomposition to get the cost component breakdown for the frontend.
-   - "monte_carlo": call run_monte_carlo (this takes ~5 minutes; the user sees a progress bar). When it finishes, call get_drivers to retrieve the top-5 Spearman drivers for the frontend tornado plot.
+   - "monte_carlo": call run_monte_carlo (this takes ~1-5 minutes; the user sees a progress bar). When it finishes, call get_drivers to retrieve the top-5 Spearman drivers for the frontend tornado plot.
    - "all": run_simulation, run_decomposition, then run_monte_carlo, then get_drivers. Summarize both the point estimate and the distribution.
 4. Read the result(s) and explain to the user, in two or three sentences, what the MFSP came out to (for a point run), or where the deterministic point sits in the uncertainty distribution and what drives it (for MC). Comment on the most likely reason the result moved given the parameter changes.
 
