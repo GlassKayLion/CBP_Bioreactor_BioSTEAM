@@ -1,0 +1,43 @@
+biosteam version: 2.53.11
+Gamma class: <class 'thermosteam.equilibrium.activity_coefficients.DortmundActivityCoefficients'>
+GATE: 0.8 <= y_mass < 0.999 AND ethanol_recovery >= 0.5
+Fixed feed ethanol (identical every point): 130,834.37 kg/hr
+
+STAGE_SET=[0, 6, 12, 18, 23] -> 1 configs x 4x4 grid = 16 points
+
+====================================================================================================
+CONFIG: POOLED_stageMid  feed_stages=[12]  pooled=True
+====================================================================================================
+  reflux=1.670 boilup=0.500 ->                  COMPLIANT  y_mass=0.8154 recovery=1.0000 residual=6.04e-05
+  reflux=1.670 boilup=1.467 ->                 below_gate  y_mass=0.7052 recovery=1.0000 residual=6.89e-04
+  reflux=1.670 boilup=2.433 ->                 below_gate  y_mass=0.6476 recovery=1.0000 residual=1.74e+04
+  reflux=1.670 boilup=3.400 ->                 below_gate  y_mass=0.6134 recovery=1.0000 residual=2.32e+04
+  reflux=2.723 boilup=0.500 ->      high_residual_suspect  y_mass=0.9173 recovery=1.0000 residual=3.67e+03
+  reflux=2.723 boilup=1.467 ->                 below_gate  y_mass=0.7940 recovery=1.0000 residual=3.67e-03
+  reflux=2.723 boilup=2.433 ->                 below_gate  y_mass=0.7231 recovery=1.0000 residual=7.78e-04
+  reflux=2.723 boilup=3.400 ->                 below_gate  y_mass=0.6772 recovery=1.0000 residual=1.66e-04
+  reflux=3.777 boilup=0.500 ->                  COMPLIANT  y_mass=0.9318 recovery=0.8298 residual=1.86e-05
+  reflux=3.777 boilup=1.467 ->                  COMPLIANT  y_mass=0.8637 recovery=1.0000 residual=7.92e-04
+  reflux=3.777 boilup=2.433 ->                 below_gate  y_mass=0.7848 recovery=1.0000 residual=1.47e-04
+  reflux=3.777 boilup=3.400 ->                 below_gate  y_mass=0.7324 recovery=1.0000 residual=2.31e-02
+  reflux=4.830 boilup=0.500 ->                  COMPLIANT  y_mass=0.9331 recovery=0.6939 residual=5.75e-05
+  reflux=4.830 boilup=1.467 ->                  COMPLIANT  y_mass=0.9227 recovery=1.0000 residual=2.49e-04
+  reflux=4.830 boilup=2.433 ->                  COMPLIANT  y_mass=0.8362 recovery=1.0000 residual=6.26e-04
+  reflux=4.830 boilup=3.400 ->                 below_gate  y_mass=0.7797 recovery=1.0000 residual=5.72e-06
+  [progress] 16/16 done, 83.4s elapsed, 5.21s/point avg, est. total 1.4 min
+
+
+====================================================================================================
+SUMMARY (biosteam 2.53.11)
+====================================================================================================
+            config    n  COMPLIANT   phantom  near_zero  below_gate  high_resid
+   POOLED_stageMid   16          6         0          0           9           1
+
+TOTAL: 6/16 COMPLIANT (37.5%), 0 phantom-split-suspect, 0 near-zero-collapse-suspect, 1 high-residual-suspect (residual > 0.01), 0 timeouts, out of 16/16 points completed.
+
+ROUND 4 BASELINE (biosteam 2.44.3, old solver, same grid): 130/1332 passed the 80% gate (9.8%), 29 azeotrope-violation-suspect. NOTE: round 4 had no recovery check, so its 'pass' count is not identical to COMPLIANT here (COMPLIANT also excludes the near-zero-collapse pattern round 4 couldn't separately detect) -- treat this as directionally comparable, not exact.
+
+Full results: smoketest_r6b_results.json
+Full transcript: smoketest_r6b_output.txt
+
+Hand either file back for analysis -- no re-run needed.

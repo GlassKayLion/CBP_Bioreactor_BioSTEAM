@@ -1,0 +1,76 @@
+biosteam version: 2.44.3
+Gamma class: <class 'thermosteam.equilibrium.activity_coefficients.DortmundActivityCoefficients'>
+CONFIG: SPLIT_23_21  feed_stages=[23, 21]  pooled=False
+COMPLIANT = converged AND 0.8 <= y_mass < 0.999 AND ethanol_recovery >= 0.5
+Total feed ethanol (fixed, identical every point): 130,834.37 kg/hr
+
+====================================================================================================
+STEP 1: BOOTSTRAP -- cold scan for one compliant anchor point
+====================================================================================================
+  reflux=1.670 boilup=0.500 -> near_zero_collapse_suspect  y_mass=0.8503 recovery=0.1853
+  reflux=1.670 boilup=1.080 -> near_zero_collapse_suspect  y_mass=0.8015 recovery=0.3725
+  reflux=1.670 boilup=1.660 -> below_gate  y_mass=0.7202 recovery=0.8417
+  reflux=1.670 boilup=2.240 -> below_gate  y_mass=0.7417 recovery=0.6118
+  reflux=1.670 boilup=2.820 -> phantom_split_suspect  y_mass=1.0000 recovery=0.0000
+  reflux=1.670 boilup=3.400 -> below_gate  y_mass=0.6884 recovery=0.9101
+  reflux=2.302 boilup=0.500 -> near_zero_collapse_suspect  y_mass=0.8287 recovery=0.1807
+  reflux=2.302 boilup=1.080 -> below_gate  y_mass=0.7791 recovery=0.4068
+  reflux=2.302 boilup=1.660 -> below_gate  y_mass=0.7682 recovery=0.5133
+  reflux=2.302 boilup=2.240 -> COMPLIANT  y_mass=0.8567 recovery=0.5772
+
+ANCHOR FOUND at reflux=2.302, boilup=2.24 after 4.3s bootstrap scan.
+
+====================================================================================================
+STEP 2: CONTINUATION -- BFS outward from anchor, each point seeded from the nearest already-solved neighbor's K
+====================================================================================================
+  reflux=1.670 boilup=2.240 (seeded from [1,3]) -> below_gate  y_mass=0.6385 recovery=0.8373
+  reflux=2.934 boilup=2.240 (seeded from [1,3]) -> below_gate  y_mass=0.5986 recovery=0.6820
+  reflux=2.302 boilup=1.660 (seeded from [1,3]) -> below_gate  y_mass=0.6097 recovery=0.6115
+  reflux=2.302 boilup=2.820 (seeded from [1,3]) -> below_gate  y_mass=0.5883 recovery=0.7309
+  reflux=1.670 boilup=1.660 (seeded from [0,3]) -> below_gate  y_mass=0.7591 recovery=0.5564
+  reflux=1.670 boilup=2.820 (seeded from [0,3]) -> phantom_split_suspect  y_mass=1.0000 recovery=0.0000
+  reflux=3.566 boilup=2.240 (seeded from [2,3]) -> below_gate  y_mass=0.6385 recovery=0.8626
+  reflux=2.934 boilup=1.660 (seeded from [2,3]) -> below_gate  y_mass=0.6479 recovery=0.6848
+  reflux=2.934 boilup=2.820 (seeded from [2,3]) -> below_gate  y_mass=0.6160 recovery=0.7877
+  reflux=2.302 boilup=1.080 (seeded from [1,2]) -> below_gate  y_mass=0.6660 recovery=0.5791
+  reflux=2.302 boilup=3.400 (seeded from [1,4]) -> below_gate  y_mass=0.6038 recovery=0.8203
+  reflux=1.670 boilup=1.080 (seeded from [0,2]) -> below_gate  y_mass=0.6305 recovery=0.5062
+  reflux=1.670 boilup=3.400 (seeded from [0,4]) -> below_gate  y_mass=0.5610 recovery=0.9294
+  reflux=4.198 boilup=2.240 (seeded from [3,3]) -> phantom_split_suspect  y_mass=1.0000 recovery=0.0000
+  reflux=3.566 boilup=1.660 (seeded from [3,3]) -> below_gate  y_mass=0.7552 recovery=0.5734
+  reflux=3.566 boilup=2.820 (seeded from [3,3]) -> below_gate  y_mass=0.6219 recovery=0.9562
+  reflux=2.934 boilup=1.080 (seeded from [2,2]) -> near_zero_collapse_suspect  y_mass=0.9021 recovery=0.2204
+  reflux=2.934 boilup=3.400 (seeded from [2,4]) -> below_gate  y_mass=0.7856 recovery=0.7073
+  reflux=2.302 boilup=0.500 (seeded from [1,1]) -> below_gate  y_mass=0.7210 recovery=0.5615
+  reflux=1.670 boilup=0.500 (seeded from [0,1]) -> below_gate  y_mass=0.6792 recovery=0.3907
+  reflux=4.830 boilup=2.240 (seeded from [4,3]) -> below_gate  y_mass=0.5774 recovery=0.8838
+  reflux=4.198 boilup=1.660 (seeded from [4,3]) -> below_gate  y_mass=0.5981 recovery=0.8509
+  reflux=4.198 boilup=2.820 (seeded from [4,3]) -> below_gate  y_mass=0.5704 recovery=0.9134
+  reflux=3.566 boilup=1.080 (seeded from [3,2]) -> below_gate  y_mass=0.6311 recovery=0.5067
+  reflux=3.566 boilup=3.400 (seeded from [3,4]) -> COMPLIANT  y_mass=0.9467 recovery=0.6115
+  reflux=2.934 boilup=0.500 (seeded from [2,1]) -> below_gate  y_mass=0.6025 recovery=0.3038
+  reflux=4.830 boilup=1.660 (seeded from [5,3]) -> below_gate  y_mass=0.7405 recovery=0.5943
+  reflux=4.830 boilup=2.820 (seeded from [5,3]) -> near_zero_collapse_suspect  y_mass=0.8551 recovery=0.0051
+  reflux=4.198 boilup=1.080 (seeded from [4,2]) -> below_gate  y_mass=0.7660 recovery=0.5089
+  reflux=4.198 boilup=3.400 (seeded from [4,4]) -> phantom_split_suspect  y_mass=0.9999 recovery=0.0000
+  reflux=3.566 boilup=0.500 (seeded from [3,1]) -> below_gate  y_mass=0.6795 recovery=0.3914
+  reflux=4.830 boilup=1.080 (seeded from [5,2]) -> below_gate  y_mass=0.6337 recovery=0.5090
+  reflux=4.830 boilup=3.400 (seeded from [5,4]) -> below_gate  y_mass=0.6124 recovery=0.8983
+  reflux=4.198 boilup=0.500 (seeded from [4,1]) -> below_gate  y_mass=0.7189 recovery=0.4989
+  reflux=4.830 boilup=0.500 (seeded from [5,1]) -> below_gate  y_mass=0.6805 recovery=0.3941
+
+====================================================================================================
+SUMMARY -- continuation from a verified anchor
+====================================================================================================
+Grid: 36 points (6 reflux x 6 boilup)
+Reached by continuation from the anchor: 36/36
+COMPLIANT (via continuation): 2/36 (5.6%)
+Timeouts hit: 0
+Label breakdown: {'below_gate': 29, 'phantom_split_suspect': 3, 'COMPLIANT': 2, 'near_zero_collapse_suspect': 2}
+
+ROUND 4 BASELINE for this same config (SPLIT_23_21), independent cold starts, no continuation: 17/36 passed the 80% gate (47.2%), of which 7 were azeotrope-violation-suspect (not the same as COMPLIANT here, but the closest comparable number).
+
+Full structured results written to pairB_round5b_anyconverged_results.json
+This full transcript written to pairB_round5b_anyconverged_output.txt
+
+Hand either file back for analysis -- no re-run needed.

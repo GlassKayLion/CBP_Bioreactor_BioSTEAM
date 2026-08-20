@@ -1,0 +1,1320 @@
+{
+ "summary": [
+  {
+   "config": "SPLIT_21_18",
+   "n": 36,
+   "n_compliant": 15,
+   "n_azeo_suspect": 0,
+   "n_near_zero_collapse": 0,
+   "n_below_gate": 12
+  },
+  {
+   "config": "SPLIT_23_18",
+   "n": 36,
+   "n_compliant": 21,
+   "n_azeo_suspect": 0,
+   "n_near_zero_collapse": 6,
+   "n_below_gate": 6
+  },
+  {
+   "config": "SPLIT_23_21",
+   "n": 36,
+   "n_compliant": 19,
+   "n_azeo_suspect": 0,
+   "n_near_zero_collapse": 5,
+   "n_below_gate": 6
+  }
+ ],
+ "all_results": {
+  "SPLIT_21_18": [
+   {
+    "reflux": 1.67,
+    "boilup": 0.5,
+    "result": {
+     "y_mass": 0.8126681417453493,
+     "x_mass": 0.004759557076940978,
+     "ethanol_recovery": 0.9958943655511162,
+     "mass_bal_err": 7.845794509137119e-07,
+     "residual": 7.807386771997025e-05,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   },
+   {
+    "reflux": 1.67,
+    "boilup": 1.08,
+    "result": {
+     "y_mass": 0.7390387560672999,
+     "x_mass": 0.001417755666608621,
+     "ethanol_recovery": 0.9989563180459242,
+     "mass_bal_err": 5.02480850144816e-08,
+     "residual": 3.562811465931959e-07,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "below_gate"
+   },
+   {
+    "reflux": 1.67,
+    "boilup": 1.66,
+    "result": {
+     "y_mass": 0.6903990712892197,
+     "x_mass": 0.0008174426603189726,
+     "ethanol_recovery": 0.9994764630405131,
+     "mass_bal_err": 1.9499305464952576e-07,
+     "residual": 1.4995192140086014e-06,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "below_gate"
+   },
+   {
+    "reflux": 1.67,
+    "boilup": 2.24,
+    "result": {
+     "y_mass": 0.6566236190993511,
+     "x_mass": 0.000591409299905494,
+     "ethanol_recovery": 0.9996658362344752,
+     "mass_bal_err": 1.4241915197753403e-07,
+     "residual": 8.704174132041261e-07,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "below_gate"
+   },
+   {
+    "reflux": 1.67,
+    "boilup": 2.82,
+    "result": {
+     "y_mass": 0.6317739970050951,
+     "x_mass": 0.0004710047912988257,
+     "ethanol_recovery": 0.9997619924507378,
+     "mass_bal_err": 2.3172269930849286e-09,
+     "residual": 34876.044382361506,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "below_gate"
+   },
+   {
+    "reflux": 1.67,
+    "boilup": 3.4,
+    "result": {
+     "y_mass": 0.6131706764493796,
+     "x_mass": 0.0004036819712199739,
+     "ethanol_recovery": 0.9998154268703136,
+     "mass_bal_err": 8.262881374020977e-10,
+     "residual": 39219.75287338307,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "below_gate"
+   },
+   {
+    "reflux": 2.302,
+    "boilup": 0.5,
+    "result": {
+     "y_mass": 0.8814151193404745,
+     "x_mass": 0.004576908219773303,
+     "ethanol_recovery": 0.9956140289282397,
+     "mass_bal_err": 1.3160507042724322e-07,
+     "residual": 0.00016499918725824497,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   },
+   {
+    "reflux": 2.302,
+    "boilup": 1.08,
+    "result": {
+     "y_mass": 0.7990819087018648,
+     "x_mass": 0.0013180622415517788,
+     "ethanol_recovery": 0.9988941208621936,
+     "mass_bal_err": 1.0114598826637917e-06,
+     "residual": 0.0004753606592327057,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "below_gate"
+   },
+   {
+    "reflux": 2.302,
+    "boilup": 1.66,
+    "result": null,
+    "classification": "FAILED"
+   },
+   {
+    "reflux": 2.302,
+    "boilup": 2.24,
+    "result": {
+     "y_mass": 0.7051976848156352,
+     "x_mass": 0.0005264235298205468,
+     "ethanol_recovery": 0.9996468527636468,
+     "mass_bal_err": 2.113743436205094e-07,
+     "residual": 1.7094013174708418e-06,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "below_gate"
+   },
+   {
+    "reflux": 2.302,
+    "boilup": 2.82,
+    "result": {
+     "y_mass": 0.6754919577801388,
+     "x_mass": 0.00041852287693190334,
+     "ethanol_recovery": 0.9997448325270247,
+     "mass_bal_err": 5.694317631062328e-07,
+     "residual": 1.4433893640066818e-05,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "below_gate"
+   },
+   {
+    "reflux": 2.302,
+    "boilup": 3.4,
+    "result": {
+     "y_mass": 0.6522607180823203,
+     "x_mass": 0.00035049988927741624,
+     "ethanol_recovery": 0.9998054984736154,
+     "mass_bal_err": 9.234046461996644e-09,
+     "residual": 51435.79632452763,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "below_gate"
+   },
+   {
+    "reflux": 2.934,
+    "boilup": 0.5,
+    "result": {
+     "y_mass": 0.9308548853517938,
+     "x_mass": 0.004447720566728743,
+     "ethanol_recovery": 0.9954703945496423,
+     "mass_bal_err": 7.532699574143248e-08,
+     "residual": 13343.643432728419,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   },
+   {
+    "reflux": 2.934,
+    "boilup": 1.08,
+    "result": {
+     "y_mass": 0.849927273047638,
+     "x_mass": 0.0012534259798305473,
+     "ethanol_recovery": 0.9988329434009257,
+     "mass_bal_err": 1.3085987446909908e-05,
+     "residual": 0.02895567782055633,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   },
+   {
+    "reflux": 2.934,
+    "boilup": 1.66,
+    "result": null,
+    "classification": "FAILED"
+   },
+   {
+    "reflux": 2.934,
+    "boilup": 2.24,
+    "result": null,
+    "classification": "FAILED"
+   },
+   {
+    "reflux": 2.934,
+    "boilup": 2.82,
+    "result": null,
+    "classification": "FAILED"
+   },
+   {
+    "reflux": 2.934,
+    "boilup": 3.4,
+    "result": {
+     "y_mass": 0.6886744048804831,
+     "x_mass": 0.00031989693553035144,
+     "ethanol_recovery": 0.9997969944719531,
+     "mass_bal_err": 3.174430320075437e-07,
+     "residual": 4.087163997783037e-06,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "below_gate"
+   },
+   {
+    "reflux": 3.566,
+    "boilup": 0.5,
+    "result": {
+     "y_mass": 0.9374970231862865,
+     "x_mass": 0.10585485248073996,
+     "ethanol_recovery": 0.8781508395932504,
+     "mass_bal_err": 4.847349334692975e-08,
+     "residual": 0.0003470299344435974,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   },
+   {
+    "reflux": 3.566,
+    "boilup": 1.08,
+    "result": {
+     "y_mass": 0.8949425392758704,
+     "x_mass": 0.0012065009232137508,
+     "ethanol_recovery": 0.9988276690570461,
+     "mass_bal_err": 2.2200493263598422e-08,
+     "residual": 8.850392317864576e-06,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   },
+   {
+    "reflux": 3.566,
+    "boilup": 1.66,
+    "result": {
+     "y_mass": 0.8313881556167471,
+     "x_mass": 0.0006595363722362372,
+     "ethanol_recovery": 0.9994162873298624,
+     "mass_bal_err": 2.48181488798555e-07,
+     "residual": 0.00032646505256009615,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   },
+   {
+    "reflux": 3.566,
+    "boilup": 2.24,
+    "result": null,
+    "classification": "FAILED"
+   },
+   {
+    "reflux": 3.566,
+    "boilup": 2.82,
+    "result": null,
+    "classification": "FAILED"
+   },
+   {
+    "reflux": 3.566,
+    "boilup": 3.4,
+    "result": null,
+    "classification": "FAILED"
+   },
+   {
+    "reflux": 4.198,
+    "boilup": 0.5,
+    "result": {
+     "y_mass": 0.9408329621856458,
+     "x_mass": 0.17002313829975074,
+     "ethanol_recovery": 0.7873050562024051,
+     "mass_bal_err": 5.261509157725413e-08,
+     "residual": 5.1932289680420575e-06,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   },
+   {
+    "reflux": 4.198,
+    "boilup": 1.08,
+    "result": {
+     "y_mass": 0.9358140397097467,
+     "x_mass": 0.0011717947442278697,
+     "ethanol_recovery": 0.9988789869669269,
+     "mass_bal_err": 3.82759090311743e-05,
+     "residual": 22.639746867974765,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   },
+   {
+    "reflux": 4.198,
+    "boilup": 1.66,
+    "result": {
+     "y_mass": 0.8679242113998146,
+     "x_mass": 0.0006339913906175955,
+     "ethanol_recovery": 0.999406032424321,
+     "mass_bal_err": 1.985499421787464e-07,
+     "residual": 1.9697109930865054e-05,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   },
+   {
+    "reflux": 4.198,
+    "boilup": 2.24,
+    "result": null,
+    "classification": "FAILED"
+   },
+   {
+    "reflux": 4.198,
+    "boilup": 2.82,
+    "result": {
+     "y_mass": 0.7821353053831789,
+     "x_mass": 0.0003374466462356815,
+     "ethanol_recovery": 0.9997304471537894,
+     "mass_bal_err": 2.229705993279445e-06,
+     "residual": 0.0005998980213436482,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "below_gate"
+   },
+   {
+    "reflux": 4.198,
+    "boilup": 3.4,
+    "result": null,
+    "classification": "FAILED"
+   },
+   {
+    "reflux": 4.83,
+    "boilup": 0.5,
+    "result": {
+     "y_mass": 0.9435407964027276,
+     "x_mass": 0.2151398365694239,
+     "ethanol_recovery": 0.7135263848376132,
+     "mass_bal_err": 2.2070629582689996e-07,
+     "residual": 0.00012526351691239884,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   },
+   {
+    "reflux": 4.83,
+    "boilup": 1.08,
+    "result": {
+     "y_mass": 0.9429543356586664,
+     "x_mass": 0.0064161234898257044,
+     "ethanol_recovery": 0.9934498830936097,
+     "mass_bal_err": 4.383556876941043e-05,
+     "residual": 4355.578435626963,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   },
+   {
+    "reflux": 4.83,
+    "boilup": 1.66,
+    "result": {
+     "y_mass": 0.9063042532668049,
+     "x_mass": 0.0006101622381067096,
+     "ethanol_recovery": 1.00183774311061,
+     "mass_bal_err": 0.001288885635097136,
+     "residual": 7243.658674831224,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   },
+   {
+    "reflux": 4.83,
+    "boilup": 2.24,
+    "result": {
+     "y_mass": 0.8500587661894331,
+     "x_mass": 0.0004195864907986612,
+     "ethanol_recovery": 0.9995802919818976,
+     "mass_bal_err": 2.090803485551023e-05,
+     "residual": 0.09988632621174198,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   },
+   {
+    "reflux": 4.83,
+    "boilup": 2.82,
+    "result": {
+     "y_mass": 0.8108883993123056,
+     "x_mass": 0.00032231721714833455,
+     "ethanol_recovery": 0.9994892700271603,
+     "mass_bal_err": 0.00013891311881466446,
+     "residual": 2.3204320872877364,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   },
+   {
+    "reflux": 4.83,
+    "boilup": 3.4,
+    "result": {
+     "y_mass": 0.77940122405254,
+     "x_mass": 0.0004456142326667555,
+     "ethanol_recovery": 0.9994547119220415,
+     "mass_bal_err": 0.00011459476049119332,
+     "residual": 14.66709024381049,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "below_gate"
+   }
+  ],
+  "SPLIT_23_18": [
+   {
+    "reflux": 1.67,
+    "boilup": 0.5,
+    "result": {
+     "y_mass": 0.9164804532840977,
+     "x_mass": 0.33356141100817216,
+     "ethanol_recovery": 0.47731655904660064,
+     "mass_bal_err": 2.385857524353617e-08,
+     "residual": 9.289189413378993e-05,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "near_zero_collapse_suspect"
+   },
+   {
+    "reflux": 1.67,
+    "boilup": 1.08,
+    "result": {
+     "y_mass": 0.9049321763011582,
+     "x_mass": 0.11924236994782667,
+     "ethanol_recovery": 0.8650312613047212,
+     "mass_bal_err": 1.94777578862649e-09,
+     "residual": 8.164646575283113e-09,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   },
+   {
+    "reflux": 1.67,
+    "boilup": 1.66,
+    "result": {
+     "y_mass": 0.8185415022042285,
+     "x_mass": 0.07843948419248119,
+     "ethanol_recovery": 0.9248849129027954,
+     "mass_bal_err": 1.3021890439229257e-05,
+     "residual": 0.025346669535737654,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   },
+   {
+    "reflux": 1.67,
+    "boilup": 2.24,
+    "result": {
+     "y_mass": 0.7602034542888763,
+     "x_mass": 0.06141253086858133,
+     "ethanol_recovery": 0.9483986945138377,
+     "mass_bal_err": 2.8201228306665714e-07,
+     "residual": 2.832806468097198e-06,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "below_gate"
+   },
+   {
+    "reflux": 1.67,
+    "boilup": 2.82,
+    "result": {
+     "y_mass": 0.717958966005744,
+     "x_mass": 0.05234425197177092,
+     "ethanol_recovery": 0.9607626971390666,
+     "mass_bal_err": 2.2355716601232813e-07,
+     "residual": 1.8638206482822005e-06,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "below_gate"
+   },
+   {
+    "reflux": 1.67,
+    "boilup": 3.4,
+    "result": {
+     "y_mass": 0.6861982951425848,
+     "x_mass": 0.04677194389500871,
+     "ethanol_recovery": 0.9683540546006503,
+     "mass_bal_err": 1.773039637040829e-07,
+     "residual": 1.2517029355127444e-06,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "below_gate"
+   },
+   {
+    "reflux": 2.302,
+    "boilup": 0.5,
+    "result": {
+     "y_mass": 0.9269895616287454,
+     "x_mass": 0.35892102587852304,
+     "ethanol_recovery": 0.40901294216730216,
+     "mass_bal_err": 4.693126557800314e-08,
+     "residual": 1.3922555279007674e-06,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "near_zero_collapse_suspect"
+   },
+   {
+    "reflux": 2.302,
+    "boilup": 1.08,
+    "result": {
+     "y_mass": 0.9277589282017304,
+     "x_mass": 0.1712423704874569,
+     "ethanol_recovery": 0.7879112095293025,
+     "mass_bal_err": 2.898185985630787e-08,
+     "residual": 6.1788802757340734e-06,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   },
+   {
+    "reflux": 2.302,
+    "boilup": 1.66,
+    "result": {
+     "y_mass": 0.8717169655148362,
+     "x_mass": 0.07104752945208326,
+     "ethanol_recovery": 0.9272403191240278,
+     "mass_bal_err": 3.5483558917846823e-09,
+     "residual": 1.0989401910145816e-05,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   },
+   {
+    "reflux": 2.302,
+    "boilup": 2.24,
+    "result": null,
+    "classification": "FAILED"
+   },
+   {
+    "reflux": 2.302,
+    "boilup": 2.82,
+    "result": {
+     "y_mass": 0.7617442048928472,
+     "x_mass": 0.04609199653644187,
+     "ethanol_recovery": 0.9619767936054376,
+     "mass_bal_err": 2.8637778984575983e-07,
+     "residual": 3.572945875763738e-05,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "below_gate"
+   },
+   {
+    "reflux": 2.302,
+    "boilup": 3.4,
+    "result": {
+     "y_mass": 0.7264045355871016,
+     "x_mass": 0.04070205972077626,
+     "ethanol_recovery": 0.9693360312312312,
+     "mass_bal_err": 3.801817199870418e-07,
+     "residual": 5.428268241771632e-06,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "below_gate"
+   },
+   {
+    "reflux": 2.934,
+    "boilup": 0.5,
+    "result": {
+     "y_mass": 0.9326175989795349,
+     "x_mass": 0.37747874982078194,
+     "ethanol_recovery": 0.35599023774067207,
+     "mass_bal_err": 3.52087680388411e-09,
+     "residual": 6.915092875200954e-07,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "near_zero_collapse_suspect"
+   },
+   {
+    "reflux": 2.934,
+    "boilup": 1.08,
+    "result": {
+     "y_mass": 0.9341745448542922,
+     "x_mass": 0.22461753246312408,
+     "ethanol_recovery": 0.6991526410051142,
+     "mass_bal_err": 1.0356280708743192e-07,
+     "residual": 5.223140010692439e-05,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   },
+   {
+    "reflux": 2.934,
+    "boilup": 1.66,
+    "result": {
+     "y_mass": 0.9180854017631201,
+     "x_mass": 0.06613634039479985,
+     "ethanol_recovery": 0.9288312312866887,
+     "mass_bal_err": 1.2380524150682755e-07,
+     "residual": 0.0007095020107990819,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   },
+   {
+    "reflux": 2.934,
+    "boilup": 2.24,
+    "result": {
+     "y_mass": 0.8494098314321259,
+     "x_mass": 0.05057991728858547,
+     "ethanol_recovery": 0.9510214209501351,
+     "mass_bal_err": 5.262852932281414e-06,
+     "residual": 0.003925225979549893,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   },
+   {
+    "reflux": 2.934,
+    "boilup": 2.82,
+    "result": null,
+    "classification": "FAILED"
+   },
+   {
+    "reflux": 2.934,
+    "boilup": 3.4,
+    "result": {
+     "y_mass": 0.7623660975082249,
+     "x_mass": 0.03680020561848833,
+     "ethanol_recovery": 0.9698763563709987,
+     "mass_bal_err": 7.220191917588444e-05,
+     "residual": 0.6725978561498471,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "below_gate"
+   },
+   {
+    "reflux": 3.566,
+    "boilup": 0.5,
+    "result": {
+     "y_mass": 0.9366597148904832,
+     "x_mass": 0.3911422201994824,
+     "ethanol_recovery": 0.31485868969957287,
+     "mass_bal_err": 3.1613636561007307e-09,
+     "residual": 6.478543885070971e-08,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "near_zero_collapse_suspect"
+   },
+   {
+    "reflux": 3.566,
+    "boilup": 1.08,
+    "result": {
+     "y_mass": 0.9366232780988383,
+     "x_mass": 0.26421513101959926,
+     "ethanol_recovery": 0.6245567114377814,
+     "mass_bal_err": 2.6019422481422023e-08,
+     "residual": 0.00018586867787867724,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   },
+   {
+    "reflux": 3.566,
+    "boilup": 1.66,
+    "result": {
+     "y_mass": 0.9418079762639029,
+     "x_mass": 0.06629855250563203,
+     "ethanol_recovery": 0.9263305062053349,
+     "mass_bal_err": 0.0002521256187096116,
+     "residual": 5596.5848773411135,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   },
+   {
+    "reflux": 3.566,
+    "boilup": 2.24,
+    "result": {
+     "y_mass": 0.8869223716207225,
+     "x_mass": 0.04752124544064939,
+     "ethanol_recovery": 0.9517818752231896,
+     "mass_bal_err": 8.322451752551178e-09,
+     "residual": 1.8278869064997364e-06,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   },
+   {
+    "reflux": 3.566,
+    "boilup": 2.82,
+    "result": {
+     "y_mass": 0.8343039448464342,
+     "x_mass": 0.03933021240620413,
+     "ethanol_recovery": 0.9632978095586495,
+     "mass_bal_err": 3.1065823481735986e-09,
+     "residual": 0.000470034449227478,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   },
+   {
+    "reflux": 3.566,
+    "boilup": 3.4,
+    "result": null,
+    "classification": "FAILED"
+   },
+   {
+    "reflux": 4.198,
+    "boilup": 0.5,
+    "result": {
+     "y_mass": 0.9388744280902775,
+     "x_mass": 0.40182150789949156,
+     "ethanol_recovery": 0.2815993909938924,
+     "mass_bal_err": 7.113383818180152e-09,
+     "residual": 4.5752202726013385e-07,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "near_zero_collapse_suspect"
+   },
+   {
+    "reflux": 4.198,
+    "boilup": 1.08,
+    "result": {
+     "y_mass": 0.862398617484187,
+     "x_mass": 0.3267836349193632,
+     "ethanol_recovery": 0.5115985118728745,
+     "mass_bal_err": 1.7131140613651587e-06,
+     "residual": 14974.34188012172,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   },
+   {
+    "reflux": 4.198,
+    "boilup": 1.66,
+    "result": {
+     "y_mass": 0.9398281226497631,
+     "x_mass": 0.15814686778069809,
+     "ethanol_recovery": 0.8053379855213543,
+     "mass_bal_err": 1.0990683909398033e-08,
+     "residual": 2.3758719706960258e-06,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   },
+   {
+    "reflux": 4.198,
+    "boilup": 2.24,
+    "result": {
+     "y_mass": 0.9310295781564438,
+     "x_mass": 0.04467845910663851,
+     "ethanol_recovery": 0.952370817662429,
+     "mass_bal_err": 2.831387370292728e-05,
+     "residual": 8840.489480486149,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   },
+   {
+    "reflux": 4.198,
+    "boilup": 2.82,
+    "result": {
+     "y_mass": 0.8658063914612675,
+     "x_mass": 0.037187235828258745,
+     "ethanol_recovery": 0.9637517918989337,
+     "mass_bal_err": 1.759763511639338e-06,
+     "residual": 10.010877836365463,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   },
+   {
+    "reflux": 4.198,
+    "boilup": 3.4,
+    "result": {
+     "y_mass": 0.8237482429779255,
+     "x_mass": 0.03219669066609988,
+     "ethanol_recovery": 0.9707164819892594,
+     "mass_bal_err": 2.7376843510514943e-06,
+     "residual": 0.0007485896039757352,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   },
+   {
+    "reflux": 4.83,
+    "boilup": 0.5,
+    "result": {
+     "y_mass": 0.9429406927441693,
+     "x_mass": 0.4096043471102696,
+     "ethanol_recovery": 0.25606160977833226,
+     "mass_bal_err": 4.851120541335795e-09,
+     "residual": 8.90119004096617e-07,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "near_zero_collapse_suspect"
+   },
+   {
+    "reflux": 4.83,
+    "boilup": 1.08,
+    "result": {
+     "y_mass": 0.9348683051497431,
+     "x_mass": 0.31836083967427503,
+     "ethanol_recovery": 0.5084891187732078,
+     "mass_bal_err": 5.126366190264367e-07,
+     "residual": 4.8365856599257965e-05,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   },
+   {
+    "reflux": 4.83,
+    "boilup": 1.66,
+    "result": {
+     "y_mass": 0.9428878859016455,
+     "x_mass": 0.19851987687157677,
+     "ethanol_recovery": 0.7416904617699535,
+     "mass_bal_err": 6.481781821080778e-09,
+     "residual": 2.3731807655296857e-06,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   },
+   {
+    "reflux": 4.83,
+    "boilup": 2.24,
+    "result": {
+     "y_mass": 0.9437805970686316,
+     "x_mass": 0.056972917262828125,
+     "ethanol_recovery": 0.9376555116031372,
+     "mass_bal_err": 1.9584006466966588e-09,
+     "residual": 5.073713160524437e-08,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   },
+   {
+    "reflux": 4.83,
+    "boilup": 2.82,
+    "result": {
+     "y_mass": 0.8947978656415166,
+     "x_mass": 0.03559792563792962,
+     "ethanol_recovery": 0.963950789040934,
+     "mass_bal_err": 4.301479737220557e-05,
+     "residual": 2.5460401298970847,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   },
+   {
+    "reflux": 4.83,
+    "boilup": 3.4,
+    "result": {
+     "y_mass": 0.8507886064364055,
+     "x_mass": 0.03066902392638311,
+     "ethanol_recovery": 0.9709553139177081,
+     "mass_bal_err": 8.68867265323954e-06,
+     "residual": 0.01821121812055839,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   }
+  ],
+  "SPLIT_23_21": [
+   {
+    "reflux": 1.67,
+    "boilup": 0.5,
+    "result": {
+     "y_mass": 0.9186834264870065,
+     "x_mass": 0.3322335301630553,
+     "ethanol_recovery": 0.4799261134298611,
+     "mass_bal_err": 2.191019043276037e-08,
+     "residual": 2.718254581153344e-06,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "near_zero_collapse_suspect"
+   },
+   {
+    "reflux": 1.67,
+    "boilup": 1.08,
+    "result": {
+     "y_mass": 0.9043291791743899,
+     "x_mass": 0.12023676309749703,
+     "ethanol_recovery": 0.8638214913490471,
+     "mass_bal_err": 1.4729475572069722e-08,
+     "residual": 1.0591579194518129e-07,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   },
+   {
+    "reflux": 1.67,
+    "boilup": 1.66,
+    "result": {
+     "y_mass": 0.8184065722569231,
+     "x_mass": 0.0786945816653093,
+     "ethanol_recovery": 0.9246086389776347,
+     "mass_bal_err": 6.743261986147854e-08,
+     "residual": 1.2546467638275615e-06,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   },
+   {
+    "reflux": 1.67,
+    "boilup": 2.24,
+    "result": {
+     "y_mass": 0.7601425154255411,
+     "x_mass": 0.06153843698719253,
+     "ethanol_recovery": 0.9482914151996267,
+     "mass_bal_err": 4.3200582348432693e-07,
+     "residual": 0.00020823821081918947,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "below_gate"
+   },
+   {
+    "reflux": 1.67,
+    "boilup": 2.82,
+    "result": {
+     "y_mass": 0.7179200886676911,
+     "x_mass": 0.05242588809507743,
+     "ethanol_recovery": 0.9607007447251332,
+     "mass_bal_err": 2.002260048024688e-07,
+     "residual": 1.4970155945952472e-06,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "below_gate"
+   },
+   {
+    "reflux": 1.67,
+    "boilup": 3.4,
+    "result": {
+     "y_mass": 0.6861711131439814,
+     "x_mass": 0.046833006033279515,
+     "ethanol_recovery": 0.9683124555506136,
+     "mass_bal_err": 1.3021655383955632e-07,
+     "residual": 6.74250819350959e-07,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "below_gate"
+   },
+   {
+    "reflux": 2.302,
+    "boilup": 0.5,
+    "result": null,
+    "classification": "FAILED"
+   },
+   {
+    "reflux": 2.302,
+    "boilup": 1.08,
+    "result": {
+     "y_mass": 0.9288785383127198,
+     "x_mass": 0.1695146219182385,
+     "ethanol_recovery": 0.7903160052785816,
+     "mass_bal_err": 2.2992829417717518e-07,
+     "residual": 2.9954745125841265e-05,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   },
+   {
+    "reflux": 2.302,
+    "boilup": 1.66,
+    "result": {
+     "y_mass": 0.8715838171089709,
+     "x_mass": 0.07127270612588361,
+     "ethanol_recovery": 0.9270005351050865,
+     "mass_bal_err": 6.873269326388743e-07,
+     "residual": 0.0003306398874937,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   },
+   {
+    "reflux": 2.302,
+    "boilup": 2.24,
+    "result": {
+     "y_mass": 0.8076947627084777,
+     "x_mass": 0.05496172921204229,
+     "ethanol_recovery": 0.9498868130611787,
+     "mass_bal_err": 1.2961918736838233e-06,
+     "residual": 0.00021816427239012382,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   },
+   {
+    "reflux": 2.302,
+    "boilup": 2.82,
+    "result": {
+     "y_mass": 0.7617045469968525,
+     "x_mass": 0.04616801761405387,
+     "ethanol_recovery": 0.9618858643940293,
+     "mass_bal_err": 1.7517374249172802e-05,
+     "residual": 0.01396363725068712,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "below_gate"
+   },
+   {
+    "reflux": 2.302,
+    "boilup": 3.4,
+    "result": {
+     "y_mass": 0.7263772612607614,
+     "x_mass": 0.040754027589028984,
+     "ethanol_recovery": 0.9692977972268949,
+     "mass_bal_err": 3.322067935235375e-07,
+     "residual": 4.14536683390581e-06,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "below_gate"
+   },
+   {
+    "reflux": 2.934,
+    "boilup": 0.5,
+    "result": {
+     "y_mass": 0.9349188609258297,
+     "x_mass": 0.3765364737977885,
+     "ethanol_recovery": 0.3580895452657589,
+     "mass_bal_err": 1.7279011059385626e-10,
+     "residual": 6.769903165434831e-08,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "near_zero_collapse_suspect"
+   },
+   {
+    "reflux": 2.934,
+    "boilup": 1.08,
+    "result": {
+     "y_mass": 0.935600580694327,
+     "x_mass": 0.22289592232468855,
+     "ethanol_recovery": 0.7018461489672069,
+     "mass_bal_err": 2.6920964276621232e-08,
+     "residual": 1.5509470478566577e-05,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   },
+   {
+    "reflux": 2.934,
+    "boilup": 1.66,
+    "result": {
+     "y_mass": 0.9179653762411798,
+     "x_mass": 0.06633996425522709,
+     "ethanol_recovery": 0.9286046701912615,
+     "mass_bal_err": 3.7342599667893824e-08,
+     "residual": 1.2482066154593578e-06,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   },
+   {
+    "reflux": 2.934,
+    "boilup": 2.24,
+    "result": {
+     "y_mass": 0.8493532783084711,
+     "x_mass": 0.05067433119949794,
+     "ethanol_recovery": 0.9509376308272798,
+     "mass_bal_err": 3.739246234417283e-08,
+     "residual": 0.00021488378498826224,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   },
+   {
+    "reflux": 2.934,
+    "boilup": 2.82,
+    "result": {
+     "y_mass": 0.8000368196653616,
+     "x_mass": 0.04217364728937017,
+     "ethanol_recovery": 0.9626984656394881,
+     "mass_bal_err": 9.590088098291434e-09,
+     "residual": 4.667548308929688e-06,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   },
+   {
+    "reflux": 2.934,
+    "boilup": 3.4,
+    "result": {
+     "y_mass": 0.7623250340822888,
+     "x_mass": 0.036904652853827075,
+     "ethanol_recovery": 0.9698196070837055,
+     "mass_bal_err": 5.3295511814511675e-05,
+     "residual": 0.3181583822083971,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "below_gate"
+   },
+   {
+    "reflux": 3.566,
+    "boilup": 0.5,
+    "result": {
+     "y_mass": 0.9389050393581582,
+     "x_mass": 0.3903488836837444,
+     "ethanol_recovery": 0.31670010170362484,
+     "mass_bal_err": 1.8267689689483495e-09,
+     "residual": 2.7188810280974876e-07,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "near_zero_collapse_suspect"
+   },
+   {
+    "reflux": 3.566,
+    "boilup": 1.08,
+    "result": {
+     "y_mass": 0.9397913053239078,
+     "x_mass": 0.26129020378168455,
+     "ethanol_recovery": 0.6294999119476641,
+     "mass_bal_err": 7.565012801990688e-08,
+     "residual": 2.7475628641256184e-05,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   },
+   {
+    "reflux": 3.566,
+    "boilup": 1.66,
+    "result": {
+     "y_mass": 0.9392729900123444,
+     "x_mass": 0.09859689904436764,
+     "ethanol_recovery": 0.887290286052891,
+     "mass_bal_err": 3.276160069368983e-09,
+     "residual": 1.0090052965179928e-06,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   },
+   {
+    "reflux": 3.566,
+    "boilup": 2.24,
+    "result": {
+     "y_mass": 0.8868631632502235,
+     "x_mass": 0.04761192631005854,
+     "ethanol_recovery": 0.9516916195222576,
+     "mass_bal_err": 1.8118555017757278e-06,
+     "residual": 0.0020552101124068647,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   },
+   {
+    "reflux": 3.566,
+    "boilup": 2.82,
+    "result": {
+     "y_mass": 0.834129607459577,
+     "x_mass": 0.03948696713217598,
+     "ethanol_recovery": 0.9626376072486716,
+     "mass_bal_err": 0.00029667750084664163,
+     "residual": 137.69256405109314,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   },
+   {
+    "reflux": 3.566,
+    "boilup": 3.4,
+    "result": null,
+    "classification": "FAILED"
+   },
+   {
+    "reflux": 4.198,
+    "boilup": 0.5,
+    "result": {
+     "y_mass": 0.9423540889655753,
+     "x_mass": 0.4007857707615576,
+     "ethanol_recovery": 0.2840490076816971,
+     "mass_bal_err": 7.382467469222859e-08,
+     "residual": 1.739567392737859e-06,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "near_zero_collapse_suspect"
+   },
+   {
+    "reflux": 4.198,
+    "boilup": 1.08,
+    "result": {
+     "y_mass": 0.9427239431552101,
+     "x_mass": 0.28985330986328794,
+     "ethanol_recovery": 0.570145784877576,
+     "mass_bal_err": 3.040540979319758e-07,
+     "residual": 0.0001777235154385962,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   },
+   {
+    "reflux": 4.198,
+    "boilup": 1.66,
+    "result": {
+     "y_mass": 0.9414391523870491,
+     "x_mass": 0.1556851088126738,
+     "ethanol_recovery": 0.8086950631097549,
+     "mass_bal_err": 1.7681767976177302e-08,
+     "residual": 1.2661111923260064e-06,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   },
+   {
+    "reflux": 4.198,
+    "boilup": 2.24,
+    "result": null,
+    "classification": "FAILED"
+   },
+   {
+    "reflux": 4.198,
+    "boilup": 2.82,
+    "result": null,
+    "classification": "FAILED"
+   },
+   {
+    "reflux": 4.198,
+    "boilup": 3.4,
+    "result": {
+     "y_mass": 0.8237220810744548,
+     "x_mass": 0.032235547744430874,
+     "ethanol_recovery": 0.9706797186892926,
+     "mass_bal_err": 3.461241970225649e-06,
+     "residual": 0.0011997163579467926,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   },
+   {
+    "reflux": 4.83,
+    "boilup": 0.5,
+    "result": {
+     "y_mass": 0.9441861206621079,
+     "x_mass": 0.40924873449502136,
+     "ethanol_recovery": 0.25694291765171434,
+     "mass_bal_err": 2.9792878968837127e-08,
+     "residual": 6.873715716410784e-07,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "near_zero_collapse_suspect"
+   },
+   {
+    "reflux": 4.83,
+    "boilup": 1.08,
+    "result": null,
+    "classification": "FAILED"
+   },
+   {
+    "reflux": 4.83,
+    "boilup": 1.66,
+    "result": null,
+    "classification": "FAILED"
+   },
+   {
+    "reflux": 4.83,
+    "boilup": 2.24,
+    "result": {
+     "y_mass": 0.944278563038414,
+     "x_mass": 0.055970418976072356,
+     "ethanol_recovery": 0.9387904571778976,
+     "mass_bal_err": 8.068822368842612e-09,
+     "residual": 3.509690723723676e-06,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   },
+   {
+    "reflux": 4.83,
+    "boilup": 2.82,
+    "result": {
+     "y_mass": 0.9219730463678216,
+     "x_mass": 0.03483051663826602,
+     "ethanol_recovery": 0.9635651876541336,
+     "mass_bal_err": 6.354589139459052e-05,
+     "residual": 32623.174394710608,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   },
+   {
+    "reflux": 4.83,
+    "boilup": 3.4,
+    "result": {
+     "y_mass": 0.8506897781242981,
+     "x_mass": 0.030708487889129006,
+     "ethanol_recovery": 0.9704702375139423,
+     "mass_bal_err": 0.00026236717181649186,
+     "residual": 16.26843887290273,
+     "azeotrope_violation_suspect": "False"
+    },
+    "classification": "COMPLIANT"
+   }
+  ]
+ },
+ "n_total": 108,
+ "gate_threshold": 0.8,
+ "azeo_sentinel": 0.999,
+ "min_recovery": 0.5,
+ "biosteam_version": "2.53.11",
+ "run_complete": true
+}

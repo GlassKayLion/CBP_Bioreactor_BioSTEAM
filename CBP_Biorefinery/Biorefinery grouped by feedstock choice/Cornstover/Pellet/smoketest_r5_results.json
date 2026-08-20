@@ -1,0 +1,137 @@
+{
+ "config": "SPLIT_23_21",
+ "feed_stages": [
+  23,
+  21
+ ],
+ "pooled": false,
+ "reflux_points": [
+  1.67,
+  3.25,
+  4.83
+ ],
+ "boilup_points": [
+  0.5,
+  1.95,
+  3.4
+ ],
+ "anchor": null,
+ "grid_status": [
+  [
+   "near_zero_collapse_suspect",
+   "below_gate",
+   "below_gate"
+  ],
+  [
+   "near_zero_collapse_suspect",
+   "below_gate",
+   "below_gate"
+  ],
+  [
+   "near_zero_collapse_suspect",
+   "below_gate",
+   "below_gate"
+  ]
+ ],
+ "grid_result": [
+  [
+   {
+    "y_mass": 0.8502527307527645,
+    "converged": true,
+    "ethanol_recovery": 0.18530167825988356,
+    "mass_bal_err": 0.0,
+    "K": [
+     0.84027720910476,
+     1.0650284196006428
+    ]
+   },
+   {
+    "y_mass": 0.7469452239837686,
+    "converged": true,
+    "ethanol_recovery": 0.5806878564962693,
+    "mass_bal_err": 0.0,
+    "K": [
+     0.745688936422669,
+     1.1991589416487332
+    ]
+   },
+   {
+    "y_mass": 0.6884014768136989,
+    "converged": true,
+    "ethanol_recovery": 0.9100943571977776,
+    "mass_bal_err": 0.0,
+    "K": [
+     0.6410560497455242,
+     1.7393817073694025
+    ]
+   }
+  ],
+  [
+   {
+    "y_mass": 0.8160662239775212,
+    "converged": true,
+    "ethanol_recovery": 0.18708780893326815,
+    "mass_bal_err": 0.0,
+    "K": [
+     0.8040339085830797,
+     1.1020978229507634
+    ]
+   },
+   {
+    "y_mass": 0.7600331195268398,
+    "converged": true,
+    "ethanol_recovery": 0.5585644614159396,
+    "mass_bal_err": 0.0,
+    "K": [
+     0.7554858842404414,
+     1.1784142025640874
+    ]
+   },
+   {
+    "y_mass": 0.667716675689712,
+    "converged": true,
+    "ethanol_recovery": 0.9426479971259183,
+    "mass_bal_err": 0.0,
+    "K": [
+     0.6209093145790243,
+     2.139858452266863
+    ]
+   }
+  ],
+  [
+   {
+    "y_mass": 0.8169313860533501,
+    "converged": true,
+    "ethanol_recovery": 0.18768646416332613,
+    "mass_bal_err": 2.1309382411089438e-16,
+    "K": [
+     0.8049098310169703,
+     1.1010372885365154
+    ]
+   },
+   {
+    "y_mass": 0.6935613120946323,
+    "converged": true,
+    "ethanol_recovery": 0.8943422129684957,
+    "mass_bal_err": 2.1309382411089438e-16,
+    "K": [
+     0.6193851888106249,
+     2.1995074019320113
+    ]
+   },
+   {
+    "y_mass": 0.6950797150711168,
+    "converged": true,
+    "ethanol_recovery": 0.7313652189682069,
+    "mass_bal_err": 0.0,
+    "K": [
+     0.7117927792896679,
+     1.29218756498234
+    ]
+   }
+  ]
+ ],
+ "gate_threshold": 0.8,
+ "azeo_sentinel": 0.999,
+ "min_recovery": 0.5
+}

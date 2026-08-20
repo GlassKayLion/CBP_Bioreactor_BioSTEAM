@@ -1,0 +1,1544 @@
+{
+  "total_input_tokens": 2869228,
+  "total_output_tokens": 297776,
+  "total_tokens": 3167004,
+  "total_cost_usd": 5.1619,
+  "api_calls": 185,
+  "coord_overhead_pct": 20.8,
+  "errors_seeded": 0,
+  "errors_caught": 0,
+  "error_catch_rate": 0.0,
+  "call_log": [
+    {
+      "ts": "2026-06-29T15:22:26.945534",
+      "agent": "coordinator_01",
+      "model": "claude-sonnet-4-6",
+      "in_tok": 2947,
+      "out_tok": 60,
+      "cost": 0.00974
+    },
+    {
+      "ts": "2026-06-29T15:22:30.677212",
+      "agent": "coordinator_01",
+      "model": "claude-sonnet-4-6",
+      "in_tok": 6042,
+      "out_tok": 192,
+      "cost": 0.02101
+    },
+    {
+      "ts": "2026-06-29T15:22:42.219365",
+      "agent": "coordinator_01",
+      "model": "claude-sonnet-4-6",
+      "in_tok": 6249,
+      "out_tok": 814,
+      "cost": 0.03096
+    },
+    {
+      "ts": "2026-06-29T15:22:54.148744",
+      "agent": "coordinator_01",
+      "model": "claude-sonnet-4-6",
+      "in_tok": 7095,
+      "out_tok": 637,
+      "cost": 0.03084
+    },
+    {
+      "ts": "2026-06-29T15:23:03.070290",
+      "agent": "coordinator_01",
+      "model": "claude-sonnet-4-6",
+      "in_tok": 7772,
+      "out_tok": 387,
+      "cost": 0.02912
+    },
+    {
+      "ts": "2026-06-29T15:23:36.528773",
+      "agent": "coordinator_01",
+      "model": "claude-sonnet-4-6",
+      "in_tok": 8199,
+      "out_tok": 1648,
+      "cost": 0.04932
+    },
+    {
+      "ts": "2026-06-29T15:23:37.800662",
+      "agent": "worker_01",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 4337,
+      "out_tok": 89,
+      "cost": 0.00383
+    },
+    {
+      "ts": "2026-06-29T15:23:39.402591",
+      "agent": "worker_01",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 4459,
+      "out_tok": 114,
+      "cost": 0.00402
+    },
+    {
+      "ts": "2026-06-29T15:24:08.952908",
+      "agent": "worker_01",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 4592,
+      "out_tok": 4096,
+      "cost": 0.02006
+    },
+    {
+      "ts": "2026-06-29T15:24:38.281904",
+      "agent": "worker_01",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 4702,
+      "out_tok": 4096,
+      "cost": 0.02015
+    },
+    {
+      "ts": "2026-06-29T15:25:07.982992",
+      "agent": "worker_01",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 4805,
+      "out_tok": 4096,
+      "cost": 0.02023
+    },
+    {
+      "ts": "2026-06-29T15:25:36.009224",
+      "agent": "worker_01",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 4910,
+      "out_tok": 4096,
+      "cost": 0.02031
+    },
+    {
+      "ts": "2026-06-29T15:26:03.913358",
+      "agent": "worker_01",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 5021,
+      "out_tok": 4096,
+      "cost": 0.0204
+    },
+    {
+      "ts": "2026-06-29T15:26:32.027186",
+      "agent": "worker_01",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 5130,
+      "out_tok": 4096,
+      "cost": 0.02049
+    },
+    {
+      "ts": "2026-06-29T15:27:02.370096",
+      "agent": "worker_01",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 5239,
+      "out_tok": 4096,
+      "cost": 0.02058
+    },
+    {
+      "ts": "2026-06-29T15:27:31.526816",
+      "agent": "worker_01",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 5344,
+      "out_tok": 4096,
+      "cost": 0.02066
+    },
+    {
+      "ts": "2026-06-29T15:28:00.287945",
+      "agent": "worker_01",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 5455,
+      "out_tok": 4096,
+      "cost": 0.02075
+    },
+    {
+      "ts": "2026-06-29T15:28:30.162608",
+      "agent": "worker_01",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 5556,
+      "out_tok": 4096,
+      "cost": 0.02083
+    },
+    {
+      "ts": "2026-06-29T15:28:59.244759",
+      "agent": "worker_01",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 5639,
+      "out_tok": 4096,
+      "cost": 0.0209
+    },
+    {
+      "ts": "2026-06-29T15:29:29.385163",
+      "agent": "worker_01",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 5751,
+      "out_tok": 4096,
+      "cost": 0.02098
+    },
+    {
+      "ts": "2026-06-29T15:29:59.642670",
+      "agent": "worker_01",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 5862,
+      "out_tok": 4096,
+      "cost": 0.02107
+    },
+    {
+      "ts": "2026-06-29T15:30:30.364109",
+      "agent": "worker_01",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 5979,
+      "out_tok": 4096,
+      "cost": 0.02117
+    },
+    {
+      "ts": "2026-06-29T15:30:57.267763",
+      "agent": "worker_01",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 6048,
+      "out_tok": 4096,
+      "cost": 0.02122
+    },
+    {
+      "ts": "2026-06-29T15:30:58.463607",
+      "agent": "worker_01",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 6125,
+      "out_tok": 88,
+      "cost": 0.00525
+    },
+    {
+      "ts": "2026-06-29T15:31:28.571671",
+      "agent": "worker_01",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 6238,
+      "out_tok": 4096,
+      "cost": 0.02137
+    },
+    {
+      "ts": "2026-06-29T15:31:29.648493",
+      "agent": "worker_01",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 6353,
+      "out_tok": 89,
+      "cost": 0.00544
+    },
+    {
+      "ts": "2026-06-29T15:31:31.055317",
+      "agent": "worker_01",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 6467,
+      "out_tok": 93,
+      "cost": 0.00555
+    },
+    {
+      "ts": "2026-06-29T15:31:32.284307",
+      "agent": "worker_01",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 6585,
+      "out_tok": 97,
+      "cost": 0.00566
+    },
+    {
+      "ts": "2026-06-29T15:31:57.737971",
+      "agent": "worker_01",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 6707,
+      "out_tok": 4096,
+      "cost": 0.02175
+    },
+    {
+      "ts": "2026-06-29T15:31:59.021629",
+      "agent": "worker_01",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 6776,
+      "out_tok": 87,
+      "cost": 0.00577
+    },
+    {
+      "ts": "2026-06-29T15:31:59.991420",
+      "agent": "worker_01",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 6888,
+      "out_tok": 52,
+      "cost": 0.00572
+    },
+    {
+      "ts": "2026-06-29T15:32:03.214364",
+      "agent": "coordinator_01",
+      "model": "claude-sonnet-4-6",
+      "in_tok": 9915,
+      "out_tok": 133,
+      "cost": 0.03174
+    },
+    {
+      "ts": "2026-06-29T15:32:54.992321",
+      "agent": "coordinator_01",
+      "model": "claude-sonnet-4-6",
+      "in_tok": 10061,
+      "out_tok": 3449,
+      "cost": 0.08192
+    },
+    {
+      "ts": "2026-06-29T15:32:56.612420",
+      "agent": "worker_01b",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 6136,
+      "out_tok": 153,
+      "cost": 0.00552
+    },
+    {
+      "ts": "2026-06-29T15:33:25.855872",
+      "agent": "worker_01b",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 6815,
+      "out_tok": 4096,
+      "cost": 0.02184
+    },
+    {
+      "ts": "2026-06-29T15:33:54.862527",
+      "agent": "worker_01b",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 6946,
+      "out_tok": 4096,
+      "cost": 0.02194
+    },
+    {
+      "ts": "2026-06-29T15:34:22.921351",
+      "agent": "worker_01b",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 7051,
+      "out_tok": 4096,
+      "cost": 0.02202
+    },
+    {
+      "ts": "2026-06-29T15:34:52.006291",
+      "agent": "worker_01b",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 7159,
+      "out_tok": 4096,
+      "cost": 0.02211
+    },
+    {
+      "ts": "2026-06-29T15:35:22.063076",
+      "agent": "worker_01b",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 7261,
+      "out_tok": 4096,
+      "cost": 0.02219
+    },
+    {
+      "ts": "2026-06-29T15:35:51.773647",
+      "agent": "worker_01b",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 7372,
+      "out_tok": 4096,
+      "cost": 0.02228
+    },
+    {
+      "ts": "2026-06-29T15:36:21.409251",
+      "agent": "worker_01b",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 7479,
+      "out_tok": 4096,
+      "cost": 0.02237
+    },
+    {
+      "ts": "2026-06-29T15:36:50.026505",
+      "agent": "worker_01b",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 7602,
+      "out_tok": 4020,
+      "cost": 0.02216
+    },
+    {
+      "ts": "2026-06-29T15:37:18.864171",
+      "agent": "worker_01b",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 11662,
+      "out_tok": 3177,
+      "cost": 0.02204
+    },
+    {
+      "ts": "2026-06-29T15:37:20.688539",
+      "agent": "worker_01b",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 14878,
+      "out_tok": 139,
+      "cost": 0.01246
+    },
+    {
+      "ts": "2026-06-29T15:37:25.522720",
+      "agent": "worker_01b",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 22078,
+      "out_tok": 446,
+      "cost": 0.01945
+    },
+    {
+      "ts": "2026-06-29T15:37:32.940577",
+      "agent": "worker_01b",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 22601,
+      "out_tok": 634,
+      "cost": 0.02062
+    },
+    {
+      "ts": "2026-06-29T15:37:38.204919",
+      "agent": "worker_01b",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 23383,
+      "out_tok": 417,
+      "cost": 0.02037
+    },
+    {
+      "ts": "2026-06-29T15:37:40.457710",
+      "agent": "coordinator_01",
+      "model": "claude-sonnet-4-6",
+      "in_tok": 13757,
+      "out_tok": 103,
+      "cost": 0.04282
+    },
+    {
+      "ts": "2026-06-29T15:37:43.693394",
+      "agent": "coordinator_01",
+      "model": "claude-sonnet-4-6",
+      "in_tok": 13909,
+      "out_tok": 142,
+      "cost": 0.04386
+    },
+    {
+      "ts": "2026-06-29T15:38:07.250805",
+      "agent": "coordinator_01",
+      "model": "claude-sonnet-4-6",
+      "in_tok": 21112,
+      "out_tok": 1123,
+      "cost": 0.08018
+    },
+    {
+      "ts": "2026-06-29T15:38:09.502268",
+      "agent": "worker_02",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 3330,
+      "out_tok": 203,
+      "cost": 0.00348
+    },
+    {
+      "ts": "2026-06-29T15:38:32.057363",
+      "agent": "worker_02",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 10638,
+      "out_tok": 2247,
+      "cost": 0.0175
+    },
+    {
+      "ts": "2026-06-29T15:38:38.037539",
+      "agent": "worker_02",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 12920,
+      "out_tok": 488,
+      "cost": 0.01229
+    },
+    {
+      "ts": "2026-06-29T15:38:39.966928",
+      "agent": "coordinator_01",
+      "model": "claude-sonnet-4-6",
+      "in_tok": 22466,
+      "out_tok": 80,
+      "cost": 0.0686
+    },
+    {
+      "ts": "2026-06-29T15:38:53.776812",
+      "agent": "coordinator_01",
+      "model": "claude-sonnet-4-6",
+      "in_tok": 23915,
+      "out_tok": 818,
+      "cost": 0.08402
+    },
+    {
+      "ts": "2026-06-29T15:38:55.465312",
+      "agent": "worker_01b",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 3026,
+      "out_tok": 190,
+      "cost": 0.00318
+    },
+    {
+      "ts": "2026-06-29T15:39:00.750040",
+      "agent": "worker_01b",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 8597,
+      "out_tok": 514,
+      "cost": 0.00893
+    },
+    {
+      "ts": "2026-06-29T15:39:03.987257",
+      "agent": "worker_01b",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 9147,
+      "out_tok": 385,
+      "cost": 0.00886
+    },
+    {
+      "ts": "2026-06-29T15:39:05.203236",
+      "agent": "worker_01b",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 9568,
+      "out_tok": 89,
+      "cost": 0.00801
+    },
+    {
+      "ts": "2026-06-29T15:39:10.437487",
+      "agent": "worker_01b",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 13642,
+      "out_tok": 319,
+      "cost": 0.01219
+    },
+    {
+      "ts": "2026-06-29T15:40:01.123266",
+      "agent": "coordinator_01",
+      "model": "claude-sonnet-4-6",
+      "in_tok": 24968,
+      "out_tok": 3154,
+      "cost": 0.12221
+    },
+    {
+      "ts": "2026-06-29T15:40:02.886219",
+      "agent": "worker_03",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 5836,
+      "out_tok": 146,
+      "cost": 0.00525
+    },
+    {
+      "ts": "2026-06-29T15:40:04.622257",
+      "agent": "worker_03",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 6507,
+      "out_tok": 112,
+      "cost": 0.00565
+    },
+    {
+      "ts": "2026-06-29T15:40:05.884560",
+      "agent": "worker_03",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 6672,
+      "out_tok": 74,
+      "cost": 0.00563
+    },
+    {
+      "ts": "2026-06-29T15:40:07.121435",
+      "agent": "worker_03",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 6795,
+      "out_tok": 97,
+      "cost": 0.00582
+    },
+    {
+      "ts": "2026-06-29T15:40:08.950970",
+      "agent": "worker_03",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 10877,
+      "out_tok": 120,
+      "cost": 0.00918
+    },
+    {
+      "ts": "2026-06-29T15:40:10.982564",
+      "agent": "worker_03",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 14092,
+      "out_tok": 157,
+      "cost": 0.0119
+    },
+    {
+      "ts": "2026-06-29T15:40:40.318182",
+      "agent": "worker_03",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 14268,
+      "out_tok": 4096,
+      "cost": 0.0278
+    },
+    {
+      "ts": "2026-06-29T15:41:07.548082",
+      "agent": "worker_03",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 14376,
+      "out_tok": 4096,
+      "cost": 0.02788
+    },
+    {
+      "ts": "2026-06-29T15:41:35.669707",
+      "agent": "worker_03",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 14481,
+      "out_tok": 4096,
+      "cost": 0.02797
+    },
+    {
+      "ts": "2026-06-29T15:42:03.452358",
+      "agent": "worker_03",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 14591,
+      "out_tok": 4096,
+      "cost": 0.02806
+    },
+    {
+      "ts": "2026-06-29T15:42:30.397094",
+      "agent": "worker_03",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 14694,
+      "out_tok": 4096,
+      "cost": 0.02814
+    },
+    {
+      "ts": "2026-06-29T15:42:58.741502",
+      "agent": "worker_03",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 14800,
+      "out_tok": 4096,
+      "cost": 0.02822
+    },
+    {
+      "ts": "2026-06-29T15:43:28.871996",
+      "agent": "worker_03",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 14917,
+      "out_tok": 4096,
+      "cost": 0.02832
+    },
+    {
+      "ts": "2026-06-29T15:43:58.404921",
+      "agent": "worker_03",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 15024,
+      "out_tok": 4096,
+      "cost": 0.0284
+    },
+    {
+      "ts": "2026-06-29T15:44:29.136399",
+      "agent": "worker_03",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 15133,
+      "out_tok": 4096,
+      "cost": 0.02849
+    },
+    {
+      "ts": "2026-06-29T15:44:57.585732",
+      "agent": "worker_03",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 15243,
+      "out_tok": 4096,
+      "cost": 0.02858
+    },
+    {
+      "ts": "2026-06-29T15:44:58.630690",
+      "agent": "worker_03",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 15353,
+      "out_tok": 83,
+      "cost": 0.01261
+    },
+    {
+      "ts": "2026-06-29T15:45:24.016666",
+      "agent": "worker_03",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 15461,
+      "out_tok": 4096,
+      "cost": 0.02875
+    },
+    {
+      "ts": "2026-06-29T15:45:52.936811",
+      "agent": "worker_03",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 15575,
+      "out_tok": 4096,
+      "cost": 0.02884
+    },
+    {
+      "ts": "2026-06-29T15:46:19.793241",
+      "agent": "worker_03",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 15644,
+      "out_tok": 4056,
+      "cost": 0.02874
+    },
+    {
+      "ts": "2026-06-29T15:46:54.690006",
+      "agent": "worker_03",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 19719,
+      "out_tok": 4096,
+      "cost": 0.03216
+    },
+    {
+      "ts": "2026-06-29T15:47:27.647620",
+      "agent": "worker_03",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 19786,
+      "out_tok": 4096,
+      "cost": 0.03221
+    },
+    {
+      "ts": "2026-06-29T15:48:02.806283",
+      "agent": "worker_03",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 19852,
+      "out_tok": 4096,
+      "cost": 0.03227
+    },
+    {
+      "ts": "2026-06-29T15:48:36.141388",
+      "agent": "worker_03",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 19908,
+      "out_tok": 4096,
+      "cost": 0.03231
+    },
+    {
+      "ts": "2026-06-29T15:49:09.197345",
+      "agent": "worker_03",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 19972,
+      "out_tok": 4096,
+      "cost": 0.03236
+    },
+    {
+      "ts": "2026-06-29T15:49:58.993871",
+      "agent": "coordinator_01",
+      "model": "claude-sonnet-4-6",
+      "in_tok": 28174,
+      "out_tok": 3233,
+      "cost": 0.13302
+    },
+    {
+      "ts": "2026-06-29T15:50:00.518987",
+      "agent": "worker_04",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 5945,
+      "out_tok": 140,
+      "cost": 0.00532
+    },
+    {
+      "ts": "2026-06-29T15:50:30.324370",
+      "agent": "worker_04",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 6610,
+      "out_tok": 4072,
+      "cost": 0.02158
+    },
+    {
+      "ts": "2026-06-29T15:51:00.434222",
+      "agent": "worker_04",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 10723,
+      "out_tok": 3573,
+      "cost": 0.02287
+    },
+    {
+      "ts": "2026-06-29T15:51:02.602947",
+      "agent": "worker_04",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 14335,
+      "out_tok": 112,
+      "cost": 0.01192
+    },
+    {
+      "ts": "2026-06-29T15:51:37.849754",
+      "agent": "worker_04",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 15987,
+      "out_tok": 678,
+      "cost": 0.0155
+    },
+    {
+      "ts": "2026-06-29T15:51:42.796038",
+      "agent": "worker_04",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 16702,
+      "out_tok": 890,
+      "cost": 0.01692
+    },
+    {
+      "ts": "2026-06-29T15:51:47.128057",
+      "agent": "worker_04",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 17625,
+      "out_tok": 836,
+      "cost": 0.01744
+    },
+    {
+      "ts": "2026-06-29T15:51:48.988490",
+      "agent": "worker_04",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 18498,
+      "out_tok": 90,
+      "cost": 0.01516
+    },
+    {
+      "ts": "2026-06-29T15:52:06.498830",
+      "agent": "worker_04",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 20128,
+      "out_tok": 926,
+      "cost": 0.01981
+    },
+    {
+      "ts": "2026-06-29T15:52:08.028559",
+      "agent": "worker_04",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 21091,
+      "out_tok": 87,
+      "cost": 0.01722
+    },
+    {
+      "ts": "2026-06-29T15:52:21.474479",
+      "agent": "worker_04",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 21532,
+      "out_tok": 793,
+      "cost": 0.0204
+    },
+    {
+      "ts": "2026-06-29T15:52:22.712013",
+      "agent": "worker_04",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 22362,
+      "out_tok": 91,
+      "cost": 0.01825
+    },
+    {
+      "ts": "2026-06-29T15:52:24.214198",
+      "agent": "worker_04",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 22474,
+      "out_tok": 90,
+      "cost": 0.01834
+    },
+    {
+      "ts": "2026-06-29T15:52:39.408898",
+      "agent": "worker_04",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 24104,
+      "out_tok": 839,
+      "cost": 0.02264
+    },
+    {
+      "ts": "2026-06-29T15:52:40.784665",
+      "agent": "worker_04",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 24980,
+      "out_tok": 87,
+      "cost": 0.02033
+    },
+    {
+      "ts": "2026-06-29T15:52:53.534557",
+      "agent": "worker_04",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 25277,
+      "out_tok": 674,
+      "cost": 0.02292
+    },
+    {
+      "ts": "2026-06-29T15:52:55.303371",
+      "agent": "worker_04",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 25988,
+      "out_tok": 87,
+      "cost": 0.02114
+    },
+    {
+      "ts": "2026-06-29T15:53:06.189029",
+      "agent": "worker_04",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 26405,
+      "out_tok": 546,
+      "cost": 0.02331
+    },
+    {
+      "ts": "2026-06-29T15:53:07.438298",
+      "agent": "worker_04",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 26988,
+      "out_tok": 83,
+      "cost": 0.02192
+    },
+    {
+      "ts": "2026-06-29T15:53:21.898062",
+      "agent": "worker_04",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 27676,
+      "out_tok": 967,
+      "cost": 0.02601
+    },
+    {
+      "ts": "2026-06-29T15:53:28.283924",
+      "agent": "worker_04",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 28680,
+      "out_tok": 1075,
+      "cost": 0.02724
+    },
+    {
+      "ts": "2026-06-29T15:53:33.689974",
+      "agent": "worker_04",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 29792,
+      "out_tok": 839,
+      "cost": 0.02719
+    },
+    {
+      "ts": "2026-06-29T15:53:35.182506",
+      "agent": "worker_04",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 30668,
+      "out_tok": 89,
+      "cost": 0.02489
+    },
+    {
+      "ts": "2026-06-29T15:53:46.305053",
+      "agent": "worker_04",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 31452,
+      "out_tok": 471,
+      "cost": 0.02705
+    },
+    {
+      "ts": "2026-06-29T15:53:52.284984",
+      "agent": "worker_04",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 31960,
+      "out_tok": 359,
+      "cost": 0.027
+    },
+    {
+      "ts": "2026-06-29T15:53:54.759955",
+      "agent": "coordinator_01",
+      "model": "claude-sonnet-4-6",
+      "in_tok": 31459,
+      "out_tok": 116,
+      "cost": 0.09612
+    },
+    {
+      "ts": "2026-06-29T15:53:57.269660",
+      "agent": "coordinator_01",
+      "model": "claude-sonnet-4-6",
+      "in_tok": 31626,
+      "out_tok": 114,
+      "cost": 0.09659
+    },
+    {
+      "ts": "2026-06-29T15:54:00.694949",
+      "agent": "coordinator_01",
+      "model": "claude-sonnet-4-6",
+      "in_tok": 31811,
+      "out_tok": 156,
+      "cost": 0.09777
+    },
+    {
+      "ts": "2026-06-29T15:54:23.816886",
+      "agent": "coordinator_01",
+      "model": "claude-sonnet-4-6",
+      "in_tok": 41044,
+      "out_tok": 1172,
+      "cost": 0.14071
+    },
+    {
+      "ts": "2026-06-29T15:54:25.713168",
+      "agent": "worker_05",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 3373,
+      "out_tok": 194,
+      "cost": 0.00347
+    },
+    {
+      "ts": "2026-06-29T15:54:47.907998",
+      "agent": "worker_05",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 7937,
+      "out_tok": 2258,
+      "cost": 0.01538
+    },
+    {
+      "ts": "2026-06-29T15:54:51.221283",
+      "agent": "worker_05",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 10229,
+      "out_tok": 177,
+      "cost": 0.00889
+    },
+    {
+      "ts": "2026-06-29T15:55:09.746239",
+      "agent": "coordinator_01",
+      "model": "claude-sonnet-4-6",
+      "in_tok": 42467,
+      "out_tok": 1069,
+      "cost": 0.14344
+    },
+    {
+      "ts": "2026-06-29T15:55:11.807030",
+      "agent": "worker_06",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 3388,
+      "out_tok": 244,
+      "cost": 0.00369
+    },
+    {
+      "ts": "2026-06-29T15:55:47.368096",
+      "agent": "worker_06",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 12590,
+      "out_tok": 4096,
+      "cost": 0.02646
+    },
+    {
+      "ts": "2026-06-29T15:56:17.956549",
+      "agent": "worker_06",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 13279,
+      "out_tok": 3453,
+      "cost": 0.02444
+    },
+    {
+      "ts": "2026-06-29T15:56:21.668717",
+      "agent": "worker_06",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 16766,
+      "out_tok": 236,
+      "cost": 0.01436
+    },
+    {
+      "ts": "2026-06-29T15:56:24.063386",
+      "agent": "coordinator_01",
+      "model": "claude-sonnet-4-6",
+      "in_tok": 43791,
+      "out_tok": 85,
+      "cost": 0.13265
+    },
+    {
+      "ts": "2026-06-29T15:56:52.655119",
+      "agent": "coordinator_01",
+      "model": "claude-sonnet-4-6",
+      "in_tok": 48904,
+      "out_tok": 1438,
+      "cost": 0.16828
+    },
+    {
+      "ts": "2026-06-29T15:56:54.639217",
+      "agent": "worker_03",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 3688,
+      "out_tok": 190,
+      "cost": 0.00371
+    },
+    {
+      "ts": "2026-06-29T15:57:00.160214",
+      "agent": "worker_03",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 9599,
+      "out_tok": 681,
+      "cost": 0.0104
+    },
+    {
+      "ts": "2026-06-29T15:57:03.066603",
+      "agent": "worker_03",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 10316,
+      "out_tok": 225,
+      "cost": 0.00915
+    },
+    {
+      "ts": "2026-06-29T15:57:06.323141",
+      "agent": "worker_03",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 10577,
+      "out_tok": 326,
+      "cost": 0.00977
+    },
+    {
+      "ts": "2026-06-29T15:57:09.528305",
+      "agent": "worker_03",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 10939,
+      "out_tok": 246,
+      "cost": 0.00974
+    },
+    {
+      "ts": "2026-06-29T15:57:13.112674",
+      "agent": "worker_03",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 11221,
+      "out_tok": 560,
+      "cost": 0.01122
+    },
+    {
+      "ts": "2026-06-29T15:57:17.329676",
+      "agent": "worker_03",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 11817,
+      "out_tok": 734,
+      "cost": 0.01239
+    },
+    {
+      "ts": "2026-06-29T15:57:19.152677",
+      "agent": "worker_03",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 12587,
+      "out_tok": 81,
+      "cost": 0.01039
+    },
+    {
+      "ts": "2026-06-29T15:57:22.639410",
+      "agent": "worker_03",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 16776,
+      "out_tok": 385,
+      "cost": 0.01496
+    },
+    {
+      "ts": "2026-06-29T15:57:25.075027",
+      "agent": "worker_03",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 17197,
+      "out_tok": 268,
+      "cost": 0.01483
+    },
+    {
+      "ts": "2026-06-29T15:57:27.636067",
+      "agent": "worker_03",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 17501,
+      "out_tok": 314,
+      "cost": 0.01526
+    },
+    {
+      "ts": "2026-06-29T15:57:55.258079",
+      "agent": "worker_03",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 17851,
+      "out_tok": 3455,
+      "cost": 0.0281
+    },
+    {
+      "ts": "2026-06-29T15:57:56.908912",
+      "agent": "worker_03",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 21345,
+      "out_tok": 138,
+      "cost": 0.01763
+    },
+    {
+      "ts": "2026-06-29T15:57:58.540533",
+      "agent": "worker_03",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 21502,
+      "out_tok": 96,
+      "cost": 0.01759
+    },
+    {
+      "ts": "2026-06-29T15:57:59.939282",
+      "agent": "worker_03",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 21871,
+      "out_tok": 105,
+      "cost": 0.01792
+    },
+    {
+      "ts": "2026-06-29T15:58:01.133165",
+      "agent": "worker_03",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 22139,
+      "out_tok": 86,
+      "cost": 0.01806
+    },
+    {
+      "ts": "2026-06-29T15:58:20.653015",
+      "agent": "worker_03",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 22311,
+      "out_tok": 1787,
+      "cost": 0.025
+    },
+    {
+      "ts": "2026-06-29T15:58:22.519160",
+      "agent": "worker_03",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 24134,
+      "out_tok": 148,
+      "cost": 0.0199
+    },
+    {
+      "ts": "2026-06-29T15:58:24.859210",
+      "agent": "worker_03",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 24345,
+      "out_tok": 176,
+      "cost": 0.02018
+    },
+    {
+      "ts": "2026-06-29T15:58:26.805654",
+      "agent": "worker_03",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 24659,
+      "out_tok": 90,
+      "cost": 0.02009
+    },
+    {
+      "ts": "2026-06-29T15:58:36.755458",
+      "agent": "worker_03",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 24799,
+      "out_tok": 894,
+      "cost": 0.02342
+    },
+    {
+      "ts": "2026-06-29T15:58:57.636044",
+      "agent": "coordinator_01",
+      "model": "claude-sonnet-4-6",
+      "in_tok": 50618,
+      "out_tok": 1300,
+      "cost": 0.17135
+    },
+    {
+      "ts": "2026-06-29T15:58:59.224408",
+      "agent": "worker_04",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 3569,
+      "out_tok": 185,
+      "cost": 0.0036
+    },
+    {
+      "ts": "2026-06-29T15:59:30.108488",
+      "agent": "worker_04",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 12272,
+      "out_tok": 4096,
+      "cost": 0.0262
+    },
+    {
+      "ts": "2026-06-29T16:00:00.740000",
+      "agent": "worker_04",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 12562,
+      "out_tok": 4096,
+      "cost": 0.02643
+    },
+    {
+      "ts": "2026-06-29T16:00:30.965105",
+      "agent": "worker_04",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 12667,
+      "out_tok": 4096,
+      "cost": 0.02652
+    },
+    {
+      "ts": "2026-06-29T16:00:36.359729",
+      "agent": "worker_04",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 12783,
+      "out_tok": 721,
+      "cost": 0.01311
+    },
+    {
+      "ts": "2026-06-29T16:00:38.890253",
+      "agent": "worker_04",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 13541,
+      "out_tok": 248,
+      "cost": 0.01182
+    },
+    {
+      "ts": "2026-06-29T16:00:42.043786",
+      "agent": "worker_04",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 13826,
+      "out_tok": 423,
+      "cost": 0.01275
+    },
+    {
+      "ts": "2026-06-29T16:00:45.774931",
+      "agent": "worker_04",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 14286,
+      "out_tok": 484,
+      "cost": 0.01336
+    },
+    {
+      "ts": "2026-06-29T16:00:51.232435",
+      "agent": "worker_04",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 14807,
+      "out_tok": 773,
+      "cost": 0.01494
+    },
+    {
+      "ts": "2026-06-29T16:00:54.173315",
+      "agent": "worker_04",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 15617,
+      "out_tok": 425,
+      "cost": 0.01419
+    },
+    {
+      "ts": "2026-06-29T16:00:59.539883",
+      "agent": "worker_04",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 16079,
+      "out_tok": 661,
+      "cost": 0.01551
+    },
+    {
+      "ts": "2026-06-29T16:01:02.636352",
+      "agent": "worker_04",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 16777,
+      "out_tok": 376,
+      "cost": 0.01493
+    },
+    {
+      "ts": "2026-06-29T16:01:06.788208",
+      "agent": "worker_04",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 17190,
+      "out_tok": 526,
+      "cost": 0.01586
+    },
+    {
+      "ts": "2026-06-29T16:01:10.997360",
+      "agent": "worker_04",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 17753,
+      "out_tok": 617,
+      "cost": 0.01667
+    },
+    {
+      "ts": "2026-06-29T16:01:13.817956",
+      "agent": "worker_04",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 18407,
+      "out_tok": 335,
+      "cost": 0.01607
+    },
+    {
+      "ts": "2026-06-29T16:01:16.361099",
+      "agent": "worker_04",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 18779,
+      "out_tok": 216,
+      "cost": 0.01589
+    },
+    {
+      "ts": "2026-06-29T16:01:17.766578",
+      "agent": "worker_04",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 19032,
+      "out_tok": 108,
+      "cost": 0.01566
+    },
+    {
+      "ts": "2026-06-29T16:01:20.136683",
+      "agent": "worker_04",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 19642,
+      "out_tok": 115,
+      "cost": 0.01617
+    },
+    {
+      "ts": "2026-06-29T16:01:21.709326",
+      "agent": "worker_04",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 19776,
+      "out_tok": 94,
+      "cost": 0.0162
+    },
+    {
+      "ts": "2026-06-29T16:01:23.663420",
+      "agent": "worker_04",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 20182,
+      "out_tok": 97,
+      "cost": 0.01653
+    },
+    {
+      "ts": "2026-06-29T16:01:25.215352",
+      "agent": "worker_04",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 20444,
+      "out_tok": 104,
+      "cost": 0.01677
+    },
+    {
+      "ts": "2026-06-29T16:01:26.897507",
+      "agent": "worker_04",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 20567,
+      "out_tok": 102,
+      "cost": 0.01686
+    },
+    {
+      "ts": "2026-06-29T16:01:28.268379",
+      "agent": "worker_04",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 20756,
+      "out_tok": 98,
+      "cost": 0.017
+    },
+    {
+      "ts": "2026-06-29T16:01:29.679301",
+      "agent": "worker_04",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 21117,
+      "out_tok": 89,
+      "cost": 0.01725
+    },
+    {
+      "ts": "2026-06-29T16:01:31.043311",
+      "agent": "worker_04",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 21291,
+      "out_tok": 104,
+      "cost": 0.01745
+    },
+    {
+      "ts": "2026-06-29T16:01:35.623019",
+      "agent": "coordinator_01",
+      "model": "claude-sonnet-4-6",
+      "in_tok": 51990,
+      "out_tok": 314,
+      "cost": 0.16068
+    },
+    {
+      "ts": "2026-06-29T16:02:38.217824",
+      "agent": "coordinator_01",
+      "model": "claude-sonnet-4-6",
+      "in_tok": 52734,
+      "out_tok": 3967,
+      "cost": 0.21771
+    },
+    {
+      "ts": "2026-06-29T16:02:40.020275",
+      "agent": "worker_07",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 6599,
+      "out_tok": 140,
+      "cost": 0.00584
+    },
+    {
+      "ts": "2026-06-29T16:03:09.040991",
+      "agent": "worker_07",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 7264,
+      "out_tok": 4096,
+      "cost": 0.0222
+    },
+    {
+      "ts": "2026-06-29T16:03:36.885291",
+      "agent": "worker_07",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 7463,
+      "out_tok": 4096,
+      "cost": 0.02235
+    },
+    {
+      "ts": "2026-06-29T16:04:04.070315",
+      "agent": "worker_07",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 7567,
+      "out_tok": 4096,
+      "cost": 0.02244
+    },
+    {
+      "ts": "2026-06-29T16:04:31.633068",
+      "agent": "worker_07",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 7674,
+      "out_tok": 4096,
+      "cost": 0.02252
+    },
+    {
+      "ts": "2026-06-29T16:04:58.902576",
+      "agent": "worker_07",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 7777,
+      "out_tok": 4045,
+      "cost": 0.0224
+    },
+    {
+      "ts": "2026-06-29T16:05:34.237940",
+      "agent": "worker_07",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 11859,
+      "out_tok": 3962,
+      "cost": 0.02534
+    },
+    {
+      "ts": "2026-06-29T16:05:36.256916",
+      "agent": "worker_07",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 15860,
+      "out_tok": 138,
+      "cost": 0.01324
+    },
+    {
+      "ts": "2026-06-29T16:05:38.063568",
+      "agent": "worker_07",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 23871,
+      "out_tok": 92,
+      "cost": 0.01946
+    },
+    {
+      "ts": "2026-06-29T16:05:49.881364",
+      "agent": "worker_07",
+      "model": "claude-haiku-4-5-20251001",
+      "in_tok": 23994,
+      "out_tok": 1074,
+      "cost": 0.02349
+    }
+  ],
+  "coordinator_turns": 25,
+  "heap_final": [
+    {
+      "id": "worker_06",
+      "fill": 8.5,
+      "role": "lateral_reviewer",
+      "status": "complete"
+    },
+    {
+      "id": "worker_01",
+      "fill": 0.0,
+      "role": "writer",
+      "status": "complete"
+    },
+    {
+      "id": "worker_01b",
+      "fill": 0.0,
+      "role": "writer",
+      "status": "complete"
+    },
+    {
+      "id": "worker_02",
+      "fill": 0.0,
+      "role": "lateral_reviewer",
+      "status": "complete"
+    },
+    {
+      "id": "worker_03",
+      "fill": 0.0,
+      "role": "writer",
+      "status": "complete"
+    },
+    {
+      "id": "worker_04",
+      "fill": 0.0,
+      "role": "writer",
+      "status": "complete"
+    },
+    {
+      "id": "worker_05",
+      "fill": 0.0,
+      "role": "lateral_reviewer",
+      "status": "complete"
+    },
+    {
+      "id": "worker_07",
+      "fill": 0.0,
+      "role": "writer",
+      "status": "complete"
+    }
+  ]
+}

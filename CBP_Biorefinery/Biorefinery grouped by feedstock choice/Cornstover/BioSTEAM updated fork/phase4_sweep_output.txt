@@ -1,0 +1,88 @@
+Phase 4 sweep: 6 feed-condition point(s), timeout-s=900.0
+
+====================================================================================================
+CONFIG: baseline  {'label': 'baseline', 'wv_water': 6800, 'wv_ethanol': 2650, 'wv_T': 356.0, 'sr_water': 1100, 'sr_ethanol': 190, 'sr_T': 320.0, 'wet_vapor_feed_stage': 15, 'sieve_recycle_feed_stage': 9}
+====================================================================================================
+  [grid_search] 13/25 points converged (12 rejected as non-converged or errored).
+  [grid_search] 17/25 points converged (8 rejected as non-converged or errored).
+  [guards] 20 trial(s) rejected as physically implausible:
+    - residual too high: 20x  (e.g. reflux=1.000, boilup=1.375: residual=8.824e+03 > residual_threshold=1.000e-02)
+  Composition check: y_top=0.9160 vs 0.925 (+/-10% -> [0.8325, 1.0175]) PASS;  x_bot=0.000000 vs 0.0005 (<= 0.000625 (one-sided)) PASS
+  status=ok  wall=599.8s
+  composition_converged=True  y_top=0.9160 x_bot=2.05615e-08  reflux=4.500 boilup=1.375  recovery=46.068  duty=-895,723,603 kJ/hr  guard_rejects=20 {'residual too high': 20}
+  [progress] 1 point(s) done this run, 599.8s elapsed
+
+====================================================================================================
+CONFIG: scale_2x  {'label': 'scale_2x', 'wv_water': 13600, 'wv_ethanol': 5300, 'wv_T': 356.0, 'sr_water': 2200, 'sr_ethanol': 380, 'sr_T': 320.0, 'wet_vapor_feed_stage': 15, 'sieve_recycle_feed_stage': 9}
+====================================================================================================
+  [grid_search] 14/25 points converged (11 rejected as non-converged or errored).
+  [grid_search] 17/25 points converged (8 rejected as non-converged or errored).
+  [guards] 19 trial(s) rejected as physically implausible:
+    - residual too high: 19x  (e.g. reflux=1.000, boilup=1.375: residual=3.530e+04 > residual_threshold=1.000e-02)
+  Composition check: y_top=0.9160 vs 0.925 (+/-10% -> [0.8325, 1.0175]) PASS;  x_bot=0.000000 vs 0.0005 (<= 0.000625 (one-sided)) PASS
+  status=ok  wall=875.9s
+  composition_converged=True  y_top=0.9160 x_bot=1.06247e-08  reflux=4.500 boilup=1.375  recovery=46.068  duty=-1,791,347,818 kJ/hr  guard_rejects=19 {'residual too high': 19}
+  [progress] 2 point(s) done this run, 1475.7s elapsed
+
+====================================================================================================
+CONFIG: scale_0p5x  {'label': 'scale_0p5x', 'wv_water': 3400, 'wv_ethanol': 1325, 'wv_T': 356.0, 'sr_water': 550, 'sr_ethanol': 95, 'sr_T': 320.0, 'wet_vapor_feed_stage': 15, 'sieve_recycle_feed_stage': 9}
+====================================================================================================
+  [grid_search] 16/25 points converged (9 rejected as non-converged or errored).
+  [grid_search] 18/25 points converged (7 rejected as non-converged or errored).
+  [guards] 16 trial(s) rejected as physically implausible:
+    - residual too high: 16x  (e.g. reflux=1.000, boilup=1.375: residual=2.206e+03 > residual_threshold=1.000e-02)
+  Composition check: y_top=0.9158 vs 0.925 (+/-10% -> [0.8325, 1.0175]) PASS;  x_bot=0.000000 vs 0.0005 (<= 0.000625 (one-sided)) PASS
+  status=ok  wall=413.8s
+  composition_converged=True  y_top=0.9158 x_bot=8.03607e-36  reflux=4.500 boilup=1.375  recovery=46.068  duty=-448,089,015 kJ/hr  guard_rejects=16 {'residual too high': 16}
+  [progress] 3 point(s) done this run, 1889.5s elapsed
+
+====================================================================================================
+CONFIG: dilute_wet_vapor  {'label': 'dilute_wet_vapor', 'wv_water': 6800, 'wv_ethanol': 1500, 'wv_T': 356.0, 'sr_water': 1100, 'sr_ethanol': 190, 'sr_T': 320.0, 'wet_vapor_feed_stage': 15, 'sieve_recycle_feed_stage': 9}
+====================================================================================================
+  [grid_search] 11/25 points converged (14 rejected as non-converged or errored).
+  [grid_search] 22/25 points converged (3 rejected as non-converged or errored).
+  [guards] 17 trial(s) rejected as physically implausible:
+    - residual too high: 17x  (e.g. reflux=1.000, boilup=0.500: residual=3.860e+03 > residual_threshold=1.000e-02)
+  Composition check: y_top=0.9067 vs 0.925 (+/-10% -> [0.8325, 1.0175]) PASS;  x_bot=0.000000 vs 0.0005 (<= 0.000625 (one-sided)) PASS
+  status=ok  wall=325.8s
+  composition_converged=True  y_top=0.9067 x_bot=4.09734e-07  reflux=4.500 boilup=0.500  recovery=46.068  duty=-545,207,966 kJ/hr  guard_rejects=17 {'residual too high': 17}
+  [progress] 4 point(s) done this run, 2215.3s elapsed
+
+====================================================================================================
+CONFIG: concentrated_wet_vapor  {'label': 'concentrated_wet_vapor', 'wv_water': 6800, 'wv_ethanol': 3400, 'wv_T': 356.0, 'sr_water': 1100, 'sr_ethanol': 190, 'sr_T': 320.0, 'wet_vapor_feed_stage': 15, 'sieve_recycle_feed_stage': 9}
+====================================================================================================
+  [grid_search] 18/25 points converged (7 rejected as non-converged or errored).
+  [grid_search] 10/25 points converged (15 rejected as non-converged or errored).
+  [guards] 22 trial(s) rejected as physically implausible:
+    - residual too high: 22x  (e.g. reflux=1.000, boilup=3.125: residual=1.692e+04 > residual_threshold=1.000e-02)
+  Composition check: y_top=0.9206 vs 0.925 (+/-10% -> [0.8325, 1.0175]) PASS;  x_bot=0.000000 vs 0.0005 (<= 0.000625 (one-sided)) PASS
+  status=ok  wall=523.3s
+  composition_converged=True  y_top=0.9206 x_bot=3.41478e-36  reflux=5.000 boilup=2.250  recovery=46.068  duty=-1,221,511,947 kJ/hr  guard_rejects=22 {'residual too high': 22}
+  [progress] 5 point(s) done this run, 2738.6s elapsed
+
+====================================================================================================
+CONFIG: shifted_feed_stages  {'label': 'shifted_feed_stages', 'wv_water': 6800, 'wv_ethanol': 2650, 'wv_T': 356.0, 'sr_water': 1100, 'sr_ethanol': 190, 'sr_T': 320.0, 'wet_vapor_feed_stage': 12, 'sieve_recycle_feed_stage': 6}
+====================================================================================================
+  [grid_search] 14/25 points converged (11 rejected as non-converged or errored).
+  [grid_search] 14/25 points converged (11 rejected as non-converged or errored).
+  [guards] 22 trial(s) rejected as physically implausible:
+    - residual too high: 22x  (e.g. reflux=1.000, boilup=1.375: residual=6.636e+03 > residual_threshold=1.000e-02)
+  Composition check: y_top=0.8953 vs 0.925 (+/-10% -> [0.8325, 1.0175]) PASS;  x_bot=0.000000 vs 0.0005 (<= 0.000625 (one-sided)) PASS
+  status=ok  wall=417.1s
+  composition_converged=True  y_top=0.8953 x_bot=3.17419e-11  reflux=5.000 boilup=1.812  recovery=46.068  duty=-1,027,685,236 kJ/hr  guard_rejects=22 {'residual too high': 22}
+  [progress] 6 point(s) done this run, 3155.7s elapsed
+
+
+====================================================================================================
+SUMMARY
+====================================================================================================
+6 point(s) recorded: 6 ran to completion, 6 composition_converged=True, 0 timeout, 0 error.
+                    baseline: converged= True  y_top=0.9160  x_bot=2.05615e-08  duty=-895,723,603 kJ/hr  wall=600s
+                    scale_2x: converged= True  y_top=0.9160  x_bot=1.06247e-08  duty=-1,791,347,818 kJ/hr  wall=876s
+                  scale_0p5x: converged= True  y_top=0.9158  x_bot=8.03607e-36  duty=-448,089,015 kJ/hr  wall=414s
+            dilute_wet_vapor: converged= True  y_top=0.9067  x_bot=4.09734e-07  duty=-545,207,966 kJ/hr  wall=326s
+      concentrated_wet_vapor: converged= True  y_top=0.9206  x_bot=3.41478e-36  duty=-1,221,511,947 kJ/hr  wall=523s
+         shifted_feed_stages: converged= True  y_top=0.8953  x_bot=3.17419e-11  duty=-1,027,685,236 kJ/hr  wall=417s
+
+Full results: phase4_sweep_results.json
+Full transcript: phase4_sweep_output.txt

@@ -1,0 +1,427 @@
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/thermosteam/equilibrium/bubble_point.py:103: RuntimeWarning: NH3 has no defined Dortmund groups; functional group interactions are ignored
+  self.gamma = thermo.Gamma(chemicals)
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/thermosteam/equilibrium/dew_point.py:112: RuntimeWarning: NH3 has no defined Dortmund groups; functional group interactions are ignored
+  self.gamma = thermo.Gamma(chemicals)
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/units/design_tools/pressure_vessel.py:82: CostWarning: [38;2;229;63;229m<RefluxDrum: reflux_drum>[0m Vertical vessel length (9 ft) is out of bounds (12 to 40 ft) for cost correlation
+  return method(pressure, diameter, length)
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/CBP_Modified_Biorefinery.py:110: RuntimeWarning: <Stream: DAP1> has been replaced in registry
+  DAP1 = bst.Stream('DAP1', DAP=600000, units='kg/hr')   # [2]
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/CBP_Modified_Biorefinery.py:111: RuntimeWarning: <Stream: CSL1> has been replaced in registry
+  CSL1 = bst.Stream('CSL1', CSL=800000, units='kg/hr')   # [2]
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/thermosteam/network.py:328: RuntimeWarning: <Stream: DAP1> has been replaced in registry
+  s = Stream(i, thermo=thermo)
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/thermosteam/network.py:328: RuntimeWarning: <Stream: CSL1> has been replaced in registry
+  s = Stream(i, thermo=thermo)
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/CBP_Modified_Biorefinery.py:176: RuntimeWarning: undocked inlet s1 from M203; s1 is now docked at M_slurry
+  FE.M_slurry.ins[0] = FE.U101.outs[0]   # feedstock handling -> mixer
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/CBP_Modified_Biorefinery.py:178: RuntimeWarning: undocked inlet s19 from S302; s19 is now docked at R337
+  FE.R337.ins[1]     = FE.CSL_storage.outs[0]
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/CBP_Modified_Biorefinery.py:179: RuntimeWarning: undocked inlet s18 from S301; s18 is now docked at R337
+  FE.R337.ins[2]     = FE.DAP_storage.outs[0]
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/units/design_tools/pressure_vessel.py:82: CostWarning: [38;2;229;63;229m<RefluxDrum: reflux_drum>[0m Vertical vessel length (9 ft) is out of bounds (12 to 40 ft) for cost correlation
+  return method(pressure, diameter, length)
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/CBP_Modified_Biorefinery.py:301: FutureWarning: ChainedAssignmentError: behaviour will change in pandas 3.0!
+You are setting values through chained assignment. Currently this works in certain cases, but when using Copy-on-Write (which will become the default behaviour in pandas 3.0) this will never work to update the original DataFrame or Series, because the intermediate object on which we are setting values will behave as a copy.
+A typical example is when you are setting values in a column of a DataFrame, like:
+
+df["col"][row_indexer] = value
+
+Use `df.loc[row_indexer, "col"] = values` instead, to perform the assignment in a single step and ensure this keeps updating the original `df`.
+
+See the caveats in the documentation: https://pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html#returning-a-view-versus-a-copy
+
+  df45["flowsheet_sys\n[MM$ / yr]"].iloc[j] = float(
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/CBP_Modified_Biorefinery.py:301: FutureWarning: ChainedAssignmentError: behaviour will change in pandas 3.0!
+You are setting values through chained assignment. Currently this works in certain cases, but when using Copy-on-Write (which will become the default behaviour in pandas 3.0) this will never work to update the original DataFrame or Series, because the intermediate object on which we are setting values will behave as a copy.
+A typical example is when you are setting values in a column of a DataFrame, like:
+
+df["col"][row_indexer] = value
+
+Use `df.loc[row_indexer, "col"] = values` instead, to perform the assignment in a single step and ensure this keeps updating the original `df`.
+
+See the caveats in the documentation: https://pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html#returning-a-view-versus-a-copy
+
+  df45["flowsheet_sys\n[MM$ / yr]"].iloc[j] = float(
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/CBP_Modified_Biorefinery.py:301: FutureWarning: ChainedAssignmentError: behaviour will change in pandas 3.0!
+You are setting values through chained assignment. Currently this works in certain cases, but when using Copy-on-Write (which will become the default behaviour in pandas 3.0) this will never work to update the original DataFrame or Series, because the intermediate object on which we are setting values will behave as a copy.
+A typical example is when you are setting values in a column of a DataFrame, like:
+
+df["col"][row_indexer] = value
+
+Use `df.loc[row_indexer, "col"] = values` instead, to perform the assignment in a single step and ensure this keeps updating the original `df`.
+
+See the caveats in the documentation: https://pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html#returning-a-view-versus-a-copy
+
+  df45["flowsheet_sys\n[MM$ / yr]"].iloc[j] = float(
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/CBP_Modified_Biorefinery.py:301: FutureWarning: ChainedAssignmentError: behaviour will change in pandas 3.0!
+You are setting values through chained assignment. Currently this works in certain cases, but when using Copy-on-Write (which will become the default behaviour in pandas 3.0) this will never work to update the original DataFrame or Series, because the intermediate object on which we are setting values will behave as a copy.
+A typical example is when you are setting values in a column of a DataFrame, like:
+
+df["col"][row_indexer] = value
+
+Use `df.loc[row_indexer, "col"] = values` instead, to perform the assignment in a single step and ensure this keeps updating the original `df`.
+
+See the caveats in the documentation: https://pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html#returning-a-view-versus-a-copy
+
+  df45["flowsheet_sys\n[MM$ / yr]"].iloc[j] = float(
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/CBP_Modified_Biorefinery.py:301: FutureWarning: ChainedAssignmentError: behaviour will change in pandas 3.0!
+You are setting values through chained assignment. Currently this works in certain cases, but when using Copy-on-Write (which will become the default behaviour in pandas 3.0) this will never work to update the original DataFrame or Series, because the intermediate object on which we are setting values will behave as a copy.
+A typical example is when you are setting values in a column of a DataFrame, like:
+
+df["col"][row_indexer] = value
+
+Use `df.loc[row_indexer, "col"] = values` instead, to perform the assignment in a single step and ensure this keeps updating the original `df`.
+
+See the caveats in the documentation: https://pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html#returning-a-view-versus-a-copy
+
+  df45["flowsheet_sys\n[MM$ / yr]"].iloc[j] = float(
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/CBP_Modified_Biorefinery.py:301: FutureWarning: ChainedAssignmentError: behaviour will change in pandas 3.0!
+You are setting values through chained assignment. Currently this works in certain cases, but when using Copy-on-Write (which will become the default behaviour in pandas 3.0) this will never work to update the original DataFrame or Series, because the intermediate object on which we are setting values will behave as a copy.
+A typical example is when you are setting values in a column of a DataFrame, like:
+
+df["col"][row_indexer] = value
+
+Use `df.loc[row_indexer, "col"] = values` instead, to perform the assignment in a single step and ensure this keeps updating the original `df`.
+
+See the caveats in the documentation: https://pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html#returning-a-view-versus-a-copy
+
+  df45["flowsheet_sys\n[MM$ / yr]"].iloc[j] = float(
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/CBP_Modified_Biorefinery.py:301: FutureWarning: ChainedAssignmentError: behaviour will change in pandas 3.0!
+You are setting values through chained assignment. Currently this works in certain cases, but when using Copy-on-Write (which will become the default behaviour in pandas 3.0) this will never work to update the original DataFrame or Series, because the intermediate object on which we are setting values will behave as a copy.
+A typical example is when you are setting values in a column of a DataFrame, like:
+
+df["col"][row_indexer] = value
+
+Use `df.loc[row_indexer, "col"] = values` instead, to perform the assignment in a single step and ensure this keeps updating the original `df`.
+
+See the caveats in the documentation: https://pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html#returning-a-view-versus-a-copy
+
+  df45["flowsheet_sys\n[MM$ / yr]"].iloc[j] = float(
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/CBP_Modified_Biorefinery.py:301: FutureWarning: ChainedAssignmentError: behaviour will change in pandas 3.0!
+You are setting values through chained assignment. Currently this works in certain cases, but when using Copy-on-Write (which will become the default behaviour in pandas 3.0) this will never work to update the original DataFrame or Series, because the intermediate object on which we are setting values will behave as a copy.
+A typical example is when you are setting values in a column of a DataFrame, like:
+
+df["col"][row_indexer] = value
+
+Use `df.loc[row_indexer, "col"] = values` instead, to perform the assignment in a single step and ensure this keeps updating the original `df`.
+
+See the caveats in the documentation: https://pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html#returning-a-view-versus-a-copy
+
+  df45["flowsheet_sys\n[MM$ / yr]"].iloc[j] = float(
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/CBP_Modified_Biorefinery.py:301: FutureWarning: ChainedAssignmentError: behaviour will change in pandas 3.0!
+You are setting values through chained assignment. Currently this works in certain cases, but when using Copy-on-Write (which will become the default behaviour in pandas 3.0) this will never work to update the original DataFrame or Series, because the intermediate object on which we are setting values will behave as a copy.
+A typical example is when you are setting values in a column of a DataFrame, like:
+
+df["col"][row_indexer] = value
+
+Use `df.loc[row_indexer, "col"] = values` instead, to perform the assignment in a single step and ensure this keeps updating the original `df`.
+
+See the caveats in the documentation: https://pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html#returning-a-view-versus-a-copy
+
+  df45["flowsheet_sys\n[MM$ / yr]"].iloc[j] = float(
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/CBP_Modified_Biorefinery.py:301: FutureWarning: ChainedAssignmentError: behaviour will change in pandas 3.0!
+You are setting values through chained assignment. Currently this works in certain cases, but when using Copy-on-Write (which will become the default behaviour in pandas 3.0) this will never work to update the original DataFrame or Series, because the intermediate object on which we are setting values will behave as a copy.
+A typical example is when you are setting values in a column of a DataFrame, like:
+
+df["col"][row_indexer] = value
+
+Use `df.loc[row_indexer, "col"] = values` instead, to perform the assignment in a single step and ensure this keeps updating the original `df`.
+
+See the caveats in the documentation: https://pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html#returning-a-view-versus-a-copy
+
+  df45["flowsheet_sys\n[MM$ / yr]"].iloc[j] = float(
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/CBP_Modified_Biorefinery.py:301: FutureWarning: ChainedAssignmentError: behaviour will change in pandas 3.0!
+You are setting values through chained assignment. Currently this works in certain cases, but when using Copy-on-Write (which will become the default behaviour in pandas 3.0) this will never work to update the original DataFrame or Series, because the intermediate object on which we are setting values will behave as a copy.
+A typical example is when you are setting values in a column of a DataFrame, like:
+
+df["col"][row_indexer] = value
+
+Use `df.loc[row_indexer, "col"] = values` instead, to perform the assignment in a single step and ensure this keeps updating the original `df`.
+
+See the caveats in the documentation: https://pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html#returning-a-view-versus-a-copy
+
+  df45["flowsheet_sys\n[MM$ / yr]"].iloc[j] = float(
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/CBP_Modified_Biorefinery.py:301: FutureWarning: ChainedAssignmentError: behaviour will change in pandas 3.0!
+You are setting values through chained assignment. Currently this works in certain cases, but when using Copy-on-Write (which will become the default behaviour in pandas 3.0) this will never work to update the original DataFrame or Series, because the intermediate object on which we are setting values will behave as a copy.
+A typical example is when you are setting values in a column of a DataFrame, like:
+
+df["col"][row_indexer] = value
+
+Use `df.loc[row_indexer, "col"] = values` instead, to perform the assignment in a single step and ensure this keeps updating the original `df`.
+
+See the caveats in the documentation: https://pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html#returning-a-view-versus-a-copy
+
+  df45["flowsheet_sys\n[MM$ / yr]"].iloc[j] = float(
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/CBP_Modified_Biorefinery.py:301: FutureWarning: ChainedAssignmentError: behaviour will change in pandas 3.0!
+You are setting values through chained assignment. Currently this works in certain cases, but when using Copy-on-Write (which will become the default behaviour in pandas 3.0) this will never work to update the original DataFrame or Series, because the intermediate object on which we are setting values will behave as a copy.
+A typical example is when you are setting values in a column of a DataFrame, like:
+
+df["col"][row_indexer] = value
+
+Use `df.loc[row_indexer, "col"] = values` instead, to perform the assignment in a single step and ensure this keeps updating the original `df`.
+
+See the caveats in the documentation: https://pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html#returning-a-view-versus-a-copy
+
+  df45["flowsheet_sys\n[MM$ / yr]"].iloc[j] = float(
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/CBP_Modified_Biorefinery.py:301: FutureWarning: ChainedAssignmentError: behaviour will change in pandas 3.0!
+You are setting values through chained assignment. Currently this works in certain cases, but when using Copy-on-Write (which will become the default behaviour in pandas 3.0) this will never work to update the original DataFrame or Series, because the intermediate object on which we are setting values will behave as a copy.
+A typical example is when you are setting values in a column of a DataFrame, like:
+
+df["col"][row_indexer] = value
+
+Use `df.loc[row_indexer, "col"] = values` instead, to perform the assignment in a single step and ensure this keeps updating the original `df`.
+
+See the caveats in the documentation: https://pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html#returning-a-view-versus-a-copy
+
+  df45["flowsheet_sys\n[MM$ / yr]"].iloc[j] = float(
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/CBP_Modified_Biorefinery.py:301: FutureWarning: ChainedAssignmentError: behaviour will change in pandas 3.0!
+You are setting values through chained assignment. Currently this works in certain cases, but when using Copy-on-Write (which will become the default behaviour in pandas 3.0) this will never work to update the original DataFrame or Series, because the intermediate object on which we are setting values will behave as a copy.
+A typical example is when you are setting values in a column of a DataFrame, like:
+
+df["col"][row_indexer] = value
+
+Use `df.loc[row_indexer, "col"] = values` instead, to perform the assignment in a single step and ensure this keeps updating the original `df`.
+
+See the caveats in the documentation: https://pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html#returning-a-view-versus-a-copy
+
+  df45["flowsheet_sys\n[MM$ / yr]"].iloc[j] = float(
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/CBP_Modified_Biorefinery.py:301: FutureWarning: ChainedAssignmentError: behaviour will change in pandas 3.0!
+You are setting values through chained assignment. Currently this works in certain cases, but when using Copy-on-Write (which will become the default behaviour in pandas 3.0) this will never work to update the original DataFrame or Series, because the intermediate object on which we are setting values will behave as a copy.
+A typical example is when you are setting values in a column of a DataFrame, like:
+
+df["col"][row_indexer] = value
+
+Use `df.loc[row_indexer, "col"] = values` instead, to perform the assignment in a single step and ensure this keeps updating the original `df`.
+
+See the caveats in the documentation: https://pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html#returning-a-view-versus-a-copy
+
+  df45["flowsheet_sys\n[MM$ / yr]"].iloc[j] = float(
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/CBP_Modified_Biorefinery.py:301: FutureWarning: ChainedAssignmentError: behaviour will change in pandas 3.0!
+You are setting values through chained assignment. Currently this works in certain cases, but when using Copy-on-Write (which will become the default behaviour in pandas 3.0) this will never work to update the original DataFrame or Series, because the intermediate object on which we are setting values will behave as a copy.
+A typical example is when you are setting values in a column of a DataFrame, like:
+
+df["col"][row_indexer] = value
+
+Use `df.loc[row_indexer, "col"] = values` instead, to perform the assignment in a single step and ensure this keeps updating the original `df`.
+
+See the caveats in the documentation: https://pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html#returning-a-view-versus-a-copy
+
+  df45["flowsheet_sys\n[MM$ / yr]"].iloc[j] = float(
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/CBP_Modified_Biorefinery.py:301: FutureWarning: ChainedAssignmentError: behaviour will change in pandas 3.0!
+You are setting values through chained assignment. Currently this works in certain cases, but when using Copy-on-Write (which will become the default behaviour in pandas 3.0) this will never work to update the original DataFrame or Series, because the intermediate object on which we are setting values will behave as a copy.
+A typical example is when you are setting values in a column of a DataFrame, like:
+
+df["col"][row_indexer] = value
+
+Use `df.loc[row_indexer, "col"] = values` instead, to perform the assignment in a single step and ensure this keeps updating the original `df`.
+
+See the caveats in the documentation: https://pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html#returning-a-view-versus-a-copy
+
+  df45["flowsheet_sys\n[MM$ / yr]"].iloc[j] = float(
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/units/design_tools/pressure_vessel.py:82: CostWarning: [38;2;229;63;229m<RefluxDrum: reflux_drum>[0m Vertical vessel length (9 ft) is out of bounds (12 to 40 ft) for cost correlation
+  return method(pressure, diameter, length)
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/cbp_etj_biorefinery_cornstover_kubis.py:754: RuntimeWarning: undocked inlet slurry_mixed from R337; slurry_mixed is now docked at PastPump
+  cbp_sys = _insert_pasteurization_unit(FE, cbp_sys)
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/_system.py:907: RuntimeWarning: <System: flowsheet_sys> has been replaced in registry
+  return cls(ID, path, network.recycle, facilities, facility_recycle, None,
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/check_reflux_boilup_consistency.py:220: RuntimeWarning: undocked inlet s47 from slurry_mixer; s47 is now docked at M_PLT_FEED
+  pellet_result = apply_pellet_scenario(
+  [parameters.py] Hafi Parameters.xlsx loaded: 53 parameters confirmed from Hafi Parameters.xlsx
+  [parameters.py] NOTE: Hafi spreadsheet values are for reference/documentation only. Python module variables above are authoritative.
+--- Path bootstrap ---
+  CBP_Biorefinery : /Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery
+  ATJ root        : /Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/ATJ
+  Output dir      : /Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Output/corn_stover_kubis_2019
+----------------------
+  [DIAGNOSTIC] RectificationColumnBD loaded (direct file load, bypassing sys.modules cache) from: /Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/rectification_column_binarydistillation_adapter.py
+  [DIAGNOSTIC] has _mixer in source: True
+  [DIAGNOSTIC] RectificationColumn (two-feed) loaded (direct file load, bypassing sys.modules cache) from: /Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/rectification_column.py
+  [DIAGNOSTIC] BeerStripperColumn loaded (direct file load, bypassing sys.modules cache) from: /Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/beer_stripper_column.py
+  [DIAGNOSTIC] boilup_bounds default in source: (20, 0.0005, 25, 324240.0, (0.05, 20.0), 1.0, ('Ethanol', 'Water'), 200, 'fixed-point')
+  [DIAGNOSTIC] co2_scrubber_flash_train.py loaded (direct file load, bypassing sys.modules cache) from: /Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/co2_scrubber_flash_train.py
+  [DIAGNOSTIC] clean_steam_generator.py loaded (direct file load, bypassing sys.modules cache) from: /Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Poplar/scenario_ii_implementation/clean_steam_generator.py
+  [DIAGNOSTIC] pasteurization_feed_pump.py loaded (direct file load, bypassing sys.modules cache) from: /Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Poplar/scenario_ii_implementation/pasteurization_feed_pump.py
+  [DIAGNOSTIC] pasteurization_steam_heater.py loaded (direct file load, bypassing sys.modules cache) from: /Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Poplar/scenario_ii_implementation/pasteurization_steam_heater.py
+  [DIAGNOSTIC] feedwater_preheater.py loaded (direct file load, bypassing sys.modules cache) from: /Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Poplar/scenario_ii_implementation/feedwater_preheater.py
+======================================================================
+Consistency check: reflux=0.5, boilup=2.0, n_runs=1
+Each run is a FULL, independent pipeline rebuild -- watch the per-run timing below before deciding whether to scale up.
+Hard timeout: if any single run is still going after 180s, Python will forcibly print a full stack trace of exactly where it's stuck -- this does NOT stop the run automatically (that trace could print in the middle of other output, don't worry, it's just informational). Once you see it, that tells us exactly where the hang is -- Ctrl+C at that point and send the trace.
+======================================================================
+
+Corn Stover (Single-Pass) — BFL composition mapping:
+  Component      dry wt %
+  ------------------------
+  Glucan          35.4500
+  Xylan           22.3400
+  Galactan         1.5400
+  Arabinan         3.4000
+  Mannan           0.0000
+  Lignin          16.3700
+  Acetate          1.5800
+  Ash              2.3700
+  Extract          8.2800
+  Protein          2.5600
+  ------------------------
+  Mapped sum      93.8900
+  Closure gap      6.1100  (analytical, normalized proportionally per Humbird 2011)
+
+  Moisture (as-delivered) : 20.0%  [design basis]
+  Total flow              : 104,229.2 kg/hr
+  Dry flow                : 83,383.3 kg/hr
+  Water flow              : 20,845.8 kg/hr
+  Price                   : $70.00/dry short ton
+Stream: corn_stover to <FeedStockHandling: U101>
+phase: 'l', T: 298.15 K, P: 101325 Pa
+flow (kmol/hr): Water    1.16e+03
+                Extract  40.8
+                Acetate  23.4
+                Ash      2.1e+03
+                Lignin   95.6
+                Protein  99.5
+                Glucan   194
+                ...      181
+bst.CE after load_process_settings: 525.4
+bst.CE after reset: 800
+
+  Solids loading water (target 20% insoluble solids):
+    Dry mass              :     83,383.3 kg/hr
+    Total slurry required :    416,916.6 kg/hr
+    As-received feed      :    104,229.2 kg/hr
+    Additional water      :    312,687.5 kg/hr
+
+
+Ethanol F_mass: 22483.396096708864 kg/hr
+Annual ethanol MM gal: 63.30932576917452
+R337 design results: {'Flow rate': 389.77342252283484, 'Reactor volume': 3605.404158336222, 'Batch time': 155.4, 'Loading time': 7.3999999999999995, 'Number of reactors': 21, 'Recirculation flow rate': 18.56063916775404, 'Reactor duty': 2019960.7569007874}
+R337 baseline_purchase_costs: {'Heat exchangers': 149755.76709978402, 'Reactors': 26516027.895010922, 'Agitators': 1649397.4697725987, 'Cleaning in place': 626783.6062945618, 'Recirculation pumps': 485580.8639119599, 'Disc mill': 15501413.979245082}
+Glucan in feed: 31483.00114602194 kg/hr
+Xylan in feed: 19840.06334561721 kg/hr
+Dry feed mass: 83383.32800000001 kg/hr
+
+
+
+Ethanol price: 0.5370473894880743
+532297455.06009376 63618036.75036154 8.367083963135167
+  [pasteurization] R337 inlet flows (kg/hr): ['416,917', '1,291', '159']
+  [pasteurization] inserting upstream of R337.ins[0] = slurry_mixed (F_mass = 416,917 kg/hr)
+  [pasteurization] units added: PastPump (P=1.20 atm), PastHX (T=105 C), PastTank1 (tau=15 min), PastTank2 (tau=15 min)
+  [pasteurization] cbp_sys rebuilt; now contains 52 units
+  [corn_stover] (build_etj=False) Gas stream connected: biogas -> gas_mixer -> BT.ins[1] (no ETJ waste gas component)
+
+============================================================
+CBP Ethanol-Only Biorefinery — Cornstover (no ETJ)
+============================================================
+  Ethanol MESP:          $1.799/gal
+  CEPCI basis:           607.5
+  Electricity price:     $6.81 ¢/kWh
+============================================================
+
+
+============================================================
+Applying Lynd 2017 Case 4 pellet scenario
+============================================================
+  [pellet] Press cake (S401.outs[0]): s47 — 37,893 kg/hr
+  [pellet] Skipping WWTC outlet s50: it feeds R601 (internal recycle, not divertable)
+  [pellet] WARNING: could not identify a safely-divertable AD cake from WWTC.outs — pellet feed will use S401 lignin press cake only.
+  [pellet] Pellet feed mixer (1 inlets): 37,893 kg/hr total
+  [pellet] NOTE: using S401 press cake only (no AD cake). Ash content may be underestimated vs. Lynd Case 4.
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/_unit.py:742: RuntimeWarning: the purchase cost item, 'Screen', has no defined bare-module factor in the 'PelletScreen.F_BM' dictionary; bare-module factor now has a default value of 1
+  warn(f"the purchase cost item, '{name}', has "
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/scenario_ii_integration_driver_cornstover.py:236: RuntimeWarning: undocked inlet s67 from BT; s67 is now docked at BiogasSplit
+  splitter = build_biogas_boiler_turbine_split(combined_gas, ID='BiogasSplit')
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/_unit.py:961: CostWarning: [38;2;229;63;229m<IsentropicCompressor: BiogasTurbine_AirComp>[0m power (5876 hp) is out of bounds (10 to 750 hp) for cost correlation
+  self._cost(**cost_kwargs) if cost_kwargs else self._cost()
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/_unit.py:742: RuntimeWarning: the purchase cost item, 'Turbines(s)', has no defined bare-module factor in the 'IsentropicTurbine.F_BM' dictionary; bare-module factor now has a default value of 1
+  warn(f"the purchase cost item, '{name}', has "
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/check_reflux_boilup_consistency.py:305: RuntimeWarning: undocked inlet s33 from D402; s33 is now docked at T6_LiveStripper
+  r = run_once(i, reflux, boilup)
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/check_reflux_boilup_consistency.py:305: RuntimeWarning: undocked inlet s38 from M402; s38 is now docked at T6_LiveRectification
+  r = run_once(i, reflux, boilup)
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/tier_b_live_splice_cornstover.py:1084: RuntimeWarning: undocked inlet slurry_mixed from PastPump; slurry_mixed is now docked at T6_LivePastFeedPump
+  feed_pump = build_pasteurization_feed_pump(slurry_live, ID='T6_LivePastFeedPump')
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/tier_b_live_splice_cornstover.py:699: RuntimeWarning: undocked inlet T6_LivePastSteamHX_pasteurized_slurry from T6_LiveFeedwaterPreheater_Split; T6_LivePastSteamHX_pasteurized_slurry is now docked at PastTank1
+  sink.ins[idx] = new_stream
+  [pellet] S401 press cake not directly on BT; replaced BT.ins[0] with empty stream
+  [pellet] BT natural_gas_price set to $0.1283/kg
+  [pellet] BT.satisfy_system_electricity_demand = False (gas boiler sized for process heat; grid covers power shortfall)
+  [pellet] BT.__class__ swapped to GasFiredBoilerTurbogenerator (Kubis Scenario II basis)
+  [pellet] Gas boiler baseline (2004$):    $0.81M
+  [pellet] Gas turbine baseline (2004$):   $2.38M
+  [pellet] Heat recovery HX (2004$):       $0.12M
+  [pellet] BT installed cost (post-swap): $15.5 MM (expected ~$19–20 MM at bst.CE=800; was ~$124 MM NREL BT)
+  [pellet] Pellet price set to $0.183/kg ($183.0/Mg)
+  [pellet] Extended integrated_sys path in-place (now 11 path elements)
+  [pellet] TEA link intact on original system: True
+  [pellet] Simulating pellet train units individually...
+  [pellet] All pellet units simulated successfully (2 passes)
+  [pellet] System caches invalidated — will recompute from updated _path
+  [pellet] pellet_bagged in system.products (fresh): True
+  [pellet] TEA verification — TCI = $299.1 MM
+  [pellet] NG makeup HEURISTIC (diverted-lignin heat-value estimate, NOT the real simulated draw): 9908.9 kg/hr -> $16.39M/yr
+  [pellet] NG makeup ACTUAL (real simulated BT.ins natural_gas inlet, post-simulation): 0.0 kg/hr -> $0.00M/yr
+  [pellet] Pellet production: 25,976 kg/hr = 218,455 Mg/yr
+  [pellet] Pellet revenue:    $39.97M/yr at $0.183/kg
+
+======================================================================
+TIER A -- live splices into the converged Scenario II system
+======================================================================
+  [Tier A / Task5] BT.installed_cost: $15,483,851 -> $27,603,024 after 1.8x second-stage fix
+  [Tier A / Task1] FE.BT.agent steam T: 256.1 C -> 147.9 C (P=4.44 atm)
+  [Tier A / Task4] Combined gas 19,439 kg/hr split -> boiler 11,858 kg/hr (61%), turbine 7,581 kg/hr (39%); turbine net power -1,414 kW
+  [Tier A] Full system re-simulation after splices: SUCCESS
+
+======================================================================
+TIER B LIVE SPLICE -- replacing D402/M402/D403 before TEA solve
+======================================================================
+  Verifying assumed topology against the real live system...
+  [OK] D402.outs[0] (overhead) -> M402: D402.outs[0].sink = M402
+  [OK] D402.outs[1] (stillage) -> P402 (bottoms product pump): D402.outs[1].sink = P402
+  [MISMATCH (informational)] P402.outs[0] -> S401 (downstream of the pump): P402.outs[0].sink = H401
+  [OK] M402.outs[0] -> D403: M402.outs[0].sink = D403
+  [OK] D403.outs[0] (overhead) -> H402: D403.outs[0].sink = H402
+  [OK] D403.outs[1] (bottoms) -> P403 (bottoms product pump): D403.outs[1].sink = P403
+  [MISMATCH (informational)] P403.outs[0] -> PWC (downstream of the pump): P403.outs[0].sink = M1
+  [OK] U401 has an outlet feeding back into M402 (reject/recycle): U401.outs sinks = [<Mixer: M402>, <HXutility: H403>]
+  [OK] D402.ins[0] (raw beer) has an upstream source unit: D402.ins[0].source = H401
+  [OK] D402.ins[0] is fed by the H401 beer/stillage economizer: D402.ins[0].source = H401 (expected H401; if this is not H401 the beer may not be preheated)
+  [OK] H401 is downstream of the P401 beer pump: H401.ins sources = ['P401', 'P402']
+  [state] raw beer: T = 107.0 C, P = 6.00 atm; bubble point at 3.2 atm = 129.5 C (subcooled by 22.5 C)
+  [OK] raw beer is preheated to within 40 C of its bubble point at stripper pressure: subcooling = 22.5 C -- if this is large the beer is NOT preheated and the stripper reboiler will absorb the difference; re-examine the H401 path before trusting duties
+  [OK] PastPump.outs[0] -> PastHX: PastPump.outs[0].sink = PastHX
+  [OK] PastHX.outs[0] -> PastTank1: PastHX.outs[0].sink = PastTank1
+  Topology verified -- proceeding with splice.
+  Real live beer feed: s33, 425,669 kg/hr, T=107.0 C
+  CO2 scrubber loop SKIPPED on the raw beer (enable_co2_scrubber_loop=False) -- see module docstring.
+  Beer already at 6.00 atm >= stripper 3.20 atm -- no pump inserted (a pump here would be a backwards machine). If a real letdown device is wanted, add a valve.
+  Live stripper simulated: overhead vapor 103,140 kg/hr, stillage 322,528 kg/hr
+  [ethanol] Beer stripper: in 21,835 kg/hr, out 21,835 kg/hr, net +0
+  [ethanol] Beer stripper recovery to overhead: 99.26% (expected >99%; compare vs your pre-splice D402)
+  Building the REAL two-feed RectificationColumn (bst.MESHDistillation, 24 stages, feeds at Kubis's real stages 16/10) -- opt-in, untested at this system's real scale; see this function's own docstring.
+  Two-feed column: FIXED point requested (reflux=0.5, boilup=2.0) -- skipping the automated search, evaluating this one point directly (still a real, fully-simulated trial, not a shortcut).
+  Two-feed column: reflux=0.500, boilup=2.000, achieved y_top=0.9981 (target 0.925), achieved x_bot=0.000795 (target 0.0005), composition_converged=False
+  *** WARNING: two-feed column composition search did NOT converge within tolerance (see this function's docstring -- a real, disclosed risk for this class near the ethanol/water azeotrope, not a code bug). The achieved values above are the grid search's best attempt, not a validated operating point. Proceeding with the splice regardless (no rollback mechanism exists in this codebase for a partially-applied splice), but treat any resulting MESP as unreliable until this is resolved -- check result['composition_converged'] before trusting it.
+  Rewired stillage (D402 -> P402 -> S401): P402.ins[0] s31 -> T6_live_stillage
+  Rewired rectification overhead (D403 -> H402): H402.ins[0] s35 -> T6_live_rect_overhead
+  Rewired rectification bottoms (D403 -> P403 -> PWC): P403.ins[0] s36 -> T6_live_rect_bottoms
+  [OK] H401 is a two-stream process exchanger (i.e. has a hot side at all -- a utility-heated exchanger has no stillage loop to close): H401 has 2 inlet(s)
+  [OK] H401's hot side traces back to the new stripper's bottoms: H401.ins[1] (s32) <- P402 <- T6_LiveStripper
+  [OK] new stripper bottoms is consumed by a downstream unit: T6_live_stillage.sink = P402
+
+  Pasteurization: real live slurry feed slurry_mixed, 416,917 kg/hr
+  [ethanol] Rectification column (two-feed): in 25,898 kg/hr, out 25,898 kg/hr, net -0
+  [ethanol] Rectification column (two-feed) recovery to overhead: 99.74% (expected >99%; compare vs your pre-splice D402)
+  Tier B condenser duty available for recovery: 26,891,526 kJ/hr
+  Clean steam generated: 10,461.2 kg/hr at 1.0 atm, T=100.0 C, achieved duty=26,891,526 kJ/hr (target 26,891,526 kJ/hr)
+  Live pasteurization steam heater: required steam flow = 33,157 kg/hr; slurry out T = 105.0 C
+  Feedwater preheater (diagnostic only, not in slurry path): required feedwater flow = 241,154 kg/hr, feedwater out T = 50.0 C
+  Rewired pasteurized slurry (PastHX -> PastTank1): PastTank1.ins[0] past_heated -> T6_LivePastSteamHX_pasteurized_slurry
+  [Tier B live splice] Full system re-simulation FAILED (reported honestly, not hidden): ValueError('\x1b[38;2;229;63;229m<System: SYS21>\x1b[0m \x1b[38;2;229;63;229m<RectificationColumn: T6_LiveRectification>\x1b[0m no components present')
+  run    1: FAILED (22.1s) -- Tier B applied but resimulation FAILED -- any MESP from this state would be meaningless, not returning one. resimulate_ok=False
+
+======================================================================
+SUMMARY
+======================================================================
+  Completed: 0 / 1 attempted (1 failed)
+
+  1 runs failed outright -- see error messages above.

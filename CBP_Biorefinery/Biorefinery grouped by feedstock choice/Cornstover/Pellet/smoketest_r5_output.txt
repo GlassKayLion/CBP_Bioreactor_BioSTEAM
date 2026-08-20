@@ -1,0 +1,25 @@
+biosteam version: 2.44.3
+Gamma class: <class 'thermosteam.equilibrium.activity_coefficients.DortmundActivityCoefficients'>
+CONFIG: SPLIT_23_21  feed_stages=[23, 21]  pooled=False
+COMPLIANT = converged AND 0.8 <= y_mass < 0.999 AND ethanol_recovery >= 0.5
+Total feed ethanol (fixed, identical every point): 130,834.37 kg/hr
+
+====================================================================================================
+STEP 1: BOOTSTRAP -- cold scan for one compliant anchor point
+====================================================================================================
+  reflux=1.670 boilup=0.500 -> near_zero_collapse_suspect  y_mass=0.8503 recovery=0.1853
+  reflux=1.670 boilup=1.950 -> below_gate  y_mass=0.7469 recovery=0.5807
+  reflux=1.670 boilup=3.400 -> below_gate  y_mass=0.6884 recovery=0.9101
+  reflux=3.250 boilup=0.500 -> near_zero_collapse_suspect  y_mass=0.8161 recovery=0.1871
+  reflux=3.250 boilup=1.950 -> below_gate  y_mass=0.7600 recovery=0.5586
+  reflux=3.250 boilup=3.400 -> below_gate  y_mass=0.6677 recovery=0.9426
+  reflux=4.830 boilup=0.500 -> near_zero_collapse_suspect  y_mass=0.8169 recovery=0.1877
+  reflux=4.830 boilup=1.950 -> below_gate  y_mass=0.6936 recovery=0.8943
+  reflux=4.830 boilup=3.400 -> below_gate  y_mass=0.6951 recovery=0.7314
+
+NO COMPLIANT POINT FOUND IN COLD BOOTSTRAP SCAN. Stopping -- this is a real result (this config/grid may simply have no compliant cold-start anywhere in range), not a bug to paper over. No continuation to run without an anchor.
+
+Full structured results written to smoketest_r5_results.json
+This full transcript written to smoketest_r5_output.txt
+
+Hand either file back for analysis -- no re-run needed.

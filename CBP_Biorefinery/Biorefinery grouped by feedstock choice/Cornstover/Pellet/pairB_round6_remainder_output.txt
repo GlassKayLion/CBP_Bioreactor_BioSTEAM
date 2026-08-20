@@ -1,0 +1,182 @@
+biosteam version: 2.53.11
+Gamma class: <class 'thermosteam.equilibrium.activity_coefficients.DortmundActivityCoefficients'>
+GATE: 0.8 <= y_mass < 0.999 AND ethanol_recovery >= 0.5
+Fixed feed ethanol (identical every point): 130,834.37 kg/hr
+
+STAGE_SET=[0, 3, 6, 9, 12, 15, 18, 21, 23] -> 7 configs x 6x6 grid = 252 points
+
+====================================================================================================
+CONFIG: SPLIT_23_12  feed_stages=[23, 12]  pooled=False
+====================================================================================================
+  reflux=1.670 boilup=0.500 -> near_zero_collapse_suspect  y_mass=0.9102 recovery=0.4694 residual=2.24e-07
+  reflux=1.670 boilup=1.080 ->                  COMPLIANT  y_mass=0.9049 recovery=0.8651 residual=8.12e-04
+  reflux=1.670 boilup=1.660 ->                  COMPLIANT  y_mass=0.8185 recovery=0.9249 residual=3.16e-04
+  reflux=1.670 boilup=2.240 ->                 below_gate  y_mass=0.7602 recovery=0.9484 residual=2.37e-06
+  reflux=1.670 boilup=2.820 ->                 below_gate  y_mass=0.7180 recovery=0.9608 residual=2.38e-06
+  reflux=1.670 boilup=3.400 ->                 below_gate  y_mass=0.6862 recovery=0.9684 residual=4.26e-06
+  reflux=2.302 boilup=0.500 -> near_zero_collapse_suspect  y_mass=0.9199 recovery=0.4014 residual=5.56e-08
+  reflux=2.302 boilup=1.080 ->                  COMPLIANT  y_mass=0.9219 recovery=0.7757 residual=3.03e-05
+  reflux=2.302 boilup=1.660 ->                  COMPLIANT  y_mass=0.8717 recovery=0.9272 residual=6.48e-05
+  reflux=2.302 boilup=2.240 ->                     FAILED  (failed/timeout)
+  reflux=2.302 boilup=2.820 ->                 below_gate  y_mass=0.7617 recovery=0.9619 residual=7.21e-02
+  reflux=2.302 boilup=3.400 ->                 below_gate  y_mass=0.7264 recovery=0.9693 residual=6.16e-06
+  reflux=2.934 boilup=0.500 -> near_zero_collapse_suspect  y_mass=0.9254 recovery=0.3492 residual=3.79e-09
+  reflux=2.934 boilup=1.080 ->                  COMPLIANT  y_mass=0.9281 recovery=0.6878 residual=9.20e-06
+  reflux=2.934 boilup=1.660 ->                  COMPLIANT  y_mass=0.9181 recovery=0.9288 residual=3.61e-08
+  reflux=2.934 boilup=2.240 ->                  COMPLIANT  y_mass=0.8494 recovery=0.9510 residual=7.09e-03
+  reflux=2.934 boilup=2.820 ->                     FAILED  (failed/timeout)
+  reflux=2.934 boilup=3.400 ->                 below_gate  y_mass=0.7623 recovery=0.9700 residual=3.13e-06
+  reflux=3.566 boilup=0.500 -> near_zero_collapse_suspect  y_mass=0.9298 recovery=0.3091 residual=2.78e-06
+  reflux=3.566 boilup=1.080 ->                  COMPLIANT  y_mass=0.8617 recovery=0.5057 residual=5.64e+04
+  reflux=3.566 boilup=1.660 ->                  COMPLIANT  y_mass=0.9325 recovery=0.8714 residual=7.34e-06
+  reflux=3.566 boilup=2.240 ->                  COMPLIANT  y_mass=0.8869 recovery=0.9518 residual=1.34e-03
+  reflux=3.566 boilup=2.820 ->                  COMPLIANT  y_mass=0.8344 recovery=0.9634 residual=1.00e+00
+  reflux=3.566 boilup=3.400 ->                     FAILED  (failed/timeout)
+  reflux=4.198 boilup=0.500 -> near_zero_collapse_suspect  y_mass=0.9315 recovery=0.2761 residual=2.81e-06
+  reflux=4.198 boilup=1.080 ->                  COMPLIANT  y_mass=0.9323 recovery=0.5548 residual=2.66e-07
+  reflux=4.198 boilup=1.660 ->                  COMPLIANT  y_mass=0.9343 recovery=0.7932 residual=3.11e-05
+  reflux=4.198 boilup=2.240 ->                     FAILED  (failed/timeout)
+  reflux=4.198 boilup=2.820 ->                  COMPLIANT  y_mass=0.8658 recovery=0.9637 residual=5.60e-03
+  reflux=4.198 boilup=3.400 ->                  COMPLIANT  y_mass=0.8237 recovery=0.9707 residual=1.77e-03
+  reflux=4.830 boilup=0.500 -> near_zero_collapse_suspect  y_mass=0.9207 recovery=0.2422 residual=2.07e-05
+  reflux=4.830 boilup=1.080 ->                  COMPLIANT  y_mass=0.9307 recovery=0.5021 residual=1.37e-07
+  reflux=4.830 boilup=1.660 ->                  COMPLIANT  y_mass=0.9306 recovery=0.7188 residual=9.19e-07
+  reflux=4.830 boilup=2.240 ->                  COMPLIANT  y_mass=0.9391 recovery=0.9525 residual=4.79e+03
+  reflux=4.830 boilup=2.820 ->                  COMPLIANT  y_mass=0.8948 recovery=0.9640 residual=1.38e+00
+  reflux=4.830 boilup=3.400 ->                  COMPLIANT  y_mass=0.8508 recovery=0.9710 residual=1.50e-07
+  [progress] 36/252 done, 359.8s elapsed, 10.00s/point avg, est. total 42.0 min
+
+====================================================================================================
+CONFIG: SPLIT_18_15  feed_stages=[18, 15]  pooled=False
+====================================================================================================
+  reflux=1.670 boilup=0.500 ->                  COMPLIANT  y_mass=0.8154 recovery=0.9999 residual=1.45e-02
+  reflux=1.670 boilup=1.080 ->                 below_gate  y_mass=0.7399 recovery=1.0000 residual=8.83e-07
+  reflux=1.670 boilup=1.660 ->                 below_gate  y_mass=0.6909 recovery=1.0000 residual=2.69e-04
+  reflux=1.670 boilup=2.240 ->                 below_gate  y_mass=0.6570 recovery=1.0000 residual=2.72e-04
+  reflux=1.670 boilup=2.820 ->                 below_gate  y_mass=0.6320 recovery=1.0000 residual=2.82e+04
+  reflux=1.670 boilup=3.400 ->                 below_gate  y_mass=0.6134 recovery=1.0000 residual=3.21e+04
+  reflux=2.302 boilup=0.500 ->                  COMPLIANT  y_mass=0.8844 recovery=0.9999 residual=6.13e-06
+  reflux=2.302 boilup=1.080 ->                  COMPLIANT  y_mass=0.8000 recovery=1.0000 residual=2.50e-06
+  reflux=2.302 boilup=1.660 ->                 below_gate  y_mass=0.7452 recovery=1.0000 residual=3.51e-07
+  reflux=2.302 boilup=2.240 ->                 below_gate  y_mass=0.7056 recovery=1.0000 residual=2.72e-06
+  reflux=2.302 boilup=2.820 ->                 below_gate  y_mass=0.6758 recovery=1.0000 residual=7.05e-04
+  reflux=2.302 boilup=3.400 ->                 below_gate  y_mass=0.6528 recovery=0.9998 residual=6.59e-01
+  reflux=2.934 boilup=0.500 ->                  COMPLIANT  y_mass=0.9297 recovery=0.9999 residual=8.20e+03
+  reflux=2.934 boilup=1.080 ->                  COMPLIANT  y_mass=0.8509 recovery=1.0000 residual=2.24e-05
+  reflux=2.934 boilup=1.660 ->                 below_gate  y_mass=0.7915 recovery=1.0000 residual=6.76e-05
+  reflux=2.934 boilup=2.240 ->                     FAILED  (failed/timeout)
+  reflux=2.934 boilup=2.820 ->                     FAILED  (failed/timeout)
+  reflux=2.934 boilup=3.400 ->                 below_gate  y_mass=0.6889 recovery=1.0000 residual=2.29e-04
+  reflux=3.566 boilup=0.500 ->                  COMPLIANT  y_mass=0.9338 recovery=0.8699 residual=6.79e-06
+  reflux=3.566 boilup=1.080 ->                  COMPLIANT  y_mass=0.8959 recovery=1.0000 residual=2.44e-05
+  reflux=3.566 boilup=1.660 ->                  COMPLIANT  y_mass=0.8319 recovery=1.0000 residual=1.60e-04
+  reflux=3.566 boilup=2.240 ->                 below_gate  y_mass=0.7861 recovery=1.0000 residual=1.99e-04
+  reflux=3.566 boilup=2.820 ->                     FAILED  (failed/timeout)
+  reflux=3.566 boilup=3.400 ->                     FAILED  (failed/timeout)
+  reflux=4.198 boilup=0.500 ->                  COMPLIANT  y_mass=0.9363 recovery=0.7783 residual=7.38e-05
+  reflux=4.198 boilup=1.080 ->                  COMPLIANT  y_mass=0.9366 recovery=1.0000 residual=4.06e+00
+  reflux=4.198 boilup=1.660 ->                  COMPLIANT  y_mass=0.8685 recovery=1.0000 residual=5.73e-04
+  reflux=4.198 boilup=2.240 ->                  COMPLIANT  y_mass=0.8197 recovery=1.0000 residual=1.91e-02
+  reflux=4.198 boilup=2.820 ->                 below_gate  y_mass=0.7824 recovery=1.0000 residual=4.49e-03
+  reflux=4.198 boilup=3.400 ->                     FAILED  (failed/timeout)
+  reflux=4.830 boilup=0.500 ->                  COMPLIANT  y_mass=0.9379 recovery=0.7034 residual=1.27e-05
+  reflux=4.830 boilup=1.080 ->                  COMPLIANT  y_mass=0.9410 recovery=0.9352 residual=3.30e-06
+  reflux=4.830 boilup=1.660 ->                  COMPLIANT  y_mass=0.9019 recovery=1.0000 residual=2.19e-02
+  reflux=4.830 boilup=2.240 ->                  COMPLIANT  y_mass=0.8504 recovery=1.0000 residual=5.51e-02
+  reflux=4.830 boilup=2.820 ->                     FAILED  (failed/timeout)
+  reflux=4.830 boilup=3.400 ->                 below_gate  y_mass=0.7797 recovery=1.0000 residual=1.98e-01
+  [progress] 72/252 done, 734.5s elapsed, 10.20s/point avg, est. total 42.8 min
+
+====================================================================================================
+CONFIG: SPLIT_21_15  feed_stages=[21, 15]  pooled=False
+====================================================================================================
+  reflux=1.670 boilup=0.500 ->                  COMPLIANT  y_mass=0.8127 recovery=0.9959 residual=3.33e-05
+  reflux=1.670 boilup=1.080 ->                 below_gate  y_mass=0.7390 recovery=0.9990 residual=3.61e-07
+  reflux=1.670 boilup=1.660 ->                 below_gate  y_mass=0.6904 recovery=0.9995 residual=1.33e-06
+  reflux=1.670 boilup=2.240 ->                 below_gate  y_mass=0.6566 recovery=0.9997 residual=2.53e-04
+  reflux=1.670 boilup=2.820 ->                 below_gate  y_mass=0.6318 recovery=0.9998 residual=3.52e+04
+  reflux=1.670 boilup=3.400 ->                 below_gate  y_mass=0.6132 recovery=0.9998 residual=3.96e+04
+  reflux=2.302 boilup=0.500 ->                  COMPLIANT  y_mass=0.8814 recovery=0.9956 residual=1.25e-03
+  reflux=2.302 boilup=1.080 ->                 below_gate  y_mass=0.7991 recovery=0.9989 residual=1.66e-07
+  reflux=2.302 boilup=1.660 ->                 below_gate  y_mass=0.7447 recovery=0.9995 residual=2.22e-04
+  reflux=2.302 boilup=2.240 ->                 below_gate  y_mass=0.7052 recovery=0.9996 residual=3.81e-06
+  reflux=2.302 boilup=2.820 ->                 below_gate  y_mass=0.6755 recovery=0.9997 residual=8.19e-04
+  reflux=2.302 boilup=3.400 ->                 below_gate  y_mass=0.6523 recovery=0.9998 residual=5.19e+04
+  reflux=2.934 boilup=0.500 ->                  COMPLIANT  y_mass=0.9316 recovery=0.9811 residual=3.83e-08
+  reflux=2.934 boilup=1.080 ->                  COMPLIANT  y_mass=0.8499 recovery=0.9989 residual=3.37e-03
+  reflux=2.934 boilup=1.660 ->                     FAILED  (failed/timeout)
+  reflux=2.934 boilup=2.240 ->                     FAILED  (failed/timeout)
+  reflux=2.934 boilup=2.820 ->                     FAILED  (failed/timeout)
+  reflux=2.934 boilup=3.400 ->                 below_gate  y_mass=0.6887 recovery=0.9998 residual=4.88e-06
+  reflux=3.566 boilup=0.500 ->                     FAILED  (failed/timeout)
+  reflux=3.566 boilup=1.080 ->                  COMPLIANT  y_mass=0.8950 recovery=0.9988 residual=4.57e-02
+  reflux=3.566 boilup=1.660 ->                     FAILED  (failed/timeout)
+  reflux=3.566 boilup=2.240 ->                 below_gate  y_mass=0.7858 recovery=0.9996 residual=1.61e-04
+  reflux=3.566 boilup=2.820 ->                     FAILED  (failed/timeout)
+  reflux=3.566 boilup=3.400 ->                     FAILED  (failed/timeout)
+  reflux=4.198 boilup=0.500 ->                     FAILED  (failed/timeout)
+  reflux=4.198 boilup=1.080 ->                  COMPLIANT  y_mass=0.9367 recovery=0.9988 residual=2.85e+03
+  reflux=4.198 boilup=1.660 ->                  COMPLIANT  y_mass=0.8679 recovery=0.9994 residual=1.52e-01
+  reflux=4.198 boilup=2.240 ->                     FAILED  (failed/timeout)
+  reflux=4.198 boilup=2.820 ->                 below_gate  y_mass=0.7823 recovery=0.9989 residual=6.81e+01
+  reflux=4.198 boilup=3.400 ->                     FAILED  (failed/timeout)
+  reflux=4.830 boilup=0.500 ->                  COMPLIANT  y_mass=0.8939 recovery=0.5938 residual=5.09e+04
+  reflux=4.830 boilup=1.080 ->                  COMPLIANT  y_mass=0.9407 recovery=0.9347 residual=3.23e-05
+  reflux=4.830 boilup=1.660 ->                  COMPLIANT  y_mass=0.9014 recovery=0.9994 residual=1.35e-01
+  reflux=4.830 boilup=2.240 ->                  COMPLIANT  y_mass=0.8501 recovery=0.9996 residual=2.41e-01
+  reflux=4.830 boilup=2.820 ->                     FAILED  (failed/timeout)
+  reflux=4.830 boilup=3.400 ->                 below_gate  y_mass=0.7796 recovery=0.9993 residual=6.74e+01
+  [progress] 108/252 done, 1236.0s elapsed, 11.44s/point avg, est. total 48.1 min
+
+====================================================================================================
+CONFIG: SPLIT_23_15  feed_stages=[23, 15]  pooled=False
+====================================================================================================
+  reflux=1.670 boilup=0.500 -> near_zero_collapse_suspect  y_mass=0.9139 recovery=0.4740 residual=3.70e-05
+  reflux=1.670 boilup=1.080 ->                  COMPLIANT  y_mass=0.9049 recovery=0.8651 residual=9.47e-05
+  reflux=1.670 boilup=1.660 ->                  COMPLIANT  y_mass=0.8185 recovery=0.9249 residual=3.89e-02
+  reflux=1.670 boilup=2.240 ->                 below_gate  y_mass=0.7602 recovery=0.9484 residual=2.05e-06
+  reflux=1.670 boilup=2.820 ->                 below_gate  y_mass=0.7180 recovery=0.9608 residual=2.01e-06
+  reflux=1.670 boilup=3.400 ->                 below_gate  y_mass=0.6862 recovery=0.9684 residual=1.29e-06
+  reflux=2.302 boilup=0.500 -> near_zero_collapse_suspect  y_mass=0.9238 recovery=0.4057 residual=1.37e-06
+  reflux=2.302 boilup=1.080 ->                  COMPLIANT  y_mass=0.9251 recovery=0.7825 residual=1.04e-06
+  reflux=2.302 boilup=1.660 ->                  COMPLIANT  y_mass=0.8717 recovery=0.9272 residual=2.88e-05
+  reflux=2.302 boilup=2.240 ->                     FAILED  (failed/timeout)
+  reflux=2.302 boilup=2.820 ->                 below_gate  y_mass=0.7617 recovery=0.9620 residual=1.29e-04
+  reflux=2.302 boilup=3.400 ->                 below_gate  y_mass=0.7264 recovery=0.9693 residual=3.70e-06
+  reflux=2.934 boilup=0.500 -> near_zero_collapse_suspect  y_mass=0.9295 recovery=0.3531 residual=1.98e-07
+  reflux=2.934 boilup=1.080 ->                  COMPLIANT  y_mass=0.9303 recovery=0.6922 residual=5.17e-05
+  reflux=2.934 boilup=1.660 ->                  COMPLIANT  y_mass=0.9181 recovery=0.9288 residual=3.83e-03
+  reflux=2.934 boilup=2.240 ->                  COMPLIANT  y_mass=0.8494 recovery=0.9510 residual=2.20e-03
+  reflux=2.934 boilup=2.820 ->                     FAILED  (failed/timeout)
+  reflux=2.934 boilup=3.400 ->                 below_gate  y_mass=0.7624 recovery=0.9699 residual=1.72e+00
+  reflux=3.566 boilup=0.500 -> near_zero_collapse_suspect  y_mass=0.8199 recovery=0.2445 residual=6.80e+03
+  reflux=3.566 boilup=1.080 ->                  COMPLIANT  y_mass=0.9341 recovery=0.6203 residual=2.58e-06
+  reflux=3.566 boilup=1.660 ->                  COMPLIANT  y_mass=0.9352 recovery=0.8780 residual=1.94e-04
+  reflux=3.566 boilup=2.240 ->                  COMPLIANT  y_mass=0.8869 recovery=0.9518 residual=1.57e-03
+  reflux=3.566 boilup=2.820 ->                  COMPLIANT  y_mass=0.8343 recovery=0.9632 residual=2.69e+01
+  reflux=3.566 boilup=3.400 ->                     FAILED  (failed/timeout)
+  reflux=4.198 boilup=0.500 -> near_zero_collapse_suspect  y_mass=0.9356 recovery=0.2792 residual=2.41e-05
+  reflux=4.198 boilup=1.080 ->                     FAILED  (failed/timeout)
+  reflux=4.198 boilup=1.660 ->                  COMPLIANT  y_mass=0.9379 recovery=0.8008 residual=8.13e-06
+  reflux=4.198 boilup=2.240 ->                  COMPLIANT  y_mass=0.9209 recovery=0.9523 residual=7.79e-02
+  reflux=4.198 boilup=2.820 ->                  COMPLIANT  y_mass=0.8657 recovery=0.9633 residual=1.61e+01
+  reflux=4.198 boilup=3.400 ->                  COMPLIANT  y_mass=0.8237 recovery=0.9707 residual=2.25e-03
+  reflux=4.830 boilup=0.500 -> near_zero_collapse_suspect  y_mass=0.9373 recovery=0.2525 residual=2.63e-06
+  reflux=4.830 boilup=1.080 ->                  COMPLIANT  y_mass=0.9383 recovery=0.5122 residual=4.09e-07
+  reflux=4.830 boilup=1.660 ->                  COMPLIANT  y_mass=0.9394 recovery=0.7350 residual=6.23e-07
+  reflux=4.830 boilup=2.240 ->                  COMPLIANT  y_mass=0.9412 recovery=0.9321 residual=2.41e-04
+  reflux=4.830 boilup=2.820 ->                  COMPLIANT  y_mass=0.8949 recovery=0.9640 residual=3.15e-06
+  reflux=4.830 boilup=3.400 ->                  COMPLIANT  y_mass=0.8508 recovery=0.9709 residual=1.20e-01
+  [progress] 144/252 done, 1608.4s elapsed, 11.17s/point avg, est. total 46.9 min
+
+====================================================================================================
+CONFIG: SPLIT_21_18  feed_stages=[21, 18]  pooled=False
+====================================================================================================
+  reflux=1.670 boilup=0.500 ->                  COMPLIANT  y_mass=0.8127 recovery=0.9959 residual=7.81e-05
+  reflux=1.670 boilup=1.080 ->                 below_gate  y_mass=0.7390 recovery=0.9990 residual=3.56e-07
+  reflux=1.670 boilup=1.660 ->                 below_gate  y_mass=0.6904 recovery=0.9995 residual=1.50e-06
+  reflux=1.670 boilup=2.240 ->                 below_gate  y_mass=0.6566 recovery=0.9997 residual=8.70e-07
+  reflux=1.670 boilup=2.820 ->                 below_gate  y_mass=0.6318 recovery=0.9998 residual=3.49e+04
+  reflux=1.670 boilup=3.400 ->                 below_gate  y_mass=0.6132 recovery=0.9998 residual=3.92e+04
+  reflux=2.302 boilup=0.500 ->                  COMPLIANT  y_mass=0.8814 recovery=0.9956 residual=1.65e-04
+  reflux=2.302 boilup=1.080 ->                 below_gate  y_mass=0.7991 recovery=0.9989 residual=4.75e-04

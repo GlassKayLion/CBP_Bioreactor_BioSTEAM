@@ -1,0 +1,669 @@
+  [parameters.py] Hafi Parameters.xlsx loaded: 53 parameters confirmed from Hafi Parameters.xlsx
+  [parameters.py] NOTE: Hafi spreadsheet values are for reference/documentation only. Python module variables above are authoritative.
+--- Path bootstrap ---
+  CBP_Biorefinery : /Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery
+  ATJ root        : /Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/ATJ
+  Output dir      : /Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Output/poplar_solids_adjustment_2
+----------------------
+Starting full 2000-sample Tier A GSA sweep...
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/thermosteam/equilibrium/bubble_point.py:103: RuntimeWarning: NH3 has no defined Dortmund groups; functional group interactions are ignored
+  self.gamma = thermo.Gamma(chemicals)
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/thermosteam/equilibrium/dew_point.py:112: RuntimeWarning: NH3 has no defined Dortmund groups; functional group interactions are ignored
+  self.gamma = thermo.Gamma(chemicals)
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/units/design_tools/pressure_vessel.py:82: CostWarning: [38;2;229;63;229m<RefluxDrum: reflux_drum>[0m Vertical vessel length (9 ft) is out of bounds (12 to 40 ft) for cost correlation
+  return method(pressure, diameter, length)
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Poplar/CBP_Biorefinery_Poplar_BTR.py:115: RuntimeWarning: <Stream: DAP1> has been replaced in registry
+  DAP1 = bst.Stream('DAP1', DAP=600000, units='kg/hr')   # [2]
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Poplar/CBP_Biorefinery_Poplar_BTR.py:116: RuntimeWarning: <Stream: CSL1> has been replaced in registry
+  CSL1 = bst.Stream('CSL1', CSL=800000, units='kg/hr')   # [2]
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/thermosteam/network.py:328: RuntimeWarning: <Stream: DAP1> has been replaced in registry
+  s = Stream(i, thermo=thermo)
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/thermosteam/network.py:328: RuntimeWarning: <Stream: CSL1> has been replaced in registry
+  s = Stream(i, thermo=thermo)
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Poplar/CBP_Biorefinery_Poplar_BTR.py:183: RuntimeWarning: undocked inlet s1 from M203; s1 is now docked at M_slurry
+  FE.M_slurry.ins[0] = FE.U101.outs[0]   # feedstock handling -> mixer
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Poplar/CBP_Biorefinery_Poplar_BTR.py:185: RuntimeWarning: undocked inlet s19 from S302; s19 is now docked at R337
+  FE.R337.ins[1]     = FE.CSL_storage.outs[0]
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Poplar/CBP_Biorefinery_Poplar_BTR.py:186: RuntimeWarning: undocked inlet s18 from S301; s18 is now docked at R337
+  FE.R337.ins[2]     = FE.DAP_storage.outs[0]
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/units/design_tools/pressure_vessel.py:82: CostWarning: [38;2;229;63;229m<RefluxDrum: reflux_drum>[0m Vertical vessel length (9 ft) is out of bounds (12 to 40 ft) for cost correlation
+  return method(pressure, diameter, length)
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/units/design_tools/tank_design.py:107: CostWarning: volume (20320 gal) is below the lower bound (30000 gal) for purchase cost estimation
+  warn(f"volume ({V_total:.5g} {V_units}) is below "
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Poplar/CBP_Biorefinery_Poplar_BTR.py:303: FutureWarning: ChainedAssignmentError: behaviour will change in pandas 3.0!
+You are setting values through chained assignment. Currently this works in certain cases, but when using Copy-on-Write (which will become the default behaviour in pandas 3.0) this will never work to update the original DataFrame or Series, because the intermediate object on which we are setting values will behave as a copy.
+A typical example is when you are setting values in a column of a DataFrame, like:
+
+df["col"][row_indexer] = value
+
+Use `df.loc[row_indexer, "col"] = values` instead, to perform the assignment in a single step and ensure this keeps updating the original `df`.
+
+See the caveats in the documentation: https://pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html#returning-a-view-versus-a-copy
+
+  df45["flowsheet_sys\n[MM$ / yr]"].iloc[j] = float(
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Poplar/CBP_Biorefinery_Poplar_BTR.py:303: FutureWarning: ChainedAssignmentError: behaviour will change in pandas 3.0!
+You are setting values through chained assignment. Currently this works in certain cases, but when using Copy-on-Write (which will become the default behaviour in pandas 3.0) this will never work to update the original DataFrame or Series, because the intermediate object on which we are setting values will behave as a copy.
+A typical example is when you are setting values in a column of a DataFrame, like:
+
+df["col"][row_indexer] = value
+
+Use `df.loc[row_indexer, "col"] = values` instead, to perform the assignment in a single step and ensure this keeps updating the original `df`.
+
+See the caveats in the documentation: https://pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html#returning-a-view-versus-a-copy
+
+  df45["flowsheet_sys\n[MM$ / yr]"].iloc[j] = float(
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Poplar/CBP_Biorefinery_Poplar_BTR.py:303: FutureWarning: ChainedAssignmentError: behaviour will change in pandas 3.0!
+You are setting values through chained assignment. Currently this works in certain cases, but when using Copy-on-Write (which will become the default behaviour in pandas 3.0) this will never work to update the original DataFrame or Series, because the intermediate object on which we are setting values will behave as a copy.
+A typical example is when you are setting values in a column of a DataFrame, like:
+
+df["col"][row_indexer] = value
+
+Use `df.loc[row_indexer, "col"] = values` instead, to perform the assignment in a single step and ensure this keeps updating the original `df`.
+
+See the caveats in the documentation: https://pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html#returning-a-view-versus-a-copy
+
+  df45["flowsheet_sys\n[MM$ / yr]"].iloc[j] = float(
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Poplar/CBP_Biorefinery_Poplar_BTR.py:303: FutureWarning: ChainedAssignmentError: behaviour will change in pandas 3.0!
+You are setting values through chained assignment. Currently this works in certain cases, but when using Copy-on-Write (which will become the default behaviour in pandas 3.0) this will never work to update the original DataFrame or Series, because the intermediate object on which we are setting values will behave as a copy.
+A typical example is when you are setting values in a column of a DataFrame, like:
+
+df["col"][row_indexer] = value
+
+Use `df.loc[row_indexer, "col"] = values` instead, to perform the assignment in a single step and ensure this keeps updating the original `df`.
+
+See the caveats in the documentation: https://pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html#returning-a-view-versus-a-copy
+
+  df45["flowsheet_sys\n[MM$ / yr]"].iloc[j] = float(
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Poplar/CBP_Biorefinery_Poplar_BTR.py:303: FutureWarning: ChainedAssignmentError: behaviour will change in pandas 3.0!
+You are setting values through chained assignment. Currently this works in certain cases, but when using Copy-on-Write (which will become the default behaviour in pandas 3.0) this will never work to update the original DataFrame or Series, because the intermediate object on which we are setting values will behave as a copy.
+A typical example is when you are setting values in a column of a DataFrame, like:
+
+df["col"][row_indexer] = value
+
+Use `df.loc[row_indexer, "col"] = values` instead, to perform the assignment in a single step and ensure this keeps updating the original `df`.
+
+See the caveats in the documentation: https://pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html#returning-a-view-versus-a-copy
+
+  df45["flowsheet_sys\n[MM$ / yr]"].iloc[j] = float(
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Poplar/CBP_Biorefinery_Poplar_BTR.py:303: FutureWarning: ChainedAssignmentError: behaviour will change in pandas 3.0!
+You are setting values through chained assignment. Currently this works in certain cases, but when using Copy-on-Write (which will become the default behaviour in pandas 3.0) this will never work to update the original DataFrame or Series, because the intermediate object on which we are setting values will behave as a copy.
+A typical example is when you are setting values in a column of a DataFrame, like:
+
+df["col"][row_indexer] = value
+
+Use `df.loc[row_indexer, "col"] = values` instead, to perform the assignment in a single step and ensure this keeps updating the original `df`.
+
+See the caveats in the documentation: https://pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html#returning-a-view-versus-a-copy
+
+  df45["flowsheet_sys\n[MM$ / yr]"].iloc[j] = float(
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Poplar/CBP_Biorefinery_Poplar_BTR.py:303: FutureWarning: ChainedAssignmentError: behaviour will change in pandas 3.0!
+You are setting values through chained assignment. Currently this works in certain cases, but when using Copy-on-Write (which will become the default behaviour in pandas 3.0) this will never work to update the original DataFrame or Series, because the intermediate object on which we are setting values will behave as a copy.
+A typical example is when you are setting values in a column of a DataFrame, like:
+
+df["col"][row_indexer] = value
+
+Use `df.loc[row_indexer, "col"] = values` instead, to perform the assignment in a single step and ensure this keeps updating the original `df`.
+
+See the caveats in the documentation: https://pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html#returning-a-view-versus-a-copy
+
+  df45["flowsheet_sys\n[MM$ / yr]"].iloc[j] = float(
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Poplar/CBP_Biorefinery_Poplar_BTR.py:303: FutureWarning: ChainedAssignmentError: behaviour will change in pandas 3.0!
+You are setting values through chained assignment. Currently this works in certain cases, but when using Copy-on-Write (which will become the default behaviour in pandas 3.0) this will never work to update the original DataFrame or Series, because the intermediate object on which we are setting values will behave as a copy.
+A typical example is when you are setting values in a column of a DataFrame, like:
+
+df["col"][row_indexer] = value
+
+Use `df.loc[row_indexer, "col"] = values` instead, to perform the assignment in a single step and ensure this keeps updating the original `df`.
+
+See the caveats in the documentation: https://pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html#returning-a-view-versus-a-copy
+
+  df45["flowsheet_sys\n[MM$ / yr]"].iloc[j] = float(
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Poplar/CBP_Biorefinery_Poplar_BTR.py:303: FutureWarning: ChainedAssignmentError: behaviour will change in pandas 3.0!
+You are setting values through chained assignment. Currently this works in certain cases, but when using Copy-on-Write (which will become the default behaviour in pandas 3.0) this will never work to update the original DataFrame or Series, because the intermediate object on which we are setting values will behave as a copy.
+A typical example is when you are setting values in a column of a DataFrame, like:
+
+df["col"][row_indexer] = value
+
+Use `df.loc[row_indexer, "col"] = values` instead, to perform the assignment in a single step and ensure this keeps updating the original `df`.
+
+See the caveats in the documentation: https://pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html#returning-a-view-versus-a-copy
+
+  df45["flowsheet_sys\n[MM$ / yr]"].iloc[j] = float(
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Poplar/CBP_Biorefinery_Poplar_BTR.py:303: FutureWarning: ChainedAssignmentError: behaviour will change in pandas 3.0!
+You are setting values through chained assignment. Currently this works in certain cases, but when using Copy-on-Write (which will become the default behaviour in pandas 3.0) this will never work to update the original DataFrame or Series, because the intermediate object on which we are setting values will behave as a copy.
+A typical example is when you are setting values in a column of a DataFrame, like:
+
+df["col"][row_indexer] = value
+
+Use `df.loc[row_indexer, "col"] = values` instead, to perform the assignment in a single step and ensure this keeps updating the original `df`.
+
+See the caveats in the documentation: https://pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html#returning-a-view-versus-a-copy
+
+  df45["flowsheet_sys\n[MM$ / yr]"].iloc[j] = float(
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Poplar/CBP_Biorefinery_Poplar_BTR.py:303: FutureWarning: ChainedAssignmentError: behaviour will change in pandas 3.0!
+You are setting values through chained assignment. Currently this works in certain cases, but when using Copy-on-Write (which will become the default behaviour in pandas 3.0) this will never work to update the original DataFrame or Series, because the intermediate object on which we are setting values will behave as a copy.
+A typical example is when you are setting values in a column of a DataFrame, like:
+
+df["col"][row_indexer] = value
+
+Use `df.loc[row_indexer, "col"] = values` instead, to perform the assignment in a single step and ensure this keeps updating the original `df`.
+
+See the caveats in the documentation: https://pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html#returning-a-view-versus-a-copy
+
+  df45["flowsheet_sys\n[MM$ / yr]"].iloc[j] = float(
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Poplar/CBP_Biorefinery_Poplar_BTR.py:303: FutureWarning: ChainedAssignmentError: behaviour will change in pandas 3.0!
+You are setting values through chained assignment. Currently this works in certain cases, but when using Copy-on-Write (which will become the default behaviour in pandas 3.0) this will never work to update the original DataFrame or Series, because the intermediate object on which we are setting values will behave as a copy.
+A typical example is when you are setting values in a column of a DataFrame, like:
+
+df["col"][row_indexer] = value
+
+Use `df.loc[row_indexer, "col"] = values` instead, to perform the assignment in a single step and ensure this keeps updating the original `df`.
+
+See the caveats in the documentation: https://pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html#returning-a-view-versus-a-copy
+
+  df45["flowsheet_sys\n[MM$ / yr]"].iloc[j] = float(
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Poplar/CBP_Biorefinery_Poplar_BTR.py:303: FutureWarning: ChainedAssignmentError: behaviour will change in pandas 3.0!
+You are setting values through chained assignment. Currently this works in certain cases, but when using Copy-on-Write (which will become the default behaviour in pandas 3.0) this will never work to update the original DataFrame or Series, because the intermediate object on which we are setting values will behave as a copy.
+A typical example is when you are setting values in a column of a DataFrame, like:
+
+df["col"][row_indexer] = value
+
+Use `df.loc[row_indexer, "col"] = values` instead, to perform the assignment in a single step and ensure this keeps updating the original `df`.
+
+See the caveats in the documentation: https://pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html#returning-a-view-versus-a-copy
+
+  df45["flowsheet_sys\n[MM$ / yr]"].iloc[j] = float(
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Poplar/CBP_Biorefinery_Poplar_BTR.py:303: FutureWarning: ChainedAssignmentError: behaviour will change in pandas 3.0!
+You are setting values through chained assignment. Currently this works in certain cases, but when using Copy-on-Write (which will become the default behaviour in pandas 3.0) this will never work to update the original DataFrame or Series, because the intermediate object on which we are setting values will behave as a copy.
+A typical example is when you are setting values in a column of a DataFrame, like:
+
+df["col"][row_indexer] = value
+
+Use `df.loc[row_indexer, "col"] = values` instead, to perform the assignment in a single step and ensure this keeps updating the original `df`.
+
+See the caveats in the documentation: https://pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html#returning-a-view-versus-a-copy
+
+  df45["flowsheet_sys\n[MM$ / yr]"].iloc[j] = float(
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Poplar/CBP_Biorefinery_Poplar_BTR.py:303: FutureWarning: ChainedAssignmentError: behaviour will change in pandas 3.0!
+You are setting values through chained assignment. Currently this works in certain cases, but when using Copy-on-Write (which will become the default behaviour in pandas 3.0) this will never work to update the original DataFrame or Series, because the intermediate object on which we are setting values will behave as a copy.
+A typical example is when you are setting values in a column of a DataFrame, like:
+
+df["col"][row_indexer] = value
+
+Use `df.loc[row_indexer, "col"] = values` instead, to perform the assignment in a single step and ensure this keeps updating the original `df`.
+
+See the caveats in the documentation: https://pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html#returning-a-view-versus-a-copy
+
+  df45["flowsheet_sys\n[MM$ / yr]"].iloc[j] = float(
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Poplar/CBP_Biorefinery_Poplar_BTR.py:303: FutureWarning: ChainedAssignmentError: behaviour will change in pandas 3.0!
+You are setting values through chained assignment. Currently this works in certain cases, but when using Copy-on-Write (which will become the default behaviour in pandas 3.0) this will never work to update the original DataFrame or Series, because the intermediate object on which we are setting values will behave as a copy.
+A typical example is when you are setting values in a column of a DataFrame, like:
+
+df["col"][row_indexer] = value
+
+Use `df.loc[row_indexer, "col"] = values` instead, to perform the assignment in a single step and ensure this keeps updating the original `df`.
+
+See the caveats in the documentation: https://pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html#returning-a-view-versus-a-copy
+
+  df45["flowsheet_sys\n[MM$ / yr]"].iloc[j] = float(
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Poplar/CBP_Biorefinery_Poplar_BTR.py:303: FutureWarning: ChainedAssignmentError: behaviour will change in pandas 3.0!
+You are setting values through chained assignment. Currently this works in certain cases, but when using Copy-on-Write (which will become the default behaviour in pandas 3.0) this will never work to update the original DataFrame or Series, because the intermediate object on which we are setting values will behave as a copy.
+A typical example is when you are setting values in a column of a DataFrame, like:
+
+df["col"][row_indexer] = value
+
+Use `df.loc[row_indexer, "col"] = values` instead, to perform the assignment in a single step and ensure this keeps updating the original `df`.
+
+See the caveats in the documentation: https://pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html#returning-a-view-versus-a-copy
+
+  df45["flowsheet_sys\n[MM$ / yr]"].iloc[j] = float(
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Poplar/CBP_Biorefinery_Poplar_BTR.py:303: FutureWarning: ChainedAssignmentError: behaviour will change in pandas 3.0!
+You are setting values through chained assignment. Currently this works in certain cases, but when using Copy-on-Write (which will become the default behaviour in pandas 3.0) this will never work to update the original DataFrame or Series, because the intermediate object on which we are setting values will behave as a copy.
+A typical example is when you are setting values in a column of a DataFrame, like:
+
+df["col"][row_indexer] = value
+
+Use `df.loc[row_indexer, "col"] = values` instead, to perform the assignment in a single step and ensure this keeps updating the original `df`.
+
+See the caveats in the documentation: https://pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html#returning-a-view-versus-a-copy
+
+  df45["flowsheet_sys\n[MM$ / yr]"].iloc[j] = float(
+dot: graph is too large for cairo-renderer bitmaps. Scaling by 0.545308 to fit
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/_system.py:3391: FutureWarning: Starting with pandas version 3.0 all arguments of to_excel except for the argument 'excel_writer' will be keyword-only.
+  cost.to_excel(writer, 'Itemized costs')
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/_system.py:3392: FutureWarning: Starting with pandas version 3.0 all arguments of to_excel except for the argument 'excel_writer' will be keyword-only.
+  tea.get_cashflow_table().to_excel(writer, 'Cash flow')
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/report/table.py:457: FutureWarning: Starting with pandas version 3.0 all arguments of to_excel except for the argument 'excel_writer' will be keyword-only.
+  t.to_excel(writer, sheet,
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/report/table.py:457: FutureWarning: Starting with pandas version 3.0 all arguments of to_excel except for the argument 'excel_writer' will be keyword-only.
+  t.to_excel(writer, sheet,
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/units/design_tools/pressure_vessel.py:82: CostWarning: [38;2;229;63;229m<RefluxDrum: reflux_drum>[0m Vertical vessel length (9 ft) is out of bounds (12 to 40 ft) for cost correlation
+  return method(pressure, diameter, length)
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/units/design_tools/tank_design.py:107: CostWarning: volume (20320 gal) is below the lower bound (30000 gal) for purchase cost estimation
+  warn(f"volume ({V_total:.5g} {V_units}) is below "
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Poplar/cbp_etj_biorefinery_poplar.py:626: RuntimeWarning: undocked inlet slurry_mixed from R337; slurry_mixed is now docked at PastPump
+  cbp_sys = _insert_pasteurization_unit(FE, cbp_sys)
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/_system.py:907: RuntimeWarning: <System: flowsheet_sys> has been replaced in registry
+  return cls(ID, path, network.recycle, facilities, facility_recycle, None,
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Poplar/cbp_etj_biorefinery_poplar.py:650: RuntimeWarning: <WasteVaporCondenser: H201> has been replaced in registry
+  etj_sys = create_etj_system_no_facilities(ins=splitter.outs[1])
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Poplar/scenario_ii_implementation/scenario_ii_gsa_sweep.py:308: RuntimeWarning: undocked inlet s49 from WWTC; s49 is now docked at M_ETJ_WWT
+  baseline_result = build_integrated_biorefinery()
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/thermosteam/equilibrium/bubble_point.py:103: RuntimeWarning: Ethylene has no defined Dortmund groups; functional group interactions are ignored
+  self.gamma = thermo.Gamma(chemicals)
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/thermosteam/equilibrium/dew_point.py:112: RuntimeWarning: Ethylene has no defined Dortmund groups; functional group interactions are ignored
+  self.gamma = thermo.Gamma(chemicals)
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/thermosteam/equilibrium/bubble_point.py:103: RuntimeWarning: Hydrogen has no defined Dortmund groups; functional group interactions are ignored
+  self.gamma = thermo.Gamma(chemicals)
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/thermosteam/equilibrium/dew_point.py:112: RuntimeWarning: Hydrogen has no defined Dortmund groups; functional group interactions are ignored
+  self.gamma = thermo.Gamma(chemicals)
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/ATJ/atj_saf/atj_bst/atj_bst_units.py:97: CostWarning: [38;2;229;63;229m<AdiabaticReactor: R201>[0m Vertical vessel length (47.5 ft) is out of bounds (12 to 40 ft) for cost correlation
+  self._vertical_vessel_design(
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/units/design_tools/pressure_vessel.py:82: CostWarning: [38;2;229;63;229m<Flash: T201>[0m Vertical vessel weight (2985 lb) is out of bounds (4200 to 1e+06 lb) for cost correlation
+  return method(pressure, diameter, length)
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/units/design_tools/pressure_vessel.py:82: CostWarning: [38;2;229;63;229m<Flash: T201>[0m Vertical vessel length (7.5 ft) is out of bounds (12 to 40 ft) for cost correlation
+  return method(pressure, diameter, length)
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/units/design_tools/pressure_vessel.py:82: CostWarning: [38;2;229;63;229m<RefluxDrum: reflux_drum>[0m Vertical vessel weight (2059 lb) is out of bounds (4200 to 1e+06 lb) for cost correlation
+  return method(pressure, diameter, length)
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/units/design_tools/pressure_vessel.py:82: CostWarning: [38;2;229;63;229m<RefluxDrum: reflux_drum>[0m Vertical vessel length (6.5 ft) is out of bounds (12 to 40 ft) for cost correlation
+  return method(pressure, diameter, length)
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/_unit.py:742: RuntimeWarning: the purchase cost item, 'Total Cost', has no defined bare-module factor in the 'HydrogenStorageTank.F_BM' dictionary; bare-module factor now has a default value of 1
+  warn(f"the purchase cost item, '{name}', has "
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/units/design_tools/pressure_vessel.py:82: CostWarning: [38;2;229;63;229m<RefluxDrum: reflux_drum>[0m Vertical vessel weight (548.4 lb) is out of bounds (4200 to 1e+06 lb) for cost correlation
+  return method(pressure, diameter, length)
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/units/design_tools/pressure_vessel.py:82: CostWarning: [38;2;229;63;229m<RefluxDrum: reflux_drum>[0m Vertical vessel length (5.5 ft) is out of bounds (12 to 40 ft) for cost correlation
+  return method(pressure, diameter, length)
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/units/design_tools/pressure_vessel.py:82: CostWarning: [38;2;229;63;229m<RefluxDrum: reflux_drum>[0m Vertical vessel weight (827.9 lb) is out of bounds (4200 to 1e+06 lb) for cost correlation
+  return method(pressure, diameter, length)
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/_unit.py:742: RuntimeWarning: the purchase cost item, 'Total Cost', has no defined bare-module factor in the 'HydrocarbonProductTank.F_BM' dictionary; bare-module factor now has a default value of 1
+  warn(f"the purchase cost item, '{name}', has "
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/ATJ/atj_saf/atj_bst/atj_bst_units.py:97: CostWarning: [38;2;229;63;229m<AdiabaticReactor: R201>[0m Vertical vessel length (47.49 ft) is out of bounds (12 to 40 ft) for cost correlation
+  self._vertical_vessel_design(
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Poplar/scenario_ii_implementation/scenario_ii_gsa_sweep.py:309: RuntimeWarning: undocked inlet s47 from slurry_mixer; s47 is now docked at M_PLT_FEED
+  pellet_result = apply_pellet_scenario(
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/_unit.py:742: RuntimeWarning: the purchase cost item, 'Screen', has no defined bare-module factor in the 'PelletScreen.F_BM' dictionary; bare-module factor now has a default value of 1
+  warn(f"the purchase cost item, '{name}', has "
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/ATJ/atj_saf/atj_bst/atj_bst_units.py:97: CostWarning: [38;2;229;63;229m<AdiabaticReactor: R201>[0m Vertical vessel length (47.47 ft) is out of bounds (12 to 40 ft) for cost correlation
+  self._vertical_vessel_design(
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Poplar/scenario_ii_implementation/scenario_ii_integration_driver.py:288: RuntimeWarning: undocked inlet s67 from BT; s67 is now docked at BiogasSplit
+  splitter = build_biogas_boiler_turbine_split(combined_gas, ID='BiogasSplit')
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/_unit.py:961: CostWarning: [38;2;229;63;229m<IsentropicCompressor: BiogasTurbine_AirComp>[0m power (4300 hp) is out of bounds (10 to 750 hp) for cost correlation
+  self._cost(**cost_kwargs) if cost_kwargs else self._cost()
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/_unit.py:742: RuntimeWarning: the purchase cost item, 'Turbines(s)', has no defined bare-module factor in the 'IsentropicTurbine.F_BM' dictionary; bare-module factor now has a default value of 1
+  warn(f"the purchase cost item, '{name}', has "
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/ATJ/atj_saf/atj_bst/atj_bst_units.py:97: CostWarning: [38;2;229;63;229m<AdiabaticReactor: R201>[0m Vertical vessel length (47.46 ft) is out of bounds (12 to 40 ft) for cost correlation
+  self._vertical_vessel_design(
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/units/design_tools/pressure_vessel.py:82: CostWarning: [38;2;229;63;229m<RefluxDrum: reflux_drum>[0m Vertical vessel length (9 ft) is out of bounds (12 to 40 ft) for cost correlation
+  return method(pressure, diameter, length)
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/units/design_tools/tank_design.py:107: CostWarning: volume (20320 gal) is below the lower bound (30000 gal) for purchase cost estimation
+  warn(f"volume ({V_total:.5g} {V_units}) is below "
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/ATJ/atj_saf/atj_bst/atj_bst_units.py:97: CostWarning: [38;2;229;63;229m<AdiabaticReactor: R201>[0m Vertical vessel length (47.45 ft) is out of bounds (12 to 40 ft) for cost correlation
+  self._vertical_vessel_design(
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/units/design_tools/pressure_vessel.py:82: CostWarning: [38;2;229;63;229m<Flash: T201>[0m Vertical vessel weight (2985 lb) is out of bounds (4200 to 1e+06 lb) for cost correlation
+  return method(pressure, diameter, length)
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/units/design_tools/pressure_vessel.py:82: CostWarning: [38;2;229;63;229m<Flash: T201>[0m Vertical vessel length (7.5 ft) is out of bounds (12 to 40 ft) for cost correlation
+  return method(pressure, diameter, length)
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/units/design_tools/pressure_vessel.py:82: CostWarning: [38;2;229;63;229m<RefluxDrum: reflux_drum>[0m Vertical vessel weight (2059 lb) is out of bounds (4200 to 1e+06 lb) for cost correlation
+  return method(pressure, diameter, length)
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/units/design_tools/pressure_vessel.py:82: CostWarning: [38;2;229;63;229m<RefluxDrum: reflux_drum>[0m Vertical vessel length (6.5 ft) is out of bounds (12 to 40 ft) for cost correlation
+  return method(pressure, diameter, length)
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/units/design_tools/pressure_vessel.py:82: CostWarning: [38;2;229;63;229m<RefluxDrum: reflux_drum>[0m Vertical vessel weight (548.4 lb) is out of bounds (4200 to 1e+06 lb) for cost correlation
+  return method(pressure, diameter, length)
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/units/design_tools/pressure_vessel.py:82: CostWarning: [38;2;229;63;229m<RefluxDrum: reflux_drum>[0m Vertical vessel length (5.5 ft) is out of bounds (12 to 40 ft) for cost correlation
+  return method(pressure, diameter, length)
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/units/design_tools/pressure_vessel.py:82: CostWarning: [38;2;229;63;229m<RefluxDrum: reflux_drum>[0m Vertical vessel weight (827.9 lb) is out of bounds (4200 to 1e+06 lb) for cost correlation
+  return method(pressure, diameter, length)
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/_unit.py:961: CostWarning: [38;2;229;63;229m<IsentropicCompressor: BiogasTurbine_AirComp>[0m power (4300 hp) is out of bounds (10 to 750 hp) for cost correlation
+  self._cost(**cost_kwargs) if cost_kwargs else self._cost()
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/ATJ/atj_saf/atj_bst/atj_bst_units.py:97: CostWarning: [38;2;229;63;229m<AdiabaticReactor: R201>[0m Vertical vessel length (47.44 ft) is out of bounds (12 to 40 ft) for cost correlation
+  self._vertical_vessel_design(
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/units/design_tools/pressure_vessel.py:82: CostWarning: [38;2;229;63;229m<RefluxDrum: reflux_drum>[0m Vertical vessel length (9 ft) is out of bounds (12 to 40 ft) for cost correlation
+  return method(pressure, diameter, length)
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/units/design_tools/tank_design.py:107: CostWarning: volume (20320 gal) is below the lower bound (30000 gal) for purchase cost estimation
+  warn(f"volume ({V_total:.5g} {V_units}) is below "
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/ATJ/atj_saf/atj_bst/atj_bst_units.py:97: CostWarning: [38;2;229;63;229m<AdiabaticReactor: R201>[0m Vertical vessel length (47.4 ft) is out of bounds (12 to 40 ft) for cost correlation
+  self._vertical_vessel_design(
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/units/design_tools/pressure_vessel.py:82: CostWarning: [38;2;229;63;229m<Flash: T201>[0m Vertical vessel weight (2985 lb) is out of bounds (4200 to 1e+06 lb) for cost correlation
+  return method(pressure, diameter, length)
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/units/design_tools/pressure_vessel.py:82: CostWarning: [38;2;229;63;229m<Flash: T201>[0m Vertical vessel length (7.5 ft) is out of bounds (12 to 40 ft) for cost correlation
+  return method(pressure, diameter, length)
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/units/design_tools/pressure_vessel.py:82: CostWarning: [38;2;229;63;229m<RefluxDrum: reflux_drum>[0m Vertical vessel weight (2059 lb) is out of bounds (4200 to 1e+06 lb) for cost correlation
+  return method(pressure, diameter, length)
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/units/design_tools/pressure_vessel.py:82: CostWarning: [38;2;229;63;229m<RefluxDrum: reflux_drum>[0m Vertical vessel length (6.5 ft) is out of bounds (12 to 40 ft) for cost correlation
+  return method(pressure, diameter, length)
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/units/design_tools/pressure_vessel.py:82: CostWarning: [38;2;229;63;229m<RefluxDrum: reflux_drum>[0m Vertical vessel weight (548.4 lb) is out of bounds (4200 to 1e+06 lb) for cost correlation
+  return method(pressure, diameter, length)
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/units/design_tools/pressure_vessel.py:82: CostWarning: [38;2;229;63;229m<RefluxDrum: reflux_drum>[0m Vertical vessel length (5.5 ft) is out of bounds (12 to 40 ft) for cost correlation
+  return method(pressure, diameter, length)
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/units/design_tools/pressure_vessel.py:82: CostWarning: [38;2;229;63;229m<RefluxDrum: reflux_drum>[0m Vertical vessel weight (827.9 lb) is out of bounds (4200 to 1e+06 lb) for cost correlation
+  return method(pressure, diameter, length)
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/_unit.py:961: CostWarning: [38;2;229;63;229m<IsentropicCompressor: BiogasTurbine_AirComp>[0m power (4300 hp) is out of bounds (10 to 750 hp) for cost correlation
+  self._cost(**cost_kwargs) if cost_kwargs else self._cost()
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/ATJ/atj_saf/atj_bst/atj_bst_units.py:97: CostWarning: [38;2;229;63;229m<AdiabaticReactor: R201>[0m Vertical vessel length (47.41 ft) is out of bounds (12 to 40 ft) for cost correlation
+  self._vertical_vessel_design(
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/ATJ/atj_saf/atj_bst/atj_bst_units.py:97: CostWarning: [38;2;229;63;229m<AdiabaticReactor: R201>[0m Vertical vessel length (47.42 ft) is out of bounds (12 to 40 ft) for cost correlation
+  self._vertical_vessel_design(
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/ATJ/atj_saf/atj_bst/atj_bst_units.py:97: CostWarning: [38;2;229;63;229m<AdiabaticReactor: R201>[0m Vertical vessel length (47.43 ft) is out of bounds (12 to 40 ft) for cost correlation
+  self._vertical_vessel_design(
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/ATJ/atj_saf/atj_bst/atj_bst_units.py:97: CostWarning: [38;2;229;63;229m<AdiabaticReactor: R201>[0m Vertical vessel length (47.44 ft) is out of bounds (12 to 40 ft) for cost correlation
+  self._vertical_vessel_design(
+
+======================================================================
+Scenario II GSA sweep -- building Tier-A-spliced system
+======================================================================
+
+Hybrid Poplar — BFL composition mapping:
+  Component      dry wt %
+  ------------------------
+  Glucan          43.7800
+  Xylan           13.2900
+  Galactan         1.4200
+  Arabinan         1.3800
+  Mannan           1.3800
+  Lignin          25.7000
+  Acetate          4.2400
+  Ash              0.2400
+  Extract          4.4800
+  Protein          0.0000
+  ------------------------
+  Mapped sum      95.9100
+  Closure gap      4.0900  (analytical, normalized proportionally per Humbird 2011)
+
+  Moisture (as-delivered) : 20.0%  [design basis]
+  Total flow              : 104,229.2 kg/hr
+  Dry flow                : 83,383.3 kg/hr
+  Water flow              : 20,845.8 kg/hr
+  Price                   : $70.00/dry short ton
+bst.CE after load_process_settings: 525.4
+bst.CE after reset: 800
+
+  Solids loading water (target 20% insoluble solids):
+    Dry mass              :     83,383.3 kg/hr
+    Total slurry required :    416,916.6 kg/hr
+    As-received feed      :    104,229.2 kg/hr
+    Additional water      :    312,687.5 kg/hr
+Disc mill baseline_purchase_costs: 15501413.97924508
+Disc mill installed_costs: 24182205.807622325
+
+
+
+Ethanol price: 0.5051806281303218
+587289289.0546658 69718976.94827114 8.423664757594082
+  [pasteurization] R337 inlet flows (kg/hr): ['416,917', '1,291', '159']
+  [pasteurization] inserting upstream of R337.ins[0] = slurry_mixed (F_mass = 416,917 kg/hr)
+  [pasteurization] units added: PastPump (P=1.20 atm), PastHX (T=105 C), PastTank1 (tau=15 min), PastTank2 (tau=15 min)
+  [pasteurization] cbp_sys rebuilt; now contains 52 units
+  [poplar] Gas streams connected: biogas + ETJ waste gases -> gas_mixer -> BT.ins[1]
+
+--- ETJ Feed ---
+  Ethanol (kmol/hr): 313.03
+----------------
+
+
+============================================================
+Integrated CBP + ETJ Biorefinery — Poplar (2024$ IA)
+============================================================
+  MSSP:                  $5.934/gal SAF
+  Ethanol product price: $2.777/gal
+  CEPCI basis:           800
+  Electricity price:     $8.13 ¢/kWh
+============================================================
+
+
+============================================================
+Applying Lynd 2017 Case 4 pellet scenario
+============================================================
+  [pellet] Press cake (S401.outs[0]): s47 — 65,304 kg/hr
+  [pellet] Skipping WWTC outlet s50: it feeds R601 (internal recycle, not divertable)
+  [pellet] WARNING: could not identify a safely-divertable AD cake from WWTC.outs — pellet feed will use S401 lignin press cake only.
+  [pellet] Pellet feed mixer (1 inlets): 65,304 kg/hr total
+  [pellet] NOTE: using S401 press cake only (no AD cake). Ash content may be underestimated vs. Lynd Case 4.
+  [pellet] S401 press cake not directly on BT; replaced BT.ins[0] with empty stream
+  [pellet] BT natural_gas_price set to $0.1099/kg
+  [pellet] BT.satisfy_system_electricity_demand = False (gas boiler sized for process heat; grid covers power shortfall)
+  [pellet] BT.__class__ swapped to GasFiredBoilerTurbogenerator (Kubis Scenario II basis)
+  [pellet] Gas boiler baseline (2004$):    $0.81M
+  [pellet] Gas turbine baseline (2004$):   $3.49M
+  [pellet] Heat recovery HX (2004$):       $0.12M
+  [pellet] BT installed cost (post-swap): $28.2 MM (expected ~$19–20 MM at bst.CE=800; was ~$124 MM NREL BT)
+  [pellet] Pellet price set to $0.331/kg ($331.0/Mg)
+  [pellet] Extended integrated_sys path in-place (now 13 path elements)
+  [pellet] TEA link intact on original system: True
+  [pellet] Simulating pellet train units individually...
+  [pellet] All pellet units simulated successfully (2 passes)
+  [pellet] System caches invalidated — will recompute from updated _path
+  [pellet] pellet_bagged in system.products (fresh): True
+  [pellet] TEA verification — TCI = $531.9 MM
+  [pellet] Estimated NG makeup demand: 17076.7 kg/hr → $28.24M/yr
+  [pellet] Pellet production: 44,766 kg/hr = 376,479 Mg/yr
+  [pellet] Pellet revenue:    $124.61M/yr at $0.331/kg
+  [TaskB] Pre-Tier-A consistency resim: SUCCESS
+
+======================================================================
+TIER A -- live splices into the converged Scenario II system
+======================================================================
+  [Tier A / Task5] BT.installed_cost: $8,665,240 -> $15,244,632 after 1.8x second-stage fix
+  [Tier A / Task1] FE.BT.agent steam T: 256.1 C -> 147.9 C (P=4.44 atm)
+  [Tier A / Task4] Combined gas 14,227 kg/hr split -> boiler 8,679 kg/hr (61%), turbine 5,549 kg/hr (39%); turbine net power -1,034 kW
+  [Tier A] Full system re-simulation after splices: SUCCESS
+  _widen_equipment_costs: widened 55 base cost parameters to ±10%
+Parameters before purge:
+  [TaskB] Registered biogas boiler/turbine split fraction as a coupled GSA parameter: Triangle(0.549, 0.610, 0.671)
+[1000] Elapsed time: 162 sec
+[2000] Elapsed time: 319 sec
+  MSSP call 1: 4.56589929729513
+  MSSP call 2: 4.563922141681603
+  MSSP call 3: 4.564936525997381
+[500] Elapsed time: 64 sec
+[1000] Elapsed time: 127 sec
+[1500] Elapsed time: 190 sec
+[2000] Elapsed time: 254 sec
+[2500] Elapsed time: 319 sec
+[3000] Elapsed time: 384 sec
+[3500] Elapsed time: 449 sec
+[4000] Elapsed time: 515 sec
+[4500] Elapsed time: 582 sec
+[5000] Elapsed time: 648 sec
+[5500] Elapsed time: 714 sec
+[6000] Elapsed time: 780 sec
+[6500] Elapsed time: 844 sec
+[7000] Elapsed time: 907 sec
+[7500] Elapsed time: 972 sec
+[8000] Elapsed time: 1037 sec
+[8500] Elapsed time: 1101 sec
+[9000] Elapsed time: 1166 sec
+[9500] Elapsed time: 1231 sec
+[10000] Elapsed time: 1298 sec
+[10500] Elapsed time: 1364 sec
+[11000] Elapsed time: 1429 sec
+[11500] Elapsed time: 1496 sec
+[12000] Elapsed time: 1562 sec
+[12500] Elapsed time: 1628 sec
+[13000] Elapsed time: 1695 sec
+[13500] Elapsed time: 1762 sec
+[14000] Elapsed time: 1828 sec
+[14500] Elapsed time: 1894 sec
+[15000] Elapsed time: 1959 sec
+[15500] Elapsed time: 2025 sec
+[16000] Elapsed time: 2092 sec
+[16500] Elapsed time: 2157 sec
+[17000] Elapsed time: 2222 sec
+[17500] Elapsed time: 2290 sec
+[18000] Elapsed time: 2359 sec
+[18500] Elapsed time: 2426 sec
+[19000] Elapsed time: 2493 sec
+[19500] Elapsed time: 2560 sec
+[20000] Elapsed time: 2627 sec
+[20500] Elapsed time: 2694 sec
+[21000] Elapsed time: 2763 sec
+[21500] Elapsed time: 2829 sec
+[22000] Elapsed time: 2895 sec
+[22500] Elapsed time: 2961 sec
+[23000] Elapsed time: 3026 sec
+[23500] Elapsed time: 3091 sec
+[24000] Elapsed time: 3158 sec
+[24500] Elapsed time: 3226 sec
+[25000] Elapsed time: 3296 sec
+[25500] Elapsed time: 3372 sec
+[26000] Elapsed time: 3446 sec
+[26500] Elapsed time: 3519 sec
+[27000] Elapsed time: 3590 sec
+[27500] Elapsed time: 3659 sec
+[28000] Elapsed time: 3725 sec
+[28500] Elapsed time: 3792 sec
+[29000] Elapsed time: 3860 sec
+[29500] Elapsed time: 3926 sec
+[30000] Elapsed time: 3993 sec
+[30500] Elapsed time: 4061 sec
+[31000] Elapsed time: 4129 sec
+[31500] Elapsed time: 4199 sec
+[32000] Elapsed time: 4269 sec
+[32500] Elapsed time: 4342 sec
+[33000] Elapsed time: 4411 sec
+[33500] Elapsed time: 4480 sec
+
+  model.table shape: (33600, 213)
+  model.table columns (first 5): [('Feed stock handling', 'System exponent'), ('Feed stock handling', 'System electricity rate [kW / kg/hr]'), ('DAPStorage tank', 'Bag unloader base cost [USD]'), ('DAPStorage tank', 'Bag unloader exponent'), ('DAPStorage tank', 'Agitator base cost [USD]')]
+  SAF/MSSP columns found: [('Stream-SAF', 'Saf price [USD/kg]'), ('-', 'Minimum SAF selling price [USD/Gal]'), ('-', 'SAF production [MM Gal/yr]')]
+  First 3 rows of metric cols:
+Element                                   -                                                                                                                                                  
+Feature Minimum SAF selling price [USD/Gal] Internal rate of return [%] Utility cost [10^6 USD/yr] Payback period [yr] PBP BST [yr] SAF production [MM Gal/yr] Ethanol co-product [MM Gal/yr]
+0                                      4.57                     0.00252                         14                22.3         27.1                       16.5                              0
+1                                      4.56                     0.00263                         14                22.3           27                       16.5                              0
+2                                      4.56                     0.00261                         14                22.3           27                       16.5                              0
+  Y_raw first 5: [4.566 4.564 4.565 4.563 4.563]
+  Y_raw NaN count: 0 / 33600
+  Morris: 300/300 trajectories valid (0 dropped due to FailedEvaluation)
+  Passing to SALib: 300 trajectories, Y shape (33600,), samples shape (33600, 206), k+1=112
+                               mu  mu_star    sigma  mu_star_conf
+System exponent                 0        0        0             0
+System electricity rate   0.00645  0.00645 0.000652      6.81e-05
+Bag unloader base cost   0.000171 0.000171 5.94e-07      7.04e-08
+Bag unloader exponent   -4.42e-06 4.42e-06 3.05e-07      2.99e-08
+Agitator base cost       0.000213 0.000466      NaN      1.25e-05
+...                           ...      ...      ...           ...
+Eth price                       0        0        0             0
+Conversion               3.66e-08 1.31e-07      NaN      2.59e-07
+X                          0.0174    0.103      NaN       0.00733
+Capacity                    0.641    0.641    0.167        0.0193
+Split fraction           0.000362 0.000362 5.47e-06      6.14e-07
+
+[111 rows x 4 columns]
+
+Morris Results — MSSP
+                                        Feature       µ*  µ* conf        σ
+                                System exponent        0        0        0
+                        System electricity rate  0.00645 6.81e-05 0.000652
+                         Bag unloader base cost 0.000171 7.04e-08 5.94e-07
+                          Bag unloader exponent 4.42e-06 2.99e-08 3.05e-07
+                             Agitator base cost 0.000466 1.25e-05      NaN
+                              Agitator exponent 7.89e-06 4.19e-07      NaN
+                      Agitator electricity rate 0.000113 6.76e-06      NaN
+                                 Pump base cost 0.000272 1.05e-05      NaN
+                                  Pump exponent 2.09e-06  2.5e-07      NaN
+                          Pump electricity rate 0.000739 7.59e-05      NaN
+                                 Tank base cost  0.00582 0.000497      NaN
+                                  Tank exponent 0.000561 5.21e-05      NaN
+                      Heat exchangers base cost   0.0113 0.000664  0.00684
+                       Heat exchangers exponent   0.0184  0.00171   0.0152
+                             Reactors base cost    0.118 4.83e-05 0.000395
+                              Reactors exponent  0.00368 2.77e-05 0.000249
+                            Agitators base cost  0.00735 3.04e-06 2.56e-05
+                             Agitators exponent 0.000228 1.82e-06 1.67e-05
+                     Agitators electricity rate  0.00342  2.5e-05 0.000228
+                    Cleaning in place base cost  0.00336 1.35e-06 1.14e-05
+                     Cleaning in place exponent 0.000105 7.97e-07 7.08e-06
+                  Recirculation pumps base cost  0.00335 3.71e-05 0.000315
+                   Recirculation pumps exponent   0.0047 4.27e-05 0.000375
+           Recirculation pumps electricity rate  0.00115 9.03e-06 7.71e-05
+                                      Base cost   0.0448  0.00336      NaN
+                                       Exponent   0.0587  0.00435      NaN
+                               Column base cost   0.0162 5.53e-05  0.00049
+                                Column exponent  0.00719 6.11e-05 0.000493
+                        Column electricity rate 0.000725 6.21e-06 4.95e-05
+          Dry air pressure filter (2) base cost  0.00452 2.82e-05  0.00022
+           Dry air pressure filter (2) exponent  0.00326 2.63e-05 0.000236
+   Dry air pressure filter (2) electricity rate   0.0161 0.000126  0.00108
+         Pressing air pressure filter base cost 0.000836  4.9e-06 4.03e-05
+          Pressing air pressure filter exponent 0.000603 4.71e-06 4.12e-05
+  Pressing air pressure filter electricity rate  0.00172 1.34e-05 0.000119
+     Dry air compressor receiver tank base cost 0.000373 2.14e-06 1.85e-05
+      Dry air compressor receiver tank exponent 0.000269 2.22e-06 1.93e-05
+                      Cloth wash pump base cost  0.00051 2.98e-06 2.44e-05
+                       Cloth wash pump exponent 0.000367  2.8e-06 2.59e-05
+               Cloth wash pump electricity rate  0.00173 1.32e-05 0.000119
+Pressing air compressor receiver tank base cost 0.000176 1.02e-06 8.71e-06
+ Pressing air compressor receiver tank exponent 0.000127 1.06e-06 9.29e-06
+                    Wet cake conveyor base cost  0.00104 7.02e-06 5.77e-05
+                     Wet cake conveyor exponent 0.000863 6.73e-06 6.18e-05
+             Wet cake conveyor electricity rate 0.000127 9.44e-07 8.73e-06
+                       Wet cake screw base cost 0.000297    2e-06 1.66e-05
+                        Wet cake screw exponent 0.000244 1.83e-06  1.9e-05
+                Wet cake screw electricity rate 0.000191 1.31e-06  1.3e-05
+                  Recycled water tank base cost 3.24e-05  1.8e-07 1.62e-06
+                   Recycled water tank exponent 2.31e-05 2.17e-07 1.73e-06
+                  Mafifold flush pump base cost 0.000298 1.62e-06 1.44e-05
+                   Mafifold flush pump exponent 0.000215  1.8e-06 1.56e-05
+           Mafifold flush pump electricity rate  0.00114 8.29e-06 7.74e-05
+                    Stillage tank 531 base cost  0.00246 1.31e-05 0.000123
+                     Stillage tank 531 exponent  0.00178 1.58e-05  0.00013
+                            Feed pump base cost 0.000318  1.7e-06 1.53e-05
+                             Feed pump exponent 0.000229 1.78e-06 1.68e-05
+                     Feed pump electricity rate  0.00115 7.81e-06 7.82e-05
+                        Filtrate tank base cost  0.00145 9.56e-06 7.34e-05
+                         Filtrate tank exponent  0.00105 8.27e-06 7.64e-05
+                       Discharge pump base cost 0.000229 1.38e-06 1.13e-05
+                        Discharge pump exponent 0.000164 1.38e-06 1.18e-05
+               Flitrate tank agitator base cost 0.000239 1.29e-06 1.14e-05
+                Flitrate tank agitator exponent 0.000171 1.32e-06 1.23e-05
+        Flitrate tank agitator electricity rate  8.6e-05 5.94e-07  5.9e-06
+                       Heat exchanger base cost   0.0014 2.21e-05 0.000192
+                        Heat exchanger exponent  0.00278 2.93e-05 0.000269
+                    Wastewater system base cost    0.153 0.000119   0.0011
+                     Wastewater system exponent   0.0149 0.000114  0.00103
+             Wastewater system electricity rate   0.0462 0.000359  0.00324
+                               Electricity rate   0.0172  0.00106      NaN
+                         Baghouse bags exponent        0        0        0
+                               Boiler base cost        0        0        0
+                                Boiler exponent        0        0        0
+                             Deaerator exponent        0        0        0
+                    Amine addition pkg exponent 6.05e-09 1.15e-08 1.05e-07
+     Hot process water softener system exponent        0        0        0
+                        Turbogenerator exponent        0        0        0
+                          Gas turbine base cost  2.2e-08 3.57e-08 3.81e-07
+                           Gas turbine exponent        0        0        0
+                     Heat recovery HX base cost        0        0        0
+                 Plant air compressor base cost 0.000145 4.35e-08  4.3e-07
+                  Plant air compressor exponent        0        0        0
+          Plant air compressor electricity rate 0.000839  6.7e-06 5.84e-05
+                 Instrument air dryer base cost 9.21e-05 3.13e-08 2.84e-07
+                  Instrument air dryer exponent        0        0        0
+                   Plant air reciever base cost 0.000169 5.79e-08 5.19e-07
+                    Plant air reciever exponent        0        0        0
+                   Cooling water pump base cost        0        0        0
+                    Cooling water pump exponent        0        0        0
+            Cooling water pump electricity rate 2.73e-07 5.06e-07 4.72e-06
+                   Process water pump base cost 0.000176 3.79e-06 2.97e-05
+                    Process water pump exponent 3.03e-05  3.9e-06 4.09e-05
+            Process water pump electricity rate 0.000492 1.24e-05  0.00011
+                    Makeup water pump base cost 0.000139 4.59e-06 3.87e-05
+                     Makeup water pump exponent 0.000134 1.03e-05 8.79e-05
+             Makeup water pump electricity rate 0.000281 9.79e-06 9.66e-05
+                                          Price    0.123  0.00811      NaN
+                                     Income tax   0.0298 6.71e-05 0.000659
+                                 Startup months   0.0182 0.000134  0.00123
+                                      Saf price 1.59e-08 1.24e-08 1.12e-07
+                           Lignocellulose price      2.4   0.0187    0.171
+                                       Rn price    0.349 2.55e-08  2.4e-07
+                                       Rd price   0.0649 1.03e-08 9.32e-08
+                                       H2 price    0.919 4.63e-05 0.000402
+                                   Pellet price     5.76 1.28e-08 1.11e-07
+                                      Eth price        0        0        0
+                                     Conversion 1.31e-07 2.59e-07      NaN
+                                              X    0.103  0.00733      NaN
+                                       Capacity    0.641   0.0193    0.167
+                                 Split fraction 0.000362 6.14e-07 5.47e-06
+Sweep completed in 80.5 minutes
+Results table saved to tier_a_full_sweep_results.csv
+MSSP summary: mean=5.730  median=5.822  min=0.142  max=11.307  std=2.456
+Pickling full result failed (_price) -- CSV above is still saved, that's the important part.

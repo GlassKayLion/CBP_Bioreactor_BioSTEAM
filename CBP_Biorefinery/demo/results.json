@@ -1,11 +1,11 @@
 {
-  "mfsp_usd_per_gal": 4.366287,
-  "saf_production_mm_gal_yr": 25.736462,
+  "mfsp_usd_per_gal": 4.379285,
+  "saf_production_mm_gal_yr": 25.377694,
   "ethanol_production_mm_gal_yr": 0.0,
-  "simulation_seconds": 34.701,
-  "achieved_titer_gL": 55.0028,
+  "simulation_seconds": 14.501,
+  "achieved_titer_gL": 55.0,
   "parameters_applied": {
-    "glucose_to_ethanol_yield": 0.88,
+    "glucose_to_ethanol_yield": 0.5,
     "ethanol_titer_gL": 55.0,
     "feedstock_price_usd_per_kg": 0.045,
     "h2_price_usd_per_kg": 5.3,

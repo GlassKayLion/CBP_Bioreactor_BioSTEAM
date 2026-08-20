@@ -1,5 +1,5 @@
 {
-  "glucose_to_ethanol_yield": 0.88,
+  "glucose_to_ethanol_yield": 0.5,
   "ethanol_titer_gL": 55.0,
   "feedstock_price_usd_per_kg": 0.045,
   "h2_price_usd_per_kg": 5.3,

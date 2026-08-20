@@ -1,0 +1,36 @@
+# Re-Review: Worker_01 Corrected Artifact (subtask_1)
+
+## Status: CRITICAL ISSUE REMAINS — FIX 3 NOT APPLIED
+
+### Issue: CSTR Class Name Still Uses Old API (Line 137 & 163)
+
+**Location:** Lines 137, 163  
+**ISSUE:** Code still uses `bst.CSTR(...)` which may not exist in BioSTEAM v2.x. Plasmid claimed this was "flagged for testing; fallback pattern documented but not yet applied (requires Inspect tool to verify CSTR exists)." It was never actually verified or fixed.
+
+**FIX:** Replace both instances:
+```python
+# LINE 137: Change from
+acid_reactor = bst.CSTR('Acid_Pretreatment_Reactor', ...)
+# To:
+acid_reactor = bst.Reactor('Acid_Pretreatment_Reactor', ...)
+
+# LINE 163: Change from  
+cbp_fermenter = bst.CSTR('CBP_Fermenter', ...)
+# To:
+cbp_fermenter = bst.Reactor('CBP_Fermenter', ...)
+```
+
+**Verification Required:** Test with `python -c "import biosteam as bst; bst.CSTR"` to confirm class exists in deployment environment. If AttributeError, apply fix immediately.
+
+---
+
+## Status: FIXES 1 & 2 VERIFIED ✓
+
+- **FIX 1** (Capital Cost): `cost_items` dict + fallback `_baseline_purchase_cost` both present (lines 158-160) ✓
+- **FIX 2** (Biogas Assertion): Strict `F_mass > 1.0` check before guards (line 431), clear error message ✓
+
+---
+
+## Verdict: REQUIRES ADDITIONAL CORRECTION
+
+Do not compress. Apply FIX 3 (CSTR → Reactor) before final validation.

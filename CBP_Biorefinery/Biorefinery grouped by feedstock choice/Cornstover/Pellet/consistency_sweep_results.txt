@@ -1,0 +1,5 @@
+  run    1: FAILED (21.7s) -- Tier B applied but resimulation FAILED -- any MESP from this state would be meaningless, not returning one. resimulate_ok=False
+  run    1: FAILED (22.3s) -- Tier B applied but resimulation FAILED -- any MESP from this state would be meaningless, not returning one. resimulate_ok=False
+  run    1: FAILED (24.0s) -- Tier B applied but resimulation FAILED -- any MESP from this state would be meaningless, not returning one. resimulate_ok=False
+  run    1: FAILED (22.1s) -- Tier B applied but resimulation FAILED -- any MESP from this state would be meaningless, not returning one. resimulate_ok=False
+  run    1: FAILED (22.1s) -- Tier B applied but resimulation FAILED -- any MESP from this state would be meaningless, not returning one. resimulate_ok=False
