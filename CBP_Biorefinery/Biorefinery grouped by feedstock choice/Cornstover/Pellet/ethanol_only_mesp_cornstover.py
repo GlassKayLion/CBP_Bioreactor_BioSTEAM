@@ -7,8 +7,8 @@ ethanol_only_mesp_cornstover.py
 Solves the minimum ethanol selling price (MESP) for corn-stover-to-ethanol
 production alone, WITH the Kubis et al. 2023 Scenario II changes actually
 applied (CAPEX fix, elevated-pressure steam agent, biogas boiler/turbine
-split) -- on Kubis's own economic basis (2019 CEPCI, $81.37/dry metric ton
-feedstock, $166/ton pellets).
+split) -- on Kubis's own economic basis (2019 CEPCI, $81.37/dry short ton
+feedstock, $166/Mg pellets).
 
 Why this is a separate script and not just ``build_integrated_biorefinery(
 ethanol_split=0)``
@@ -127,8 +127,8 @@ def solve_ethanol_only_mesp_with_scenario_ii(
     """
     print("=" * 70)
     print("Ethanol-only MESP -- CORN STOVER, Scenario II (Tier A) applied")
-    print("(Kubis economic basis: CEPCI=607.5, feedstock=$81.37/dry Mg, "
-          "pellets=$166/ton)")
+    print("(Kubis economic basis: CEPCI=607.5, feedstock=$81.37/dry short ton, "
+          "pellets=$166/Mg)")
     print("=" * 70)
 
     baseline_result = build_integrated_biorefinery(

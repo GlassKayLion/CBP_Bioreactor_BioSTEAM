@@ -29,6 +29,91 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+# FORK PATCH (not in original migration scope): biorefineries.tea.voc_table's
+# `unit` kwarg was renamed to `functional_unit` in the biorefineries version
+# pulled fresh for this environment (2.35.1, unpinned -- CBP_Modified_
+# Biorefinery.py is a SHARED, un-forked file, so patched here instead of
+# edited in place, to avoid touching the pinned py39 investigation's path).
+import biorefineries.tea as _tea  # noqa: E402
+_orig_voc_table = _tea.voc_table
+def _voc_table_compat(*args, **kwargs):
+    if 'unit' in kwargs:
+        kwargs['functional_unit'] = kwargs.pop('unit')
+    result = _orig_voc_table(*args, **kwargs)
+    print("  [DIAGNOSTIC] voc_table returned columns:", list(result.columns))
+    # FORK PATCH: CBP_Modified_Biorefinery.py (shared, un-forked) hardcodes a
+    # lookup for \"flowsheet_sys\\n[MM$ / yr]\", the OLD voc_table's column
+    # naming (system name + unit combined). The new biorefineries version
+    # returns a plain \"Cost [MM$/yr]\" column instead. Renamed back here so
+    # the shared file needs no edits.
+    if 'Cost [MM$/yr]' in result.columns:
+        result = result.rename(columns={'Cost [MM$/yr]': 'flowsheet_sys\n[MM$ / yr]'})
+    return result
+_voc_table_compat_v1 = _voc_table_compat
+
+def _voc_table_compat(*args, **kwargs):
+    result = _voc_table_compat_v1(*args, **kwargs)
+    # FORK PATCH #2: CBP_Modified_Biorefinery.py also looks up the SAME data
+    # under a second, differently-formatted column key later on (plain space,
+    # no newline, no padding around the slash): "flowsheet_sys [MM$/yr]".
+    # Provide both aliases so the shared file needs no edits either way.
+    if 'flowsheet_sys\n[MM$ / yr]' in result.columns and 'flowsheet_sys [MM$/yr]' not in result.columns:
+        result['flowsheet_sys [MM$/yr]'] = result['flowsheet_sys\n[MM$ / yr]']
+    return result
+
+_tea.voc_table = _voc_table_compat
+
+# FORK PATCH #3: CBP_Modified_Biorefinery.py calls
+#   teA._fill_depreciation_array(d, 2024, 30, teA.TDC)
+# passing a literal calendar year (2024) as `start`, but the real
+# _fill_depreciation_array(D, start, years, TDC) expects `start` to be a
+# small ARRAY INDEX (== self._start, i.e. len(construction_schedule)) into
+# the short cash-flow-length array it's given, not an absolute year.
+# Passing 2024 slices past the end of D, producing an empty (0,) slice that
+# fails to broadcast against the depreciation array. Falls back to the
+# correct self._start index whenever the caller passes something clearly
+# out of bounds, without touching the shared file's call site.
+_orig_fill_depreciation_array = _tea.CellulosicEthanolTEA._fill_depreciation_array
+def _fill_depreciation_array_compat(self, D, start, years, TDC):
+    if start >= len(D):
+        print(f"  [DIAGNOSTIC] _fill_depreciation_array got out-of-bounds "
+              f"start={start} for len(D)={len(D)}; using self._start="
+              f"{self._start} instead.")
+        start = self._start
+    return _orig_fill_depreciation_array(self, D, start, years, TDC)
+_tea.CellulosicEthanolTEA._fill_depreciation_array = _fill_depreciation_array_compat
+
+# FORK PATCH #4: root cause is that `d` is passed in as an EMPTY python
+# list rather than a pre-sized zero array (biosteam's own TEA machinery
+# always builds D via np.zeros((.., start+years)) first -- verified by
+# reading biosteam/_tea.py directly). On an empty list, D[start:start+N1]=
+# silently clips to length N1 (not start+N1), so the later
+# D[start:start+N2]+= only reads the last couple of real elements against
+# a full-length RHS -- reproduced exactly in a standalone repro before
+# writing this. Fix: pad D in place (same object, so the shared file's
+# own `d` stays correctly populated after this returns) up to start+years
+# zeros before delegating.
+_fill_depreciation_array_compat_v1 = _fill_depreciation_array_compat
+def _fill_depreciation_array_compat(self, D, start, years, TDC):
+    if start >= len(D):
+        start = self._start
+    needed = start + years
+    if len(D) < needed:
+        pad = needed - len(D)
+        print(f"  [DIAGNOSTIC] _fill_depreciation_array: D has length "
+              f"{len(D)}, padding {pad} zeros in place to reach {needed} "
+              f"(start={start} + years={years}) before delegating.")
+        if isinstance(D, list):
+            D.extend([0.0] * pad)
+        else:
+            raise TypeError(
+                f"D is length {len(D)} (need {needed}) and is not a plain "
+                f"list -- refusing to guess how to pad type {type(D)!r}"
+            )
+    return _orig_fill_depreciation_array(self, D, start, years, TDC)
+_tea.CellulosicEthanolTEA._fill_depreciation_array = _fill_depreciation_array_compat
+
+
 
 def _find_ancestor_with_file(start: Path, sentinel: str) -> Path:
     current = start.resolve()
@@ -118,8 +203,8 @@ def solve_ethanol_only_mesp_with_full_scenario_ii(
     print("=" * 70)
     print("Ethanol-only MESP -- CORN STOVER, FULL Scenario II "
           "(Tier A + LIVE Tier B splice)")
-    print("(Kubis economic basis: CEPCI=607.5, feedstock=$81.37/dry Mg, "
-          "pellets=$166/ton)")
+    print("(Kubis economic basis: CEPCI=607.5, feedstock=$81.37/dry short ton, "
+          "pellets=$166/Mg)")
     print("=" * 70)
 
     baseline_result = build_integrated_biorefinery(
@@ -167,6 +252,25 @@ def solve_ethanol_only_mesp_with_full_scenario_ii(
     ethanol_product = pellet_result['F'].stream.ethanol_product
     from parameters import ETHANOL_DENSITY_KGL, LITER_PER_GALLON
     ethanol_density_kggal = LITER_PER_GALLON * ETHANOL_DENSITY_KGL
+
+    print("\n  [DIAGNOSTIC] Pre-solve_price TEA state:")
+    print(f"    tea.system.ID = {tea.system.ID}, "
+          f"operating_hours = {tea.system.operating_hours}")
+    _units = tea.system.units
+    _ids = [u.ID for u in _units]
+    _dupes = {i: _ids.count(i) for i in set(_ids) if _ids.count(i) > 1}
+    print(f"    len(tea.system.units) = {len(_units)}, duplicate IDs = {_dupes}")
+    print(f"    tea.TCI = {tea.TCI:,.0f}")
+    print(f"    tea.FCI = {tea.FCI:,.0f}")
+    _costs = sorted(
+        ((u.ID, u.installed_cost) for u in _units), key=lambda t: -t[1]
+    )[:15]
+    print("    top 15 units by installed_cost:")
+    for _uid, _c in _costs:
+        print(f"      {_uid:>28}: ${_c:,.0f}")
+    print(f"    ethanol_product.F_mass = {ethanol_product.F_mass:,.1f} kg/hr")
+    print(f"    tea.VOC = {tea.VOC:,.0f}, tea.FOC(tea.FCI) = "
+          f"{tea._FOC(tea.FCI):,.0f}, tea.sales = {tea.sales:,.0f}")
 
     MESP_kg_after = tea.solve_price(ethanol_product)
     ethanol_product.price = MESP_kg_after
@@ -282,6 +386,23 @@ def print_full_scenario_ii_report(pellet_price: float = None,
         print(f"  Tier B condenser Q: {Q:,.0f} kJ/hr "
               f"({Q/_KUBIS_REFERENCE_CONDENSER_DUTY_KJ_PER_HR:.2f}x Kubis ref)")
     print("=" * 70)
+
+    # --- MESP contribution breakdown + brine diagnostic (added on request) ---
+    try:
+        from mesp_contribution_report import (
+            mesp_contribution_breakdown, report_brine_stream,
+        )
+        from parameters import ETHANOL_DENSITY_KGL, LITER_PER_GALLON
+        ethanol_product = FE.stream.ethanol_product
+        ethanol_density_kggal = LITER_PER_GALLON * ETHANOL_DENSITY_KGL
+        mesp_contribution_breakdown(
+            tea, ethanol_product, corn_stover_stream, ethanol_density_kggal,
+            coproduct_streams=[pellet_bagged],
+        )
+        report_brine_stream(FE, operating_hours=tea.system.operating_hours)
+    except Exception as e:
+        print(f"  NOTE: MESP contribution / brine report failed ({e!r}) "
+              "-- this does not affect the MESP result above.")
 
     if save_to_excel:
         out_dir = Path(output_dir) if output_dir else (_CBP_BIOREFINERY / 'Output' / 'corn_stover_kubis_2019')

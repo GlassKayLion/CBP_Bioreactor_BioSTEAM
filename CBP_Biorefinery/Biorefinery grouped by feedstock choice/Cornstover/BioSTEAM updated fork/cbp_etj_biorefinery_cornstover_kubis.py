@@ -4,7 +4,9 @@
 cbp_etj_biorefinery_cornstover_kubis.py
 =========================================
 Integrated CBP + Alcohol-to-Jet biorefinery — Cornstover, KUBIS ET AL. 2023
-PRICE BASIS (2019$, CEPCI=607.5, feedstock=$81.37/dry metric ton).
+PRICE BASIS (2019$, CEPCI=607.5, feedstock=$81.37/dry SHORT ton -- see
+Section 2 of parameters_kubis_tea_economics.py; NOT a metric tonne, despite
+how some of this file's own older comments/defaults used to describe it).
 
 THIS IS A SEPARATE COPY, kept inside scenario_ii_implementation/ (the
 "Pellet" folder), deliberately NOT overwriting the original
@@ -206,10 +208,15 @@ from parameters import (
 #    and exported electricity in the paper.
 #
 #   "the natural gas selling price in 2019 averaged 2.56 $ per MMBtu"
-#    (Henry Hub) -- converted to $/kg using this codebase's OWN stated
-#    conversion factor (see NATURAL_GAS_PRICE's comment in parameters.py:
-#    "conversion: 0.050128 kg^-1 per ($/MMBtu)^-1"), not a separately
-#    assumed heating value: 2.56 * 0.050128 = 0.128328.
+#    (Henry Hub) -- originally converted to $/kg via this codebase's own
+#    generic 0.050128 kg^-1/($/MMBtu)^-1 factor (2.56 * 0.050128 =
+#    0.128328). SUPERSEDED: Kubis's own internal TEA workbook
+#    (TEA_Economics_6.22.23.xlsm, OPEX!B8-B9) states the price to more
+#    precision (2.56416 $/MMBtu) and gives its own final $/kg conversion
+#    directly (0.127214388 $/kg, derived from Methane HHV 23811 Btu/lb vs
+#    NG HHV 22500 Btu/lb) -- using Kubis's own stated figure directly is
+#    more accurate than re-deriving via a generic factor; see
+#    parameters_kubis_tea_economics.py Section 4.
 #
 # NOT YET FIXED, disclosed rather than guessed at: DAP_INFL, CSL_INFL,
 # NAOH_INFL, DENATURANT_INFL (imported above) are ALSO computed to a 2024
@@ -223,8 +230,10 @@ from parameters import (
 # in the time available; left as still-open rather than risking a wrong
 # number in a validation result under scrutiny.
 KUBIS_ELECTRICITY_PRICE_2019_USD_PER_KWH = 0.0681  # Kubis et al. 2023, p.6 (EIA 2019 industrial avg)
-KUBIS_NATURAL_GAS_PRICE_2019_USD_PER_KG = 0.128328  # 2.56 $/MMBtu (Kubis p.6, Henry Hub 2019 avg)
-                                                      # * 0.050128 kg^-1/($/MMBtu)^-1 (parameters.py's own factor)
+KUBIS_NATURAL_GAS_PRICE_2019_USD_PER_KG = 0.127214388  # 2.56416 $/MMBtu (TEA_Economics_6.22.23.xlsm,
+                                                      # OPEX!B8-B9, EIA Henry Hub 2019 avg -- Kubis's own
+                                                      # stated $/kg figure; was: 0.128328, a generic
+                                                      # re-derivation ~0.87% high)
 
 # ---------------------------------------------------------------------------
 # BLANKET WPU0613 BLANKET-FACTOR + REAGENT MULTIPLIER 2019$ CORRECTIONS
@@ -262,20 +271,35 @@ KUBIS_NATURAL_GAS_PRICE_2019_USD_PER_KG = 0.128328  # 2.56 $/MMBtu (Kubis p.6, H
 KUBIS_BLANKET_CORRECTION_2019_VS_2024 = 0.80869  # apply to every FE.stream
                                                    # NOT separately corrected below
 
-# The four named multipliers, RECOMPUTED against 2019 instead of 2024 (same
-# formula structure as the existing DAP_INFL/CSL_INFL/NAOH_INFL/
-# DENATURANT_INFL: specific_year_avg/specific_2007_avg, divided by the
-# ORIGINAL 1.8589 Build_Flowsheet blanket -- NOT the 0.80869 correction
-# factor above, since these streams get their OWN full replacement, not
-# the blanket-only correction):
+# CHANGED 2026-08-22: DAP and CSL are no longer priced via an indirect PPI-
+# ratio multiplier (KUBIS_DAP_INFL_2019 / KUBIS_CSL_INFL_2019 below, kept
+# only for reference/history) -- Kubis's own internal TEA workbook
+# (TEA_Economics_6.22.23.xlsm, OPEX sheet) states these two prices directly
+# in 2019$, so we now set them outright instead of re-deriving via PPI
+# ratios stacked on a 2007->2024 blanket. See parameters_kubis_tea_economics.py
+# Section 3. NaOH and denaturant have NO corresponding line anywhere in
+# Kubis's OPEX Variable Operating Costs table (rows 33-42 of that sheet) --
+# there is no Kubis-sourced 2019$ figure to replace them with, so those two
+# indirect multipliers are LEFT AS THE BEST AVAILABLE PROXY, unchanged.
+#
+# Superseded (kept for reference/history only -- NOT applied below):
 #   DAP_INFL_2019        = (277.6167/257.4250)/1.8589 = 0.58016   [PCU325312325312]
 #   CSL_INFL_2019         = (151.3750/141.4417)/1.8589 = 0.57574   [WPU012202]
+KUBIS_DAP_INFL_2019 = 0.58016   # superseded; see KUBIS_DAP_PRICE_USD_PER_KG below
+KUBIS_CSL_INFL_2019 = 0.57574   # superseded; see KUBIS_CSL_PRICE_USD_PER_KG below
+# Still active -- no Kubis OPEX-sheet figure exists for either of these:
 #   NAOH_INFL_2019        = (406.2417/269.3667)/1.8589 = 0.81132   [PCU3251803251804]
 #   DENATURANT_INFL_2019  = (183.3167/221.9333)/1.8589 = 0.44436   [WPU0571]
-KUBIS_DAP_INFL_2019 = 0.58016
-KUBIS_CSL_INFL_2019 = 0.57574
 KUBIS_NAOH_INFL_2019 = 0.81132
 KUBIS_DENATURANT_INFL_2019 = 0.44436
+
+# Direct 2019$ prices from Kubis's own OPEX sheet (TEA_Economics_6.22.23.xlsm):
+KUBIS_DAP_PRICE_USD_PER_KG = 0.306355          # OPEX!B21 (reference price; DAP is not
+                                                # itself a consumed stream in Kubis's own
+                                                # Variable Opex table -- see note below)
+KUBIS_CSL_PRICE_USD_PER_KG = 0.06833440152     # OPEX!B20
+KUBIS_MAKEUP_WATER_PRICE_USD_PER_KG = 0.000271215  # OPEX!B25 (restated as $/kg; source
+                                                    # cell is $0.000123/lb)
 
 # ---------------------------------------------------------------------------
 # Path bootstrap
@@ -352,7 +376,14 @@ print("----------------------")
 import biosteam as bst
 import thermosteam as tmo
 from biosteam import main_flowsheet as F
-from atj_saf.atj_bst.cellulosic_tea_etj import create_cellulosic_ethanol_tea as create_etj_tea
+from atj_saf.atj_bst.cellulosic_tea_etj import create_cellulosic_ethanol_tea as _create_etj_tea_stock  # noqa: F401 (kept for reference; NOT used below)
+# CHANGED 2026-08-22: use the Kubis-corrected TEA factory (operating_days,
+# labor_cost fixed to Kubis's own 2019$ values) instead of the shared
+# cellulosic_tea_etj.py default -- see cellulosic_tea_etj_kubis.py docstring.
+# Deliberately NOT editing cellulosic_tea_etj.py itself: it's shared with
+# cbp_etj_biorefinery_poplar.py, and a fix there would silently change
+# poplar's TEA too.
+from cellulosic_tea_etj_kubis import create_cellulosic_ethanol_tea_kubis as create_etj_tea
 
 # chemicals_new provides the extended chemical property package including
 # C. thermocellum exchange products added beyond the Humbird [2] basis.
@@ -561,7 +592,13 @@ def build_integrated_biorefinery(
     X_substrate: float = 0.88,                # user-defined; see gsa_saf.py
     cepci: float = 607.5,                     # Kubis 2019 basis (was: generic 2024 default)
     electricity_price: float = KUBIS_ELECTRICITY_PRICE_2019_USD_PER_KWH,  # USD/kWh; Kubis et al. 2023 2019 basis, was silently 2024 avg
-    cornstover_price: float = 0.08137,  # USD/kg; Kubis et al. 2023 2019 basis ($81.37/dry Mg, their own stated value; was: generic 2024$-inflated BTR default)
+    cornstover_price: float = 0.0717561,  # USD/kg, wet-basis; Kubis et al. 2023 2019 basis
+    # ($81.37/dry SHORT ton, TEA_Economics_6.22.23.xlsm OPEX!B18, converted via
+    # 907.18474 kg/short-ton and 0.80 dry mass fraction -- cross-checked against
+    # OPEX!G34's own listed "Cost $/kg" = 0.07176834, agrees to 0.02%. Was:
+    # 0.08137 = 81.37/1000.0, which wrongly treated $81.37 as a $/dry-METRIC-TONNE
+    # price with no wet/dry conversion -- ~13.4% too high. See
+    # parameters_kubis_tea_economics.py Section 2.)
     ethanol_split: float = 1,              # fraction of recovered ethanol to ETJ (ignored if build_etj=False)
     include_blowdown_recycle: bool = False,
     build_etj: bool = True,                # NEW: if False, skip constructing etj_sys entirely --
@@ -650,7 +687,8 @@ def build_integrated_biorefinery(
     # their own full 2019-targeted replacement instead (applying both
     # would double-correct them).
     # ------------------------------------------------------------------
-    _blanket_excluded = {'DAP', 'CSL', 'NaOH', 'denaturant', 'corn_stover', 'ethanol'}
+    _blanket_excluded = {'DAP', 'CSL', 'NaOH', 'denaturant', 'corn_stover', 'ethanol',
+                         'makeup_water'}
     for _s in FE.stream:
         if _s.ID not in _blanket_excluded:
             _s.price *= KUBIS_BLANKET_CORRECTION_2019_VS_2024
@@ -660,26 +698,57 @@ def build_integrated_biorefinery(
     #
     # Build_Flowsheet() applies a blanket WPU0613 (Basic Inorganic Chemicals)
     # 2007→2024 factor (345.7345/185.9917 = 1.8589) to all NREL template
-    # streams. The multipliers below correct four streams to their own
-    # commodity-specific 2007→2019 index levels (Kubis's own year), not
-    # 2007→2024 as they originally did -- see KUBIS_*_INFL_2019 above.
+    # streams. DAP, CSL, and makeup_water are now set DIRECTLY from Kubis's
+    # own OPEX-sheet 2019$ prices (CHANGED 2026-08-22 -- previously DAP/CSL
+    # used an indirect PPI-ratio multiplier; makeup_water is new). NaOH and
+    # denaturant still use an indirect PPI-ratio multiplier targeted at 2019
+    # -- Kubis's own OPEX Variable Operating Costs table has no line for
+    # either chemical, so there is no direct 2019$ figure to set them to.
     # ------------------------------------------------------------------
     try:
-        FE.stream.DAP.price         *= KUBIS_DAP_INFL_2019  # PCU325312325312: (277.6167/257.4250)/1.8589
+        FE.stream.DAP.price         = KUBIS_DAP_PRICE_USD_PER_KG  # OPEX!B21, 2019$ (reference
+                                                                    # price; Kubis's own Variable
+                                                                    # Opex table shows Urea, not
+                                                                    # DAP, as the actually-consumed
+                                                                    # N-source stream -- separate,
+                                                                    # already-flagged process
+                                                                    # question, not resolved here)
     except AttributeError:
         pass
     try:
-        FE.stream.CSL.price         *= KUBIS_CSL_INFL_2019  # WPU012202: (151.3750/141.4417)/1.8589
+        FE.stream.CSL.price         = KUBIS_CSL_PRICE_USD_PER_KG  # OPEX!B20, 2019$
     except AttributeError:
         pass
     try:
         FE.stream.NaOH.price        *= KUBIS_NAOH_INFL_2019  # PCU3251803251804: (406.2417/269.3667)/1.8589
+                                                                # -- no Kubis OPEX figure exists; kept as-is
     except AttributeError:
         pass
     try:
         FE.stream.denaturant.price  *= KUBIS_DENATURANT_INFL_2019  # WPU0571: (183.3167/221.9333)/1.8589
+                                                                      # -- no Kubis OPEX figure exists; kept as-is
     except AttributeError:
         pass
+    try:
+        FE.stream.makeup_water.price = KUBIS_MAKEUP_WATER_PRICE_USD_PER_KG  # OPEX!B25, 2019$
+        # NOTE: stream name 'makeup_water' identified from
+        # Cellulosic_Ethanol_BioSTEAM/systems_kay/cellulosic_ethanol.py
+        # (Stream('makeup_water', price=0.00025353...)) -- not independently
+        # confirmed to be the exact module Build_Flowsheet() instantiates for
+        # this corn-stover build. Wrapped in try/except so a name mismatch
+        # fails silently rather than crashing; if this price never actually
+        # takes effect, check FE.stream.makeup_water.price after building.
+    except AttributeError:
+        pass
+    # Kubis's OPEX sheet also separately prices "Cooling tower chemicals"
+    # ($1.67034/kg, OPEX!B23) -- searched this codebase (CBP_Modified_
+    # Biorefinery.py and Cellulosic_Ethanol_BioSTEAM/systems_kay/
+    # cellulosic_ethanol.py) and found no separately-priced cooling-tower-
+    # chemicals stream (only 'makeup_water' has a nonzero default price;
+    # 'CIP', 'plant_air', 'fire_water' are all priced at $0 in that file).
+    # NOT applying a price override for something that may not exist as a
+    # distinct cost driver in this implementation -- flagging for Kay to
+    # confirm rather than guessing a stream name.
     # Natural gas — MHHNGSP 2024 annual average $2.1933/MMBtu → $0.1099/kg
     # Conversion factor: 0.1768/3.527 = 0.050128 (same as codebase 2025 basis)
     try:

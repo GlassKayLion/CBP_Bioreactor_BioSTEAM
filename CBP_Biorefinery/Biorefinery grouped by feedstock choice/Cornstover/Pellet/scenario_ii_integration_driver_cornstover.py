@@ -20,18 +20,28 @@ confirmed present in ``cbp_etj_biorefinery_cornstover.py`` /
   2. Economic basis, set explicitly to Kubis et al. 2023's own values rather
      than this codebase's default 2024$/CEPCI-800 basis:
        - CEPCI = 607.5 (2019 annual average; Chemical Engineering magazine)
-       - Feedstock price = $81.37 per dry METRIC ton (Kubis, from the INL
-         Herbaceous Feedstock nth-supply SOT report) -> $0.08137/kg.
-         IMPORTANT: this is a METRIC tonne (1000 kg), NOT the US short ton
-         (907.185 kg) that this codebase's own ``CORNSTOVER_BTR_TONS_PER_KG``
-         constant is built around -- do not reuse that constant here, it
-         would silently introduce a ~10% price error.
-       - Pellet price = $166 per (US short) ton, 2019 EIA annual average
-         densified biomass fuel price, per Kubis's own stated basis ->
-         $0.18296/kg. (Coincidentally very close to this codebase's own
-         PELLET_PRICE_2014 = $0.18/kg Lynd basis -- not reused directly
-         here since the exact Kubis-stated figure is preferred for this
-         comparison.)
+       - Feedstock price = $81.37 per dry SHORT ton, 2019$ (Kubis's own TEA
+         workbook, TEA_Economics_6.22.23.xlsm OPEX!B18) -> wet-basis
+         $0.0717561/kg (81.37 / 907.18474 kg-per-short-ton * 0.80 dry mass
+         fraction), cross-checked against the workbook's own listed
+         "Cost $/kg" (OPEX!G34 = 0.07176834, agrees to 0.02%).
+         CORRECTED 2026-08-22: this was previously coded as
+         81.37 / 1000.0 = 0.08137 $/kg, treating $81.37 as a $/dry-METRIC-
+         TONNE price applied directly with no wet/dry conversion -- ~13.4%
+         too high. This codebase's own ``CORNSTOVER_BTR_TONS_PER_KG``
+         constant (a different, unrelated BTR-basis price) should still not
+         be reused here. See parameters_kubis_tea_economics.py Section 2.
+       - Pellet price = $166 per METRIC TONNE (Mg), 2019 EIA average
+         densified biomass fuel selling price, per Kubis's own stated basis
+         and reproduced exactly from his Revenues/DCFROI sheets' own pellet
+         revenue figures -> $0.166/kg.
+         CORRECTED 2026-08-22: this was previously coded as
+         166.0 / 907.185 = 0.18296 $/kg, treating $166 as a $/short-ton
+         price -- Kubis's own DCFROI Ref. Case sheet explicitly labels this
+         cell "$/Mg", and reproducing his own Reference Case pellet revenue
+         ($45,140,818.59/yr) only works on a $/Mg basis, not $/short-ton.
+         ~9.3% lower than the old (wrong) value. See
+         parameters_kubis_tea_economics.py Section 5.
        - `cbp_etj_biorefinery_cornstover.py`'s `cornstover_price` parameter
          was found to be DEAD CODE (silently overwritten by a hardcoded
          BTR $70/dry-ton formula regardless of what was passed in) --
@@ -709,12 +719,17 @@ def build_tier_b_pasteurization_chain(FE, tier_b_distillation_result, report):
 # Kubis et al. 2023 economic basis (see module docstring for full rationale)
 # ===========================================================================
 KUBIS_CEPCI_2019 = 607.5
-# $81.37 per dry METRIC ton (1000 kg) -- NOT the US short ton (907.185 kg)
-# this codebase's own CORNSTOVER_BTR_TONS_PER_KG constant is built around.
-KUBIS_CORNSTOVER_PRICE_USD_PER_KG = 81.37 / 1000.0
-# $166 per (US short) ton, 2019 EIA annual average densified biomass fuel
-# price -- Kubis's own stated pellet price basis.
-KUBIS_PELLET_PRICE_USD_PER_KG = 166.0 / 907.185
+# $81.37 per dry SHORT ton (907.18474 kg), 2019$ (TEA_Economics_6.22.23.xlsm
+# OPEX!B18), converted to a wet-basis $/kg price via the 0.80 dry mass
+# fraction. CORRECTED 2026-08-22 (was 81.37/1000.0, ~13.4% too high --
+# see module docstring and parameters_kubis_tea_economics.py Section 2).
+KUBIS_CORNSTOVER_PRICE_USD_PER_KG = 81.37 / 907.18474 * 0.80
+# $166 per METRIC TONNE (Mg), 2019 EIA annual average densified biomass fuel
+# price -- Kubis's own stated pellet price basis. CORRECTED 2026-08-22 (was
+# 166.0/907.185, which wrongly treated $166 as a $/short-ton price, ~9.3%
+# too high -- see module docstring and parameters_kubis_tea_economics.py
+# Section 5).
+KUBIS_PELLET_PRICE_USD_PER_KG = 166.0 / 1000.0
 
 # ===========================================================================
 # Top-level driver
@@ -728,7 +743,7 @@ def build_scenario_ii_biorefinery(
     Assemble the corn stover CBP+ETJ+pellet baseline biorefinery with
     Task 1-5's Kubis Scenario II retrofit units, per the two-tier scheme
     documented in the module docstring, priced on Kubis et al. 2023's own
-    economic basis (2019 CEPCI, $81.37/dry metric ton feedstock, $166/ton
+    economic basis (2019 CEPCI, $81.37/dry short ton feedstock, $166/Mg
     pellets) rather than this codebase's default 2024$ basis.
 
     Returns
@@ -748,7 +763,7 @@ def build_scenario_ii_biorefinery(
     print("=" * 70)
     print("Scenario II integration driver -- CORN STOVER CBP+ETJ+pellet "
           "+ Kubis 2023 (Kubis economic basis: CEPCI=607.5, "
-          "feedstock=$81.37/dry Mg, pellets=$166/ton)")
+          "feedstock=$81.37/dry short ton, pellets=$166/Mg)")
     print("=" * 70)
 
     baseline_result = build_integrated_biorefinery(

@@ -118,8 +118,8 @@ def solve_ethanol_only_mesp_with_full_scenario_ii(
     print("=" * 70)
     print("Ethanol-only MESP -- CORN STOVER, FULL Scenario II "
           "(Tier A + LIVE Tier B splice)")
-    print("(Kubis economic basis: CEPCI=607.5, feedstock=$81.37/dry Mg, "
-          "pellets=$166/ton)")
+    print("(Kubis economic basis: CEPCI=607.5, feedstock=$81.37/dry short ton, "
+          "pellets=$166/Mg)")
     print("=" * 70)
 
     baseline_result = build_integrated_biorefinery(
@@ -282,6 +282,23 @@ def print_full_scenario_ii_report(pellet_price: float = None,
         print(f"  Tier B condenser Q: {Q:,.0f} kJ/hr "
               f"({Q/_KUBIS_REFERENCE_CONDENSER_DUTY_KJ_PER_HR:.2f}x Kubis ref)")
     print("=" * 70)
+
+    # --- MESP contribution breakdown + brine diagnostic (added on request) ---
+    try:
+        from mesp_contribution_report import (
+            mesp_contribution_breakdown, report_brine_stream,
+        )
+        from parameters import ETHANOL_DENSITY_KGL, LITER_PER_GALLON
+        ethanol_product = FE.stream.ethanol_product
+        ethanol_density_kggal = LITER_PER_GALLON * ETHANOL_DENSITY_KGL
+        mesp_contribution_breakdown(
+            tea, ethanol_product, corn_stover_stream, ethanol_density_kggal,
+            coproduct_streams=[pellet_bagged],
+        )
+        report_brine_stream(FE, operating_hours=tea.system.operating_hours)
+    except Exception as e:
+        print(f"  NOTE: MESP contribution / brine report failed ({e!r}) "
+              "-- this does not affect the MESP result above.")
 
     if save_to_excel:
         out_dir = Path(output_dir) if output_dir else (_CBP_BIOREFINERY / 'Output' / 'corn_stover_kubis_2019')

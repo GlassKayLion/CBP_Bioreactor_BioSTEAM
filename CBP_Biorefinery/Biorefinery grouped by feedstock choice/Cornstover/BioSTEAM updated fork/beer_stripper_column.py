@@ -144,12 +144,38 @@ class BeerStripperColumn(bst.MESHDistillation):
         LHK=('Ethanol', 'Water'),
         maxiter=200,
         method='fixed-point',
+        # FORK PATCH (this session): read biosteam 2.53.11's own
+        # MultiStageEquilibrium._run/_new_point source directly
+        # (biosteam/units/stage.py) to find the actual mechanism behind the
+        # "NaN stage temperature" crash below boilup~1.0: each fixed-point
+        # iteration calls update_energy_balance_temperatures(), which does
+        # `p.T += dT` with NO bounding/clamping on the per-stage
+        # temperature departure `dT` (biosteam/units/stage.py, around
+        # get_energy_balance_temperature_departures/
+        # update_energy_balance_temperatures). At low boilup, low vapor
+        # traffic can drive a near-dry-out stage to an ill-conditioned
+        # energy balance, producing an extreme/NaN `dT` that gets added to
+        # `p.T` unclamped -- so later reads of that stage's liquid heat
+        # capacity extrapolate to "T=nan K". biosteam's own
+        # MultiStageEquilibrium exposes a public, DOCUMENTED (via its
+        # source comment) instance attribute for exactly this class of
+        # problem: `damping` (default 0), used in `_new_point` as
+        # `x1 = (1-damping)*x1 + damping*x0` -- classic successive
+        # under-relaxation of the fixed-point iterate. This is not a
+        # workaround invented here; it's biosteam's own supported knob
+        # (the same file uses an analogous save/set/restore pattern on
+        # `PhasePartition.conversion_relaxation_factor` internally for a
+        # different stiff sub-problem). Applied per-instance (via
+        # `trial.damping = ...` in `_trial_column`, not a global class
+        # attribute), so it cannot affect any other unit in the flowsheet.
+        damping=0.5,
         **kwargs,
     ):
         self.x_bot_target = x_bot_target
         self._boilup_bounds = boilup_bounds
         self._trial_maxiter = maxiter
         self._trial_method = method
+        self._trial_damping = damping
         super()._init(
             LHK=LHK,
             N_stages=N_stages,
@@ -159,9 +185,10 @@ class BeerStripperColumn(bst.MESHDistillation):
             boilup=boilup_guess,
             P=P,
             maxiter=maxiter,
-            method=method,
+            methods=method,  # biosteam >=2.5x renamed 'method' -> 'methods'
             **kwargs,
         )
+        self.damping = damping
         assert self.condenser is None, (
             "BeerStripperColumn requires the installed bst.MESHDistillation "
             "'reflux=None' code path to build a condenser-less stripper; "
@@ -206,8 +233,12 @@ class BeerStripperColumn(bst.MESHDistillation):
             None, N_stages=self.N_stages, ins=[beer_feed],
             feed_stages=self.feed_stages, outs=['.trial_vapor', '.trial_liquid'],
             reflux=None, boilup=boilup, LHK=self.LHK, P=self.P,
-            maxiter=self._trial_maxiter, method=self._trial_method,
+            maxiter=self._trial_maxiter, methods=self._trial_method,  # biosteam >=2.5x renamed 'method' -> 'methods'
         )
+        # FORK PATCH: per-instance under-relaxation of the fixed-point
+        # iterate (see the `damping` note in `_init`) -- set on THIS
+        # throwaway trial object only, never a global/class attribute.
+        trial.damping = self._trial_damping
         trial.simulate()
         return trial
 
@@ -219,6 +250,25 @@ class BeerStripperColumn(bst.MESHDistillation):
         resulting stillage ethanol mass fraction, bisecting on boilup until
         the Kubis Scenario I bottoms target (0.05% mass ethanol) is met to
         within tight tolerance.
+
+        FORK PATCH (gap bisection, this session): production-scale runs
+        showed the coarse candidate list jumping straight from boilup=1.0
+        (confirmed to crash -- NaN stage temperature in the MESH Newton
+        correction, CASRN 64-19-7 = acetic acid) to boilup=2.0 (confirmed
+        to run, but already ~375x past the target -- x_bot~1.3e-6 vs
+        target 0.0005). Since f(boilup) = x_bot(boilup) - target is
+        monotonically decreasing (more boilup -> more stripping -> lower
+        x_bot) and f(2.0) is already negative, the true root has to sit at
+        some boilup <= 2.0 -- but the (1.0, 2.0) gap itself was never
+        actually evaluated; the old code fell straight back to the fixed
+        bound (2.0) the instant the coarse search found ANY working point,
+        without checking whether a closer, still-non-crashing point
+        existed. Added a crash-aware bisection into exactly that gap
+        before concluding the root is unreachable. (Note: this supersedes
+        the "relax x_bot_target 10x" idea floated in the debugging log --
+        that would move the target to an EVEN LOWER required boilup,
+        i.e. further into the crash zone, not away from it; monotonicity
+        makes that the wrong direction.)
         """
         target = self.x_bot_target
         lo, hi = self._boilup_bounds
@@ -232,10 +282,102 @@ class BeerStripperColumn(bst.MESHDistillation):
         def f(boilup):
             return bottoms_massfrac(boilup) - target
 
-        f_lo, f_hi = f(lo), f(hi)
+        # FORK PATCH: boilup=lo (the nominal lower bound) was found live
+        # to drive a near-dry-out stage at production scale, producing a
+        # NaN stage temperature inside the MESH Newton correction --
+        # a real numerical failure (RuntimeError from thermo's own
+        # heat-capacity extrapolation), not an API mismatch. Rather than
+        # crash the whole run, search upward in small steps from the
+        # nominal lower bound for the first boilup that actually
+        # simulates, and use THAT as the effective lower bracket endpoint.
+        # Disclosed via print + an instance flag, not silently faked.
+        def _try_f(boilup):
+            try:
+                return f(boilup), None
+            except Exception as e:
+                return None, e
+
+        _lo_search_steps = sorted(set(
+            [lo, lo * 2, lo * 4, lo * 8, lo * 16, 0.5, 1.0,
+             2.0, 4.0, 8.0, 12.0, 16.0, hi]
+        ))
+        f_lo = None
+        last_crash_boilup = None
+        self.boilup_lower_bound_relaxed = False
+        for _candidate in _lo_search_steps:
+            if _candidate > hi:
+                break
+            _val, _err = _try_f(_candidate)
+            print(f"  [DIAGNOSTIC] boilup={_candidate} -> "
+                  f"{'OK, f=' + repr(_val) if _err is None else type(_err).__name__ + ': ' + str(_err)}")
+            if _err is None:
+                f_lo = _val
+                if _candidate != lo:
+                    print(f"  [DIAGNOSTIC] boilup lower bound {lo} failed to "
+                          f"simulate ({type(_err).__name__}: {_err}); using "
+                          f"{_candidate} instead.")
+                    self.boilup_lower_bound_relaxed = True
+                lo = _candidate
+                break
+            else:
+                last_crash_boilup = _candidate
+        else:
+            raise RuntimeError(
+                f"BeerStripperColumn: no feasible boilup found among "
+                f"{_lo_search_steps} -- all raised exceptions during "
+                f"simulation."
+            )
+
+        # FORK PATCH (gap bisection): if the first working point already
+        # overshoots x_bot_target, and there's an untested gap between it
+        # and the last confirmed crash, bisect into that gap for a closer,
+        # genuinely sign-changing bracket instead of assuming the root is
+        # unreachable. A crash during bisection just shrinks the search
+        # from below (root/crash-boundary is above it); a non-crashing
+        # point that's still over-stripped shrinks the search from above.
+        self.boilup_gap_bisection_used = False
+        self.boilup_gap_bisection_found_bracket = False
+        f_hi = None
+        if f_lo <= 0 and last_crash_boilup is not None and last_crash_boilup < lo:
+            self.boilup_gap_bisection_used = True
+            print(f"  [DIAGNOSTIC] first non-crashing boilup ({lo}) already "
+                  f"overshoots x_bot_target={target} (f={f_lo!r}); gap "
+                  f"({last_crash_boilup}, {lo}) was never evaluated by the "
+                  f"coarse search -- bisecting into it for a closer bracket.")
+            crash_bound, ok_bound, ok_f = last_crash_boilup, lo, f_lo
+            found = None
+            for _i in range(6):  # resolves the gap to ~1/64 of its width
+                mid = (crash_bound + ok_bound) / 2.0
+                _val, _err = _try_f(mid)
+                print(f"  [DIAGNOSTIC] gap-bisection boilup={mid:.4f} -> "
+                      f"{'OK, f=' + repr(_val) if _err is None else type(_err).__name__ + ': ' + str(_err)}")
+                if _err is not None:
+                    crash_bound = mid
+                    continue
+                if _val > 0:
+                    found = (mid, _val, ok_bound, ok_f)
+                    break
+                else:
+                    ok_bound, ok_f = mid, _val
+            if found is not None:
+                self.boilup_gap_bisection_found_bracket = True
+                lo, f_lo, hi, f_hi = found[0], found[1], found[2], found[3]
+                print(f"  [DIAGNOSTIC] gap bisection found a real bracket: "
+                      f"boilup ({lo:.4f}, {hi:.4f}), f=({f_lo!r}, {f_hi!r}).")
+            else:
+                lo, f_lo = ok_bound, ok_f
+                print(f"  [DIAGNOSTIC] gap bisection found no sign change "
+                      f"down to boilup={crash_bound:.4f} (still crashing "
+                      f"below there); tightened fallback bound to "
+                      f"{lo:.4f} (f={f_lo!r}) instead of the original "
+                      f"coarse-search value.")
+
+        if f_hi is None:
+            f_hi = f(hi)
         if f_lo * f_hi > 0:
-            # Target not bracketed with the default bounds (e.g. an unusual
-            # feed composition/flow from a different feedstock). Fall back
+            # Target not bracketed even after gap bisection (e.g. an
+            # unusual feed composition/flow from a different feedstock, or
+            # a root genuinely inside the crashing sub-region). Fall back
             # to whichever bound gets closer, and flag it on the instance
             # for the caller to inspect, rather than silently reporting a
             # false convergence.

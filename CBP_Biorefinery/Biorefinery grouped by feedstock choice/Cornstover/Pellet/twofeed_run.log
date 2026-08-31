@@ -145,3 +145,100 @@ Applying Lynd 2017 Case 4 pellet scenario
   result = solve_ethanol_only_mesp_with_full_scenario_ii(
 /Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/ethanol_only_mesp_cornstover_full_scenario_ii.py:235: RuntimeWarning: undocked inlet s38 from M402; s38 is now docked at T6_LiveRectification
   result = solve_ethanol_only_mesp_with_full_scenario_ii(
+  [pellet] Gas boiler baseline (2004$):    $0.81M
+  [pellet] Gas turbine baseline (2004$):   $2.38M
+  [pellet] Heat recovery HX (2004$):       $0.12M
+  [pellet] BT installed cost (post-swap): $15.5 MM (expected ~$19–20 MM at bst.CE=800; was ~$124 MM NREL BT)
+  [pellet] Pellet price set to $0.183/kg ($183.0/Mg)
+  [pellet] Extended integrated_sys path in-place (now 11 path elements)
+  [pellet] TEA link intact on original system: True
+  [pellet] Simulating pellet train units individually...
+  [pellet] All pellet units simulated successfully (2 passes)
+  [pellet] System caches invalidated — will recompute from updated _path
+  [pellet] pellet_bagged in system.products (fresh): True
+  [pellet] TEA verification — TCI = $299.1 MM
+  [pellet] NG makeup HEURISTIC (diverted-lignin heat-value estimate, NOT the real simulated draw): 9908.9 kg/hr -> $16.39M/yr
+  [pellet] NG makeup ACTUAL (real simulated BT.ins natural_gas inlet, post-simulation): 0.0 kg/hr -> $0.00M/yr
+  [pellet] Pellet production: 25,976 kg/hr = 218,455 Mg/yr
+  [pellet] Pellet revenue:    $39.97M/yr at $0.183/kg
+
+======================================================================
+TIER A -- live splices into the converged Scenario II system
+======================================================================
+  [Tier A / Task5] BT.installed_cost: $15,483,851 -> $27,603,024 after 1.8x second-stage fix
+  [Tier A / Task1] FE.BT.agent steam T: 256.1 C -> 147.9 C (P=4.44 atm)
+  [Tier A / Task4] Combined gas 19,439 kg/hr split -> boiler 11,858 kg/hr (61%), turbine 7,581 kg/hr (39%); turbine net power -1,414 kW
+  [Tier A] Full system re-simulation after splices: SUCCESS
+
+======================================================================
+TIER B LIVE SPLICE -- replacing D402/M402/D403 before TEA solve
+======================================================================
+  Verifying assumed topology against the real live system...
+  [OK] D402.outs[0] (overhead) -> M402: D402.outs[0].sink = M402
+  [OK] D402.outs[1] (stillage) -> P402 (bottoms product pump): D402.outs[1].sink = P402
+  [MISMATCH (informational)] P402.outs[0] -> S401 (downstream of the pump): P402.outs[0].sink = H401
+  [OK] M402.outs[0] -> D403: M402.outs[0].sink = D403
+  [OK] D403.outs[0] (overhead) -> H402: D403.outs[0].sink = H402
+  [OK] D403.outs[1] (bottoms) -> P403 (bottoms product pump): D403.outs[1].sink = P403
+  [MISMATCH (informational)] P403.outs[0] -> PWC (downstream of the pump): P403.outs[0].sink = M1
+  [OK] U401 has an outlet feeding back into M402 (reject/recycle): U401.outs sinks = [<Mixer: M402>, <HXutility: H403>]
+  [OK] D402.ins[0] (raw beer) has an upstream source unit: D402.ins[0].source = H401
+  [OK] D402.ins[0] is fed by the H401 beer/stillage economizer: D402.ins[0].source = H401 (expected H401; if this is not H401 the beer may not be preheated)
+  [OK] H401 is downstream of the P401 beer pump: H401.ins sources = ['P401', 'P402']
+  [state] raw beer: T = 107.0 C, P = 6.00 atm; bubble point at 3.2 atm = 129.5 C (subcooled by 22.5 C)
+  [OK] raw beer is preheated to within 40 C of its bubble point at stripper pressure: subcooling = 22.5 C -- if this is large the beer is NOT preheated and the stripper reboiler will absorb the difference; re-examine the H401 path before trusting duties
+  [OK] PastPump.outs[0] -> PastHX: PastPump.outs[0].sink = PastHX
+  [OK] PastHX.outs[0] -> PastTank1: PastHX.outs[0].sink = PastTank1
+  Topology verified -- proceeding with splice.
+  Real live beer feed: s33, 425,669 kg/hr, T=107.0 C
+  CO2 scrubber loop SKIPPED on the raw beer (enable_co2_scrubber_loop=False) -- see module docstring.
+  Beer already at 6.00 atm >= stripper 3.20 atm -- no pump inserted (a pump here would be a backwards machine). If a real letdown device is wanted, add a valve.
+  Live stripper simulated: overhead vapor 103,140 kg/hr, stillage 322,528 kg/hr
+  [ethanol] Beer stripper: in 21,835 kg/hr, out 21,835 kg/hr, net +0
+  [ethanol] Beer stripper recovery to overhead: 99.26% (expected >99%; compare vs your pre-splice D402)
+  Building the REAL two-feed RectificationColumn (bst.MESHDistillation, 24 stages, feeds at Kubis's real stages 16/10) -- opt-in, untested at this system's real scale; see this function's own docstring.
+  [grid_search] 43/49 points converged (6 rejected as non-converged or errored).
+Traceback (most recent call last):
+  File "/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/ethanol_only_mesp_cornstover_full_scenario_ii.py", line 310, in <module>
+    result = print_full_scenario_ii_report(use_two_feed_column=_use_two_feed)
+  File "/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/ethanol_only_mesp_cornstover_full_scenario_ii.py", line 235, in print_full_scenario_ii_report
+    result = solve_ethanol_only_mesp_with_full_scenario_ii(
+  File "/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/ethanol_only_mesp_cornstover_full_scenario_ii.py", line 145, in solve_ethanol_only_mesp_with_full_scenario_ii
+    tier_b_result = apply_tier_b_live_splice(
+  File "/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/tier_b_live_splice_cornstover.py", line 992, in apply_tier_b_live_splice
+    rect._solve_composition_targets(
+  File "/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/rectification_column.py", line 686, in _solve_composition_targets
+    refined = grid_search(refine_r_bounds, refine_b_bounds, n_refine)
+  File "/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/rectification_column.py", line 639, in grid_search
+    result = score(r, b)
+  File "/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/rectification_column.py", line 554, in score
+    trial, vap, liq = self._trial_column(reflux, boilup)
+  File "/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/rectification_column.py", line 428, in _trial_column
+    trial.simulate()
+  File "/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/_unit.py", line 1084, in simulate
+    self.run()
+  File "/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/thermosteam/network.py", line 1459, in run
+    self._run()
+  File "/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/rectification_column.py", line 784, in _run
+    super()._run()
+  File "/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/units/phase_equilibrium.py", line 1523, in _run
+    top_flow_rates = solver(self._conditional_iter, top_flow_rates)
+  File "/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/flexsolve/iterative_solvers.py", line 48, in conditional_fixed_point
+    x1, condition = f(x0)
+  File "/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/units/phase_equilibrium.py", line 2226, in _conditional_iter
+    top_flow_rates_new = self._iter(top_flow_rates)
+  File "/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/units/phase_equilibrium.py", line 2107, in _iter
+    partition._run_decoupled_KTvle(P=P)
+  File "/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/units/phase_equilibrium.py", line 634, in _run_decoupled_KTvle
+    p = bottom.bubble_point_at_P(P)
+  File "/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/thermosteam/_stream.py", line 2132, in bubble_point_at_P
+    return bp(z, P=P or self.P)
+  File "/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/thermosteam/equilibrium/bubble_point.py", line 162, in __call__
+    T, y = self.solve_Ty(z, P)
+  File "/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/thermosteam/equilibrium/bubble_point.py", line 208, in solve_Ty
+    T_guess, y = self._Ty_ideal(z_over_P)
+  File "/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/thermosteam/equilibrium/bubble_point.py", line 145, in _Ty_ideal
+    T = flx.IQ_interpolation(f, Tmin, Tmax, fmax, fmin,
+  File "/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/flexsolve/bounded_solvers.py", line 203, in IQ_interpolation
+    if not checkroot and abs_(y0) < ytol or y0 == 0: return x0 # Lucky guess
+KeyboardInterrupt
