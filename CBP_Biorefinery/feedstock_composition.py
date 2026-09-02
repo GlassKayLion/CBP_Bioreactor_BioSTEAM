@@ -333,8 +333,122 @@ def calc_feedstock_kwargs(
     kwargs['Water']      = water_flow
     kwargs['total_flow'] = total_flow
     kwargs['units']      = 'kg/hr'
-    kwargs['price']      = price / 907.185     # $/dry short ton -> $/kg
+    # validation checklist Item 11: price/907.185 alone converts $/dry-short-ton
+    # to $/kg-DRY-equivalent, but kwargs['price'] prices the STREAM's total
+    # (wet) mass -- so it must also be scaled by (1 - moisture) to become a
+    # true $/kg-wet-basis price, or every kg of water in the stream gets
+    # billed at the dry-solids rate too (a ~1/(1-moisture) = 25% overcharge
+    # at the 20% moisture design basis). This mirrors the correction already
+    # applied for the Kubis-matched Scenario II build's separate
+    # cornstover_price override (see checklist Item 10, $0.0717561/kg).
+    kwargs['price']      = price / 907.185 * (1 - moisture)   # $/dry short ton -> $/kg wet-basis
 
+    print(f"\n  Moisture (as-delivered) : {moisture:.1%}"
+          f"{'  [design basis]' if moisture == AS_DELIVERED_MOISTURE else '  [overridden]'}")
+    print(f"  Total flow              : {total_flow:,.1f} kg/hr")
+    print(f"  Dry flow                : {dry_flow:,.1f} kg/hr")
+    print(f"  Water flow              : {water_flow:,.1f} kg/hr")
+    print(f"  Price                   : ${price:.2f}/dry short ton"
+          f"{'  [overridden]' if price_override else ''}")
+
+    return kwargs
+
+# ==============================================================================
+# KUBIS ASPEN-DERIVED CORN STOVER COMPOSITION (validation checklist Item 9)
+# ==============================================================================
+# Source: Kubis's own internal engineering workbook, TEA_Economics_6.22.23.xlsm,
+# sheet "Fermentors", rows 39-53 ("Corn stover feed" solid-loading breakdown,
+# "Model_B 7.9.21" ASPEN simulation basis). Extracted directly via openpyxl
+# (data_only=True); every dry-mass component below sums exactly to the sheet's
+# own "sum" checksum cell (row 47, 83,333.3069 kg/hr), confirming no component
+# category was missed in the transcription.
+#
+# This is Kubis's own ASPEN simulation feed composition -- more authoritative
+# for a Kubis-matched build than the generic INL BFL library lookup used by
+# calc_feedstock_kwargs('Corn Stover (Single-Pass)'). The relative composition
+# gaps this implies (code's BFL composition vs. this ASPEN basis) reproduce,
+# almost exactly, the gaps already logged in the validation checklist (Item 9):
+# Glucan +7.7%, Xylan +21.8%, Arabinan +52.2%, Galactan +14.7%, Mannan
+# 0%->0.60%, Lignin +10.6%, Acetate -7.0%, Protein -12.0%, Ash -48.8% -- cross-
+# validating both this extraction and that earlier finding.
+#
+# Total feed mass in the Fermentors sheet (104,166.3369 kg/hr, 20,833 kg/hr
+# water) implies a moisture fraction of 19.998% -- consistent with this
+# module's existing AS_DELIVERED_MOISTURE = 0.20 design basis, so no separate
+# moisture handling is needed; this function reuses the same moisture/
+# total_flow conventions as calc_feedstock_kwargs().
+
+KUBIS_ASPEN_CORNSTOVER_DRY_MASS_KG_HR = {
+    'Glucan':   29204.880,
+    'Xylan':    16273.080,
+    'Galactan':  1191.526,
+    'Arabinan':  1983.099,
+    'Mannan':     499.941,
+    'Lignin':   13131.780,
+    'Acetate':   1508.155,
+    'Protein':   2583.028,
+    'Ash':       4107.848,
+    'Extract':  12208.300,
+    'Sucrose':    641.670,
+}
+_KUBIS_ASPEN_DRY_TOTAL = sum(KUBIS_ASPEN_CORNSTOVER_DRY_MASS_KG_HR.values())
+assert abs(_KUBIS_ASPEN_DRY_TOTAL - 83333.3069) < 0.01, (
+    "KUBIS_ASPEN_CORNSTOVER_DRY_MASS_KG_HR no longer sums to the Fermentors "
+    "sheet's own checksum (row 47, 83,333.3069 kg/hr) -- check for a "
+    "transcription error before using this composition."
+)
+
+
+def calc_feedstock_kwargs_kubis_aspen(
+        total_flow=TOTAL_FLOW,
+        moisture=AS_DELIVERED_MOISTURE,
+        price_override=None,
+        filepath=FEEDSTOCK_MASTER_DOC,
+):
+    """
+    Generate BioSTEAM stream kwargs for corn stover using Kubis's own
+    ASPEN-derived feed composition (Fermentors sheet, TEA_Economics_
+    6.22.23.xlsm) instead of the generic INL BFL library lookup used by
+    calc_feedstock_kwargs(). See KUBIS_ASPEN_CORNSTOVER_DRY_MASS_KG_HR's
+    module-level comment above for sourcing and cross-validation against
+    the checklist's previously-recorded composition gaps.
+
+    Same interface/return shape as calc_feedstock_kwargs() (a drop-in
+    replacement at the call site). Price is still read from the master
+    doc's TEA Instantiation Parameters sheet for 'Corn Stover (Single-
+    Pass)' unless overridden, since Kubis's own $81.37/dry short ton price
+    override is applied separately downstream (cornstover_price=... in
+    build_integrated_biorefinery()), exactly as with the BFL path.
+    """
+    dry_fracs = {
+        k: v / _KUBIS_ASPEN_DRY_TOTAL
+        for k, v in KUBIS_ASPEN_CORNSTOVER_DRY_MASS_KG_HR.items()
+    }
+
+    mp = load_moisture_price(filepath)
+    price = price_override if price_override is not None \
+        else mp.loc['Corn Stover (Single-Pass)', 'Price_per_dry_ton']
+
+    dry_flow = total_flow * (1 - moisture)
+    water_flow = total_flow * moisture
+
+    kwargs = {component: frac * dry_flow for component, frac in dry_fracs.items()}
+    kwargs['Water']      = water_flow
+    kwargs['total_flow'] = total_flow
+    kwargs['units']      = 'kg/hr'
+    # validation checklist Item 11 fix, mirrored from calc_feedstock_kwargs()
+    # above: convert $/dry-short-ton to a true $/kg-WET-basis price (this
+    # kwargs['price'] prices the stream's total mass, water included).
+    kwargs['price']      = price / 907.185 * (1 - moisture)
+
+    print(f"\nCorn Stover -- Kubis ASPEN composition (Fermentors sheet):")
+    print(f"  {'Component':<12} {'dry wt %':>10}")
+    print(f"  {'-'*24}")
+    for name, frac in dry_fracs.items():
+        print(f"  {name:<12} {frac*100:>10.4f}")
+    print(f"  {'-'*24}")
+    print(f"  {'Sum':<12} {sum(dry_fracs.values())*100:>10.4f}  "
+          f"(ASPEN basis -- no closure-gap normalization needed)")
     print(f"\n  Moisture (as-delivered) : {moisture:.1%}"
           f"{'  [design basis]' if moisture == AS_DELIVERED_MOISTURE else '  [overridden]'}")
     print(f"  Total flow              : {total_flow:,.1f} kg/hr")

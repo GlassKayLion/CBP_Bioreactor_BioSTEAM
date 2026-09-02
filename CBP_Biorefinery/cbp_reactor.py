@@ -40,7 +40,17 @@ from biosteam.units.design_tools import size_batch
 chemicals = Cellulosic_Ethanol_BioSTEAM.chemicals_new.create_cellulosic_ethanol_chemicals()
 bst.settings.set_thermo(chemicals)
 
-DAP1 = bst.Stream('DAP1', DAP=600000, units='kg/hr')
+# NITROGEN SOURCE: switched from DAP to Urea (2026-09-01) to match Kubis
+# et al. 2023's "Revised" fermentation condition set (SI Table 2), which
+# uses urea instead of DAP as the inorganic nitrogen source. DAP and urea
+# both supply 2 mol N per mol (DAP=(NH4)2HPO4, Urea=CO(NH2)2), so the
+# molar growth-reaction coefficients below are unchanged -- only the N
+# carrier species and its price/stream identity changed. Kubis's SI also
+# raises total inorganic N loading (0.261 g/L as DAP -> 0.387 g/L as
+# urea) as part of the same "Revised" condition set; that loading-level
+# change is NOT applied here (this model doses N by reaction demand, not
+# by an external g/L target -- see _fermentation_with_nutrient_guard).
+Urea1 = bst.Stream('Urea1', Urea=600000, units='kg/hr')
 CSL1 = bst.Stream('CSL1', CSL=800000, units='kg/hr')
 
 # Disc mill reference parameters for the cost correlation.
@@ -104,7 +114,7 @@ Design parameters:
     Temp      Operating temperature [K] (60°C); Balch et al. 2017
     V_wf      Working volume fraction; BioSTEAM default3 / Humbird et al[2]"""
     V_wf = 0.80
-    _N_ins = 3   # ins[0]: mixed slurry from M_slurry; ins[1]: CSL; ins[2]: DAP
+    _N_ins = 3   # ins[0]: mixed slurry from M_slurry; ins[1]: CSL; ins[2]: Urea (was DAP)
     _ins_size_is_fixed = False
     days = 6    # Batch residence time [days]; Lynd et al [1], Table S.2
     tau_0 = 4   # Cleaning and unloading time [hrs]; Humbird et al[2], Table 9
@@ -174,8 +184,10 @@ Design parameters:
             Rxn('Glucan + H2O -> Glucose',             'Glucan',   0.88,   chemicals),  # ref[1], Table S.2 #originally set to 0.88, 0.6 represents a near term "base case" scenario
             Rxn('Glucan + H2O -> GlucoseOligomer',     'Glucan',   0.0030, chemicals),  # ref[2], Table 20; ref[3]
             Rxn('Glucan -> HMF + 2 H2O',               'Glucan',   0.0030, chemicals),  # ref[2], Table 20; ref[3]
+            Rxn('Galactan + H2O -> Galactose',         'Galactan', 0.88,   chemicals),  # NEW -- mirrors Glucan->Glucose primary conversion rate
             Rxn('Galactan + H2O -> GalactoseOligomer', 'Galactan', 0.0240, chemicals),  # ref[2], Table 20; ref[3]
             Rxn('Galactan -> HMF + 2 H2O',             'Galactan', 0.0030, chemicals),  # ref[2], Table 20; ref[3]
+            Rxn('Mannan + H2O -> Mannose',             'Mannan',   0.88,   chemicals),  # NEW -- mirrors Glucan->Glucose primary conversion rate
             Rxn('Mannan + H2O -> MannoseOligomer',     'Mannan',   0.0030, chemicals),  # ref[2], Table 20; ref[3]
             Rxn('Mannan -> HMF + 2 H2O',               'Mannan',   0.0030, chemicals),  # ref[2], Table 20; ref[3]
             Rxn('Sucrose -> HMF + Glucose + 2H2O',     'Sucrose',  1.0000, chemicals),  # ref[2], Table 20; ref[3]
@@ -208,9 +220,9 @@ Design parameters:
                 reactant='Glucose', X=0.882, chemicals=chemicals),                   # [1], Table S.2
 
             # Biomass growth — Z. mobilis placeholder stoichiometry; Humbird et al[2], Table 14
-            Rxn('Glucose + 0.047 CSL + 0.018 DAP -> 6 C_thermocellum + 2.4 H2O',
+            Rxn('Glucose + 0.047 CSL + 0.018 Urea -> 6 C_thermocellum + 2.4 H2O',
                 reactant='Glucose', X=0.0200, chemicals=chemicals,
-                correct_atomic_balance=False),                                        #[2], Table 14 (placeholder)
+                correct_atomic_balance=False),                                        #[2], Table 14 (placeholder); N source = urea, Kubis 2023 Revised case
 
             # Glycerol byproduct; Humbird et al[2] / Cortes-Peña et al[3]   
             Rxn('Glucose + 2 H2O -> 2 Glycerol + O2',
@@ -225,9 +237,9 @@ Design parameters:
                 'Xylose', 0.8500, chemicals),                                         # [1], Table S.2
 
             # T. saccharolyticum biomass — ⚠️ Z. mobilis placeholder; Humbird et al[2], Table 14
-            Rxn('Xylose + 0.039 CSL + 0.015 DAP -> 5 C_thermocellum + 2 H2O',
+            Rxn('Xylose + 0.039 CSL + 0.015 Urea -> 5 C_thermocellum + 2 H2O',
                 reactant='Xylose', X=0.0190, chemicals=chemicals,
-                correct_atomic_balance=False),                                        # [2], Table 14 (placeholder)
+                correct_atomic_balance=False),                                        # [2], Table 14 (placeholder); N source = urea, Kubis 2023 Revised case
 
             # Xylose byproducts; Humbird et al[2] / Cortes-Peña et al[3]
             Rxn('3 Xylose + 5 H2O -> 5 Glycerol + 2.5 O2',
@@ -236,6 +248,50 @@ Design parameters:
                 'Xylose', 0.0460, chemicals),                                         # [2,3]
             Rxn('3 Xylose + 5 CO2 -> 5 SuccinicAcid + 2.5 O2',
                 'Xylose', 0.0090, chemicals),                                         # [2,3]
+
+            # -- Galactose (C6H12O6, same entry point as Glucose via the Leloir
+            # pathway -> glucose-6-phosphate) -- mirrors Glucose's 4 reactions
+            # exactly. Herring et al. 2016 confirms galactose fermentation by
+            # T. saccharolyticum. Extents copied from Glucose as a starting
+            # assumption, NOT independently measured per-sugar data -- flag for
+            # sensitivity testing.
+            Rxn('Galactose -> 2 Ethanol + 2 CO2',                                     # index 9
+                reactant='Galactose', X=0.882, chemicals=chemicals),
+            Rxn('Galactose + 0.047 CSL + 0.018 Urea -> 6 C_thermocellum + 2.4 H2O',    # index 10
+                reactant='Galactose', X=0.0200, chemicals=chemicals,
+                correct_atomic_balance=False),
+            Rxn('Galactose + 2 H2O -> 2 Glycerol + O2',                              # index 11
+                'Galactose', 0.0040, chemicals),
+            Rxn('Galactose + 2 CO2 -> 2 SuccinicAcid + O2',                          # index 12
+                'Galactose', 0.0060, chemicals),
+
+            # -- Mannose (C6H12O6, same entry point as Glucose via mannose-6-P
+            # isomerase -> fructose-6-P) -- mirrors Glucose's 4 reactions exactly.
+            Rxn('Mannose -> 2 Ethanol + 2 CO2',                                       # index 13
+                reactant='Mannose', X=0.882, chemicals=chemicals),
+            Rxn('Mannose + 0.047 CSL + 0.018 Urea -> 6 C_thermocellum + 2.4 H2O',      # index 14
+                reactant='Mannose', X=0.0200, chemicals=chemicals,
+                correct_atomic_balance=False),
+            Rxn('Mannose + 2 H2O -> 2 Glycerol + O2',                                # index 15
+                'Mannose', 0.0040, chemicals),
+            Rxn('Mannose + 2 CO2 -> 2 SuccinicAcid + O2',                            # index 16
+                'Mannose', 0.0060, chemicals),
+
+            # -- Arabinose (C5H10O5, same PPP entry point as Xylose via
+            # arabinose isomerase -> ribulokinase -> epimerase -> D-xylulose-5-P)
+            # -- mirrors Xylose's 5 reactions exactly, substituting Arabitol
+            # (the C5 sugar-alcohol reduction product) for Xylitol.
+            Rxn('3 Arabinose -> 5 Ethanol + 5 CO2',                                   # index 17
+                'Arabinose', 0.8500, chemicals),
+            Rxn('Arabinose + 0.039 CSL + 0.015 Urea -> 5 C_thermocellum + 2 H2O',      # index 18
+                reactant='Arabinose', X=0.0190, chemicals=chemicals,
+                correct_atomic_balance=False),
+            Rxn('3 Arabinose + 5 H2O -> 5 Glycerol + 2.5 O2',                        # index 19
+                'Arabinose', 0.0030, chemicals),
+            Rxn('Arabinose + H2O -> Arabitol + 0.5 O2',                             # index 20
+                'Arabinose', 0.0460, chemicals),
+            Rxn('3 Arabinose + 5 CO2 -> 5 SuccinicAcid + 2.5 O2',                    # index 21
+                'Arabinose', 0.0090, chemicals),
         ])
 
         # CSL decomposition to constituent pseudo-components.
@@ -268,33 +324,61 @@ Design parameters:
         vent.receive_vent(effluent, energy_balance=False)
 
     def _fermentation_with_nutrient_guard(self, effluent):
-        # Biomass growth reactions at indices 1 (Glucose-based) and 5 (Xylose-based)
-        # co-consume CSL and DAP. During convergence iterations the nutrient streams
-        # may be transiently under-populated, making consumption > available.
-        # Scale both growth reactions down proportionally when a nutrient limits,
+        # Biomass growth reactions co-consume CSL and Urea (N source; switched
+        # from DAP 2026-09-01 to match Kubis et al. 2023's Revised case).
+        # During convergence iterations the nutrient streams may be
+        # transiently under-populated, making consumption > available. Scale
+        # all growth reactions down proportionally when a nutrient limits,
         # then restore original X so converged results are unaffected.
-        rxn_glu = self.fermentation[1]
-        rxn_xyl = self.fermentation[5]
-        csl     = effluent.imol['CSL']
-        dap     = effluent.imol['DAP']
-        glucose = effluent.imol['Glucose']
-        xylose  = effluent.imol['Xylose']
-        csl_demand = 0.047 * rxn_glu.X * glucose + 0.039 * rxn_xyl.X * xylose
-        dap_demand = 0.018 * rxn_glu.X * glucose + 0.015 * rxn_xyl.X * xylose
+        #
+        # (fermentation index, CSL coefficient, Urea coefficient, sugar reactant)
+        # CSL/Urea coefficients: C6 sugars (Glucose/Galactose/Mannose) copy the
+        # Glucose row; C5 sugars (Xylose/Arabinose) copy the Xylose row --
+        # same isomer-convergence logic used for the fermentation extents.
+        # Urea coefficients numerically identical to the old DAP coefficients:
+        # both DAP ((NH4)2HPO4) and urea (CO(NH2)2) supply 2 mol N per mol.
+        growth_specs = [
+            (1,  0.047, 0.018, 'Glucose'),
+            (5,  0.039, 0.015, 'Xylose'),
+            (10, 0.047, 0.018, 'Galactose'),
+            (14, 0.047, 0.018, 'Mannose'),
+            (18, 0.039, 0.015, 'Arabinose'),
+        ]
+
+        csl = effluent.imol['CSL']
+        urea = effluent.imol['Urea']
+
+        csl_demand = 0.0
+        urea_demand = 0.0
+        rxns = []
+        for idx, csl_coef, urea_coef, sugar in growth_specs:
+            rxn_i = self.fermentation[idx]
+            assert rxn_i.reactant == sugar, (
+                f"cbp_reactor.py: self.fermentation[{idx}].reactant is "
+                f"'{rxn_i.reactant}', expected '{sugar}'. The fermentation "
+                f"ParallelRxn list has been reordered -- update growth_specs "
+                f"in _fermentation_with_nutrient_guard to match."
+            )
+            sugar_mol = effluent.imol[sugar]
+            csl_demand += csl_coef * rxn_i.X * sugar_mol
+            urea_demand += urea_coef * rxn_i.X * sugar_mol
+            rxns.append(rxn_i)
+
         scale = 1.0
         if csl_demand > 0 and csl < csl_demand:
             scale = min(scale, csl / csl_demand)
-        if dap_demand > 0 and dap < dap_demand:
-            scale = min(scale, dap / dap_demand)
+        if urea_demand > 0 and urea < urea_demand:
+            scale = min(scale, urea / urea_demand)
+
         if scale < 1.0:
-            orig_X_glu, orig_X_xyl = rxn_glu.X, rxn_xyl.X
-            rxn_glu.X = orig_X_glu * scale * 0.999
-            rxn_xyl.X = orig_X_xyl * scale * 0.999
+            original_X = [rxn_i.X for rxn_i in rxns]
+            for rxn_i, X0 in zip(rxns, original_X):
+                rxn_i.X = X0 * scale * 0.999
             try:
                 self.fermentation(effluent)
             finally:
-                rxn_glu.X = orig_X_glu
-                rxn_xyl.X = orig_X_xyl
+                for rxn_i, X0 in zip(rxns, original_X):
+                    rxn_i.X = X0
         else:
             self.fermentation(effluent)
 

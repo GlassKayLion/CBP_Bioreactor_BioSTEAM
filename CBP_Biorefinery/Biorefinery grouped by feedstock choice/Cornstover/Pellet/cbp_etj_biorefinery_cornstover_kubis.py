@@ -294,9 +294,16 @@ KUBIS_NAOH_INFL_2019 = 0.81132
 KUBIS_DENATURANT_INFL_2019 = 0.44436
 
 # Direct 2019$ prices from Kubis's own OPEX sheet (TEA_Economics_6.22.23.xlsm):
-KUBIS_DAP_PRICE_USD_PER_KG = 0.306355          # OPEX!B21 (reference price; DAP is not
-                                                # itself a consumed stream in Kubis's own
-                                                # Variable Opex table -- see note below)
+KUBIS_DAP_PRICE_USD_PER_KG = 0.306355          # OPEX!B21 (reference price only -- DAP is
+                                                # NOT the actually-consumed N-source stream;
+                                                # see KUBIS_UREA_PRICE_USD_PER_KG below.
+                                                # RESOLVED 2026-09-01: checklist Item 29 --
+                                                # the model now doses/prices Urea instead.)
+KUBIS_UREA_PRICE_USD_PER_KG = 0.245281667      # OPEX!B22; indexmundi urea, 2019 monthly avg
+                                                # (matches parameters_kubis_tea_economics.py
+                                                # Section 3). This is the reagent Kubis's own
+                                                # Variable Opex table actually prices for the
+                                                # fermentation N source -- added 2026-09-01.
 KUBIS_CSL_PRICE_USD_PER_KG = 0.06833440152     # OPEX!B20
 KUBIS_MAKEUP_WATER_PRICE_USD_PER_KG = 0.000271215  # OPEX!B25 (restated as $/kg; source
                                                     # cell is $0.000123/lb)
@@ -555,12 +562,35 @@ def _insert_pasteurization_unit(FE, cbp_sys, verbose: bool = True):
 
     # ------------------------------------------------------------------
     # 3. Reconnect: PastTank2 outlet -> R337's slurry inlet slot.
-    #    Setting PastPump's ins to `slurry` above already made PastPump
-    #    the new sink of `slurry`, which auto-cleared R337.ins[_slurry_idx]
-    #    in BioSTEAM's stream-connection bookkeeping. We now plug the
-    #    pasteurization outlet into that slot.
+    #
+    #    BUG FOUND AND FIXED 2026-09-01: the comment above this block used
+    #    to claim that docking `slurry` onto PastPump "auto-cleared
+    #    R337.ins[_slurry_idx]" (i.e., left an empty/None slot at that
+    #    index, safe to overwrite). Verified empirically (isolated sandbox
+    #    test, R337._ins_size_is_fixed=False) that this is NOT what
+    #    happens: BioSTEAM's undock actually REMOVES slurry from R337.ins
+    #    entirely, SHRINKING the list by one and shifting every later inlet
+    #    down by one index. The old line `R337.ins[_slurry_idx] =
+    #    PastTank2-0` therefore didn't refill an empty slurry slot -- it
+    #    OVERWROTE whatever had shifted into index 0, which is CSL (R337's
+    #    original ins[1]). Net effect: CSL was silently dropped from R337
+    #    entirely (never reached the reactor via mix_from), and whatever
+    #    was ins[2] (DAP, now Urea) silently shifted to ins[1] -- present,
+    #    but at the wrong index for anything (like this file's own new
+    #    nutrient-dosing specification on R337) that reads ins[] by
+    #    position. CSL=0 available also meant the nutrient-guard in
+    #    cbp_reactor.py's _fermentation_with_nutrient_guard would have
+    #    scaled EVERY biomass-growth reaction to zero (0 available / any
+    #    positive demand = 0 scale) in every full-pipeline run that went
+    #    through this function -- i.e. this was silently suppressing all
+    #    growth-reaction biomass production in prior full-pipeline MESP
+    #    runs, not just under-dosing it. FIX: use .insert() instead of
+    #    index assignment, so the pasteurized-slurry stream is inserted
+    #    back at position 0 without clobbering whatever shifted into that
+    #    slot -- restores the full, correctly-ordered 3-stream ins list
+    #    regardless of how many other inlets R337 has.
     # ------------------------------------------------------------------
-    R337.ins[_slurry_idx] = PastTank2-0
+    R337.ins.insert(_slurry_idx, PastTank2-0)
 
     # ------------------------------------------------------------------
     # 4. Rebuild the CBP system so the path includes the new units.
@@ -687,8 +717,11 @@ def build_integrated_biorefinery(
     # their own full 2019-targeted replacement instead (applying both
     # would double-correct them).
     # ------------------------------------------------------------------
-    _blanket_excluded = {'DAP', 'CSL', 'NaOH', 'denaturant', 'corn_stover', 'ethanol',
-                         'makeup_water'}
+    _blanket_excluded = {'Urea', 'DAP', 'CSL', 'NaOH', 'denaturant', 'corn_stover', 'ethanol',
+                         'makeup_water'}  # 'Urea' added 2026-09-01 (Item 29 -- DAP_storage
+                                          # was renamed Urea_storage in Build_Flowsheet();
+                                          # 'DAP' kept in this set too in case an older
+                                          # cached flowsheet still has the pre-rename ID
     for _s in FE.stream:
         if _s.ID not in _blanket_excluded:
             _s.price *= KUBIS_BLANKET_CORRECTION_2019_VS_2024
@@ -706,13 +739,18 @@ def build_integrated_biorefinery(
     # either chemical, so there is no direct 2019$ figure to set them to.
     # ------------------------------------------------------------------
     try:
-        FE.stream.DAP.price         = KUBIS_DAP_PRICE_USD_PER_KG  # OPEX!B21, 2019$ (reference
-                                                                    # price; Kubis's own Variable
-                                                                    # Opex table shows Urea, not
-                                                                    # DAP, as the actually-consumed
-                                                                    # N-source stream -- separate,
-                                                                    # already-flagged process
-                                                                    # question, not resolved here)
+        FE.stream.Urea.price        = KUBIS_UREA_PRICE_USD_PER_KG  # OPEX!B22, 2019$.
+        # RESOLVED 2026-09-01 (checklist Item 29): DAP_storage was renamed Urea_storage
+        # and R337's nitrogen dosing spec (Build_Flowsheet()) now doses Urea directly
+        # against Kubis's own SI Table 2 "Revised" loading (0.387 g/L), so this is now
+        # the real, physically-consumed N-source stream -- not just a reference price
+        # sitting on an unused DAP stream as before.
+    except AttributeError:
+        pass
+    try:
+        FE.stream.DAP.price         = KUBIS_DAP_PRICE_USD_PER_KG  # legacy fallback only --
+        # harmless no-op once Build_Flowsheet() has renamed DAP_storage's stream to
+        # 'Urea'; kept in case an older cached flowsheet build still has a 'DAP' stream.
     except AttributeError:
         pass
     try:
@@ -1169,7 +1207,7 @@ def build_integrated_biorefinery(
     OSBL_units = (
     FE.WWTC, FE.CWP, FE.CT, FE.PWC, FE.ADP,
     FE.T701, FE.T702, FE.P701, FE.P702, FE.M701, FE.FWT,
-    FE.CSL_storage, FE.DAP_storage, FE.BT,
+    FE.CSL_storage, FE.Urea_storage, FE.BT,  # renamed from DAP_storage 2026-09-01 (Item 29)
     )
     #added a line to make sure the new system simulates before the TEA is created
     integrated_sys.simulate()
@@ -1216,7 +1254,7 @@ def build_integrated_biorefinery(
     Area500 = UG('Area 500', (FE.WWTC,))
     Area600 = UG('Area 600', (FE.T701, FE.T702, FE.P701, FE.P702,
                                FE.M701, FE.FWT,
-                               FE.CSL_storage, FE.DAP_storage))
+                               FE.CSL_storage, FE.Urea_storage))  # renamed 2026-09-01 (Item 29)
     Area700 = UG('Area 700', (FE.BT,))
     Area800 = UG('Area 800', (FE.CWP, FE.CT, FE.PWC, FE.ADP, FE.CIP))
 

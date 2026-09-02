@@ -83,33 +83,53 @@ is a legitimate simplified Brayton-cycle approximation (compress -> combust
 -> expand), not a from-scratch CFD/turbomachinery model, and not a cost
 overlay on a shared unit.
 
-Design assumptions disclosed explicitly (Kubis's main text and this
-Worker's accessible ESI excerpts do not specify a turbine pressure ratio or
-excess-air ratio; the following are this module's own documented
-engineering assumptions, verified numerically below, NOT re-derived from a
-Kubis-stated number)
+Design assumptions
+-------------------
+UPDATED (Kubis validation audit, checklist Item 20): ``PRESSURE_RATIO``,
+``ISENTROPIC_EFFICIENCY_TURBINE``, and ``ISENTROPIC_EFFICIENCY_COMPRESSOR``
+are now taken directly from Kubis et al. (2023) ESI Appendix A.3, Table 3
+(Biogas Turbine row, Scenarios II & III) -- no longer this module's own
+generic textbook assumption. ``EXCESS_AIR_RATIO`` remains this module's own
+documented engineering assumption (Kubis does not state a combustion
+excess-air ratio), verified numerically below.
 ------------------------------------------------------------------------------
-* ``PRESSURE_RATIO = 4.0`` (dimensionless, compressor discharge / ambient
-  pressure). This sits within the low end of the typical simple-cycle
-  industrial/biogas gas-turbine range (commercial biogas-fueled
-  microturbines and small industrial gas turbines commonly operate with
-  pressure ratios of roughly 3-15:1; 4:1 is chosen as a conservative,
-  small-biorefinery-scale value, consistent with the modest ~4-6 MW scale
-  the poplar CBP biorefinery is expected to produce biogas at).
+* ``PRESSURE_RATIO = 15.4`` (dimensionless, compressor discharge / ambient
+  pressure). Kubis et al. (2023), ESI Appendix A.3, Table 3, "Compressor
+  Pressure Ratio" row for the Biogas Turbine. Verified in an isolated
+  standalone comparison this session (turbine_param_sensitivity.py,
+  byte-verified source): switching from the prior 4.0 placeholder to this
+  value increases modeled net turbine power export from ~4,568 kW to
+  ~6,452 kW (+41%) on an identical synthetic feed -- large enough to
+  matter for reported net power/GHG credit, hence the priority on fixing
+  this rather than leaving it disclosed-but-wrong.
 * ``EXCESS_AIR_RATIO = 2.0`` (i.e. combustion air supplied at 2x the
   stoichiometric O2 requirement for full CH4 combustion). This value was
-  chosen and VERIFIED (not merely asserted) below by direct simulation to
-  land the resulting adiabatic combustion temperature at ~1157 C -- solidly
-  within the ~900-1400 C turbine-inlet-temperature range typical of real
-  simple-cycle gas turbines (see ``verify_turbine_inlet_temperature_sweep``
-  below, which sweeps the ratio from 1.5 to 2.5 and reports the resulting
-  flue-gas temperature at each value so a downstream integrator can retune
-  this if better Kubis-specific data becomes available).
-* ``ISENTROPIC_EFFICIENCY_TURBINE = 0.85``, ``ISENTROPIC_EFFICIENCY_
-  COMPRESSOR = 0.80``: typical textbook/vendor-datasheet values for
-  small-to-mid industrial gas turbines and axial/centrifugal compressors
-  (not from Kubis, who does not state a turbine isentropic efficiency in
-  the accessible main text).
+  originally chosen and verified by direct simulation to land the
+  resulting adiabatic combustion temperature at ~1157 C at the module's
+  PRIOR pressure_ratio/efficiency defaults (4.0 / 0.85 / 0.80).
+  RE-VERIFIED after updating PRESSURE_RATIO/ISENTROPIC_EFFICIENCY_* to
+  Kubis's values above (checklist Item 20): at the same EXCESS_AIR_RATIO
+  = 2.0, combustor outlet temperature is now ~1458 C, not ~1157 C --
+  higher compressor pressure ratio preheats the incoming combustion air
+  more before it reaches the combustor, raising the resulting flame
+  temperature for the same fuel/air ratio. 1458 C now sits ABOVE this
+  module's previously-stated ~900-1400 C "typical simple-cycle" ceiling
+  (by ~58 C), though still within the range of some modern high-
+  temperature industrial gas turbines. This is a real, disclosed
+  interaction effect from fixing Item 20, not a new placeholder error --
+  flagged for Kay's judgment on whether EXCESS_AIR_RATIO should be
+  retuned (see ``verify_turbine_inlet_temperature_sweep`` below, which
+  sweeps the ratio from 1.5 to 2.5 and reports the resulting flue-gas
+  temperature at each value under the CURRENT pressure_ratio/efficiency
+  defaults).
+* ``ISENTROPIC_EFFICIENCY_TURBINE = 0.90``, ``ISENTROPIC_EFFICIENCY_
+  COMPRESSOR = 0.88``: Kubis et al. (2023), ESI Appendix A.3, Table 3,
+  "Turbine Isentropic Efficiency" and "Compressor Isentropic Efficiency"
+  rows for the Biogas Turbine (Scenarios II & III). Previously 0.85/0.80,
+  generic textbook/vendor-datasheet placeholders explicitly disclosed as
+  not from Kubis -- that disclosure is now obsolete since Kubis does in
+  fact state these values in the ESI, they just were not located until
+  this audit pass.
 * Full CH4 combustion is assumed (``X=1.0``); CO2 (already present in
   biogas) and any trace H2S are treated as inert passers-through the
   reaction (a real biogas combustor would also oxidize H2S to SO2, but the
@@ -157,10 +177,13 @@ __all__ = (
     'ISENTROPIC_EFFICIENCY_COMPRESSOR',
 )
 
-PRESSURE_RATIO = 4.0
+# Kubis et al. (2023), ESI Appendix A.3, Table 3 (Biogas Turbine, Scenarios
+# II & III) -- checklist Item 20, updated from this module's prior generic
+# textbook placeholders (4.0 / 0.85 / 0.80) during the Kubis validation audit.
+PRESSURE_RATIO = 15.4
 EXCESS_AIR_RATIO = 2.0
-ISENTROPIC_EFFICIENCY_TURBINE = 0.85
-ISENTROPIC_EFFICIENCY_COMPRESSOR = 0.80
+ISENTROPIC_EFFICIENCY_TURBINE = 0.90
+ISENTROPIC_EFFICIENCY_COMPRESSOR = 0.88
 AMBIENT_P_PA = 101325.0
 AMBIENT_T_K = 298.15
 AIR_O2_MOL_FRAC = 0.21

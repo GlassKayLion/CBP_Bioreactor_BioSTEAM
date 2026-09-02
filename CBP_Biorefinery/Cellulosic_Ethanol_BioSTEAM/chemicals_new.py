@@ -106,7 +106,9 @@ chemical_groups = {
                          'Denaturant',
                          'Oil',
                          'SuccinicAcid',
-                         'Xylitol'),
+                         'Xylitol',
+                         'Arabitol',
+                         'Urea'),
         'COxSOxNOxH2S':('NO',
                         'NO2',
                         'SO2',
@@ -196,6 +198,10 @@ def create_cellulosic_ethanol_chemicals():
     append_single_phase_chemical('NH4OH')
     append_single_phase_chemical('Denaturant', 'Octane')
     append_single_phase_chemical('DAP', 'Diammonium Phosphate')
+    # Urea (CO(NH2)2) -- added 2026-09-01 as an alternate N source to match
+    # Kubis et al. 2023's "Revised" fermentation case (SI Table 2), which
+    # doses urea instead of DAP. See cbp_reactor.py growth reactions.
+    append_single_phase_chemical('Urea', 'Urea')
     append_single_phase_chemical('AmmoniumAcetate')
     append_single_phase_chemical('AmmoniumSulfate')
     append_single_phase_chemical('NaNO3', 'SodiumNitrate')
@@ -296,6 +302,14 @@ def create_cellulosic_ethanol_chemicals():
     append_new_single_phase_chemical('Xylitol', formula="C5H12O5",
                                      Cp=Cp_cellulosic,
                                      Hf=-243145*cal2joule)
+    # Arabitol: no measured Hf found in any accessible source (NIST WebBook has
+    # no entry). Formula-only (Joback-style) group-contribution estimates are
+    # identical to Xylitol's, since Arabitol (C5H12O5) is a stereoisomer of
+    # Xylitol and group-contribution methods cannot distinguish stereoisomers.
+    # Copying Xylitol's full property set follows this file's own established
+    # convention for isomer pairs (Mannose/Galactose copied from Glucose,
+    # Arabinose copied from Xylose, above).
+    append_chemical_copy('Arabitol', chems.Xylitol)
     append_new_single_phase_chemical('Cellobiose', formula="C12H22O11",
                                      Cp=Cp_cellulosic,
                                      Hf=-480900*cal2joule)

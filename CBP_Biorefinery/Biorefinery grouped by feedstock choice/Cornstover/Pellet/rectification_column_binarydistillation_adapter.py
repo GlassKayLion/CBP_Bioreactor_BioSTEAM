@@ -85,6 +85,18 @@ Y_TOP_MOLE_TARGET = _mass_frac_to_mole_frac(Y_TOP_MASS_TARGET)   # ~0.8283
 X_BOT_MOLE_TARGET = _mass_frac_to_mole_frac(X_BOT_MASS_TARGET)   # ~0.000196
 
 P_TARGET_ATM = 3.1
+# VALIDATION CHECKLIST ITEM 15 DISCLOSURE: at this K_REFLUX, BinaryDistillation's
+# shortcut method (Fenske-Underwood-Gilliland) converges to 25 theoretical
+# stages, vs. Kubis's stated 24 -- a one-stage, near-miss gap. This is NOT a
+# literal, directly-settable stage count (unlike the unused two-feed
+# RectificationColumn class's N_stages=24 parameter) -- it is a physically-
+# converged OUTPUT of {y_top, x_bot, P, k}. Landing on exactly 24 would require
+# nudging K_REFLUX upward (more reflux generally needs fewer theoretical
+# stages for the same separation) and re-verifying the resulting reboiler/
+# condenser duties and achieved compositions -- a real re-tune with downstream
+# TEA consequences, not a one-line edit. Left as a disclosed, documented
+# near-miss rather than silently re-tuned; revisit only with an explicit
+# decision to chase the exact stage count.
 K_REFLUX = 1.2  # standard default; confirmed to give 25 theoretical
                 # stages against Kubis's 24 -- see module docstring
 

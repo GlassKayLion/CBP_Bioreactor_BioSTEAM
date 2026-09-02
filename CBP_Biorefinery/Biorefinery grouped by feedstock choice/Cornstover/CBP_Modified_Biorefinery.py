@@ -45,7 +45,7 @@ ParallelRxn = tmo.reaction.ParallelReaction
 from biosteam.units.decorators import cost
 from biorefineries.tea import cellulosic_ethanol_tea
 from cbp_reactor import Consolidated_Bioprocessing_Units
-from feedstock_composition import calc_feedstock_kwargs, calc_solids_loading_water, SOLIDS_LOADING, AS_DELIVERED_MOISTURE, TOTAL_FLOW
+from feedstock_composition import calc_feedstock_kwargs, calc_feedstock_kwargs_kubis_aspen, calc_solids_loading_water, SOLIDS_LOADING, AS_DELIVERED_MOISTURE, TOTAL_FLOW
 from gsa import Construct_Model_At_Scales, Run_Morris, Run_simulation
 from Cellulosic_Ethanol_BioSTEAM import load_process_settings_kay as load_process_settings
 
@@ -79,10 +79,15 @@ def Build_Flowsheet():
     # Feedstock composition from Lynd et al.1, Table S.1 (corn stover at 20%
     # moisture, 2,756 dry tons/day = 104,229 kg/hr).
     load_process_settings.load_settings()
-    # Feedstock composition from INL BFL data sheet via feedstock_composition.py.
-    # Single-pass corn stover (BFL AH-20161128, Boone Co IA 2011).
-    # Moisture standardized to 20 wt% per Humbird et al. 2011 Table 4 design basis.
-    _cornstover_kwargs = calc_feedstock_kwargs('Corn Stover (Single-Pass)')
+    # Feedstock composition: Kubis's own ASPEN-derived corn stover composition
+    # (Fermentors sheet, TEA_Economics_6.22.23.xlsm) -- validation checklist
+    # Item 9, switched from the generic INL BFL library lookup
+    # (calc_feedstock_kwargs('Corn Stover (Single-Pass)'), still available/
+    # used elsewhere) since Kubis's own ASPEN simulation input is more
+    # authoritative for a Kubis-matched build. Moisture standardized to 20 wt%,
+    # matching both this module's existing design basis and the Fermentors
+    # sheet's own implied moisture fraction (19.998%).
+    _cornstover_kwargs = calc_feedstock_kwargs_kubis_aspen()
     cs = Cellulosic_Ethanol_BioSTEAM.Biorefinery("corn stover ethanol", feedstock_kwargs=stream_kwargs(
         'corn_stover',
         **{k: v for k, v in _cornstover_kwargs.items() if k not in ('total_flow', 'units', 'price')},
@@ -196,6 +201,79 @@ def Build_Flowsheet():
     FE.remove_unit_and_associated_streams(FE.R303)
     FE.remove_unit_and_associated_streams(FE.T301)
     FE.remove_unit_and_associated_streams(FE.S302)
+
+    # ------------------------------------------------------------------
+    # NUTRIENT DOSING FIX (2026-09-01, per Kay's request to match Kubis as
+    # closely as possible)
+    #
+    # BUG FOUND THIS SESSION: the NREL[2] default DAP/CSL dosing specs
+    # (adjust_CSL_and_DAP_feed_to_seed_train / _to_fermentation, in
+    # Cellulosic_Ethanol_BioSTEAM/systems/fermentation/integrated_bioprocess.py)
+    # were attached to R302/R303 as unit specifications -- both just removed
+    # above. remove_unit_and_associated_streams() only deletes the unit and
+    # any now-dead-end streams; it does NOT touch other units' state, so
+    # those specs simply stop running. They were the ONLY thing that ever
+    # set DAP_storage.outs[0] / CSL_storage.outs[0] to a real, flow-scaled
+    # value (0.33 g DAP/L broth main fermentor, 0.0025 kg CSL/kg broth).
+    # DAPStorageTank/CSLStorageTank (units.py) are plain `class X(Unit): pass`
+    # -- confirmed empirically this session that BioSTEAM's default Unit
+    # behavior for such a class is a straight ins->outs passthrough. Since
+    # Cellulosic_Ethanol_BioSTEAM.Biorefinery.__new__ fully simulates the
+    # ORIGINAL (pre-retrofit) SSCF topology once before Build_Flowsheet()
+    # ever runs, DAP_storage/CSL_storage's ins/outs were left holding
+    # whatever flow the R302/R303 specs last computed against the ORIGINAL
+    # SSCF fermentor's volumetric flow -- a different reactor than R337, with
+    # a different flow rate. With those specs gone, that stale value would
+    # otherwise just sit frozen on R337's ins[1]/ins[2] as an arbitrary
+    # leftover number: not NREL's own 0.33 g/L intent (wrong flow basis) and
+    # not Kubis's value either.
+    #
+    # FIX: attach a new specification directly to R337, dosing against R337's
+    # own broth flow, using Kubis et al. 2023's SI Appendix A.2 Table 2
+    # "Revised" fermentation-condition values (the case matching every other
+    # Kubis figure already cited elsewhere in this audit -- Total Conversion
+    # 98.06%, Ethanol Titer 50.26 g/L, etc.):
+    #   CSL loading  : 0.64 wt% of broth mass        (was NREL default 0.25%)
+    #   N source     : Urea, not DAP                 (Kubis's own OPEX
+    #                  Variable Opex table prices urea, not DAP -- checklist
+    #                  Item 29)
+    #   Urea loading : 0.387 g Urea / L broth volume  (was NREL default DAP
+    #                  at 0.33 g/L; DAP and urea both supply 2 mol N/mol so
+    #                  this is a real basis-level increase, not an artifact
+    #                  of the species swap -- Kubis's Original case, 0.261 g
+    #                  DAP/L, is NOT used here; Revised is)
+    #
+    # DAP_storage/CSL_storage are chemical-agnostic pass-through units, so
+    # repurposing DAP_storage for Urea is just renaming its streams/ID and
+    # writing 'Urea' into them instead of 'DAP' -- verified empirically
+    # (isolated sandbox test) that BioSTEAM's stream/unit ID renaming
+    # updates the flowsheet registry correctly (FE.stream.Urea resolves).
+    # ------------------------------------------------------------------
+    KUBIS_CSL_LOADING_WT_FRAC = 0.0064        # SI Table 2, Revised case
+    KUBIS_UREA_LOADING_G_PER_L = 0.387        # SI Table 2, Revised case (g/L = kg/m3)
+
+    FE.DAP_storage.outs[0].ID = 'Urea'
+    FE.DAP_storage.ins[0].ID = 'Urea_purchased'
+    FE.DAP_storage.ID = 'Urea_storage'
+
+    def _dose_R337_nutrients():
+        broth = FE.R337.ins[0]              # mixed slurry, pre-nutrient-addition basis
+        csl_stream = FE.R337.ins[1]         # == FE.CSL_storage.outs[0]
+        urea_stream = FE.R337.ins[2]        # == FE.Urea_storage.outs[0] (was DAP_storage)
+        csl_stream.empty()
+        csl_stream.imass['CSL'] = KUBIS_CSL_LOADING_WT_FRAC * broth.F_mass
+        urea_stream.empty()
+        urea_stream.imass['Urea'] = KUBIS_UREA_LOADING_G_PER_L * broth.F_vol  # kg/m3 == g/L
+        # Close the mass balance for TEA purchase-quantity tracking -- same
+        # pattern the removed R303 spec used (storage "purchases" exactly
+        # what it dispenses).
+        FE.CSL_storage.ins[0].copy_like(FE.CSL_storage.outs[0])
+        FE.Urea_storage.ins[0].copy_like(FE.Urea_storage.outs[0])
+
+    FE.R337.add_specification(_dose_R337_nutrients, run=True)
+    # ------------------------------------------------------------------
+    # END NUTRIENT DOSING FIX
+    # ------------------------------------------------------------------
 
     # Natural gas price for the boiler/turbogenerator (Area 800).
     # EIA Henry Hub 2024 annual average = $2.197/MMBtu[10].
