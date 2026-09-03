@@ -202,9 +202,32 @@ Design parameters:
         ])
 
         # ── Fermentation reactions ────────────────────────────────────────────
-        # NOTE: Biomass growth stoichiometry (rows 2 and 6 below) is adapted
-        # from the Z. mobilis growth reaction in Humbird et al[2], Table 14.
-        # This is a placeholder pending C. thermocellum-specific data.
+        # NOTE: Biomass growth stoichiometry (reactant-side chemistry: CSL/Urea
+        # dosing, C_thermocellum product) is adapted from the Z. mobilis growth
+        # reaction in Humbird et al[2], Table 14 -- still a placeholder pending
+        # real C. thermocellum/T. saccharolyticum organism-specific growth-yield
+        # data (checklist Item 5, unresolved).
+        #
+        # The EXTENT (X) below is no longer taken from that Z. mobilis
+        # placeholder, though (CHANGED 2026-09-03, checklist Item 7). Kubis &
+        # Lynd 2023 SI Appendix A.2, Table 2 ("Fermentation Conditions and
+        # Assumed Conversions") independently reports "Conversion to Cells (%)
+        # = 4.75" as a single aggregate, organism-agnostic figure (not split by
+        # sugar). Using the same extent convention already verified against
+        # Kubis for the primary-ethanol reaction just below -- X=0.882 applied
+        # to substrate remaining AFTER the `loss` reaction's 3% take
+        # (0.882 * 0.97 = 0.8555 = 85.55%, an exact match to Kubis's own
+        # "Conversion to Products" row) -- the growth extent that reproduces
+        # Kubis's 4.75% aggregate cells conversion is:
+        #
+        #     X_cells = 0.0475 / 0.97 = 0.048969... -> 0.04897
+        #
+        # Previously X=0.0200 (glucose/galactose/mannose-based) and X=0.0190
+        # (xylose/arabinose-based) -- an indirect ~1.8-1.9% cells-of-substrate
+        # result, about 2.6x below Kubis's stated 4.75%. Kubis reports one
+        # blanket figure, not split by sugar, so all five growth reactions
+        # below now share this single derived value instead of the old
+        # two-tier hexose/pentose split.
         # correct_atomic_balance=False suppresses BioSTEAM elemental closure
         # check for these reactions.
         # For the most optimistic scenario (X=0.95 carbon to ethanol), see
@@ -221,10 +244,12 @@ Design parameters:
             Rxn('Glucose -> 2 Ethanol + 2 CO2',
                 reactant='Glucose', X=0.882, chemicals=chemicals),                   # [1], Table S.2
 
-            # Biomass growth — Z. mobilis placeholder stoichiometry; Humbird et al[2], Table 14
+            # Biomass growth — Z. mobilis placeholder stoichiometry; Humbird et al[2], Table 14.
+            # X=0.04897 = 0.0475/0.97, derived from Kubis SI Table 2's aggregate
+            # "Conversion to Cells" = 4.75% (checklist Item 7; see header above).
             Rxn('Glucose + 0.047 CSL + 0.018 Urea -> 6 C_thermocellum + 2.4 H2O',
-                reactant='Glucose', X=0.0200, chemicals=chemicals,
-                correct_atomic_balance=False),                                        #[2], Table 14 (placeholder); N source = urea, Kubis 2023 Revised case
+                reactant='Glucose', X=0.04897, chemicals=chemicals,
+                correct_atomic_balance=False),                                        # Kubis SI Table 2 (Item 7); N source = urea, Kubis 2023 Revised case
 
             # Glycerol byproduct; Humbird et al[2] / Cortes-Peña et al[3]   
             Rxn('Glucose + 2 H2O -> 2 Glycerol + O2',
@@ -240,10 +265,12 @@ Design parameters:
             Rxn('3 Xylose -> 5 Ethanol + 5 CO2',
                 'Xylose', 0.8820, chemicals),                                         # [1], Table S.2 (Scenario 4)
 
-            # T. saccharolyticum biomass — ⚠️ Z. mobilis placeholder; Humbird et al[2], Table 14
+            # T. saccharolyticum biomass — ⚠️ Z. mobilis placeholder; Humbird et al[2], Table 14.
+            # X=0.04897 = 0.0475/0.97, derived from Kubis SI Table 2's aggregate
+            # "Conversion to Cells" = 4.75% (checklist Item 7; see header above).
             Rxn('Xylose + 0.039 CSL + 0.015 Urea -> 5 C_thermocellum + 2 H2O',
-                reactant='Xylose', X=0.0190, chemicals=chemicals,
-                correct_atomic_balance=False),                                        # [2], Table 14 (placeholder); N source = urea, Kubis 2023 Revised case
+                reactant='Xylose', X=0.04897, chemicals=chemicals,
+                correct_atomic_balance=False),                                        # Kubis SI Table 2 (Item 7); N source = urea, Kubis 2023 Revised case
 
             # Xylose byproducts; Humbird et al[2] / Cortes-Peña et al[3]
             Rxn('3 Xylose + 5 H2O -> 5 Glycerol + 2.5 O2',
@@ -262,7 +289,7 @@ Design parameters:
             Rxn('Galactose -> 2 Ethanol + 2 CO2',                                     # index 9
                 reactant='Galactose', X=0.882, chemicals=chemicals),
             Rxn('Galactose + 0.047 CSL + 0.018 Urea -> 6 C_thermocellum + 2.4 H2O',    # index 10
-                reactant='Galactose', X=0.0200, chemicals=chemicals,
+                reactant='Galactose', X=0.04897, chemicals=chemicals,                # Kubis SI Table 2 (Item 7): 0.0475/0.97
                 correct_atomic_balance=False),
             Rxn('Galactose + 2 H2O -> 2 Glycerol + O2',                              # index 11
                 'Galactose', 0.0040, chemicals),
@@ -274,7 +301,7 @@ Design parameters:
             Rxn('Mannose -> 2 Ethanol + 2 CO2',                                       # index 13
                 reactant='Mannose', X=0.882, chemicals=chemicals),
             Rxn('Mannose + 0.047 CSL + 0.018 Urea -> 6 C_thermocellum + 2.4 H2O',      # index 14
-                reactant='Mannose', X=0.0200, chemicals=chemicals,
+                reactant='Mannose', X=0.04897, chemicals=chemicals,                 # Kubis SI Table 2 (Item 7): 0.0475/0.97
                 correct_atomic_balance=False),
             Rxn('Mannose + 2 H2O -> 2 Glycerol + O2',                                # index 15
                 'Mannose', 0.0040, chemicals),
@@ -291,7 +318,7 @@ Design parameters:
             Rxn('3 Arabinose -> 5 Ethanol + 5 CO2',                                   # index 17
                 'Arabinose', 0.8820, chemicals),
             Rxn('Arabinose + 0.039 CSL + 0.015 Urea -> 5 C_thermocellum + 2 H2O',      # index 18
-                reactant='Arabinose', X=0.0190, chemicals=chemicals,
+                reactant='Arabinose', X=0.04897, chemicals=chemicals,               # Kubis SI Table 2 (Item 7): 0.0475/0.97
                 correct_atomic_balance=False),
             Rxn('3 Arabinose + 5 H2O -> 5 Glycerol + 2.5 O2',                        # index 19
                 'Arabinose', 0.0030, chemicals),

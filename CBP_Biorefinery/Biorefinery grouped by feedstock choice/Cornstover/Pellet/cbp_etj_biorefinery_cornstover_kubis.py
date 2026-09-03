@@ -307,6 +307,29 @@ KUBIS_UREA_PRICE_USD_PER_KG = 0.245281667      # OPEX!B22; indexmundi urea, 2019
 KUBIS_CSL_PRICE_USD_PER_KG = 0.06833440152     # OPEX!B20
 KUBIS_MAKEUP_WATER_PRICE_USD_PER_KG = 0.000271215  # OPEX!B25 (restated as $/kg; source
                                                     # cell is $0.000123/lb)
+KUBIS_COOLING_TOWER_CHEMICALS_PRICE_USD_PER_KG = 1.67034  # OPEX!B23, 2019$
+
+# RESOLVED 2026-09-03 (checklist Item 26 re-investigation): the CoolingTower
+# facility (bst.facilities.CoolingTower) creates its own internal
+# 'cooling_tower_chemicals' inlet stream (default price $3.00/kg -- a generic
+# BioSTEAM/Humbird placeholder, NOT WPU0613-inflated, so it's excluded from
+# the blanket 2019-vs-2024 correction below rather than double-corrected).
+# This stream IS registered in FE.stream once FE.CT is built (confirmed via
+# bst.HeatUtility.to_stream()'s `_register(ID)` call in biosteam's source) --
+# a prior pass searched for "cooling tower chemicals" (with a space) and
+# missed this underscored stream name. Now priced directly from Kubis's own
+# OPEX!B23 figure below.
+#
+# RESOLVED 2026-09-03 (RO/process water pricing gap, found during the same
+# re-investigation): bst.facilities.ProcessWaterCenter (FE.PWC) does NOT
+# price its RO-grade/process makeup water via a regular Stream.price -- it
+# uses bst.stream_utility_prices['Reverse osmosis water'] / ['Process
+# water'], read/written via the reverse_osmosis_water_price /
+# process_water_price properties, defaulting to Humbird et al. 2011 / Seider
+# et al. 2017 Table 17.1 figures (5.6e-4 / 2.7e-4 USD/kg) -- never Kubis-
+# ified before now. Kubis's own OPEX sheet has only ONE "makeup water" price
+# (OPEX!B25), with no separate RO-grade/process distinction, so both utility
+# prices are set to that same KUBIS_MAKEUP_WATER_PRICE_USD_PER_KG figure.
 
 # ---------------------------------------------------------------------------
 # Path bootstrap
@@ -718,10 +741,16 @@ def build_integrated_biorefinery(
     # would double-correct them).
     # ------------------------------------------------------------------
     _blanket_excluded = {'Urea', 'DAP', 'CSL', 'NaOH', 'denaturant', 'corn_stover', 'ethanol',
-                         'makeup_water'}  # 'Urea' added 2026-09-01 (Item 29 -- DAP_storage
+                         'makeup_water', 'cooling_tower_chemicals'}
+                                          # 'Urea' added 2026-09-01 (Item 29 -- DAP_storage
                                           # was renamed Urea_storage in Build_Flowsheet();
                                           # 'DAP' kept in this set too in case an older
-                                          # cached flowsheet still has the pre-rename ID
+                                          # cached flowsheet still has the pre-rename ID.
+                                          # 'cooling_tower_chemicals' added 2026-09-03
+                                          # (Item 26) -- its $3.00/kg BioSTEAM default is
+                                          # not WPU0613-inflated, so the blanket 2019-vs-
+                                          # 2024 correction doesn't apply; it gets Kubis's
+                                          # direct OPEX!B23 figure instead, below.
     for _s in FE.stream:
         if _s.ID not in _blanket_excluded:
             _s.price *= KUBIS_BLANKET_CORRECTION_2019_VS_2024
@@ -778,15 +807,26 @@ def build_integrated_biorefinery(
         # takes effect, check FE.stream.makeup_water.price after building.
     except AttributeError:
         pass
-    # Kubis's OPEX sheet also separately prices "Cooling tower chemicals"
-    # ($1.67034/kg, OPEX!B23) -- searched this codebase (CBP_Modified_
-    # Biorefinery.py and Cellulosic_Ethanol_BioSTEAM/systems_kay/
-    # cellulosic_ethanol.py) and found no separately-priced cooling-tower-
-    # chemicals stream (only 'makeup_water' has a nonzero default price;
-    # 'CIP', 'plant_air', 'fire_water' are all priced at $0 in that file).
-    # NOT applying a price override for something that may not exist as a
-    # distinct cost driver in this implementation -- flagging for Kay to
-    # confirm rather than guessing a stream name.
+    # RESOLVED 2026-09-03 (Item 26): see the constants block above -- the
+    # 'cooling_tower_chemicals' stream DOES exist (created internally by
+    # bst.facilities.CoolingTower / FE.CT); it just isn't named "Cooling
+    # tower chemicals" with a space, which is why the earlier search missed
+    # it. Now priced directly from Kubis's OPEX!B23 figure.
+    try:
+        FE.stream.cooling_tower_chemicals.price = KUBIS_COOLING_TOWER_CHEMICALS_PRICE_USD_PER_KG  # OPEX!B23, 2019$
+    except AttributeError:
+        pass
+    # RESOLVED 2026-09-03: RO-grade/process water pricing
+    # (bst.facilities.ProcessWaterCenter, FE.PWC) -- see the constants block
+    # above for why this was previously missed (a separate utility-price
+    # mechanism, not a priced Stream). Kubis's OPEX sheet has one uniform
+    # makeup-water price with no RO-grade/process split, so both utility
+    # prices are set to that same figure.
+    try:
+        FE.PWC.reverse_osmosis_water_price = KUBIS_MAKEUP_WATER_PRICE_USD_PER_KG  # OPEX!B25, 2019$ (was $5.6e-4/kg 2011 default)
+        FE.PWC.process_water_price = KUBIS_MAKEUP_WATER_PRICE_USD_PER_KG          # OPEX!B25, 2019$ (was $2.7e-4/kg 2011 default)
+    except AttributeError:
+        pass
     # Natural gas — MHHNGSP 2024 annual average $2.1933/MMBtu → $0.1099/kg
     # Conversion factor: 0.1768/3.527 = 0.050128 (same as codebase 2025 basis)
     try:
