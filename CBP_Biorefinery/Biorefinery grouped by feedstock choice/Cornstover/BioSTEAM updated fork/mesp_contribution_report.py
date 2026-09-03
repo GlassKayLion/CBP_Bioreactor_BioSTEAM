@@ -51,6 +51,23 @@ solved slightly differently across tiers, or rounding in operating_hours.
 If the residual is large, something is wrong -- do not trust the
 breakdown until it's near zero. This check is printed every run, not
 hidden, on purpose.
+
+2026-09-02 ADDITION -- ``decompose_utilities()`` and ``wwt_effect_summary()``
+-------------------------------------------------------------------------
+Added on request, to support the Kubis anaerobic-only WWT splice
+(``kubis_anaerobic_only_wwt_splice.py``) audit: a finer-grained view of
+the "Co-product credits / disposal costs (net)" and "Utilities" lines
+above, isolating exactly the components that splice's own docstring
+identifies as competing MESP effects (pellet credit, caustic feed,
+process/RO makeup water, electricity). See each function's own docstring
+for the exact method and its limits -- in particular, ``decompose_utilities``
+splits "Utilities" into an EXACT electricity component and a RESIDUAL
+"everything else" component, not two independently-measured numbers; this
+was a deliberate choice after directly verifying (against a real biosteam
+2.53.11 system) that naively re-summing every unit's ``heat_utilities`` +
+``power_utility`` from scratch silently drops a real cost term (see that
+function's docstring for the ~$1.8MM/yr discrepancy found and the exact
+biosteam source lines that explain it).
 """
 from __future__ import annotations
 import pandas as pd
@@ -114,7 +131,8 @@ def mesp_contribution_breakdown(
     -------
     DataFrame with columns ['Category', 'USD_per_yr', 'USD_per_gal'],
     one row per component, summing (by construction, modulo the residual
-    check printed) to the solved MESP.
+    check printed) to the solved MESP. ``df.attrs`` carries
+    'solved_mesp_usd_per_gal', 'residual_usd_per_gal', 'gal_per_yr'.
     """
     system = tea.system
     gal_per_yr = _annual_gal(ethanol_stream, tea, ethanol_density_kggal)
@@ -235,6 +253,201 @@ def mesp_contribution_breakdown(
     df.attrs['residual_usd_per_gal'] = residual
     df.attrs['gal_per_yr'] = gal_per_yr
     return df
+
+
+def decompose_utilities(tea, verbose: bool = True) -> dict:
+    """
+    Split the TEA's aggregate ``utility_cost`` [USD/yr] into an EXACT
+    "Electricity (net)" component and an "Other utilities" component
+    computed as a residual against the already-correct total.
+
+    WHY A RESIDUAL, NOT A FULL FROM-SCRATCH BREAKDOWN
+    ---------------------------------------------------
+    ``tea.utility_cost`` == ``system.utility_cost`` ==
+    ``sum(u.utility_cost for u in system.cost_units) * operating_hours``
+    (verified directly against installed biosteam source: ``biosteam/
+    _tea.py``'s ``TEA.utility_cost`` property and ``biosteam/_system.py``'s
+    ``System.utility_cost`` property). Each unit's own cached
+    ``u.utility_cost`` (set in ``biosteam/_unit.py``,
+    ``Unit._load_operation_costs``) is itself the SUM of four terms: heat-
+    utility cost, power-utility cost, a zero-priced "inlet utility stream"
+    cost (e.g. a boiler's natural-gas feed, priced via the global
+    ``bst.stream_prices`` registry rather than the stream's own ``.price``
+    attribute -- this is a distinct mechanism from the priced-Stream-feed
+    loop in ``mesp_contribution_breakdown`` above), and the mirror term for
+    outlet utility streams.
+
+    Recomputing the total from scratch by re-iterating each unit's
+    ``.heat_utilities`` and ``.power_utility`` directly (rather than
+    reading the already-correct cached ``u.utility_cost``) was tried and
+    verified WRONG on a real biosteam system (NREL/BioSTEAM's own cornstover
+    biorefinery, biosteam 2.53.11, sandbox-tested 2026-09-02): it dropped
+    the natural-gas/utility-stream-index term entirely, UNDERSTATING the
+    true total by roughly $1.8MM/yr in that test (a ~15% error on a
+    ~$11.2MM/yr utility total) -- even though every individual heat-utility
+    agent (steam, cooling water, chilled water) priced out to exactly $0,
+    because this codebase's boiler/turbogenerator supplies those agents
+    internally rather than purchasing them.
+
+    So: electricity is computed directly here (``power_utility.cost`` is
+    not subject to that gap -- it is not part of the inlet/outlet-utility-
+    stream mechanism at all), and everything else (heat-utility agent costs,
+    which are usually ~$0 in this codebase's models, PLUS the natural-gas/
+    utility-stream-index term) is reported as a residual against the
+    already-verified-correct ``tea.utility_cost`` total. This is the same
+    "residual is the plug" method ``mesp_contribution_breakdown``'s own
+    "Average return on investment" line already uses. The residual is
+    exact by construction (sums to ``tea.utility_cost`` exactly every
+    time) -- it is NOT a second, independent measurement to cross-check
+    the electricity figure against.
+
+    Returns
+    -------
+    dict with keys 'electricity_usd_yr', 'other_utilities_usd_yr',
+    'total_utility_usd_yr' (== tea.utility_cost, included for convenience/
+    sanity-checking by the caller).
+    """
+    system = tea.system
+    electricity_usd_yr = sum(
+        u.power_utility.cost for u in system.cost_units
+    ) * system.operating_hours
+    total_utility_usd_yr = tea.utility_cost
+    other_utilities_usd_yr = total_utility_usd_yr - electricity_usd_yr
+
+    if verbose:
+        print('\n' + '=' * 70)
+        print('UTILITY COST DECOMPOSITION (electricity vs. everything else)')
+        print('=' * 70)
+        print(f"  Electricity (net, all cost_units incl. BT import/export): "
+              f"${electricity_usd_yr:>14,.0f}/yr")
+        print(f"  Other utilities (steam/cooling/chilled water, usually ~$0")
+        print(f"    in this codebase's models, PLUS natural-gas utility-")
+        print(f"    stream cost -- residual, exact by construction):"
+              f"     ${other_utilities_usd_yr:>14,.0f}/yr")
+        print(f"  TOTAL (== tea.utility_cost, unchanged):"
+              f"                      ${total_utility_usd_yr:>14,.0f}/yr")
+        print('=' * 70)
+
+    return {
+        'electricity_usd_yr': electricity_usd_yr,
+        'other_utilities_usd_yr': other_utilities_usd_yr,
+        'total_utility_usd_yr': total_utility_usd_yr,
+    }
+
+
+def wwt_effect_summary(
+    tea,
+    ethanol_stream,
+    feedstock_stream,
+    ethanol_density_kggal: float,
+    pellet_stream=None,
+    caustic_stream_id: str = 'caustic',
+    makeup_water_stream_id: str = 'makeup_water',
+    label: str = '',
+    verbose: bool = True,
+) -> dict:
+    """
+    Purpose-built diagnostic for the Kubis anaerobic-only WWT splice
+    (``kubis_anaerobic_only_wwt_splice.py``): pulls together, from the
+    already-solved TEA, the cost effects that splice's own module
+    docstring identifies as competing (CAPEX down / caustic+air OPEX down /
+    RO-water OPEX up / pellet credit down) PLUS an exact electricity split,
+    all in one place, in $/gal at the currently solved MESP.
+
+    This does NOT recompute anything ``mesp_contribution_breakdown`` and
+    ``decompose_utilities`` don't already compute -- it is a thin,
+    non-verbose call to both, then pulls out just the rows relevant to the
+    WWT splice's competing effects, so nothing here can silently drift out
+    of sync with the audited additive MESP breakdown those two functions
+    already produce.
+
+    NOTE on the "caustic" and "process/RO makeup water" rows: these are
+    matched by stream ID from ``mesp_contribution_breakdown``'s per-feed-
+    stream "other raw materials" bucket -- default IDs 'caustic' and
+    'makeup_water', this codebase's actual stream names (confirmed against
+    biosteam.wastewater.conventional source, where the aerobic-digestion
+    caustic feed is literally named ``bst.Stream('caustic', ...)``, and
+    against cbp_etj_biorefinery_cornstover_kubis.py's own
+    ``FE.stream.makeup_water.price = ...`` line). If a stream by that ID
+    isn't priced or doesn't exist in the current system (e.g. after the
+    splice removes R602, 'caustic' no longer exists as a feed at all), the
+    row reads $0.0000/gal -- that IS the correct signal that the effect is
+    genuinely zero in this run, not a lookup bug.
+
+    NOTE on capital (CAPEX/depreciation): NOT itemized here as a WWTC-only
+    number -- ``tea.annual_depreciation`` is a whole-plant figure and this
+    function does not attempt to isolate WWTC's own slice of it. Compare
+    ``tea.TCI`` (also returned here) directly across two runs instead, as
+    already done in this audit's own before/after comparison.
+
+    Parameters
+    ----------
+    pellet_stream :
+        Passed through to ``mesp_contribution_breakdown`` as
+        ``coproduct_streams=[pellet_stream]`` (matching this codebase's own
+        existing call pattern in ``ethanol_only_mesp_cornstover_kubis_wwt_
+        fork.py``) if given; if ``None``, that function's own auto-detect
+        default is used instead.
+
+    Returns
+    -------
+    dict: 'pellet_credit_usd_gal' (positive = a credit, i.e. how many
+    $/gal LOWER MESP is because of it), 'caustic_usd_gal',
+    'makeup_water_usd_gal', 'electricity_usd_gal', 'other_utility_usd_gal'
+    (all $/gal, positive = raises MESP), 'tci_usd', 'mesp_usd_gal',
+    'gal_per_yr'.
+    """
+    df = mesp_contribution_breakdown(
+        tea, ethanol_stream, feedstock_stream, ethanol_density_kggal,
+        coproduct_streams=[pellet_stream] if pellet_stream is not None else None,
+        verbose=False,
+    )
+    util = decompose_utilities(tea, verbose=False)
+    gal_per_yr = df.attrs['gal_per_yr']
+
+    def _row_usd_gal(category_name):
+        match = df.loc[df['Category'] == category_name, 'USD_per_gal']
+        return float(match.iloc[0]) if len(match) else 0.0
+
+    # mesp_contribution_breakdown stores co-product credits as -credit_usd_yr
+    # (a COST-side, negative-of-credit entry, since it's additive toward
+    # MESP) -- sign-flipped back here so "credit is a positive number" for
+    # readability in this summary only.
+    pellet_credit_usd_gal = -_row_usd_gal('Co-product credits / disposal costs (net)')
+    caustic_usd_gal = _row_usd_gal(caustic_stream_id)
+    makeup_water_usd_gal = _row_usd_gal(makeup_water_stream_id)
+    electricity_usd_gal = util['electricity_usd_yr'] / gal_per_yr
+    other_utility_usd_gal = util['other_utilities_usd_yr'] / gal_per_yr
+
+    if verbose:
+        tag = f" ({label})" if label else ''
+        print('\n' + '=' * 70)
+        print(f'WWT-SPLICE EFFECT SUMMARY{tag}')
+        print('=' * 70)
+        print(f"  Pellet by-product credit:              ${pellet_credit_usd_gal:>8.4f}/gal  "
+              f"(bigger = bigger credit, i.e. LOWERS MESP more)")
+        print(f"  Caustic feed ('{caustic_stream_id}'):"
+              f"{' ' * max(1, 16 - len(caustic_stream_id))}"
+              f"${caustic_usd_gal:>8.4f}/gal  (RAISES MESP; $0 if not present)")
+        print(f"  Process/RO makeup water ('{makeup_water_stream_id}'):"
+              f"{' ' * max(1, 8 - len(makeup_water_stream_id))}"
+              f"${makeup_water_usd_gal:>8.4f}/gal  (RAISES MESP)")
+        print(f"  Electricity (net):                     ${electricity_usd_gal:>8.4f}/gal")
+        print(f"  Other utilities (residual):             ${other_utility_usd_gal:>8.4f}/gal")
+        print(f"  TCI (reference only, not a $/gal line): ${tea.TCI:>14,.0f}")
+        print(f"  Solved MESP this run:                   ${df.attrs['solved_mesp_usd_per_gal']:>8.4f}/gal")
+        print('=' * 70)
+
+    return {
+        'pellet_credit_usd_gal': pellet_credit_usd_gal,
+        'caustic_usd_gal': caustic_usd_gal,
+        'makeup_water_usd_gal': makeup_water_usd_gal,
+        'electricity_usd_gal': electricity_usd_gal,
+        'other_utility_usd_gal': other_utility_usd_gal,
+        'tci_usd': tea.TCI,
+        'mesp_usd_gal': df.attrs['solved_mesp_usd_per_gal'],
+        'gal_per_yr': gal_per_yr,
+    }
 
 
 def report_brine_stream(flowsheet, operating_hours: float | None = None, verbose: bool = True):

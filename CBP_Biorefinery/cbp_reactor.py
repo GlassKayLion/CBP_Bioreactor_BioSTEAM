@@ -210,9 +210,11 @@ Design parameters:
         # For the most optimistic scenario (X=0.95 carbon to ethanol), see
         # Klein et al[11].
         #
-        # Primary fermentation conversions (Lynd et al[1], Table S.2):
+        # Primary fermentation conversions (Lynd et al[1], Table S.2, Scenario 4):
         #   Glucose → Ethanol  X=0.882  (optimistic engineered strain scenario)
-        #   Xylose  → Ethanol  X=0.850
+        #   Xylose  → Ethanol  X=0.882  (CORRECTED 2026-09-02 -- was 0.850, Scenario
+        #   1/2's value; Scenario 4's Table S.2 row states 88.2% uniformly across
+        #   'glucose, xylose, etc.' -- Kubis validation audit)
         # Byproduct reactions adapted from Humbird et al[2] / Cortes-Peña et al[3].
         self.fermentation = ParallelRxn([
             # Primary ethanol; Lynd et al[1], Table S.2
@@ -232,9 +234,11 @@ Design parameters:
             Rxn('Glucose + 2 CO2 -> 2 SuccinicAcid + O2',
                 'Glucose', 0.0060, chemicals),                                        # [2,3]
 
-            # Xylose → ethanol; Lynd et al[1], Table S.2
+            # Xylose → ethanol; Lynd et al[1], Table S.2, Scenario 4 (88.2% of
+            # glucose, xylose, etc.). CORRECTED 2026-09-02 -- was 0.8500 (Scenario
+            # 1/2's value) -- Kubis validation audit.
             Rxn('3 Xylose -> 5 Ethanol + 5 CO2',
-                'Xylose', 0.8500, chemicals),                                         # [1], Table S.2
+                'Xylose', 0.8820, chemicals),                                         # [1], Table S.2 (Scenario 4)
 
             # T. saccharolyticum biomass — ⚠️ Z. mobilis placeholder; Humbird et al[2], Table 14
             Rxn('Xylose + 0.039 CSL + 0.015 Urea -> 5 C_thermocellum + 2 H2O',
@@ -281,8 +285,11 @@ Design parameters:
             # arabinose isomerase -> ribulokinase -> epimerase -> D-xylulose-5-P)
             # -- mirrors Xylose's 5 reactions exactly, substituting Arabitol
             # (the C5 sugar-alcohol reduction product) for Xylitol.
+            # Arabinose → ethanol; Lynd et al[1], Table S.2, Scenario 4 (88.2% of
+            # glucose, xylose, etc.). CORRECTED 2026-09-02 -- was 0.8500 (Scenario
+            # 1/2's value) -- Kubis validation audit.
             Rxn('3 Arabinose -> 5 Ethanol + 5 CO2',                                   # index 17
-                'Arabinose', 0.8500, chemicals),
+                'Arabinose', 0.8820, chemicals),
             Rxn('Arabinose + 0.039 CSL + 0.015 Urea -> 5 C_thermocellum + 2 H2O',      # index 18
                 reactant='Arabinose', X=0.0190, chemicals=chemicals,
                 correct_atomic_balance=False),

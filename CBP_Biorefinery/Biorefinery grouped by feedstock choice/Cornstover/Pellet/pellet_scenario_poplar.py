@@ -251,75 +251,76 @@ class GasFiredBoilerTurbogenerator(bst.facilities.BoilerTurbogenerator):
 
 def _find_ad_cake_stream(FE, verbose=True):
     """
-    Attempt to locate the AD centrifuge cake stream from WWTC outlets.
+    Locate the AD/aerobic-digestion dewatered sludge cake.
 
-    The NREL WastewaterSystemCost unit is a black-box that does not expose
-    named internal streams. We scan its outs for a stream that:
-      - has non-zero solids (Ash, Lignin, or CellMass)
-      - is not the biogas stream (no Methane or CO2 as dominant component)
-      - is NOT an inlet to any unit other than BT (i.e. not an internal
-        WWT recycle).  Diverting an internal recycle (e.g. s50 → R601)
-        would starve the downstream unit and crash the simulation.
+    FIXED (2026-09-02, Kubis validation audit): previously scanned
+    WWTC.outs for a solids-bearing stream not otherwise "internally
+    recycled". That heuristic was scoped to the wrong candidate set.
+    BioSTEAM's own wastewater_treatment_sys (biosteam/wastewater/
+    conventional.py, create_conventional_wastewater_treatment_system)
+    declares its dewatered sludge cake as a NAMED, genuine system-boundary
+    outlet called 'sludge', produced by the SludgeCentrifuge unit 'S603':
 
-    Returns the cake stream if found, else None.
+        sludge_centrifuge = SludgeCentrifuge('S603', fresh_sludge_mixer-0,
+                                              outs=('', sludge))
+
+    i.e. S603.outs[1] IS that 'sludge' stream — a true terminal system
+    output (not consumed by anything internal to the WWT train), and thus
+    safe to divert. The unit IDs (M601, WWTC, R601, M602, R602, S601,
+    S602, M603, S603, M604, S604) are BioSTEAM's own defaults and are
+    used unprefixed here (WWT_kwargs=None throughout the Kubis build
+    chain — confirmed via cellulosic_ethanol.py and ligsaf_utilities.py's
+    own per-unit removal loop, which names these same IDs), so FE.S603
+    resolves directly.
+
+    Note the OLD safety check's underlying concern was legitimate, just
+    mis-targeted: R601.outs[1] (AnaerobicDigestion's second outlet) feeds
+    M602 as a return-activated-sludge recycle back into aerobic digestion
+    (R602) — diverting THAT would starve the recycle and was the likely
+    root cause of the "no chemicals to perform equilibrium" crash in v1.
+    R601.outs[1] is correctly avoided; S603.outs[1] is a different,
+    downstream, non-recycled stream and does not carry that risk.
+
+    Returns the cake stream if found and non-empty, else None (falls back
+    to S401 lignin cake only, as before).
     """
-    wwtc = getattr(FE, 'WWTC', None)
-    if wwtc is None:
+    S603 = getattr(FE, 'S603', None)
+    if S603 is None:
         if verbose:
-            print("  [pellet] WARNING: FE.WWTC not found — AD cake unavailable.")
+            print("  [pellet] WARNING: FE.S603 (SludgeCentrifuge) not found "
+                  "— AD cake unavailable; falling back to S401 lignin cake "
+                  "only.")
         return None
 
-    BT = getattr(FE, 'BT', None)
-
-    best_stream = None
-    best_solids = 0.0
-
-    for s in wwtc.outs:
-        try:
-            # -----------------------------------------------------------
-            # Safety check: if this stream has a downstream sink that is
-            # NOT the boiler (BT), it is an internal WWT recycle and must
-            # not be diverted.  Diverting s50 from R601 (AnaerobicDigestion)
-            # was the root cause of the "no chemicals to perform equilibrium"
-            # crash in v1.
-            # -----------------------------------------------------------
-            sink = getattr(s, 'sink', None)
-            if sink is not None and sink is not BT:
-                if verbose:
-                    print(f"  [pellet] Skipping WWTC outlet {s.ID}: "
-                          f"it feeds {sink.ID} (internal recycle, not divertable)")
-                continue
-
-            # Solids proxy: Ash + Lignin + CellMass (if present)
-            solids = 0.0
-            for chem in ('Ash', 'Lignin', 'CellMass', 'Biomass'):
-                try:
-                    solids += s.imass[chem]
-                except Exception:
-                    pass
-            # Exclude gas streams
-            try:
-                gas_mass = s.imass['Methane'] + s.imass['CO2']
-            except Exception:
-                gas_mass = 0.0
-            if solids > best_solids and gas_mass < solids:
-                best_solids = solids
-                best_stream = s
-        except Exception:
-            continue
-
-    if best_stream is not None and best_solids > 0:
+    try:
+        cake = S603.outs[1]
+    except Exception as e:
         if verbose:
-            print(f"  [pellet] AD cake stream identified: {best_stream.ID} "
-                  f"({best_solids:.1f} kg/hr solids)")
-    else:
-        if verbose:
-            print("  [pellet] WARNING: could not identify a safely-divertable "
-                  "AD cake from WWTC.outs — pellet feed will use S401 "
-                  "lignin press cake only.")
-        best_stream = None
+            print(f"  [pellet] WARNING: could not read S603.outs[1] ({e}) "
+                  "— AD cake unavailable; falling back to S401 lignin cake "
+                  "only.")
+        return None
 
-    return best_stream
+    try:
+        cake_mass = cake.F_mass
+    except Exception as e:
+        if verbose:
+            print(f"  [pellet] WARNING: could not read S603.outs[1].F_mass "
+                  f"({e}) — AD cake unavailable; falling back to S401 "
+                  "lignin cake only.")
+        return None
+
+    if cake is None or cake_mass <= 0:
+        if verbose:
+            print("  [pellet] WARNING: S603.outs[1] ('sludge') has zero "
+                  "mass — AD cake unavailable; falling back to S401 "
+                  "lignin cake only.")
+        return None
+
+    if verbose:
+        print(f"  [pellet] AD cake stream identified: {cake.ID} "
+              f"(S603.outs[1], {cake_mass:,.1f} kg/hr)")
+    return cake
 
 
 def _swap_to_gas_boiler(FE, press_cake_stream, ad_cake_stream=None,

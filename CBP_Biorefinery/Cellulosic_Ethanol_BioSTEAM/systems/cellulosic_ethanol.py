@@ -133,6 +133,23 @@ def create_cellulosic_ethanol_system(
                                 P=3.9*101325,
                                 units='kg/hr')
     S401 = bst.PressureFilter('S401', (stillage, recycled_water))
+    # FIX (2026-09-02, Kubis validation audit): C_thermocellum -- the CBP
+    # reactor's own fermentation biomass product -- was falling through
+    # BioSTEAM's default PressureFilter split logic to the low liquid-phase
+    # split (0.03714, ~96% lost to filtrate) instead of the ~98% cake
+    # retention real particulate cell mass gets. Cause: C_thermocellum is a
+    # novel chemical (chemicals_new.py, not in BioSTEAM's hardcoded NREL-2011
+    # split dict) that is phase-locked to 'l' (append_new_single_phase_chemical
+    # called with no source= or phase='s'), so it falls through to
+    # default_chemical_dict's locked-state-based fallback, which assigns
+    # liquid-phase chemicals the low (~3.7%) split. Z_mobilis and T_reesei --
+    # the same placeholder biomass formula this reactor's growth reactions
+    # were adapted from (Humbird et al. Table 14) -- get the correct 0.9799
+    # only because BioSTEAM's PressureFilter hardcodes their NAMES explicitly,
+    # bypassing the phase-based fallback entirely. Verified via sandbox repro
+    # (thermosteam locked_state='l' confirmed; PressureFilter split without
+    # this override reproducibly returns 0.03714 for C_thermocellum).
+    S401.isplit['C_thermocellum'] = 0.9799
 
     bst.create_all_facilities(
         feedstock, 
