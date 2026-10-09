@@ -1,0 +1,28 @@
+{
+  "_notes": "TEMPLATE. Replace every REPLACE_* value. Reaction IDs must match your model's IDs exactly (check model.exchanges). Unknown keys starting with _ are ignored.",
+  "model_path": "REPLACE_path_to_eciZM547.json",
+  "biomass_reaction": "REPLACE_biomass_reaction_id",
+  "limiting_substrate": "REPLACE_glucose_exchange_id",
+  "fluxomics_csv": "measured_fluxes_example.csv",
+  "sd_multiplier": 2.0,
+  "fit_input_reactions": ["REPLACE_glucose_exchange_id"],
+  "medium_bounds": {
+    "REPLACE_o2_exchange_id": [0, 1000],
+    "REPLACE_co2_exchange_id": [0, 1000]
+  },
+  "batch": {
+    "x0_gDW_per_L": 0.1,
+    "initial_g_per_L": {"REPLACE_glucose_exchange_id": 100.0},
+    "t_end_h": null
+  },
+  "trace_fraction": 0.001,
+  "biomass_biosteam_id": "Z_mobilis",
+  "biosteam_map": {
+    "REPLACE_glucose_exchange_id": "Glucose",
+    "REPLACE_ethanol_exchange_id": "Ethanol",
+    "REPLACE_co2_exchange_id": "CO2",
+    "REPLACE_water_exchange_id": "Water",
+    "REPLACE_ammonium_exchange_id": "NH3",
+    "REPLACE_proton_exchange_id": null
+  }
+}

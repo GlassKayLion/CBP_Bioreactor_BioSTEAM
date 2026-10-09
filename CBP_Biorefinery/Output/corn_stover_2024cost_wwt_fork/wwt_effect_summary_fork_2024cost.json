@@ -1,0 +1,12 @@
+{
+  "pellet_credit_usd_gal": 0.8663168980278706,
+  "caustic_usd_gal": 0.0,
+  "makeup_water_usd_gal": 0.0,
+  "electricity_usd_gal": 0.1311249633225377,
+  "other_utility_usd_gal": 0.03746196633497743,
+  "tci_usd": 387401715.12225264,
+  "mesp_usd_gal": 1.3392954077319648,
+  "gal_per_yr": 59608353.471605755,
+  "scenario_tag": "fork_2024cost",
+  "apply_wwt_splice": true
+}

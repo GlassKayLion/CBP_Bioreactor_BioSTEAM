@@ -304,6 +304,46 @@ KUBIS_UREA_PRICE_USD_PER_KG = 0.245281667      # OPEX!B22; indexmundi urea, 2019
                                                 # Section 3). This is the reagent Kubis's own
                                                 # Variable Opex table actually prices for the
                                                 # fermentation N source -- added 2026-09-01.
+# 2024 urea price, for cost_year != '2019' ONLY (added 2026-10-06). SAME reference
+# Kubis used for OPEX!B22 -- IndexMundi's "Urea, (Black Sea), bulk, spot, f.o.b.
+# Black Sea" series, US$/metric ton -- 12-month calendar-year mean. Verified
+# 2026-10-06: the 12 monthly 2019 values (260.00, 250.63, 247.50 x4, 263.50, 262.50,
+# 237.75, 237.00, 224.50, 217.50) average 245.2817 $/MT = 0.2452817 $/kg, i.e.
+# exactly Kubis's 0.245281667, so the series/method match. The 2024 monthly values
+# (335.38, 351.25, 330.00, 320.00, 284.80, 336.25, 342.50, 342.50, 337.50, 374.75,
+# 352.30, 352.00 $/MT; indexmundi.com/commodities/?commodity=urea) average
+# 338.2692 $/MT.
+_UREA_2024_MONTHLY_USD_PER_MT = (335.38, 351.25, 330.00, 320.00, 284.80, 336.25,
+                                 342.50, 342.50, 337.50, 374.75, 352.30, 352.00)
+UREA_PRICE_2024_USD_PER_KG = (sum(_UREA_2024_MONTHLY_USD_PER_MT)
+                              / len(_UREA_2024_MONTHLY_USD_PER_MT) / 1000.0)  # ~0.33827
+# 2024 fixed-labor cost, for cost_year != '2019' ONLY (added 2026-10-06). Kubis's
+# 2019 labor ($3,049,885.86 = his Labor!D25 roll-up of 2,479,582 x 1.23; Humbird's Table 31
+# salaries x headcounts sum to 2,479,462, i.e. within 0.005%) is replaced by
+# Humbird et al. (2011, NREL/TP-5100-47764, Table 31, p. 64) staffing at current wages:
+#   Supervisory/salaried (9 heads): plant manager 1, plant engineer 2, maintenance
+#     supervisor 1, lab manager 1, shift supervisor 4 -> all-state mean chemical-engineer wage
+#   Hourly (51 heads): maintenance technician 12, lab technician 2, lab tech-enzyme 2,
+#     shift operators 20, shift oper-enzyme 8, yard employees 4, clerks/secretaries 3
+#     -> all-state mean machinery-mechanic wage
+# Headcounts total 60, as in Humbird. Wages: simple all-state means from
+# feedstock_master_doc.xlsx, sheet 'State Cost Summary' (header: "BLS OEWS 2025"; vintage
+# not independently checked): chemical engineers $120,824 (mean over the 41 states with
+# data, rounded), machinery mechanics $69,824 (mean over 51 rows = 50 states + DC, rounded;
+# the two means are over different state sets). Both re-derived by an independent checker
+# 2026-10-06. ASSUMPTIONS (mine, not Humbird's):
+# the position-to-wage-series mapping above (e.g. clerks and yard staff are paid the
+# machinery-mechanic mean, well above Humbird's $26,966-$34,670), and the all-state mean
+# (Humbird's salaries were rural-Midwest). The 90% labor burden is applied
+# separately by the TEA and is unchanged.
+_HUMBIRD_SUPERVISORY_HEADCOUNT = 1 + 2 + 1 + 1 + 4          # = 9
+_HUMBIRD_HOURLY_HEADCOUNT = 12 + 2 + 2 + 20 + 8 + 4 + 3     # = 51
+_BLS_ALLSTATE_MEAN_CHEM_ENG_WAGE_USD = 120824
+_BLS_ALLSTATE_MEAN_MACH_MECH_WAGE_USD = 69824
+LABOR_COST_2024_USD_PER_YR = (
+    _HUMBIRD_SUPERVISORY_HEADCOUNT * _BLS_ALLSTATE_MEAN_CHEM_ENG_WAGE_USD
+    + _HUMBIRD_HOURLY_HEADCOUNT * _BLS_ALLSTATE_MEAN_MACH_MECH_WAGE_USD
+)  # = 4,648,440 USD/yr (vs Kubis 2019: 3,049,885.86)
 KUBIS_CSL_PRICE_USD_PER_KG = 0.06833440152     # OPEX!B20
 KUBIS_MAKEUP_WATER_PRICE_USD_PER_KG = 0.000271215  # OPEX!B25 (restated as $/kg; source
                                                     # cell is $0.000123/lb)
@@ -640,6 +680,9 @@ def _insert_pasteurization_unit(FE, cbp_sys, verbose: bool = True):
     return cbp_sys
 
 
+_COST_YEAR_BUILT_IN_PROCESS = None  # set by the first build; see the guard in the function
+
+
 def build_integrated_biorefinery(
     feedstock_total_flow: float = FEEDSTOCK_TOTAL_FLOW,  # kg/hr; Lynd et al.[1] Table S.1
     X_substrate: float = 0.88,                # user-defined; see gsa_saf.py
@@ -652,6 +695,23 @@ def build_integrated_biorefinery(
     # 0.08137 = 81.37/1000.0, which wrongly treated $81.37 as a $/dry-METRIC-TONNE
     # price with no wet/dry conversion -- ~13.4% too high. See
     # parameters_kubis_tea_economics.py Section 2.)
+    cost_year: str = '2019',               # ADDED 2026-09-28. '2019' (default, UNCHANGED
+    # behavior for every existing caller) applies the full Kubis 2019$-basis second
+    # correction layer below (Urea/DAP/CSL/NaOH/denaturant/makeup_water/cooling_tower_
+    # chemicals/PWC/natural-gas overrides + the blanket WPU0613 2019-vs-2024 correction).
+    # '2024' SKIPS that 2019 block and instead (see the `else:` branch below) applies the
+    # original 2024 fork's CSL/NaOH/denaturant corrections, the original fork's natural-gas
+    # price, a 2024 IndexMundi urea price, and (after the TEA is created) a 2024 labor
+    # cost. Everything else stays at whatever Build_Flowsheet() assigns: stream prices carry
+    # its blanket 2007->2024 factor, but global utility prices (process/RO water, cooling-
+    # tower chemicals, boiler chemicals) are template/BioSTEAM defaults, NOT re-based to
+    # 2024 here (same as the original 2024 fork); check_basis_T1.py prints them.
+    # Does NOT change the defaults of cepci, electricity_price, or cornstover_price (those
+    # three default to the 2019 values): for '2024' they MUST be passed explicitly, and the
+    # function raises ValueError if any is still at its 2019 default. Only '2019' and
+    # '2024' are accepted (any other value raises ValueError). One Python process may build
+    # only ONE cost_year (some prices live in global BioSTEAM state); a second, different
+    # cost_year in the same process raises RuntimeError.
     ethanol_split: float = 1,              # fraction of recovered ethanol to ETJ (ignored if build_etj=False)
     include_blowdown_recycle: bool = False,
     build_etj: bool = True,                # NEW: if False, skip constructing etj_sys entirely --
@@ -690,6 +750,12 @@ def build_integrated_biorefinery(
         Industrial electricity price, USD/kWh.
     cornstover_price : float
         Feedstock price, USD/kg.
+    cost_year : str
+        '2019' (default) applies Kubis's full 2019$-basis correction layer on top of
+        Build_Flowsheet()'s native 2024$ system. '2024' skips that layer and (since
+        2026-10-06) instead applies the original 2024 fork's commodity-specific CSL/NaOH/
+        denaturant corrections, the original fork's natural-gas price, a 2024 IndexMundi
+        urea price and a 2024 labor_cost override (see the else-branch).
     ethanol_split : float
         Fraction of recovered ethanol routed to ETJ feed (0–1).
     include_blowdown_recycle : bool
@@ -700,6 +766,34 @@ def build_integrated_biorefinery(
     dict with keys: sys, cbp_sys, etj_sys, tea, F, baseline,
                     areas, AllAreas, ethanol_price_gal
     """
+    # ADDED 2026-10-06 (strict checker findings): validate cost_year and refuse silent
+    # mixed-basis / cross-year builds BEFORE the expensive flowsheet build.
+    global _COST_YEAR_BUILT_IN_PROCESS
+    if cost_year not in ('2019', '2024'):
+        raise ValueError(f"cost_year must be '2019' or '2024', got {cost_year!r}")
+    if cost_year == '2024':
+        _stale_2019_defaults = [
+            name for name, value, default_2019 in (
+                ('cepci', cepci, 607.5),
+                ('electricity_price', electricity_price, KUBIS_ELECTRICITY_PRICE_2019_USD_PER_KWH),
+                ('cornstover_price', cornstover_price, 0.0717561),
+            ) if value == default_2019
+        ]
+        if _stale_2019_defaults:
+            raise ValueError(
+                f"cost_year='2024' but {_stale_2019_defaults} are still at their 2019 "
+                f"default values; pass explicit 2024 values for them (mixed-basis build)."
+            )
+    if _COST_YEAR_BUILT_IN_PROCESS not in (None, cost_year):
+        raise RuntimeError(
+            f"A cost_year={_COST_YEAR_BUILT_IN_PROCESS!r} build already ran in this Python "
+            f"process; some prices (process water, boiler fuel) are global BioSTEAM state and "
+            f"would leak into a cost_year={cost_year!r} build. Run each cost_year in its own process."
+        )
+    # NOTE: set BEFORE the build runs, so if the build later raises, this process stays
+    # locked to this cost_year (conservative on purpose; restart Python to switch).
+    _COST_YEAR_BUILT_IN_PROCESS = cost_year
+
     # Import Build_Flowsheet from the sibling CBP_Modified_Biorefinery script.
     # It lives in the same Cornstover directory as this file.
     from CBP_Modified_Biorefinery import Build_Flowsheet
@@ -732,108 +826,170 @@ def build_integrated_biorefinery(
     bst.settings.CEPCI = cepci
     bst.settings.electricity_price = electricity_price
 
-    # ------------------------------------------------------------------
-    # BLANKET WPU0613 2019$ CORRECTION -- applied to every stream that
-    # ISN'T separately corrected/overwritten below. See the constants
-    # block above for the full derivation. Runs BEFORE the four named
-    # multipliers so it never touches DAP/CSL/NaOH/denaturant, which get
-    # their own full 2019-targeted replacement instead (applying both
-    # would double-correct them).
-    # ------------------------------------------------------------------
-    _blanket_excluded = {'Urea', 'DAP', 'CSL', 'NaOH', 'denaturant', 'corn_stover', 'ethanol',
-                         'makeup_water', 'cooling_tower_chemicals'}
-                                          # 'Urea' added 2026-09-01 (Item 29 -- DAP_storage
-                                          # was renamed Urea_storage in Build_Flowsheet();
-                                          # 'DAP' kept in this set too in case an older
-                                          # cached flowsheet still has the pre-rename ID.
-                                          # 'cooling_tower_chemicals' added 2026-09-03
-                                          # (Item 26) -- its $3.00/kg BioSTEAM default is
-                                          # not WPU0613-inflated, so the blanket 2019-vs-
-                                          # 2024 correction doesn't apply; it gets Kubis's
-                                          # direct OPEX!B23 figure instead, below.
-    for _s in FE.stream:
-        if _s.ID not in _blanket_excluded:
-            _s.price *= KUBIS_BLANKET_CORRECTION_2019_VS_2024
+    if cost_year == '2019':
+        # ------------------------------------------------------------------
+        # BLANKET WPU0613 2019$ CORRECTION -- applied to every stream that
+        # ISN'T separately corrected/overwritten below. See the constants
+        # block above for the full derivation. Runs BEFORE the four named
+        # multipliers so it never touches DAP/CSL/NaOH/denaturant, which get
+        # their own full 2019-targeted replacement instead (applying both
+        # would double-correct them).
+        #
+        # ADDED 2026-09-28: this whole block (through the natural-gas-price
+        # override just above the feedstock-price override) is now gated by
+        # cost_year == '2019' -- see the cost_year parameter above. Skipped
+        # for cost_year == '2024', which runs the `else:` branch below instead
+        # (CSL/NaOH/denaturant corrections, natural gas, urea); other streams stay
+        # at Build_Flowsheet()'s native 2024$-basis prices.
+        # ------------------------------------------------------------------
+        _blanket_excluded = {'Urea', 'DAP', 'CSL', 'NaOH', 'denaturant', 'corn_stover', 'ethanol',
+                             'makeup_water', 'cooling_tower_chemicals'}
+                                              # 'Urea' added 2026-09-01 (Item 29 -- DAP_storage
+                                              # was renamed Urea_storage in Build_Flowsheet();
+                                              # 'DAP' kept in this set too in case an older
+                                              # cached flowsheet still has the pre-rename ID.
+                                              # 'cooling_tower_chemicals' added 2026-09-03
+                                              # (Item 26) -- its $3.00/kg BioSTEAM default is
+                                              # not WPU0613-inflated, so the blanket 2019-vs-
+                                              # 2024 correction doesn't apply; it gets Kubis's
+                                              # direct OPEX!B23 figure instead, below.
+        for _s in FE.stream:
+            if _s.ID not in _blanket_excluded:
+                _s.price *= KUBIS_BLANKET_CORRECTION_2019_VS_2024
 
-    # ------------------------------------------------------------------
-    # INFLATION ADJUSTMENT — CBP stream corrections (2019 Kubis price basis)
-    #
-    # Build_Flowsheet() applies a blanket WPU0613 (Basic Inorganic Chemicals)
-    # 2007→2024 factor (345.7345/185.9917 = 1.8589) to all NREL template
-    # streams. DAP, CSL, and makeup_water are now set DIRECTLY from Kubis's
-    # own OPEX-sheet 2019$ prices (CHANGED 2026-08-22 -- previously DAP/CSL
-    # used an indirect PPI-ratio multiplier; makeup_water is new). NaOH and
-    # denaturant still use an indirect PPI-ratio multiplier targeted at 2019
-    # -- Kubis's own OPEX Variable Operating Costs table has no line for
-    # either chemical, so there is no direct 2019$ figure to set them to.
-    # ------------------------------------------------------------------
-    try:
-        FE.stream.Urea.price        = KUBIS_UREA_PRICE_USD_PER_KG  # OPEX!B22, 2019$.
-        # RESOLVED 2026-09-01 (checklist Item 29): DAP_storage was renamed Urea_storage
-        # and R337's nitrogen dosing spec (Build_Flowsheet()) now doses Urea directly
-        # against Kubis's own SI Table 2 "Revised" loading (0.387 g/L), so this is now
-        # the real, physically-consumed N-source stream -- not just a reference price
-        # sitting on an unused DAP stream as before.
-    except AttributeError:
-        pass
-    try:
-        FE.stream.DAP.price         = KUBIS_DAP_PRICE_USD_PER_KG  # legacy fallback only --
-        # harmless no-op once Build_Flowsheet() has renamed DAP_storage's stream to
-        # 'Urea'; kept in case an older cached flowsheet build still has a 'DAP' stream.
-    except AttributeError:
-        pass
-    try:
-        FE.stream.CSL.price         = KUBIS_CSL_PRICE_USD_PER_KG  # OPEX!B20, 2019$
-    except AttributeError:
-        pass
-    try:
-        FE.stream.NaOH.price        *= KUBIS_NAOH_INFL_2019  # PCU3251803251804: (406.2417/269.3667)/1.8589
-                                                                # -- no Kubis OPEX figure exists; kept as-is
-    except AttributeError:
-        pass
-    try:
-        FE.stream.denaturant.price  *= KUBIS_DENATURANT_INFL_2019  # WPU0571: (183.3167/221.9333)/1.8589
-                                                                      # -- no Kubis OPEX figure exists; kept as-is
-    except AttributeError:
-        pass
-    try:
-        FE.stream.makeup_water.price = KUBIS_MAKEUP_WATER_PRICE_USD_PER_KG  # OPEX!B25, 2019$
-        # NOTE: stream name 'makeup_water' identified from
-        # Cellulosic_Ethanol_BioSTEAM/systems_kay/cellulosic_ethanol.py
-        # (Stream('makeup_water', price=0.00025353...)) -- not independently
-        # confirmed to be the exact module Build_Flowsheet() instantiates for
-        # this corn-stover build. Wrapped in try/except so a name mismatch
-        # fails silently rather than crashing; if this price never actually
-        # takes effect, check FE.stream.makeup_water.price after building.
-    except AttributeError:
-        pass
-    # RESOLVED 2026-09-03 (Item 26): see the constants block above -- the
-    # 'cooling_tower_chemicals' stream DOES exist (created internally by
-    # bst.facilities.CoolingTower / FE.CT); it just isn't named "Cooling
-    # tower chemicals" with a space, which is why the earlier search missed
-    # it. Now priced directly from Kubis's OPEX!B23 figure.
-    try:
-        FE.stream.cooling_tower_chemicals.price = KUBIS_COOLING_TOWER_CHEMICALS_PRICE_USD_PER_KG  # OPEX!B23, 2019$
-    except AttributeError:
-        pass
-    # RESOLVED 2026-09-03: RO-grade/process water pricing
-    # (bst.facilities.ProcessWaterCenter, FE.PWC) -- see the constants block
-    # above for why this was previously missed (a separate utility-price
-    # mechanism, not a priced Stream). Kubis's OPEX sheet has one uniform
-    # makeup-water price with no RO-grade/process split, so both utility
-    # prices are set to that same figure.
-    try:
-        FE.PWC.reverse_osmosis_water_price = KUBIS_MAKEUP_WATER_PRICE_USD_PER_KG  # OPEX!B25, 2019$ (was $5.6e-4/kg 2011 default)
-        FE.PWC.process_water_price = KUBIS_MAKEUP_WATER_PRICE_USD_PER_KG          # OPEX!B25, 2019$ (was $2.7e-4/kg 2011 default)
-    except AttributeError:
-        pass
-    # Natural gas — MHHNGSP 2024 annual average $2.1933/MMBtu → $0.1099/kg
-    # Conversion factor: 0.1768/3.527 = 0.050128 (same as codebase 2025 basis)
-    try:
-        FE.BT.natural_gas_price = KUBIS_NATURAL_GAS_PRICE_2019_USD_PER_KG  # was silently 2024 avg
-        # USD/kg; MHHNGSP 2024 annual avg $2.1933/MMBtu × 0.050128 kg^-1 per ($/MMBtu)^-1
-    except AttributeError:
-        pass
+        # ------------------------------------------------------------------
+        # INFLATION ADJUSTMENT — CBP stream corrections (2019 Kubis price basis)
+        #
+        # Build_Flowsheet() applies a blanket WPU0613 (Basic Inorganic Chemicals)
+        # 2007→2024 factor (345.7345/185.9917 = 1.8589) to all NREL template
+        # streams. DAP, CSL, and makeup_water are now set DIRECTLY from Kubis's
+        # own OPEX-sheet 2019$ prices (CHANGED 2026-08-22 -- previously DAP/CSL
+        # used an indirect PPI-ratio multiplier; makeup_water is new). NaOH and
+        # denaturant still use an indirect PPI-ratio multiplier targeted at 2019
+        # -- Kubis's own OPEX Variable Operating Costs table has no line for
+        # either chemical, so there is no direct 2019$ figure to set them to.
+        # ------------------------------------------------------------------
+        # FIXED 2026-10-06: the .Urea line below prices Urea_storage.outs[0], an
+        # INTERNAL pass-through stream (Item 29 rename), not a purchased feed, so
+        # its price never reaches the TEA material cost. The purchased feed is
+        # Urea_storage.ins[0], renamed 'Urea_purchased', and it was silently left
+        # at the blanket-corrected NREL DAP template price (~$1.48/kg vs Kubis's
+        # $0.245/kg; seen in the 2019-basis UA output as 'Stream-Urea purchased',
+        # mean 1.4836). That overpaid ~$1.7M/yr (~$0.028/gal MESP) at 161 kg/hr.
+        # Now priced explicitly; the .Urea line is kept as a harmless legacy no-op.
+        try:
+            FE.stream.Urea_purchased.price = KUBIS_UREA_PRICE_USD_PER_KG  # OPEX!B22, 2019$ -- the real purchased feed
+        except AttributeError:
+            pass
+        try:
+            FE.stream.Urea.price        = KUBIS_UREA_PRICE_USD_PER_KG  # OPEX!B22, 2019$ (internal stream; no TEA effect)
+            # RESOLVED 2026-09-01 (checklist Item 29): DAP_storage was renamed Urea_storage
+            # and R337's nitrogen dosing spec (Build_Flowsheet()) now doses Urea directly
+            # against Kubis's own SI Table 2 "Revised" loading (0.387 g/L), so this is now
+            # the real, physically-consumed N-source stream -- not just a reference price
+            # sitting on an unused DAP stream as before.
+        except AttributeError:
+            pass
+        try:
+            FE.stream.DAP.price         = KUBIS_DAP_PRICE_USD_PER_KG  # legacy fallback only --
+            # harmless no-op once Build_Flowsheet() has renamed DAP_storage's stream to
+            # 'Urea'; kept in case an older cached flowsheet build still has a 'DAP' stream.
+        except AttributeError:
+            pass
+        try:
+            FE.stream.CSL.price         = KUBIS_CSL_PRICE_USD_PER_KG  # OPEX!B20, 2019$
+        except AttributeError:
+            pass
+        try:
+            FE.stream.NaOH.price        *= KUBIS_NAOH_INFL_2019  # PCU3251803251804: (406.2417/269.3667)/1.8589
+                                                                    # -- no Kubis OPEX figure exists; kept as-is
+        except AttributeError:
+            pass
+        try:
+            FE.stream.denaturant.price  *= KUBIS_DENATURANT_INFL_2019  # WPU0571: (183.3167/221.9333)/1.8589
+                                                                          # -- no Kubis OPEX figure exists; kept as-is
+        except AttributeError:
+            pass
+        try:
+            FE.stream.makeup_water.price = KUBIS_MAKEUP_WATER_PRICE_USD_PER_KG  # OPEX!B25, 2019$
+            # NOTE: stream name 'makeup_water' identified from
+            # Cellulosic_Ethanol_BioSTEAM/systems_kay/cellulosic_ethanol.py
+            # (Stream('makeup_water', price=0.00025353...)) -- not independently
+            # confirmed to be the exact module Build_Flowsheet() instantiates for
+            # this corn-stover build. Wrapped in try/except so a name mismatch
+            # fails silently rather than crashing; if this price never actually
+            # takes effect, check FE.stream.makeup_water.price after building.
+        except AttributeError:
+            pass
+        # RESOLVED 2026-09-03 (Item 26): see the constants block above -- the
+        # 'cooling_tower_chemicals' stream DOES exist (created internally by
+        # bst.facilities.CoolingTower / FE.CT); it just isn't named "Cooling
+        # tower chemicals" with a space, which is why the earlier search missed
+        # it. Now priced directly from Kubis's OPEX!B23 figure.
+        try:
+            FE.stream.cooling_tower_chemicals.price = KUBIS_COOLING_TOWER_CHEMICALS_PRICE_USD_PER_KG  # OPEX!B23, 2019$
+        except AttributeError:
+            pass
+        # RESOLVED 2026-09-03: RO-grade/process water pricing
+        # (bst.facilities.ProcessWaterCenter, FE.PWC) -- see the constants block
+        # above for why this was previously missed (a separate utility-price
+        # mechanism, not a priced Stream). Kubis's OPEX sheet has one uniform
+        # makeup-water price with no RO-grade/process split, so both utility
+        # prices are set to that same figure.
+        try:
+            FE.PWC.reverse_osmosis_water_price = KUBIS_MAKEUP_WATER_PRICE_USD_PER_KG  # OPEX!B25, 2019$ (was $5.6e-4/kg 2011 default)
+            FE.PWC.process_water_price = KUBIS_MAKEUP_WATER_PRICE_USD_PER_KG          # OPEX!B25, 2019$ (was $2.7e-4/kg 2011 default)
+        except AttributeError:
+            pass
+        # Natural gas — MHHNGSP 2024 annual average $2.1933/MMBtu → $0.1099/kg
+        # Conversion factor: 0.1768/3.527 = 0.050128 (same as codebase 2025 basis)
+        try:
+            FE.BT.natural_gas_price = KUBIS_NATURAL_GAS_PRICE_2019_USD_PER_KG  # was silently 2024 avg
+            # USD/kg; MHHNGSP 2024 annual avg $2.1933/MMBtu × 0.050128 kg^-1 per ($/MMBtu)^-1
+        except AttributeError:
+            pass
+    else:
+        # ------------------------------------------------------------------
+        # ADDED 2026-10-06: cost_year != '2019' (i.e. the 2024 basis). Previously
+        # this path did NOTHING, leaving CSL/NaOH/denaturant at Build_Flowsheet()'s
+        # blanket WPU0613 2007->2024 level (x1.8589) and Urea_purchased at the
+        # inflated NREL DAP template price. That did not match the original
+        # 2024$-basis fork (cbp_etj_biorefinery_cornstover.py, lines ~535-550),
+        # which corrects each reagent to its own commodity-specific 2007->2024
+        # index. Same multipliers, same constants (from parameters.py), applied
+        # the same way, so the two 2024 bases agree on these reagents.
+        # DAP_INFL is NOT applied: DAP is not the consumed N source here (urea is).
+        # ------------------------------------------------------------------
+        # Each assignment below is wrapped so that a missing stream/attribute is
+        # REPORTED (printed WARNING) instead of silently skipped -- a silent skip
+        # would leave that reagent on the blanket-inflated template price while the
+        # banner still says cost_year='2024' (round-2 checker finding).
+        def _set_2024_price(label, apply_fn):
+            try:
+                apply_fn()
+            except AttributeError as _e:
+                print(f"  WARNING [cost_year=2024]: could not set {label} ({_e!r}); "
+                      f"it stays at Build_Flowsheet()'s template price.")
+
+        def _scale_stream(name, factor):
+            getattr(FE.stream, name).price *= factor
+
+        _set_2024_price('CSL price x CSL_INFL',                  # WPU012202: (170.3730/141.4417)/1.8589
+                        lambda: _scale_stream('CSL', CSL_INFL))
+        _set_2024_price('NaOH price x NAOH_INFL',                # PCU3251803251804: (432.2050/269.3667)/1.8589
+                        lambda: _scale_stream('NaOH', NAOH_INFL))
+        _set_2024_price('denaturant price x DENATURANT_INFL',    # WPU0571: (237.0268/221.9333)/1.8589
+                        lambda: _scale_stream('denaturant', DENATURANT_INFL))
+        # Urea: the real purchased feed is Urea_purchased (see the 2019 block's
+        # 2026-10-06 note); priced from the same IndexMundi series Kubis used.
+        _set_2024_price('Urea_purchased price',
+                        lambda: setattr(FE.stream.Urea_purchased, 'price', UREA_PRICE_2024_USD_PER_KG))
+        # Natural gas: the original 2024 fork sets this at build (orig2024fork line ~557,
+        # NATURAL_GAS_PRICE = 0.1099 USD/kg, MHHNGSP 2024 avg). Build_Flowsheet() leaves
+        # 0.110; set it here so this path matches the original without relying on
+        # apply_pellet_scenario(natural_gas_price=...) having been called.
+        _set_2024_price('BT.natural_gas_price',
+                        lambda: setattr(FE.BT, 'natural_gas_price', NATURAL_GAS_PRICE))
     # Feedstock — cornstover, WPU012202 (Corn PPI) 2022→2024 ratio 170.3730/289.6091 = 0.5883
     # Build_Flowsheet() sets price via WPU0613 2022→2024; override to corn-specific 2024 level.
     try:
@@ -927,6 +1083,27 @@ def build_integrated_biorefinery(
         # Feed is liquid (phase='l') per etj_settings.py feed_parameters.
         # The ETJ system contains an internal furnace chain (P201→H201→M201→H202)
         # that vaporises the feed before it reaches R201, so liquid input is correct.
+        #
+        # ADDED 2026-10-07: ID clash fix. The NREL pretreatment section already owns a
+        # WasteVaporCondenser with ID 'H201' (M204->H201->M601), and the ETJ system below
+        # also creates an HXutility named 'H201'. BioSTEAM's flowsheet registry holds one
+        # unit per ID, so the ETJ unit replaces the pretreatment one in the registry; any
+        # later FE.create_system() (as in the Kubis anaerobic-only WWT splice) then silently
+        # drops the pretreatment condenser (installed $468,822 in the config-A baseline
+        # record, 2026-10-06 run). Renaming the pretreatment unit BEFORE the ETJ system
+        # is built keeps both in the registry. Only ID changes; no unit parameters,
+        # connections or flows are touched.
+        # NOTE: the condenser's feed (stream s12 from M204) is a stale value left from
+        # the original NREL build -- M204 is removed in CBP_Modified_Biorefinery.py (Area
+        # 200 removal list) but H201 is not. This edit does not change that; it only
+        # stops the ID clash.
+        _wvc = getattr(FE, 'H201', None)
+        if _wvc is not None and type(_wvc).__name__ == 'WasteVaporCondenser':
+            _wvc.ID = 'H201_pretreat'
+        else:
+            print(f"WARNING: H201 ID-clash rename skipped; FE.H201 is "
+                  f"{type(_wvc).__name__ if _wvc is not None else 'absent'}, "
+                  f"not a WasteVaporCondenser.")
         etj_sys = create_etj_system_no_facilities(ins=splitter.outs[1])
     else:
         etj_sys = None
@@ -1254,6 +1431,14 @@ def build_integrated_biorefinery(
     ethanol_product = FE.stream.ethanol_product
     tea = create_etj_tea(integrated_sys, OSBL_units=OSBL_units)
     tea.operating_days = OPERATING_HOURS / 24  # override 330-day default; Lynd basis 8410 hr/yr
+    if cost_year != '2019':
+        # ADDED 2026-10-06: replace Kubis's 2019$ labor figure with the Humbird-roster /
+        # all-state-mean-wage 2024 figure (see LABOR_COST_2024_USD_PER_YR above).
+        # labor_cost is a plain attribute of CellulosicEthanolTEA used as
+        # labor_cost * (1 + labor_burden) in its FOC, so a post-creation override is safe.
+        tea.labor_cost = LABOR_COST_2024_USD_PER_YR
+        print(f"  [cost_year={cost_year}] labor_cost override: "
+              f"${tea.labor_cost:,.0f}/yr (Kubis 2019 figure was $3,049,886)")
 
     if build_etj:
         if ethanol_product.price == 0:
@@ -1307,12 +1492,12 @@ def build_integrated_biorefinery(
 
     print(f"\n{'='*60}")
     if build_etj:
-        print(f"Integrated CBP + ETJ Biorefinery — Cornstover (2024$ IA)")
+        print(f"Integrated CBP + ETJ Biorefinery — Cornstover (cost_year={cost_year})")
         print(f"{'='*60}")
         print(f"  MSSP:                  ${MSSP_gal:.3f}/gal SAF")
         print(f"  Ethanol product price: ${ethanol_price_gal:.3f}/gal")
     else:
-        print(f"CBP Ethanol-Only Biorefinery — Cornstover (no ETJ)")
+        print(f"CBP Ethanol-Only Biorefinery — Cornstover (no ETJ) (cost_year={cost_year})")
         print(f"{'='*60}")
         print(f"  Ethanol MESP:          ${MESP_gal:.3f}/gal")
     print(f"  CEPCI basis:           {cepci}")

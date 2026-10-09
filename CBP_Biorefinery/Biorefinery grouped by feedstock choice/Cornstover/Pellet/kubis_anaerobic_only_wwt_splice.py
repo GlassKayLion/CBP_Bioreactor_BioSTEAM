@@ -530,6 +530,12 @@ def apply_kubis_anaerobic_only_wwt_splice(
     from cellulosic_tea_etj_kubis import create_cellulosic_ethanol_tea_kubis
     new_tea = create_cellulosic_ethanol_tea_kubis(new_sys, OSBL_units=OSBL_units)
     new_tea.operating_days = tea.operating_days  # carry over any override
+    # ADDED 2026-10-06: also carry over labor_cost. The factory above always sets the
+    # Kubis 2019$ value; build_integrated_biorefinery(cost_year='2024') overrides
+    # tea.labor_cost AFTER creating the original TEA, and rebuilding the TEA here
+    # silently reverted that override. For the 2019 path the old and new values are
+    # identical (3,049,885.86), so this line changes nothing there.
+    new_tea.labor_cost = tea.labor_cost
 
     biorefinery_result['sys'] = new_sys
     biorefinery_result['tea'] = new_tea

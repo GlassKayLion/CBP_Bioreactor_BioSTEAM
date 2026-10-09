@@ -1,0 +1,4 @@
+reaction_id,flux,sd
+REPLACE_glucose_exchange_id,-10.0,0.5
+REPLACE_ethanol_exchange_id,17.0,1.0
+REPLACE_biomass_reaction_id,0.05,0.005

@@ -1,0 +1,33 @@
+{
+  "_notes": "TEMPLATE. Replace every REPLACE_* value. Reaction IDs must match your model's IDs exactly (check model.exchanges). Unknown keys starting with _ are ignored.",
+  "model_path": "REPLACE_path_to_eciZM547.json",
+  "biomass_reaction": "REPLACE_biomass_reaction_id",
+  "limiting_substrate": "REPLACE_glucose_exchange_id",
+  "fluxomics_csv": "measured_fluxes_example.csv",
+  "sd_multiplier": 2.0,
+  "fit_input_reactions": ["REPLACE_glucose_exchange_id"],
+  "fixed_reactions": [],
+  "_fixed_reactions_note": "Stage 2 always fixes any measured reaction that is the model's own optimization objective (growth/biomass) exactly, instead of windowing it, so mu comes from your data rather than drifting to the edge of its uncertainty window. List additional measured reaction IDs here to fix them exactly too; leave empty otherwise.",
+  "allow_unmeasured_growth_rate": false,
+  "_allow_unmeasured_growth_rate_note": "Leave false. run_pipeline() raises if 'biomass_reaction' is not itself a row in your fluxomics CSV, because without a measured growth rate mu comes from FBA's own growth-maximization prediction instead -- not a substitute for a measured rate in a plain stoichiometric model. Only set true if you deliberately want the FBA-predicted growth rate (e.g. exploring what the model predicts before you have kinetics data); check spec['growth_rate_source'] afterward.",
+  "medium_bounds": {
+    "REPLACE_o2_exchange_id": [0, 1000],
+    "REPLACE_co2_exchange_id": [0, 1000]
+  },
+  "batch": {
+    "x0_gDW_per_L": 0.1,
+    "initial_g_per_L": {"REPLACE_glucose_exchange_id": 100.0},
+    "t_end_h": null
+  },
+  "trace_fraction": 0.001,
+  "carbon_closure_tolerance": 0.02,
+  "biomass_biosteam_id": "Z_mobilis",
+  "biosteam_map": {
+    "REPLACE_glucose_exchange_id": "Glucose",
+    "REPLACE_ethanol_exchange_id": "Ethanol",
+    "REPLACE_co2_exchange_id": "CO2",
+    "REPLACE_water_exchange_id": "Water",
+    "REPLACE_ammonium_exchange_id": "NH3",
+    "REPLACE_proton_exchange_id": null
+  }
+}

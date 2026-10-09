@@ -421,6 +421,54 @@ def print_kubis_wwt_fork_report(pellet_price: float = None,
         print(f"  Tier B x_bot:      {tb['achieved_x_bot']:.6f} (target 0.0005)")
     print("=" * 70)
 
+    # --- shared baseline record (added 2026-10-06; moved ahead of the diagnostics below
+    # so it records the system exactly as solved). Reads the live objects only (no
+    # simulate / solve_price / sampling, no random seed) and writes
+    # baseline_record_<label>.json/.xlsx next to the other outputs when save_to_excel is
+    # True. A failure here is printed with its traceback but never touches the results
+    # above or the return value.
+    if save_to_excel:
+        try:
+            from baseline_record import record_baseline
+            _tier_b = result['tier_b_result']
+            _rec_dir = Path(output_dir) if output_dir else (_CBP_BIOREFINERY / 'Output' / 'corn_stover_kubis_2019_wwt_fork')
+            record_baseline(
+                label=('ethanol_2019_' + ('wwt_splice' if wwt.get('applied') else 'full_wwt')
+                      + ('_twofeed' if use_two_feed_column else '')),
+                system=tea.system,
+                tea=tea,
+                out_dir=_rec_dir,
+                flags={
+                    'cost_year': '2019',
+                    'wwt_splice_requested': bool(apply_wwt_splice),
+                    'wwt_splice_applied': bool(wwt.get('applied')),
+                    'wwt_resimulate_ok': wwt.get('resimulate_ok'),   # raw: True / False / None (not attempted)
+                    'tier_a_resimulate_requested': bool(run_tier_a_resimulate),
+                    'tier_b_resimulate_requested': bool(run_tier_b_resimulate),
+                    'tier_b_applied': bool(_tier_b.get('applied')),
+                    'tier_b_resimulate_ok': _tier_b.get('resimulate_ok'),   # raw: True / False / None (not attempted)
+                    'tier_b_applied_and_ok': bool(tier_b_ok),
+                    'pellet_scenario': True,
+                    'build_etj': False,
+                    'use_two_feed_column': bool(use_two_feed_column),
+                },
+                kpis={
+                    'MESP_USD_per_gal': mesp_gal,
+                    'MESP_before_splices_USD_per_gal': result['ethanol_MESP_gal_before_tier_a'],
+                    'IRR': irr,
+                    'payback_yr': payback,
+                    'TCI_USD': tea.TCI,
+                    'AOC_USD_per_yr': tea.AOC,
+                    'sales_USD_per_yr': tea.sales,
+                },
+                script=__file__,
+            )
+        except Exception:
+            import traceback
+            traceback.print_exc()
+            print("  NOTE: baseline_record failed (traceback above); the results printed "
+                  "above are unaffected.")
+
     # --- MESP contribution breakdown + brine diagnostic (added on request) ---
     scenario_tag = 'fork' if apply_wwt_splice else 'control'
     effect_summary = None
@@ -487,6 +535,7 @@ def print_kubis_wwt_fork_report(pellet_price: float = None,
                 print(f"WWT effect summary (JSON) saved: {json_path}")
             except Exception as e:
                 print(f"  NOTE: wwt_effect_summary JSON export failed ({e!r})")
+
 
     return {
         'mesp_gal': mesp_gal, 'irr': irr, 'payback': payback,
