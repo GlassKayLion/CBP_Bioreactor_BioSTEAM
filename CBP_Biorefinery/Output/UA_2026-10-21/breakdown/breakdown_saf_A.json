@@ -1,0 +1,121 @@
+{
+ "config": "saf_A",
+ "metric": "Minimum SAF selling price",
+ "price_usd_gal": 6.48571894389132,
+ "reported_usd_gal": 6.4857189438930325,
+ "residual_usd_gal": 8.881784197001252e-16,
+ "operating_hours": 8410.0,
+ "density_kg_per_gal": 2.8579845500000003,
+ "AOC": 104002205.39000314,
+ "sales": 182419661.99682713,
+ "VOC": 84771161.19341293,
+ "FOC": 19231044.196590222,
+ "material_cost": 90427861.31565548,
+ "utility_cost": -5656700.122242556,
+ "electricity_usd_gal": -0.5342483546985408,
+ "other_utilities_usd_gal": 0.3023269935867956,
+ "coproduct_credits_usd_gal": {
+  "RD": 0.10788285725505439,
+  "RN": 0.8854965052132642
+ },
+ "flows": {
+  "product_kg_hr": 8288.697419263262,
+  "product_gal_yr": 24390595.567076817,
+  "net_power_kW": -19058.07610840536,
+  "power_consumption_kW": 33967.485161588185,
+  "power_production_kW": 53025.561269993545,
+  "inlet_utility_stream_flows_kg_hr": {
+   "Natural gas": 633.7028623499517,
+   "Process water": 433728.40082621225
+  },
+  "Hydrogen_In_kg_hr": 332.27217034393385,
+  "RN_kg_hr": 4245.508123357356,
+  "RD_kg_hr": 245.8787849555759,
+  "SAF_kg_hr": 8288.697419263262,
+  "ethanol_product_kg_hr": 0.0,
+  "corn_stover_kg_hr": 104229.15999999997
+ },
+ "capital": {
+  "TCI": 674381918.7299597,
+  "FCI": 642268494.0285331,
+  "installed_equipment_cost": 366982891.127222,
+  "annual_depreciation": 20070890.43839166,
+  "top_units_installed_cost": [
+   [
+    "BT",
+    "BoilerTurbogenerator",
+    98555611.63156305
+   ],
+   [
+    "R337",
+    "Consolidated_Bioprocessing_Units",
+    73040359.19480559
+   ],
+   [
+    "WWTC",
+    "WastewaterSystemCost",
+    60264238.29995911
+   ],
+   [
+    "T102",
+    "HydrogenStorageTank",
+    47713000.85696637
+   ],
+   [
+    "S401",
+    "PressureFilter",
+    12987590.38596839
+   ],
+   [
+    "R201",
+    "AdiabaticReactor",
+    11029236.543231834
+   ],
+   [
+    "BiogasTurbine_Expander",
+    "KubisPackageExpander",
+    10129979.937937338
+   ],
+   [
+    "U401",
+    "MolecularSieve",
+    6914389.931559607
+   ],
+   [
+    "CT",
+    "CorrectedCoolingTower",
+    3974912.22752189
+   ],
+   [
+    "T502",
+    "HydrocarbonProductTank",
+    3561994.393142909
+   ],
+   [
+    "T6_LiveRectification",
+    "BinaryDistillation",
+    3425971.3480417277
+   ],
+   [
+    "T6_LiveStripper",
+    "BeerStripperColumn",
+    2626388.302433242
+   ],
+   [
+    "T703",
+    "StorageTank",
+    2622529.00331453
+   ],
+   [
+    "T501",
+    "HydrocarbonProductTank",
+    2325981.23905218
+   ],
+   [
+    "FWT",
+    "FireWaterTank",
+    2253367.8694244255
+   ]
+  ]
+ }
+}

@@ -1,0 +1,200 @@
+element,parameter,units,baseline,lower,upper,distribution,mean_over_baseline,category
+Feed stock handling,System electricity rate,kW / kg/hr,0.008268477354087247,0.006614781883269798,0.009922172824904697,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+CSLStorage tank,Agitator base cost,USD,21200.0,18020.0,27560.0,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
+CSLStorage tank,Agitator electricity rate,kW / kg/hr,0.005353194544149318,0.0042825556353194546,0.006423833452979181,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+CSLStorage tank,Pump base cost,USD,3000.0,2550.0,3900.0,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
+CSLStorage tank,Pump electricity rate,kW / kg/hr,0.0002676597272074659,0.00021412778176597275,0.00032119167264895907,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+CSLStorage tank,Tank base cost,USD,70000.0,59500.0,91000.0,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
+DAPStorage tank,Bag unloader base cost,USD,30000.0,25500.0,39000.0,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
+DAPStorage tank,Agitator base cost,USD,9800.0,8330.0,12740.0,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
+DAPStorage tank,Agitator electricity rate,kW / kg/hr,0.025161656441717792,0.020129325153374233,0.03019398773006135,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+DAPStorage tank,Pump base cost,USD,3000.0,2550.0,3900.0,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
+DAPStorage tank,Pump electricity rate,kW / kg/hr,0.0023150306748466257,0.0018520245398773007,0.0027780368098159506,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+DAPStorage tank,Tank base cost,USD,102000.0,86700.0,132600.0,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
+Consolidated bioprocessing units,Heat exchangers base cost,USD,23900.0,20315.0,31070.0,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
+Consolidated bioprocessing units,Reactors base cost,USD,844000.0,717400.0,1097200.0,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
+Consolidated bioprocessing units,Agitators base cost,USD,52500.0,44625.0,68250.0,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
+Consolidated bioprocessing units,Agitators electricity rate,kW / m3,0.005910435931307793,0.004728348745046235,0.007092523117569352,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+Consolidated bioprocessing units,Cleaning in place base cost,USD,421000.0,357850.0,547300.0,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
+Consolidated bioprocessing units,Recirculation pumps base cost,USD,47200.0,40120.0,61360.0,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
+Consolidated bioprocessing units,Recirculation pumps electricity rate,kW / m3/hr,0.3884895216606218,0.31079161732849747,0.4661874259927461,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+Vent scrubber,Base cost,USD,215000.0,182750.0,279500.0,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
+Beer tank,Agitator base cost,USD,68300.0,58055.0,88790.0,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
+Beer tank,Agitator electricity rate,kW / kg/hr,3.5019418706765783e-05,2.8015534965412628e-05,4.202330244811894e-05,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+Beer tank,Pump base cost,USD,26800.0,22780.0,34840.0,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
+Beer tank,Pump electricity rate,kW / kg/hr,0.00021887136691728617,0.00017509709353382894,0.0002626456403007434,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+Beer tank,Tank base cost,USD,636000.0,540600.0,826800.0,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
+Molecular sieve,Column base cost,USD,2601000.0,2210850.0,3381300.0,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
+Molecular sieve,Column electricity rate,kW / kg/hr,0.006655794067086878,0.005324635253669503,0.007986952880504253,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+Pressure filter,Dry air pressure filter (2) base cost,USD,405000.0,344250.0,526500.0,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
+Pressure filter,Dry air pressure filter (2) electricity rate,kW / kg/hr,0.03281471004243282,0.026251768033946257,0.03937765205091938,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+Pressure filter,Pressing air pressure filter base cost,USD,75200.0,63920.0,97760.0,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
+Pressure filter,Pressing air pressure filter electricity rate,kW / kg/hr,0.0035203520352035203,0.0028162816281628164,0.004224422442244224,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+Pressure filter,Dry air compressor receiver tank base cost,USD,17000.0,14450.0,22100.0,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
+Pressure filter,Cloth wash pump base cost,USD,29154.0,24780.899999999998,37900.200000000004,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
+Pressure filter,Cloth wash pump electricity rate,kW / kg/hr,0.003515794436586516,0.0028126355492692134,0.004218953323903819,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+Pressure filter,Pressing air compressor receiver tank base cost,USD,8000.0,6800.0,10400.0,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
+Pressure filter,Base cost,USD,3294700.0,2800495.0,4283110.0,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
+Pressure filter,Wet cake conveyor base cost,USD,70000.0,59500.0,91000.0,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
+Pressure filter,Wet cake conveyor electricity rate,kW / kg/hr,0.00026046105483758296,0.0002083688438700664,0.00031255326580509953,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+Pressure filter,Wet cake screw base cost,USD,20000.0,17000.0,26000.0,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
+Pressure filter,Wet cake screw electricity rate,kW / kg/hr,0.0003906915822563745,0.00031255326580509964,0.00046882989870764935,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+Pressure filter,Recycled water tank base cost,USD,1520.0,1292.0,1976.0,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
+Pressure filter,Mafifold flush pump base cost,USD,17057.0,14498.449999999999,22174.100000000002,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
+Pressure filter,Mafifold flush pump electricity rate,kW / kg/hr,0.002343862957724344,0.001875090366179475,0.0028126355492692125,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+Pressure filter,Stillage tank 531 base cost,USD,174800.0,148580.0,227240.0,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
+Pressure filter,Feed pump base cost,USD,18173.0,15447.05,23624.9,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
+Pressure filter,Feed pump electricity rate,kW / kg/hr,0.002343862957724344,0.001875090366179475,0.0028126355492692125,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+Pressure filter,Filtrate tank base cost,USD,103000.0,87550.0,133900.0,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
+Pressure filter,Discharge pump base cost,USD,13040.0,11084.0,16952.0,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
+Pressure filter,Flitrate tank agitator base cost,USD,26000.0,22100.0,33800.0,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
+Pressure filter,Flitrate tank agitator electricity rate,kW / kg/hr,0.0001757897218293258,0.00014063177746346066,0.00021094766619519096,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+Wastewater system cost,Wastewater system base cost,USD,35128901.32,29859566.121999998,45667571.716000006,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
+Wastewater system cost,Wastewater system electricity rate,kW / kg/hr,0.017295974609635254,0.013836779687708203,0.020755169531562305,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+Grinder,Electricity rate,kW / kg/hr,0.018666666666666668,0.014933333333333337,0.0224,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+Hammer mill,Electricity rate,kW / kg/hr,0.0125,0.010000000000000002,0.015,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+Pellet mill,Electricity rate,kW / kg/hr,0.05,0.04000000000000001,0.06,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+Pellet cooler,Electricity rate,kW / kg/hr,0.0008333333333333334,0.0006666666666666668,0.001,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+Bagging,Electricity rate,kW / kg/hr,0.006666666666666667,0.005333333333333334,0.008,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+Chilled water package,Base cost,USD,1375000.0,1168750.0,1787500.0,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
+Chilled water package,Electricity rate,kW / kJ/hr,-4.328359737776564e-05,-5.194031685331877e-05,-3.462687790221251e-05,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+Air distribution package,Plant air compressor base cost,USD,28000.0,23800.0,36400.0,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
+Air distribution package,Plant air compressor electricity rate,kW / kg/hr,0.0013422653690614763,0.0010738122952491812,0.0016107184428737714,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+Air distribution package,Instrument air dryer base cost,USD,15000.0,12750.0,19500.0,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
+Air distribution package,Plant air reciever base cost,USD,16000.0,13600.0,20800.0,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
+Fire water tank,Pump base cost,USD,15000.0,12750.0,19500.0,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
+Fire water tank,Pump electricity rate,kW / kg/hr,0.011307383435215151,0.009045906748172121,0.013568860122258181,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+Fire water tank,Tank base cost,USD,803000.0,682550.0,1043900.0,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
+CIP Package,Base cost,USD,421000.0,357850.0,547300.0,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
+Cooling tower,Base cost,USD,1375000.0,1168750.0,1787500.0,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
+Cooling tower,Electricity rate,kW / kmol/hr,0.0028679984852373456,0.0022943987881898767,0.0034415981822848146,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+Cooling tower,Cooling water pump base cost,USD,283671.0,241120.35,368772.3,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
+Cooling tower,Cooling water pump electricity rate,kW / kmol/hr,0.0016748028292849363,0.001339842263427949,0.0020097633951419234,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+Process water center,Tank base cost,USD,250000.0,212500.0,325000.0,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
+Process water center,Process water pump base cost,USD,15292.0,12998.199999999999,19879.600000000002,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
+Process water center,Process water pump electricity rate,kW / kg/hr,0.00010777589781933386,8.622071825546709e-05,0.00012933107738320062,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+Process water center,Makeup water pump base cost,USD,6864.0,5834.4,8923.2,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
+Process water center,Makeup water pump electricity rate,kW / kg/hr,9.587050988660616e-05,7.669640790928493e-05,0.0001150446118639274,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+corn_stover,Price,USD/kg,0.061731797387422155,0.04409414099101583,0.11464476657664113,Uniform,1.2857142857142856,"SOURCED (2023 Billion-Ton Report Ch. 5 Table 5.4: $50-$130/dry t, x 0.80 / 907.15; Uniform, 2026-11-05)"
+CSL,Price,USD/kg,0.06844743404073378,0.05475794723258702,0.08213692084888054,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+Urea_purchased,Price,USD/kg,0.33826916666666673,0.2706153333333334,0.4059230000000001,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+denaturant,Price,USD/kg,0.807348534336243,0.6458788274689944,0.9688182412034916,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+boiler_chemicals,Price,USD/kg,9.286663048472429,7.429330438777944,11.143995658166913,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+cooling_tower_chemicals,Price,USD/kg,5.576612750467922,4.461290200374338,6.691935300561506,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+chilled_brine,Price,USD/kJ,8.145e-06,6.516000000000002e-06,9.774e-06,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+propane,Price,USD/kJ,1.317e-05,1.0536000000000002e-05,1.5804e-05,Uniform,1.0000000000000002,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+high_pressure_steam,Price,USD/kmol,0.3171,0.25368,0.38051999999999997,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+corn_stover,Flow rate,kg/hr,104229.15999999997,83383.32799999998,125074.99199999997,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+TEA,Income tax,,0.21,0.16800000000000004,0.252,Uniform,1.0000000000000002,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+TEA,Startup months,,3.0,2.4000000000000004,3.5999999999999996,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+None,Electricity price,USD/kWh,0.0813,0.0605,0.1628,Triangle,1.2488724887248872,SOURCED (EIA)
+PLT_pellet_bagged,Pellet price,USD/kg,0.21541361464309924,0.20285829241003764,0.22511395139910823,Triangle,0.9955821649097671,SOURCED (EIA 2024 monthly spread)
+BT,Natural gas price,USD/kg,0.1099,0.07465851063829787,0.1593382978723404,Triangle,1.0430597771023304,SOURCED (Henry Hub 2024 monthly spread)
+RN,Price,USD/kg,0.6049,0.5049999999999999,0.77,Uniform,1.0538932054885104,"SOURCED (parameters.py, Uniform)"
+RD,Price,USD/kg,1.2725,0.6299999999999999,1.48,Uniform,0.8290766208251473,"SOURCED (parameters.py, Uniform)"
+Hydrogen_In,Price,USD/kg,9.553,2.74,11.53,Uniform,0.7468857950382078,"SOURCED (parameters.py, Uniform)"
+Utilities,Water price,USD/kg,0.00027,0.000216,0.000324,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05); one draw for every water purchase at this price
+Utilities,Ash disposal price,USD/kg,-0.0318,-0.03816,-0.025440000000000004,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+Utilities,Reverse osmosis water price,USD/kg,0.00056,0.00044799999999999994,0.000672,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+R337,Disc mill purchase cost multiplier,x baseline,1.0,0.85,1.3,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002); ADDED (Kay 2026-10-21): purchase-cost multiplier
+R337,Disc mill specific energy,MJ/kg insoluble solids,0.5,0.4,0.6,Uniform,1.0,ADDED (Kay 2026-10-21); NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+D_PLT1,Dryer purchase cost multiplier,x baseline,1.0,0.85,1.3,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002); ADDED (Kay 2026-10-21): purchase-cost multiplier
+U_PLT3,Pellet mill purchase cost multiplier,x baseline,1.0,0.85,1.3,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002); ADDED (Kay 2026-10-21): purchase-cost multiplier
+U_PLT3,Feeder purchase cost multiplier,x baseline,1.0,0.85,1.3,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002); ADDED (Kay 2026-10-21): purchase-cost multiplier
+U_PLT4,Pellet cooler purchase cost multiplier,x baseline,1.0,0.85,1.3,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002); ADDED (Kay 2026-10-21): purchase-cost multiplier
+U_PLT5,Screener/shaker purchase cost multiplier,x baseline,1.0,0.85,1.3,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002); ADDED (Kay 2026-10-21): purchase-cost multiplier
+U_PLT6,Bagging system purchase cost multiplier,x baseline,1.0,0.85,1.3,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002); ADDED (Kay 2026-10-21): purchase-cost multiplier
+U_PLT6,"Conveyor, tanks, etc. purchase cost multiplier",x baseline,1.0,0.85,1.3,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002); ADDED (Kay 2026-10-21): purchase-cost multiplier
+D_PLT1,Kubis pellet install factor,-,3.0,2.55,3.9000000000000004,Triangle,1.05,ADDED (Kay 2026-10-21); CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
+D_PLT1,Dryer power per train,kW,120.0,96.0,144.0,Uniform,1.0,ADDED (Kay 2026-10-21); NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+D_PLT1,Pellet moisture,mass fraction,0.117650521985904,0.09412041758872322,0.1411806263830848,Uniform,1.0,ADDED (Kay 2026-10-21); NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+BT,Gas boiler purchase cost multiplier,x baseline,1.0,0.85,1.3,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002); ADDED (Kay 2026-10-21): purchase-cost multiplier
+BT,Heat recovery HX purchase cost multiplier,x baseline,1.0,0.85,1.3,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002); ADDED (Kay 2026-10-21): purchase-cost multiplier
+BiogasTurbine_Expander,Gas turbine package purchase cost multiplier,x baseline,1.0,0.85,1.3,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002); ADDED (Kay 2026-10-21): purchase-cost multiplier
+BiogasTurbine_Expander,Generator efficiency,-,0.985,0.788,1.0,Uniform,0.9076142131979695,ADDED (Kay 2026-10-21); NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+BiogasTurbine_Expander,Compressor mechanical efficiency,-,0.99,0.792,1.0,Uniform,0.9050505050505051,ADDED (Kay 2026-10-21); NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+T6_LiveStripper,T6 live stripper column purchase cost multiplier,x baseline,1.0,0.85,1.3,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002); ADDED (Kay 2026-10-21): purchase-cost multiplier
+T6_LiveRectification,T6 live rectification column purchase cost multiplier,x baseline,1.0,0.85,1.3,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002); ADDED (Kay 2026-10-21): purchase-cost multiplier
+D201,D201 column purchase cost multiplier,x baseline,1.0,0.85,1.3,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002); ADDED (Kay 2026-10-21): purchase-cost multiplier
+D202,D202 column purchase cost multiplier,x baseline,1.0,0.85,1.3,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002); ADDED (Kay 2026-10-21): purchase-cost multiplier
+D301,D301 column purchase cost multiplier,x baseline,1.0,0.85,1.3,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002); ADDED (Kay 2026-10-21): purchase-cost multiplier
+D302,D302 column purchase cost multiplier,x baseline,1.0,0.85,1.3,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002); ADDED (Kay 2026-10-21): purchase-cost multiplier
+TEA,Labor cost,USD/yr,4648440.0,3718752.0,5578128.0,Uniform,1.0,ADDED (Kay 2026-10-21); NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+TEA,Labor burden,fraction,0.9,0.7200000000000002,1.08,Uniform,1.0000000000000002,ADDED (Kay 2026-10-21); NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+TEA,Property insurance,fraction,0.007,0.005600000000000001,0.0084,Uniform,1.0,ADDED (Kay 2026-10-21); NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+TEA,Maintenance,fraction,0.03,0.024,0.036,Uniform,1.0,ADDED (Kay 2026-10-21); NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+Glucose -> 2 Ethanol + 2 CO2,Conversion,-,0.882,0.7056,0.9990000000000001,Uniform,0.9663265306122449,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
+0.018 Urea + Glucose + 0.047 CSL -> 2.4 Water + 6 C_thermocellum,Conversion,-,0.04897,0.039176,0.058764,Uniform,1.0,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
+2 Water + Glucose -> 2 Glycerol + O2,Conversion,-,0.004,0.0032000000000000006,0.0048,Uniform,1.0,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
+2 CO2 + Glucose -> 2 SuccinicAcid + O2,Conversion,-,0.006,0.0048000000000000004,0.0072,Uniform,1.0,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
+Xylose -> 1.67 Ethanol + 1.67 CO2,Conversion,-,0.882,0.7056,0.9990000000000001,Uniform,0.9663265306122449,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
+0.015 Urea + Xylose + 0.039 CSL -> 2 Water + 5 C_thermocellum,Conversion,-,0.04897,0.039176,0.058764,Uniform,1.0,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
+1.67 Water + Xylose -> 1.67 Glycerol + 0.833 O2,Conversion,-,0.003,0.0024000000000000002,0.0036,Uniform,1.0,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
+Water + Xylose -> 0.5 O2 + Xylitol,Conversion,-,0.046,0.0368,0.0552,Uniform,1.0,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
+1.67 CO2 + Xylose -> 1.67 SuccinicAcid + 0.833 O2,Conversion,-,0.009,0.0072,0.010799999999999999,Uniform,1.0,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
+Galactose -> 2 Ethanol + 2 CO2,Conversion,-,0.882,0.7056,0.9990000000000001,Uniform,0.9663265306122449,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
+0.018 Urea + Galactose + 0.047 CSL -> 2.4 Water + 6 C_thermocellum,Conversion,-,0.04897,0.039176,0.058764,Uniform,1.0,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
+2 Water + Galactose -> 2 Glycerol + O2,Conversion,-,0.004,0.0032000000000000006,0.0048,Uniform,1.0,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
+2 CO2 + Galactose -> 2 SuccinicAcid + O2,Conversion,-,0.006,0.0048000000000000004,0.0072,Uniform,1.0,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
+Mannose -> 2 Ethanol + 2 CO2,Conversion,-,0.882,0.7056,0.9990000000000001,Uniform,0.9663265306122449,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
+0.018 Urea + Mannose + 0.047 CSL -> 2.4 Water + 6 C_thermocellum,Conversion,-,0.04897,0.039176,0.058764,Uniform,1.0,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
+2 Water + Mannose -> 2 Glycerol + O2,Conversion,-,0.004,0.0032000000000000006,0.0048,Uniform,1.0,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
+2 CO2 + Mannose -> 2 SuccinicAcid + O2,Conversion,-,0.006,0.0048000000000000004,0.0072,Uniform,1.0,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
+Arabinose -> 1.67 Ethanol + 1.67 CO2,Conversion,-,0.882,0.7056,0.9990000000000001,Uniform,0.9663265306122449,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
+0.015 Urea + Arabinose + 0.039 CSL -> 2 Water + 5 C_thermocellum,Conversion,-,0.04897,0.039176,0.058764,Uniform,1.0,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
+1.67 Water + Arabinose -> 1.67 Glycerol + 0.833 O2,Conversion,-,0.003,0.0024000000000000002,0.0036,Uniform,1.0,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
+Water + Arabinose -> 0.5 O2 + Arabitol,Conversion,-,0.046,0.0368,0.0552,Uniform,1.0,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
+1.67 CO2 + Arabinose -> 1.67 SuccinicAcid + 0.833 O2,Conversion,-,0.009,0.0072,0.010799999999999999,Uniform,1.0,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
+Water + Glucan -> Glucose,Conversion,-,0.88,0.7040000000000001,0.999,Uniform,0.9676136363636364,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
+Water + Glucan -> GlucoseOligomer,Conversion,-,0.003,0.0024000000000000002,0.0036,Uniform,1.0,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
+Glucan -> 2 Water + HMF,Conversion,-,0.003,0.0024000000000000002,0.0036,Uniform,1.0,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
+Water + Galactan -> Galactose,Conversion,-,0.88,0.7040000000000001,0.999,Uniform,0.9676136363636364,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
+Water + Galactan -> GalactoseOligomer,Conversion,-,0.024,0.019200000000000002,0.0288,Uniform,1.0,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
+Galactan -> 2 Water + HMF,Conversion,-,0.003,0.0024000000000000002,0.0036,Uniform,1.0,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
+Water + Mannan -> Mannose,Conversion,-,0.88,0.7040000000000001,0.999,Uniform,0.9676136363636364,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
+Water + Mannan -> MannoseOligomer,Conversion,-,0.003,0.0024000000000000002,0.0036,Uniform,1.0,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
+Mannan -> 2 Water + HMF,Conversion,-,0.003,0.0024000000000000002,0.0036,Uniform,1.0,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
+Sucrose -> 2 Water + HMF + Glucose,Conversion,-,1.0,0.8,1.0,Uniform,0.9,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
+Water + Xylan -> Xylose,Conversion,-,0.88,0.7040000000000001,0.999,Uniform,0.9676136363636364,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
+Water + Xylan -> XyloseOligomer,Conversion,-,0.024,0.019200000000000002,0.0288,Uniform,1.0,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
+Xylan -> 2 Water + Furfural,Conversion,-,0.05,0.04000000000000001,0.06,Uniform,1.0,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
+Water + Arabinan -> Arabinose,Conversion,-,0.88,0.7040000000000001,0.999,Uniform,0.9676136363636364,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
+Water + Arabinan -> ArabinoseOligomer,Conversion,-,0.024,0.019200000000000002,0.0288,Uniform,1.0,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
+Arabinan -> 2 Water + Furfural,Conversion,-,0.005,0.004,0.006,Uniform,1.0,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
+Acetate -> AceticAcid,Conversion,-,1.0,0.8,1.0,Uniform,0.9,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
+Lignin -> SolubleLignin,Conversion,-,0.05,0.04000000000000001,0.06,Uniform,1.0,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
+Dehydration (R201),Conversion,-,0.995,0.796,0.9989999999999999,Uniform,0.9020100502512562,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
+Oligomerization (R202),Oligomerization total conversion,-,0.993,0.8,0.993,Triangle,0.9352131587781134,"Hafi Wadgama ATJ UA ranges -- ASSUMED, no literature source (atj_parameters_ranges.txt, 2026-11-05; Wadgama & Shi 2026 SI Table S9: ""variation assumed"" or no reference; doi:10.1088/2977-3504/ae7801)"
+Dehydration (R201),Dehydration pressure,Pa,1063000.0,980665.0,1569064.0,Triangle,1.1328720602069615,"Hafi Wadgama ATJ UA ranges -- range from patent WO2007134415A2 (Barrocas & Lacerda 2007), per Wadgama & Shi 2026 SI Table S9"
+Dehydration (R201),"Dehydration temperature (reactor inlet, H202 outlet)",K,754.15,743.15,758.15,Triangle,0.996906008972574,"Hafi Wadgama ATJ UA ranges -- ASSUMED, no literature source (atj_parameters_ranges.txt, 2026-11-05; Wadgama & Shi 2026 SI Table S9: ""variation assumed"" or no reference; doi:10.1088/2977-3504/ae7801)"
+Dehydration (R201),Dehydration WHSV,1/h,0.3,0.25,0.35,Triangle,1.0,"Hafi Wadgama ATJ UA ranges -- ASSUMED, no literature source (atj_parameters_ranges.txt, 2026-11-05; Wadgama & Shi 2026 SI Table S9: ""variation assumed"" or no reference; doi:10.1088/2977-3504/ae7801)"
+Dehydration (R201),Dehydration catalyst lifetime,yr,2.0,1.0,3.0,Triangle,1.0,"Hafi Wadgama ATJ UA ranges -- ASSUMED, no literature source (atj_parameters_ranges.txt, 2026-11-05; Wadgama & Shi 2026 SI Table S9: ""variation assumed"" or no reference; doi:10.1088/2977-3504/ae7801)"
+Oligomerization (R202),Oligomerization pressure,Pa,3500000.0,2800000.0,4200000.0,Triangle,1.0,"Hafi Wadgama ATJ UA ranges -- ASSUMED, no literature source (atj_parameters_ranges.txt, 2026-11-05; Wadgama & Shi 2026 SI Table S9: ""variation assumed"" or no reference; doi:10.1088/2977-3504/ae7801)"
+Oligomerization (R202),Oligomerization temperature,K,393.15,314.52,471.78,Triangle,0.9999999999999999,"Hafi Wadgama ATJ UA ranges -- ASSUMED, no literature source (atj_parameters_ranges.txt, 2026-11-05; Wadgama & Shi 2026 SI Table S9: ""variation assumed"" or no reference; doi:10.1088/2977-3504/ae7801)"
+Oligomerization (R202),Oligomerization WHSV,1/h,1.5,1.2000000000000002,1.7999999999999998,Triangle,1.0,"Hafi Wadgama ATJ UA ranges -- ASSUMED, no literature source (atj_parameters_ranges.txt, 2026-11-05; Wadgama & Shi 2026 SI Table S9: ""variation assumed"" or no reference; doi:10.1088/2977-3504/ae7801)"
+Oligomerization (R202),Oligomerization catalyst lifetime,yr,1.0,0.5,2.0,Uniform,1.25,"Hafi Wadgama ATJ UA ranges -- ASSUMED, no literature source (atj_parameters_ranges.txt, 2026-11-05; Wadgama & Shi 2026 SI Table S9: ""variation assumed"" or no reference; doi:10.1088/2977-3504/ae7801)"
+Hydrogenation (R203),Hydrogenation catalyst lifetime,yr,3.0,2.5,3.5,Triangle,1.0,"Hafi Wadgama ATJ UA ranges -- ASSUMED, no literature source (atj_parameters_ranges.txt, 2026-11-05; Wadgama & Shi 2026 SI Table S9: ""variation assumed"" or no reference; doi:10.1088/2977-3504/ae7801)"
+Dehydration catalyst,Catalyst price,USD/kg,31.4,15.700000000000001,47.099999999999994,Uniform,1.0,"+/-50% Uniform (Kay & Hafi 2026-11-05; Wadgama & Shi 2026, doi:10.1088/2977-3504/ae7801, SI Table S9: variation assumed); moves the initial charge and the replacement stream price"
+Oligomerization catalyst,Catalyst price,USD/kg,158.2,79.1,237.29999999999998,Uniform,1.0,"+/-50% Uniform (Kay & Hafi 2026-11-05; Wadgama & Shi 2026, doi:10.1088/2977-3504/ae7801, SI Table S9: variation assumed); moves the initial charge and the replacement stream price"
+Hydrogenation catalyst,Catalyst price,USD/kg,59.04,29.520000000000003,88.56,Uniform,1.0000000000000002,"+/-50% Uniform (Kay & Hafi 2026-11-05; Wadgama & Shi 2026, doi:10.1088/2977-3504/ae7801, SI Table S9: variation assumed); moves the initial charge and the replacement stream price"
+P201,P201 ETJ equipment purchase cost multiplier,x baseline,1.0,0.85,1.3,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002); ADDED (Kay 2026-10-28): ETJ purchase-cost multiplier
+H201,H201 ETJ equipment purchase cost multiplier,x baseline,1.0,0.85,1.3,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002); ADDED (Kay 2026-10-28): ETJ purchase-cost multiplier
+H202,H202 ETJ equipment purchase cost multiplier,x baseline,1.0,0.85,1.3,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002); ADDED (Kay 2026-10-28): ETJ purchase-cost multiplier
+R201,R201 ETJ equipment purchase cost multiplier,x baseline,1.0,0.85,1.3,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002); ADDED (Kay 2026-10-28): ETJ purchase-cost multiplier
+T201,T201 ETJ equipment purchase cost multiplier,x baseline,1.0,0.85,1.3,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002); ADDED (Kay 2026-10-28): ETJ purchase-cost multiplier
+K201,K201 ETJ equipment purchase cost multiplier,x baseline,1.0,0.85,1.3,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002); ADDED (Kay 2026-10-28): ETJ purchase-cost multiplier
+K202,K202 ETJ equipment purchase cost multiplier,x baseline,1.0,0.85,1.3,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002); ADDED (Kay 2026-10-28): ETJ purchase-cost multiplier
+H203,H203 ETJ equipment purchase cost multiplier,x baseline,1.0,0.85,1.3,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002); ADDED (Kay 2026-10-28): ETJ purchase-cost multiplier
+R202,R202 ETJ equipment purchase cost multiplier,x baseline,1.0,0.85,1.3,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002); ADDED (Kay 2026-10-28): ETJ purchase-cost multiplier
+T102,T102 h2 storage tank purchase cost multiplier,x baseline,1.0,0.4666666666666667,1.5666666666666669,Triangle,1.0111111111111113,"SOURCED (Amos 1998 NREL/TP-570-25106 Sec. 3.4, 280-940 USD/lb): purchase-cost multiplier (Kay 2026-10-28)"
+H204,H204 ETJ equipment purchase cost multiplier,x baseline,1.0,0.85,1.3,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002); ADDED (Kay 2026-10-28): ETJ purchase-cost multiplier
+R203,R203 ETJ equipment purchase cost multiplier,x baseline,1.0,0.85,1.3,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002); ADDED (Kay 2026-10-28): ETJ purchase-cost multiplier
+H205,H205 ETJ equipment purchase cost multiplier,x baseline,1.0,0.85,1.3,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002); ADDED (Kay 2026-10-28): ETJ purchase-cost multiplier
+T202,T202 ETJ equipment purchase cost multiplier,x baseline,1.0,0.85,1.3,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002); ADDED (Kay 2026-10-28): ETJ purchase-cost multiplier
+H301,H301 ETJ equipment purchase cost multiplier,x baseline,1.0,0.85,1.3,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002); ADDED (Kay 2026-10-28): ETJ purchase-cost multiplier
+H302,H302 ETJ equipment purchase cost multiplier,x baseline,1.0,0.85,1.3,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002); ADDED (Kay 2026-10-28): ETJ purchase-cost multiplier
+H303,H303 ETJ equipment purchase cost multiplier,x baseline,1.0,0.85,1.3,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002); ADDED (Kay 2026-10-28): ETJ purchase-cost multiplier
+T501,T501 ETJ equipment purchase cost multiplier,x baseline,1.0,0.85,1.3,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002); ADDED (Kay 2026-10-28): ETJ purchase-cost multiplier
+T502,T502 ETJ equipment purchase cost multiplier,x baseline,1.0,0.85,1.3,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002); ADDED (Kay 2026-10-28): ETJ purchase-cost multiplier
+T503,T503 ETJ equipment purchase cost multiplier,x baseline,1.0,0.85,1.3,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002); ADDED (Kay 2026-10-28): ETJ purchase-cost multiplier
+H602,H602 ETJ equipment purchase cost multiplier,x baseline,1.0,0.85,1.3,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002); ADDED (Kay 2026-10-28): ETJ purchase-cost multiplier

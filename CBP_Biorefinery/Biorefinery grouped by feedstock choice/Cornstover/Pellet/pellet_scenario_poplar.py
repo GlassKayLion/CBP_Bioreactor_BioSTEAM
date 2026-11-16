@@ -64,6 +64,7 @@ from pellet_train import (
     gas_boiler_purchase_cost,
     estimate_natural_gas_demand,
     PELLET_PRICE_2014,
+    apply_kubis_pellet_alignment,
 )
 
 # ---------------------------------------------------------------------------
@@ -515,6 +516,7 @@ def apply_pellet_scenario(
     id_prefix: str = 'PLT',
     verbose: bool = True,
     natural_gas_price: float = None,
+    kubis_pellet_alignment: bool = True,
 ) -> dict:
     """
     Apply the Lynd 2017 Case 4 pellet co-product scenario to an already-built
@@ -543,6 +545,13 @@ def apply_pellet_scenario(
         value from a Kubis-basis caller). See that function's own
         docstring for why this matters -- it previously silently
         overwrote a caller's own natural gas price fix.
+    kubis_pellet_alignment : bool
+        ADDED 2026-10-20 (approved by Kay Glass). True (default): cost the
+        pellet train on Kubis & Lynd 2023's per-train basis (5 x 6,000 kg/hr
+        trains at their scale, installation factor 3.0) and dry pellets to
+        Kubis's Scenario II liquid fraction 0.11765 -- see
+        pellet_train.apply_kubis_pellet_alignment. False: the earlier
+        Sultana continuous correlations and 10% moisture.
 
     Returns
     -------
@@ -609,6 +618,12 @@ def apply_pellet_scenario(
     # ------------------------------------------------------------------
     pellet_units, pellet_streams = create_pellet_train(ID_prefix=id_prefix)
     connect_pellet_train(pellet_units, pellet_feed_mixer.outs[0])
+    if kubis_pellet_alignment:
+        _align = apply_kubis_pellet_alignment(pellet_units)
+        if verbose:
+            print(f"  [pellet] Kubis pellet alignment: per-train capital (6,000 kg/hr trains, "
+                  f"installation factor {_align['install_factor']}), pellet moisture "
+                  f"{_align['moisture_content']:.4f}")
     set_pellet_price(pellet_streams, price=pellet_price)
 
     if verbose:
@@ -783,13 +798,14 @@ def apply_pellet_scenario(
     # FIXED: this previously printed estimate_natural_gas_demand()'s
     # result (from pellet_train.py) unlabeled, right next to real
     # simulation output -- reading as the actual NG consumption when it
-    # is not. Confirmed directly (check_natural_gas_wiring.py): the real,
-    # simulated BT.ins natural_gas inlet is 0.0 kg/hr / $0 -- BioSTEAM's
-    # own BoilerTurbogenerator._design() checks whether biogas alone
-    # satisfies demand before ever drawing supplemental natural gas, and
-    # confirmed it does here (matches Kubis's own Scenario I+ design,
-    # which eliminates natural gas entirely). Report BOTH numbers now,
-    # clearly labeled, instead of only the misleading estimate.
+    # is not. Report BOTH numbers, clearly labeled.
+    # CORRECTED 2026-10-19: the "ACTUAL" value below is read HERE, at the
+    # pellet stage, BEFORE the Tier A/B splices. It was 0.0 kg/hr at this
+    # point, but in the final solved Scenario II system the boiler draws
+    # makeup natural gas (4,586 kg/hr in the 2026-10-19 runs), so the old
+    # wording ("post-simulation", "matches Kubis ... eliminates natural
+    # gas") was misleading. The final value is printed in the BASELINE
+    # REPORT of ethanol_only_mesp_cornstover_kubis_wwt_fork.py.
     try:
         ng_flow, ng_cost = estimate_natural_gas_demand(pellet_feed_mixer.outs[0])
         real_ng_stream = FE.BT.ins[3] if len(FE.BT.ins) > 3 else None
@@ -803,8 +819,8 @@ def apply_pellet_scenario(
                   f"estimate, NOT the real simulated draw): "
                   f"{ng_flow:.1f} kg/hr -> ${ng_cost/1e6:.2f}M/yr")
             if real_ng_flow is not None:
-                print(f"  [pellet] NG makeup ACTUAL (real simulated BT.ins "
-                      f"natural_gas inlet, post-simulation): "
+                print(f"  [pellet] NG makeup at PELLET STAGE (simulated BT.ins "
+                      f"natural_gas, BEFORE Tier A/B -- NOT the final value): "
                       f"{real_ng_flow:.1f} kg/hr -> "
                       f"${(real_ng_cost or 0.0)/1e6:.2f}M/yr")
             else:

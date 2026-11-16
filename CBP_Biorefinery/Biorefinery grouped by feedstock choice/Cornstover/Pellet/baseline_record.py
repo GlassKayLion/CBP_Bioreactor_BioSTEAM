@@ -19,8 +19,10 @@ It records, for that one system: run metadata and software versions, the flags t
 define the configuration, the headline KPIs you pass in, global settings and utility
 prices, every TEA parameter and result, every unit process (costs, power, heat duty,
 design results), every stream (flow, price, cost, source, sink, role) and every
-stream's component flows. It does NOT comment on anything and does NOT change the
-system.
+stream's component flows. It does NOT change the system. (Added 2026-10-09: it also runs
+the read-only ``splice_accounting_check`` and records its findings under
+``splice_accounting`` / the 'SpliceAccounting' sheet; FAIL/ERROR findings also appear in
+the warnings.)
 
 WHAT IT NEVER DOES
 ------------------
@@ -369,6 +371,22 @@ def collect_baseline(label, system, tea, flags=None, kpis=None, script=None):
                  "isfeed() / isproduct() roles recorded here."),
     }
 
+    # ---- splice accounting check (ADDED 2026-10-09; read-only) --------------------
+    # Verifies that the facilities (boiler-turbogenerator, cooling tower, chilled water,
+    # process water) and the TEA still account for every unit's utilities after the live
+    # splices. FAIL / ERROR findings are copied into the warnings list so they are printed
+    # and land on the 'Warnings' sheet; the full list is on the 'SpliceAccounting' sheet.
+    # Never raises (a problem is recorded as a warning) and never simulates.
+    def _splice_accounting():
+        from splice_accounting_check import check_facility_accounting
+        return check_facility_accounting(system, tea=tea, verbose=False)
+    acc = c.get('splice_accounting_check', _splice_accounting, None)
+    rec['splice_accounting'] = _jsonable(acc)
+    if acc is not None:
+        for f in acc['findings']:
+            if f['level'] in ('FAIL', 'ERROR'):
+                c.warnings.append(f"splice_accounting {f['check']} [{f['level']}]: {f['message']}")
+
     rec['warnings'] = list(c.warnings)
     return rec
 
@@ -459,6 +477,9 @@ def _write_xlsx(rec, path):
            for r in rec['stream_components']])
     sheet('Unit type counts', ('class', 'count'), list(rec['unit_type_counts'].items()))
     sheet('Warnings', ('warning',), [(w,) for w in rec['warnings']])
+    _acc = rec.get('splice_accounting') or {}
+    sheet('SpliceAccounting', ('check', 'level', 'message'),
+          [(f['check'], f['level'], f['message']) for f in _acc.get('findings', [])])
     wb.save(path)
 
 
@@ -485,4 +506,13 @@ def record_baseline(label, system, tea, out_dir, flags=None, kpis=None, script=N
         print(f"    WARNING: {w}")
     if n_warn > 10:
         print(f"    ... {n_warn - 10} more in the Warnings sheet")
+    _acc = rec.get('splice_accounting')
+    if _acc is None:
+        print("  [splice accounting check] did not run (see Warnings).")
+    else:
+        print(f"  [splice accounting check] {_acc['n_fail']} FAIL, {_acc['n_error']} ERROR, "
+              f"{_acc['n_warn']} WARN -- full list on the 'SpliceAccounting' sheet")
+        for f in _acc['findings']:
+            if f['level'] in ('FAIL', 'ERROR', 'WARN'):
+                print(f"    [{f['level']}] {f['check']}: {f['message']}")
     return {'json': json_path, 'xlsx': xlsx_path, 'n_warnings': n_warn}

@@ -842,8 +842,14 @@ def build_integrated_biorefinery(
         # (CSL/NaOH/denaturant corrections, natural gas, urea); other streams stay
         # at Build_Flowsheet()'s native 2024$-basis prices.
         # ------------------------------------------------------------------
-        _blanket_excluded = {'Urea', 'DAP', 'CSL', 'NaOH', 'denaturant', 'corn_stover', 'ethanol',
+        _blanket_excluded = {'Urea', 'DAP', 'CSL', 'NaOH', 'caustic', 'denaturant', 'corn_stover', 'ethanol',
                              'makeup_water', 'cooling_tower_chemicals'}
+                                              # 'caustic' added 2026-10-09: the NaOH reagent stream
+                                              # in the NREL WWT (feeds R602) is named 'caustic', not
+                                              # 'NaOH'. It gets its own NaOH-specific 2019 factor
+                                              # below, so it must be excluded from the blanket
+                                              # correction too (else it is corrected twice).
+                                              # 'NaOH' kept in case an older build uses that ID.
                                               # 'Urea' added 2026-09-01 (Item 29 -- DAP_storage
                                               # was renamed Urea_storage in Build_Flowsheet();
                                               # 'DAP' kept in this set too in case an older
@@ -900,8 +906,14 @@ def build_integrated_biorefinery(
             FE.stream.CSL.price         = KUBIS_CSL_PRICE_USD_PER_KG  # OPEX!B20, 2019$
         except AttributeError:
             pass
+        # FIXED 2026-10-09: this previously read FE.stream.NaOH, but no stream has that
+        # ID -- the NREL WWT's NaOH feed (R602 ins) is 'caustic' -- so the AttributeError
+        # was swallowed and the correction never ran. Now applied to 'caustic'.
+        # The stream price is always set here (build time), but it only reaches the
+        # TEA while the stream is wired into the system -- the Kubis anaerobic-only
+        # WWT splice removes the caustic feed, after which this is cost-neutral.
         try:
-            FE.stream.NaOH.price        *= KUBIS_NAOH_INFL_2019  # PCU3251803251804: (406.2417/269.3667)/1.8589
+            FE.stream.caustic.price     *= KUBIS_NAOH_INFL_2019  # PCU3251803251804: (406.2417/269.3667)/1.8589
                                                                     # -- no Kubis OPEX figure exists; kept as-is
         except AttributeError:
             pass
@@ -910,6 +922,18 @@ def build_integrated_biorefinery(
                                                                           # -- no Kubis OPEX figure exists; kept as-is
         except AttributeError:
             pass
+        # ADDED 2026-10-20 (approved by Kay Glass): the CBP solids-loading water is
+        # bought water too, and Kubis has a single water price (OPEX!B25). Before
+        # this it stayed at the Humbird 2007 template price (0.000253532 $/kg,
+        # Cornstover/CBP_Modified_Biorefinery.py:144) times the blanket 2007->2024
+        # factor times KUBIS_BLANKET_CORRECTION_2019_VS_2024 = 0.000381 $/kg, 40%
+        # above Kubis. Set after the blanket loop above, so this value is final.
+        try:
+            FE.stream.water_for_solids_loading.price = KUBIS_MAKEUP_WATER_PRICE_USD_PER_KG  # OPEX!B25, 2019$
+        except AttributeError as _e:
+            raise RuntimeError(
+                "cost_year='2019': stream 'water_for_solids_loading' not found, so "
+                "the Kubis water price could not be applied") from _e
         try:
             FE.stream.makeup_water.price = KUBIS_MAKEUP_WATER_PRICE_USD_PER_KG  # OPEX!B25, 2019$
             # NOTE: stream name 'makeup_water' identified from
@@ -976,8 +1000,13 @@ def build_integrated_biorefinery(
 
         _set_2024_price('CSL price x CSL_INFL',                  # WPU012202: (170.3730/141.4417)/1.8589
                         lambda: _scale_stream('CSL', CSL_INFL))
-        _set_2024_price('NaOH price x NAOH_INFL',                # PCU3251803251804: (432.2050/269.3667)/1.8589
-                        lambda: _scale_stream('NaOH', NAOH_INFL))
+        # FIXED 2026-10-09: stream ID is 'caustic' (NREL WWT NaOH feed into R602), not
+        # 'NaOH'; the old name raised AttributeError, so the 2024 NaOH correction never
+        # applied (caustic stayed at the blanket 1.8589 level, $0.13897/kg instead of
+        # $0.13897 x 0.8632 = $0.11996/kg). The price is always set at build; it only
+        # reaches the TEA while the caustic feed is in the system (not after the Kubis WWT splice).
+        _set_2024_price('caustic price x NAOH_INFL',             # PCU3251803251804: (432.2050/269.3667)/1.8589
+                        lambda: _scale_stream('caustic', NAOH_INFL))
         _set_2024_price('denaturant price x DENATURANT_INFL',    # WPU0571: (237.0268/221.9333)/1.8589
                         lambda: _scale_stream('denaturant', DENATURANT_INFL))
         # Urea: the real purchased feed is Urea_purchased (see the 2019 block's
@@ -990,6 +1019,20 @@ def build_integrated_biorefinery(
         # apply_pellet_scenario(natural_gas_price=...) having been called.
         _set_2024_price('BT.natural_gas_price',
                         lambda: setattr(FE.BT, 'natural_gas_price', NATURAL_GAS_PRICE))
+        # ADDED 2026-10-20 (Kay Glass decision): on the 2024 path the CBP
+        # solids-loading water is priced the same as the process water the PWC
+        # buys, i.e. bst.stream_utility_prices['Process water'] (left at the
+        # template/BioSTEAM value on this path -- not 2024-rebased; see the
+        # 2024 drivers' docstrings). Before this it carried the Humbird 2007
+        # template price x the blanket 2007->2024 factor
+        # (Cornstover/CBP_Modified_Biorefinery.py:144). Raises rather than
+        # warning, so a renamed stream cannot leave the old price in place.
+        try:
+            FE.stream.water_for_solids_loading.price = bst.stream_utility_prices['Process water']
+        except (AttributeError, KeyError) as _e:
+            raise RuntimeError(
+                "cost_year='2024': could not price 'water_for_solids_loading' at the "
+                "process-water price") from _e
     # Feedstock — cornstover, WPU012202 (Corn PPI) 2022→2024 ratio 170.3730/289.6091 = 0.5883
     # Build_Flowsheet() sets price via WPU0613 2022→2024; override to corn-specific 2024 level.
     try:
@@ -1095,10 +1138,15 @@ def build_integrated_biorefinery(
         # connections or flows are touched.
         # NOTE: the condenser's feed (stream s12 from M204) is a stale value left from
         # the original NREL build -- M204 is removed in CBP_Modified_Biorefinery.py (Area
-        # 200 removal list) but H201 is not. This edit does not change that; it only
-        # stops the ID clash.
+        # 200 removal list) but H201 was not. (Superseded 2026-10-20: H201 and its
+        # stale feed are now removed in Build_Flowsheet(); see below.)
+        # UPDATED 2026-10-20: CBP_Modified_Biorefinery.py now removes the
+        # pretreatment H201 (and its stale feed s12) at build time, so normally
+        # there is nothing to rename here; the rename is kept for older builds.
         _wvc = getattr(FE, 'H201', None)
-        if _wvc is not None and type(_wvc).__name__ == 'WasteVaporCondenser':
+        if _wvc is None:
+            pass   # expected: removed in Build_Flowsheet(); no ID clash possible
+        elif type(_wvc).__name__ == 'WasteVaporCondenser':
             _wvc.ID = 'H201_pretreat'
         else:
             print(f"WARNING: H201 ID-clash rename skipped; FE.H201 is "

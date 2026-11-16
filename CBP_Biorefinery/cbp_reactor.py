@@ -59,6 +59,14 @@ CSL1 = bst.Stream('CSL1', CSL=800000, units='kg/hr')
 # Cost:  reference purchase cost [$] at Scale, CEPCI=575.4 (year 2009),
 #        from Lynd et al[1], Table S.2 (citing Ramirez et al[4]).
 MJ_to_kW = 0.277777778  # MJ to kW conversion
+
+# Disc-mill electricity basis (ADDED 2026-10-20, approved by Kay Glass; see
+# Consolidated_Bioprocessing._cost for the full derivation).
+DISC_MILL_SPECIFIC_ENERGY_MJ_PER_KG = 0.5   # Lynd et al. 2017 [1] Table S.2 (citing Hideno et al. 2009 [5])
+# Insoluble solids the 0.5 MJ/kg applies to: the components of Kubis & Lynd
+# 2023's CISOLID substream (TEA_Economics_6.22.23.xlsm, Fermentors!B45:B53).
+DISC_MILL_INSOLUBLE_IDS = ('Glucan', 'Galactan', 'Mannan', 'Xylan', 'Arabinan',
+                           'Lignin', 'Acetate', 'Protein', 'Ash')
 Scale = 105820           # Reference throughput [kg/hr]; Lynd et al[1], Table S.2 (citing ref[4])
 Cost = 4700000           # Reference purchase cost [$]; Lynd et al[1], Table S.2 (citing ref[4])
 
@@ -132,6 +140,8 @@ Design parameters:
             'Reactor volume': 'm3',
             'Batch duty': 'kJ/hr',
             'Reactor duty': 'kJ/hr',
+            'Disc mill insoluble solids': 'kg/hr',
+            'Disc mill power': 'kW',
     }
 
     def _init(self, tau=days*24, N=None, V=Vol, T=Temp, P=101325,
@@ -142,6 +152,10 @@ Design parameters:
 
         # Disc mill registered as auxiliary unit so BioSTEAM includes its
         # capital cost and utilities in the R337 cost summary.
+        # NOTE 2026-10-20: in BioSTEAM 2.44.3 the auxiliary's own _design/_cost
+        # never run, so it contributes neither cost nor power; the capital is
+        # set directly in Consolidated_Bioprocessing._cost and, since
+        # 2026-10-20, the power too (see there).
         # Pass only ins[0] (feedstock/slurry) as the scaling stream.
         # Disc_Mill_Lynd scales on ins[0].F_mass per @cost decorator.
         # Previously passed self.ins (all inlets including dilution water),
@@ -449,13 +463,39 @@ Design parameters:
         self.baseline_purchase_costs['Disc mill'] = disc_mill_purchase
         self.F_BM['Disc mill'] = BM
 
+        # Disc-mill electricity (ADDED 2026-10-20, approved by Kay Glass).
+        # Before this, the mill drew no power at all: it is registered as an
+        # auxiliary unit (see _init), and BioSTEAM 2.44.3 never runs an
+        # auxiliary unit's own _design/_cost (Unit._summary, _unit.py:955-965,
+        # runs only the parent's), so the @cost kW on Disc_Mill_Lynd never
+        # reached R337. R337's power was agitators + recirculation pumps only.
+        #   Specific energy: 0.5 MJ/kg -- Lynd et al. 2017 [1] Table S.2, citing
+        #     Hideno et al. 2009 [5] (same constant as parameters.py
+        #     DISC_MILL_KW_SPECIFIC and the Disc_Mill_Lynd docstring).
+        #   Mass basis: insoluble solids in the slurry fed to the mill. This is
+        #     the basis Kubis & Lynd 2023 used: their Scenario II cotreatment
+        #     power, 9,789.35 kW (TEA_Mastersheet_6.22.23.xlsx, Elec.!AD22),
+        #     equals 0.5 MJ/kg x 70,483.34 kg/hr / 3.6, where 70,483.34 kg/hr
+        #     is the CISOLID flow of the slurry (TEA_Economics_6.22.23.xlsm,
+        #     Fermentors!D26, an Aspen value). It equals, to the last digit,
+        #     the sum of the feed's cellulose + galactan + mannan + xylan +
+        #     arabinan + lignin + acetate + protein + ash (Fermentors!C45:C53);
+        #     extractives and sucrose are excluded.
+        feed = self.ins[0]
+        IDs = feed.chemicals.IDs
+        insoluble = sum([feed.imass[i] for i in DISC_MILL_INSOLUBLE_IDS if i in IDs])
+        disc_mill_kW = DISC_MILL_SPECIFIC_ENERGY_MJ_PER_KG * insoluble * MJ_to_kW
+        self.design_results['Disc mill insoluble solids'] = insoluble
+        self.design_results['Disc mill power'] = disc_mill_kW
+        self.add_power_utility(disc_mill_kW)
+
 
 class Consolidated_Bioprocessing_Units(Consolidated_Bioprocessing):
     """
     CONSOLIDATED_BIOPROCESSING_UNITS
-    Disc mill cost handled by Disc_Mill_Lynd auxiliary unit registered in
-    Consolidated_Bioprocessing._init() via self.auxiliary().
-    BioSTEAM includes auxiliary unit capital cost in parent unit cost summary.
+    Disc mill capital and (since 2026-10-20) power are set directly in
+    Consolidated_Bioprocessing._cost(); the Disc_Mill_Lynd auxiliary unit
+    registered in _init() contributes nothing itself in BioSTEAM 2.44.3.
 
     Previous @cost decorator on this class duplicated the disc mill cost —
     removed to prevent double counting.

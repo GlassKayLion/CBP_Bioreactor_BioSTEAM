@@ -1,0 +1,124 @@
+{
+ "config": "saf_B",
+ "metric": "Minimum SAF selling price",
+ "price_usd_gal": 4.859598150001177,
+ "reported_usd_gal": 4.859598150001177,
+ "residual_usd_gal": 8.881784197001252e-16,
+ "operating_hours": 8410.0,
+ "density_kg_per_gal": 2.8579845500000003,
+ "AOC": 130526874.65091862,
+ "sales": 195335244.41201708,
+ "VOC": 111110925.28818212,
+ "FOC": 19415949.36273649,
+ "material_cost": 86829129.51510963,
+ "utility_cost": 24281795.773072492,
+ "electricity_usd_gal": 0.4787801108280642,
+ "other_utilities_usd_gal": 0.5172582334567452,
+ "coproduct_credits_usd_gal": {
+  "RD": 0.10788285721403894,
+  "RN": 0.8854965055853984,
+  "PLT_pellet_bagged": 2.159666825489002
+ },
+ "flows": {
+  "product_kg_hr": 8284.544313241464,
+  "product_gal_yr": 24378374.499736432,
+  "net_power_kW": 17070.816890206937,
+  "power_consumption_kW": 35484.926815843784,
+  "power_production_kW": 18414.109925636847,
+  "inlet_utility_stream_flows_kg_hr": {
+   "Natural gas": 7070.759128749009,
+   "Reverse osmosis water": 102542.43912622858,
+   "Process water": 555562.1515912586
+  },
+  "Hydrogen_In_kg_hr": 332.3308190521586,
+  "RN_kg_hr": 4243.380885544273,
+  "RD_kg_hr": 245.7555856897307,
+  "SAF_kg_hr": 8284.544313241464,
+  "ethanol_product_kg_hr": 0.0,
+  "corn_stover_kg_hr": 104229.15999999997,
+  "pellet_kg_hr": 29061.789815723787
+ },
+ "capital": {
+  "TCI": 555612737.6340803,
+  "FCI": 529154988.2229336,
+  "installed_equipment_cost": 290589535.04247373,
+  "annual_depreciation": 16536093.381966675,
+  "top_units_installed_cost": [
+   [
+    "R337",
+    "Consolidated_Bioprocessing_Units",
+    73040359.19480559
+   ],
+   [
+    "T102",
+    "HydrogenStorageTank",
+    47713000.85696637
+   ],
+   [
+    "WWTC",
+    "WastewaterSystemCost",
+    42104477.16798041
+   ],
+   [
+    "S401",
+    "PressureFilter",
+    12987590.38596839
+   ],
+   [
+    "U_PLT6",
+    "KubisPerTrainBagging",
+    11741397.288842544
+   ],
+   [
+    "R201",
+    "AdiabaticReactor",
+    11024358.398568796
+   ],
+   [
+    "BiogasTurbine_Expander",
+    "KubisPackageExpander",
+    9828821.345236355
+   ],
+   [
+    "D_PLT1",
+    "KubisPerTrainDrumDryer",
+    8967674.66110532
+   ],
+   [
+    "U_PLT3",
+    "KubisPerTrainPelletMill",
+    8231491.136600626
+   ],
+   [
+    "BT",
+    "SteamOnlyDutyScaledCorrectedGasFiredBoilerTurbogenerator",
+    7914824.7549067605
+   ],
+   [
+    "U401",
+    "MolecularSieve",
+    6914389.935974483
+   ],
+   [
+    "CT",
+    "CorrectedCoolingTower",
+    3818439.756212867
+   ],
+   [
+    "T502",
+    "HydrocarbonProductTank",
+    3560744.9667523475
+   ],
+   [
+    "U_PLT4",
+    "KubisPerTrainPelletCooler",
+    3545359.749739312
+   ],
+   [
+    "T6_LiveRectification",
+    "BinaryDistillation",
+    3425971.348515354
+   ]
+  ]
+ }
+}

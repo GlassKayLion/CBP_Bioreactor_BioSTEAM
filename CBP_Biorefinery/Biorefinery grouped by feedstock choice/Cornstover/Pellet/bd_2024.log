@@ -1,0 +1,60 @@
+  [denaturant] check: denaturant purchase = 0 kg/hr
+
+======================================================================
+RESULT (2024 COST-YEAR VARIANT)
+======================================================================
+  Ethanol MESP BEFORE WWT splice / Scenario II: $1.920/gal
+  Ethanol MESP AFTER  Kubis WWT fork + Tier A + Tier B (live): $1.374/gal  <-- this is the answer, IF the WWT splice and Tier B both applied and resimulated OK (see above)
+
+  Kubis WWT splice: AD cake (anaerobic-only) = 3,504.1 kg/hr
+  Kubis WWT splice: WWTC installed cost = $47,135,085
+  Kubis WWT splice: disconnected RO-water recycle from ['M2'] -- expect higher 'Reverse osmosis water' utility spend
+
+  Tier B rectification: achieved y_top=0.9250 (target mass frac 0.925), x_bot=0.000495 (target 0.0005)
+  Tier B condenser duty: 221,638,268 kJ/hr (2.61x Lynd 2017 reference-case duty 84,900,000 kJ/hr)
+  Tier B pasteurization: slurry out T = 105.0 C (target ~105 C), steam flow = 33,182 kg/hr
+======================================================================
+
+  [breakdown] 2024_ethanol: Ethanol MESP = 1.3743 USD/gal (build reported 1.3743)
+
+======================================================================
+MESP CONTRIBUTION BREAKDOWN -- Corn Stover Scenario II
+======================================================================
+  Feedstock                                        $ 0.9078/gal   ($    54,112,071/yr)
+  water_for_solids_loading                         $ 0.0119/gal   ($       710,019/yr)
+  CSL                                              $ 0.0258/gal   ($     1,535,969/yr)
+  Urea_purchased                                   $ 0.0076/gal   ($       455,833/yr)
+  denaturant                                       $ 0.0000/gal   ($             0/yr)
+  FGD_lime                                         $ 0.0000/gal   ($             0/yr)
+  boiler_chemicals                                 $ 0.0004/gal   ($        21,131/yr)
+  cooling_tower_chemicals                          $ 0.0013/gal   ($        75,576/yr)
+  Co-product credits / disposal costs (net)        $-0.8833/gal   ($   -52,649,167/yr)
+  Utilities                                        $ 0.2523/gal   ($    15,040,492/yr)
+  Fixed operating costs                            $ 0.2704/gal   ($    16,117,991/yr)
+  Capital depreciation                             $ 0.1991/gal   ($    11,870,663/yr)
+  Average income tax                               $ 0.0807/gal   ($     4,808,461/yr)
+  Average return on investment (residual)          $ 0.5003/gal   ($    29,821,887/yr)
+----------------------------------------------------------------------
+  SUM OF COMPONENTS                                $ 1.3743/gal
+  SOLVED MESP (tea.solve_price result)             $ 1.3743/gal
+  Residual (should be ~0; NOT hidden if large)     $ 0.0000/gal
+  Co-products credited: PLT_pellet_bagged
+  Annual ethanol production used for /gal figures: 59,608,353 gal/yr
+  NOTE ON METHOD: this is the same average-annual presentation convention
+  Humbird et al. 2011 (NREL) and Kubis & Lynd 2023 use for their own MESP
+  contribution figures -- NOT a full NPV-discounted attribution across the
+  30-yr cash flow. "Average return on investment" is a residual by
+  construction, so the residual check above only catches arithmetic/unit
+  bugs in this function -- it does NOT validate the underlying convention.
+======================================================================
+
+======================================================================
+UTILITY COST DECOMPOSITION (electricity vs. everything else)
+======================================================================
+  Electricity (net, all cost_units incl. BT import/export): $     9,532,129/yr
+  Other utilities (steam/cooling/chilled water, usually ~$0
+    in this codebase's models, PLUS natural-gas utility-
+    stream cost -- residual, exact by construction):     $     5,508,363/yr
+  TOTAL (== tea.utility_cost, unchanged):                      $    15,040,492/yr
+======================================================================
+  [breakdown] wrote /Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Output/UA_2026-10-21/breakdown/breakdown_2024_ethanol.csv and .json

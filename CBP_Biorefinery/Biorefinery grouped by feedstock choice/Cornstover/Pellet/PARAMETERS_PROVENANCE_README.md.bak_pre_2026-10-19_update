@@ -1,0 +1,109 @@
+# Parameter provenance — CBP-ETJ corn stover, Kubis 2019 validation
+
+**Companion to `parameters_provenance.csv`** · compiled 2026-10-19 · 87 parameters
+
+Every parameter in the live 2019 validation path, with its file, line, value and
+the actual source it came from. Where there is no source, the row says so in
+plain words rather than implying one.
+
+Scope: the modules exercised by `ethanol_only_mesp_cornstover_kubis_wwt_fork.py`
+(baseline build → Kubis anaerobic-only WWT splice → pellet scenario → Tier A →
+Tier B live splice). Compiled by reading each source file, not from logs.
+
+Complements `parameters_2019.csv`, which tracks declared TEA parameters and
+their cost-year basis. This file covers process and design parameters and the
+economic inputs' primary sources.
+
+## Provenance classes
+
+| class | meaning | count |
+|---|---|---|
+| `KUBIS_PAPER` | stated in Kubis & Lynd 2023 main text or Fig. 1 | 16 |
+| `KUBIS_WORKBOOK` | Kubis's own spreadsheets (OPEX, CAPEX, TEA_Economics) | 14 |
+| `KUBIS_ESI` | Kubis ESI Appendix A.3 Table 3 | 3 |
+| `LYND2017` | Lynd et al. 2017 (the original design basis) | 12 |
+| `HUMBIRD2011` | Humbird et al. 2011 NREL report | 3 |
+| `SULTANA2010` | Sultana et al. 2010, Bioresource Technology 101, 5609-5621 | 11 |
+| `LITERATURE` | a named external paper (e.g. Balch et al. 2017) | 3 |
+| `GOVT_DATA` | EIA / BLS / PPI / Billion-Ton Report | 2 |
+| `PUBLISHED_INDEX` | CEPCI | 2 |
+| `DERIVED` | computed from other sourced values | 4 |
+| `OWNER_JUDGEMENT` | Kay's own engineering decision, recorded as such | 1 |
+| `PHYSICAL_CONSTANT` / `STANDARD_CONDITION` / `CONVENTION` | standard atmosphere, dry-air composition, six-tenths rule | 5 |
+| `NUMERICAL_TOLERANCE` | solver thresholds, not physical parameters | 2 |
+| **`NO_REFERENCE`** | **no source exists** | **3** |
+| **`MIS_SOURCED`** | **cites a source that does not state it in that form** | **1** |
+| **`INHERITED_UNSOURCED`** | **sourced to another parameter that is itself uncited** | **1** |
+| **`CODEBASE_DEFAULT`** | **a library or template default, no external citation** | **3** |
+| **`NEEDS_VERIFICATION`** | **no citation located; may exist, not yet found** | **0** |
+
+## The 8 that need attention
+
+**No reference at all**
+
+1. **`EXCESS_AIR_RATIO = 2.0`** — `biogas_gas_turbine.py:184`. The module says
+   outright it is "this module's own documented engineering assumption (Kubis
+   does not state a combustion excess-air ratio)". It sizes the combustion air
+   and therefore the 9,478 kW air compressor. Net turbine power is 1,905 kW on
+   28,384 kW LHV input — **6.7% thermal efficiency**, against 28-38% for
+   simple-cycle gas turbines. The module also records that at this value the
+   combustor runs ~1458 °C, above its own stated ceiling. Highest priority.
+2. **`SLURRY_SPLIT_TO_PREHEAT = 0.25`** — Claude-introduced, 2026-10-19.
+   Measured to have **no effect on duty** (identical to six figures at splits
+   0.19 / 0.25 / 0.50 / 1.00), so it is a topology choice, not a calibration.
+   Kubis Fig. 1 shows no splitter, so `split=1.0` reproduces the figure.
+3. **`Y_TOP_STANDIN = 0.90`** — `beer_column_binarydistillation.py:62`, named a
+   stand-in in its own source. Not yet confirmed whether this module is live.
+
+**Mis-sourced**
+
+4. **`SPIRAL_SPLIT_FRACTION = 0.25`** — `feedwater_preheater.py:123`. The
+   comment reads `Kubis: "roughly a quarter"`, but Kubis's quarter is a
+   fraction of **heat**, not of mass. Same error as item 2, in the shared
+   Poplar module.
+
+**Uncited defaults**
+
+5-7. **`DT_PINCH = 5.0`** in `pasteurization_steam_heater.py:142` and
+`feedwater_preheater.py:124`, and **`CBP_V_WF = 0.80`** at `parameters.py:145`.
+Conventional values with no external citation. `DT_PINCH` equals BioSTEAM's own
+`HXprocess` default.
+
+8. **`DT_APPROACH_MIN = 5.0`** — Claude-introduced; deliberately set equal to
+   `DT_PINCH` so the feasibility gate adds no new constant, but it inherits
+   that parameter's uncited status.
+
+**Resolved 2026-10-19** — the five pellet-train parameters are now sourced to
+Sultana et al. 2010 (owner supplied the PDF). All five check out, but three
+carry a naming or attribution problem worth knowing:
+
+* `_SCREEN_KW = 5.0` — Table 4 has **no screener power row**; the 5 kW is the
+  **Cooling** duty. Value correct, constant misnamed.
+* `_SCREEN_SEIDER_BASE_COST / _N / _BASE_FLOW` — named for **Seider**, but the
+  values are Sultana Table 5 ("Screener/shaker", 18,300 USD, scale 0.6, base
+  6 tonne/h). Values correct, attribution wrong.
+* `_DRYER_SPLIT = 0.05` — Sultana states this as **overall material loss during
+  the pelleting process**; the code applies it narrowly as a dryer fines split.
+* `_SCREEN_FINES_SPLIT = 0.03` — stated in the paper as the **threshold above
+  which there is a problem**, not a design recycle rate.
+* `_DRYER_MOISTURE = 0.10` — the **top** of Sultana's 8-10% post-drying range.
+  Do not confuse with the 5-8% final pellet moisture after cooling.
+
+## Two nuances worth carrying into any discussion
+
+**The 84.9M kJ/hr condenser duty is Lynd 2017, not Kubis.** Kubis does not
+disclose a condenser duty for the revised Scenario I column (3.1 atm, 24
+stages). The figure quoted at p.3844 as −20.3 MMkcal/hr belongs to Lynd 2017's
+reference-case column (2 atm, 35 stages). Any "N× reference" ratio therefore
+compares across different column geometries and is **not** a Kubis validation
+gap. The constant was renamed accordingly on 2026-10-19.
+
+**`P_LOW_DEFAULT_ATM = 1.0` was justified only on the compressor outlet.** Its
+source comment reasons entirely from matching Kubis's 124 °C compressor
+discharge, and never checks that the condenser can boil water at that pressure
+— which the predecessor code never had to, because its `HXutility` bought the
+duty. With a real thermal linkage the column pressure becomes binding: at 1 atm
+a 92.5 wt% overhead condenses at 78.3 °C and cannot boil 1 atm water at all; at
+Kubis's 3.1 atm it condenses at 110.07 °C, a +10.10 K approach. The minimum
+column pressure for a 5 K approach is **2.63 atm**. This is why Kubis raises the
+distillation train from 1 to 3.2 atm.

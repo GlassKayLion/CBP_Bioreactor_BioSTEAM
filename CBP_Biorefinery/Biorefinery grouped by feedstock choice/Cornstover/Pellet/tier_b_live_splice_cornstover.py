@@ -1077,16 +1077,146 @@ def apply_tier_b_live_splice(pellet_result, report, run_resimulate=True,
     print(f"  Tier B condenser duty available for recovery: "
           f"{Q_recovered:,.0f} kJ/hr")
 
-    clean_steam = generate_clean_steam(Q_recovered, ID='T6_live_clean_steam')
-    steam_compressor = compress_clean_steam(clean_steam, ID_prefix='T6_LiveSteamRec')
-    steam_compressor.simulate()
-
+    # --- DEMAND-FIRST RECOVERED STEAM (patched) -------------------------
+    # The pasteurization demand is computed BEFORE any steam is generated,
+    # and the condenser duty is transferred to the water through a real
+    # exchanger energy balance rather than bought from a utility. See
+    # steam_generating_condenser_cornstover.py and
+    # recovered_steam_train_cornstover.py for the full rationale and for the
+    # two constraints this ordering exists to satisfy.
     feed_pump = build_pasteurization_feed_pump(slurry_live, ID='T6_LivePastFeedPump')
     feed_pump.simulate()
 
-    steam_hx, required_steam_flow = build_pasteurization_steam_heater(
-        steam_compressor.outs[0], feed_pump.outs[0], ID='T6_LivePastSteamHX',
-    )
+    _use_recovered_steam = not use_two_feed_column
+    if _use_recovered_steam:
+        from recovered_steam_train_cornstover import (
+            required_recovered_steam_flow, build_recovered_steam_heater,
+            _compressed_steam_seed, P_PASTEURIZATION_ATM, ETA_ISENTROPIC,
+            T_RECYCLED_WATER_IN,
+        )
+        from steam_generating_condenser_cornstover import (
+            install_steam_generating_condenser,
+        )
+
+        # 1. DEMAND. A seed at the compressor's real outlet state, derived by
+        #    compressing saturated 1 atm steam rather than hardcoded.
+        _seed = _compressed_steam_seed('T6_Live')
+        required_steam_flow = required_recovered_steam_flow(
+            _seed, feed_pump.outs[0])
+        print(f"  [recovered steam] pasteurization demand = "
+              f"{required_steam_flow:,.1f} kg/hr "
+              f"(supply-sized would have been "
+              f"{Q_recovered / 2.4e3:,.0f} kg/hr order-of-magnitude)")
+
+        # 2. Clean water fixed to that demand, with a real source so it is
+        #    registered as a system feed.
+        _process_water = bst.Stream(
+            'T6_live_process_water', Water=required_steam_flow,
+            units='kg/hr', T=T_RECYCLED_WATER_IN, P=101325.)
+        _fw_pump = bst.units.Pump(
+            'T6_LiveCleanSteamFeedPump', ins=_process_water,
+            outs='T6_live_process_water_pumped', P=101325.)
+        _fw_pump.simulate()
+
+        # Price this water like any other process water. The PWC scans for
+        # unpriced pure-water feeds ONCE and caches the list
+        # (biosteam/facilities/_process_water_center.py:145-148), so a
+        # stream created after that first scan is invisible to it -- which
+        # is why the accounting check reported T6_live_process_water as
+        # "fresh but not cached". Registering it here makes the PWC draw it
+        # at FE.PWC.process_water_price (Kubis OPEX!B25, 2019 basis, set at
+        # cbp_etj_biorefinery_cornstover_kubis.py:827). No price is
+        # hardcoded.
+        _pwc = getattr(bst.main_flowsheet.unit, 'PWC', None)
+        if _pwc is None:
+            print("  [recovered steam] WARNING: no PWC on the flowsheet, so "
+                  "the clean-steam feedwater stays UNPRICED. Check this "
+                  "before trusting the MESP.")
+            _water_priced = False
+        else:
+            if _pwc.process_water_streams is None:
+                _pwc.process_water_streams = bst.get_fresh_process_water_streams()
+            if not any(s is _process_water
+                       for s in _pwc.process_water_streams):
+                _pwc.process_water_streams.append(_process_water)
+            _water_priced = True
+            print(f"  [recovered steam] {_process_water.ID} "
+                  f"({_process_water.F_mass:,.0f} kg/hr) registered with "
+                  f"{_pwc.ID} at "
+                  f"{getattr(_pwc, 'process_water_price', float('nan')):.6g} "
+                  f"USD/kg")
+
+        # The feedwater pump is a REAL unit and must join the system's unit
+        # list. The steam-generating condenser does NOT: it is an auxiliary
+        # of rect._D, which is already added via rect_units.
+        _steam_source_units = [_fw_pump]
+
+        # 3. THE LINKAGE. rect._D is the real BinaryDistillation;
+        #    rect.condenser is only a _CondenserProxy (adapter :211).
+        _sgc = install_steam_generating_condenser(rect._D, _fw_pump.outs[0])
+        rect._D.simulate()
+        # Refresh the adapter's proxy so rect.condenser reflects the new unit.
+        try:
+            rect.simulate()
+        except Exception as _e:
+            print(f"  [recovered steam] NOTE: rect.simulate() after the swap "
+                  f"raised {_e!r}; rect._D was simulated directly.")
+
+        steam_compressor = bst.units.IsentropicCompressor(
+            'T6_LiveSteamRec_Compressor', ins=_sgc.outs[1],
+            outs='T6_LiveSteamRec_compressed_steam',
+            P=P_PASTEURIZATION_ATM * 101325., eta=ETA_ISENTROPIC, vle=True)
+        steam_compressor.simulate()
+
+        steam_hx = build_recovered_steam_heater(
+            steam_compressor.outs[0], feed_pump.outs[0],
+            ID='T6_LivePastSteamHX')
+        steam_hx.simulate()
+
+        # The water-side train MUST be simulated after the column; this
+        # raises if any unit on the steam path ran against a stale state.
+        _sgc.assert_water_side_current()
+
+        print(f"  [recovered steam] condenser duty "
+              f"{(_sgc.Q_residual - _sgc.Q_to_water) / 1e6:,.3f} GJ/hr; "
+              f"to water {_sgc.Q_to_water / 1e6:,.3f}; residual to cooling "
+              f"{_sgc.Q_residual / 1e6:,.3f}; shortfall "
+              f"{_sgc.shortfall / 1e6:,.3f}; approach "
+              f"{_sgc.approach_K:+.2f} K")
+        print(f"  [recovered steam] compressor {steam_compressor.outs[0].T - 273.15:.2f} C, "
+              f"{steam_compressor.power_utility.rate:,.1f} kW "
+              f"(was ~1,282 kW supply-sized)")
+        print(f"  [recovered steam] pasteurization heater heat_utilities = "
+              f"{steam_hx.heat_utilities} (empty = no utility steam bought)")
+        report['tier_b_recovered_steam'] = {
+            'required_steam_flow_kg_hr': required_steam_flow,
+            'Q_to_water_kJ_per_hr': _sgc.Q_to_water,
+            'Q_residual_kJ_per_hr': _sgc.Q_residual,
+            'shortfall_kJ_per_hr': _sgc.shortfall,
+            'approach_K': _sgc.approach_K,
+            'compressor_kW': steam_compressor.power_utility.rate,
+            'condenser_area_ft2': _sgc.design_results.get('Area'),
+            'process_water_kg_hr': _process_water.F_mass,
+            'process_water_priced': _water_priced,
+            'condensate_loop_closed': False,
+        }
+    else:
+        # Two-feed path: RectificationColumn's condenser is a real
+        # bst.HXprocess, not a BinaryDistillation auxiliary HXutility, so the
+        # steam-generating swap does not apply. Original behaviour, stated
+        # plainly rather than silently.
+        print("  [recovered steam] SKIPPED: use_two_feed_column=True uses an "
+              "HXprocess condenser, which this patch does not handle. Falling "
+              "back to the ORIGINAL supply-sized generate_clean_steam(), "
+              "which buys its duty from a utility.")
+        clean_steam = generate_clean_steam(Q_recovered, ID='T6_live_clean_steam')
+        _steam_source_units = [clean_steam.source]
+        steam_compressor = compress_clean_steam(clean_steam, ID_prefix='T6_LiveSteamRec')
+        steam_compressor.simulate()
+        steam_hx, required_steam_flow = build_pasteurization_steam_heater(
+            steam_compressor.outs[0], feed_pump.outs[0], ID='T6_LivePastSteamHX',
+        )
+    # --- end demand-first recovered steam -------------------------------
     print(f"  Live pasteurization steam heater: required steam flow = "
           f"{required_steam_flow:,.0f} kg/hr; slurry out T = "
           f"{steam_hx.outs[1].T-273.15:.1f} C")
@@ -1147,7 +1277,7 @@ def apply_tier_b_live_splice(pellet_result, report, run_resimulate=True,
             (list(co2_loop.units) if co2_loop is not None else [])
             + ([P_final] if P_final is not None else [])
             + [stripper] + rect_units
-            + [clean_steam.source, steam_compressor, feed_pump, steam_hx]
+            + _steam_source_units + [steam_compressor, feed_pump, steam_hx]
             + feedwater_preheater_units
         )
 

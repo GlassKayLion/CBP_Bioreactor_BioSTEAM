@@ -1,0 +1,407 @@
+  [gamma guard] DortmundActivityCoefficients.f -> gamma_modified_UNIFAC_guarded (gamma = 1 when every group-bearing chemical is at zero; thermosteam 0.42.2 segfaults there)
+  [parameters.py] Hafi Parameters.xlsx not found in ancestor directories.
+--- Path bootstrap ---
+  CBP_Biorefinery : /Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery
+  ATJ root        : /Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/ATJ
+  Output dir      : /Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Output/corn_stover_kubis_2019
+----------------------
+  [DIAGNOSTIC] RectificationColumnBD loaded (direct file load, bypassing sys.modules cache) from: /Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/rectification_column_binarydistillation_adapter.py
+  [DIAGNOSTIC] has _mixer in source: True
+  [DIAGNOSTIC] RectificationColumn (two-feed) loaded (direct file load, bypassing sys.modules cache) from: /Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/rectification_column.py
+  [DIAGNOSTIC] BeerStripperColumn loaded (direct file load, bypassing sys.modules cache) from: /Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/beer_stripper_column.py
+  [DIAGNOSTIC] boilup_bounds default in source: (20, 0.0005, 25, 324240.0, (0.05, 20.0), 1.0, ('Ethanol', 'Water'), 200, 'fixed-point')
+  [DIAGNOSTIC] co2_scrubber_flash_train.py loaded (direct file load, bypassing sys.modules cache) from: /Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/co2_scrubber_flash_train.py
+  [DIAGNOSTIC] clean_steam_generator.py loaded (direct file load, bypassing sys.modules cache) from: /Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Poplar/scenario_ii_implementation/clean_steam_generator.py
+  [DIAGNOSTIC] pasteurization_feed_pump.py loaded (direct file load, bypassing sys.modules cache) from: /Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Poplar/scenario_ii_implementation/pasteurization_feed_pump.py
+  [DIAGNOSTIC] pasteurization_steam_heater.py loaded (direct file load, bypassing sys.modules cache) from: /Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Poplar/scenario_ii_implementation/pasteurization_steam_heater.py
+  [DIAGNOSTIC] feedwater_preheater.py loaded (direct file load, bypassing sys.modules cache) from: /Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Poplar/scenario_ii_implementation/feedwater_preheater.py
+======================================================================
+Ethanol-only MESP -- CORN STOVER, Kubis ANAEROBIC-ONLY WWT fork (+ Tier A + LIVE Tier B splice) -- 2024 COST-YEAR VARIANT
+(2024$ economic basis: CEPCI=800, electricity=$0.0813/kWh, feedstock=$0.06173/kg wet, NG=$0.1099/kg, pellets=$0.21541/kg [EIA 2024 export/utility-grade -- see module docstring item 6])
+======================================================================
+
+Corn Stover -- Kubis ASPEN composition (Fermentors sheet):
+  Component      dry wt %
+  ------------------------
+  Glucan          35.0459
+  Xylan           19.5277
+  Galactan         1.4298
+  Arabinan         2.3797
+  Mannan           0.5999
+  Lignin          15.7581
+  Acetate          1.8098
+  Protein          3.0996
+  Ash              4.9294
+  Extract         14.6500
+  Sucrose          0.7700
+  ------------------------
+  Sum            100.0000  (ASPEN basis -- no closure-gap normalization needed)
+
+  Moisture (as-delivered) : 20.0%  [design basis]
+  Total flow              : 104,229.2 kg/hr
+  Dry flow                : 83,383.3 kg/hr
+  Water flow              : 20,845.8 kg/hr
+  Price                   : $70.00/dry short ton
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/thermosteam/equilibrium/bubble_point.py:103: RuntimeWarning: NH3 has no defined Dortmund groups; functional group interactions are ignored
+  self.gamma = thermo.Gamma(chemicals)
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/thermosteam/equilibrium/dew_point.py:112: RuntimeWarning: NH3 has no defined Dortmund groups; functional group interactions are ignored
+  self.gamma = thermo.Gamma(chemicals)
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/units/design_tools/pressure_vessel.py:82: CostWarning: [38;2;229;63;229m<RefluxDrum: reflux_drum>[0m Vertical vessel length (9 ft) is out of bounds (12 to 40 ft) for cost correlation
+  return method(pressure, diameter, length)
+Stream: corn_stover to <FeedStockHandling: U101>
+phase: 'l', T: 298.15 K, P: 101325 Pa
+flow (kmol/hr): Water    1.16e+03
+                Sucrose  1.88
+                Extract  67.8
+                Acetate  25.1
+                Ash      4.11e+03
+                Lignin   86.4
+                Protein  113
+                ...      329
+bst.CE after load_process_settings: 525.4
+bst.CE after reset: 800
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/CBP_Modified_Biorefinery.py:115: RuntimeWarning: <Stream: DAP1> has been replaced in registry
+  DAP1 = bst.Stream('DAP1', DAP=600000, units='kg/hr')   # [2]
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/CBP_Modified_Biorefinery.py:116: RuntimeWarning: <Stream: CSL1> has been replaced in registry
+  CSL1 = bst.Stream('CSL1', CSL=800000, units='kg/hr')   # [2]
+
+  Solids loading water (target 20% insoluble solids):
+    Dry mass              :     83,383.3 kg/hr
+    Total slurry required :    416,916.6 kg/hr
+    As-received feed      :    104,229.2 kg/hr
+    Additional water      :    312,687.5 kg/hr
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/thermosteam/network.py:328: RuntimeWarning: <Stream: DAP1> has been replaced in registry
+  s = Stream(i, thermo=thermo)
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/thermosteam/network.py:328: RuntimeWarning: <Stream: CSL1> has been replaced in registry
+  s = Stream(i, thermo=thermo)
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/CBP_Modified_Biorefinery.py:181: RuntimeWarning: undocked inlet s1 from M203; s1 is now docked at M_slurry
+  FE.M_slurry.ins[0] = FE.U101.outs[0]   # feedstock handling -> mixer
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/CBP_Modified_Biorefinery.py:183: RuntimeWarning: undocked inlet s19 from S302; s19 is now docked at R337
+  FE.R337.ins[1]     = FE.CSL_storage.outs[0]
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/CBP_Modified_Biorefinery.py:184: RuntimeWarning: undocked inlet s18 from S301; s18 is now docked at R337
+  FE.R337.ins[2]     = FE.DAP_storage.outs[0]
+  [PWC] dropped process-water demands of removed units (kg/hr): warm_process_water_1 23,451, ammonia_process_water 89,212, pretreatment_steam 32,611, warm_process_water_2 153,578, saccharification_water 39,202
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/units/design_tools/pressure_vessel.py:82: CostWarning: [38;2;229;63;229m<RefluxDrum: reflux_drum>[0m Vertical vessel length (9 ft) is out of bounds (12 to 40 ft) for cost correlation
+  return method(pressure, diameter, length)
+
+
+Ethanol F_mass: 22006.532906351036 kg/hr
+Annual ethanol MM gal: 61.96656211657354
+R337 design results: {'Flow rate': 389.0874957920037, 'Reactor volume': 3599.059336076035, 'Batch time': 155.4, 'Loading time': 7.400000000000001, 'Number of reactors': 21, 'Recirculation flow rate': 18.527975990095417, 'Reactor duty': 387038.8864507675, 'Disc mill insoluble solids': 70525.64477737017, 'Disc mill power': 9795.228449137594}
+R337 baseline_purchase_costs: {'Heat exchangers': 47105.511565766195, 'Reactors': 26492686.050493248, 'Agitators': 1647945.5185437151, 'Cleaning in place': 626121.5615562933, 'Recirculation pumps': 484897.11990880047, 'Disc mill': 15501413.97924508}
+Glucan in feed: 29222.410293169327 kg/hr
+Xylan in feed: 16282.847951902828 kg/hr
+Dry feed mass: 83383.32799999998 kg/hr
+
+
+
+Ethanol price: 0.5944782059718083
+  [DIAGNOSTIC] voc_table returned columns: ['Price [$/kg]', 'flowsheet_sys [MM$/yr]']
+  [DIAGNOSTIC] _fill_depreciation_array got out-of-bounds start=2024 for len(D)=0; using self._start=3 instead.
+  [DIAGNOSTIC] _fill_depreciation_array: D has length 0, padding 33 zeros in place to reach 33 (start=3 + years=30) before delegating.
+523053436.4919898 62644656.09248864 8.349530017688231
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/units/design_tools/pressure_vessel.py:82: CostWarning: [38;2;229;63;229m<RefluxDrum: reflux_drum>[0m Vertical vessel length (9 ft) is out of bounds (12 to 40 ft) for cost correlation
+  return method(pressure, diameter, length)
+  [pasteurization] R337 inlet flows (kg/hr): ['416,917', '2,668', '156']
+  [pasteurization] inserting upstream of R337.ins[0] = slurry_mixed (F_mass = 416,917 kg/hr)
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/cbp_etj_biorefinery_cornstover_kubis.py:1100: RuntimeWarning: undocked inlet slurry_mixed from R337; slurry_mixed is now docked at PastPump
+  cbp_sys = _insert_pasteurization_unit(FE, cbp_sys)
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/_system.py:907: RuntimeWarning: <System: flowsheet_sys> has been replaced in registry
+  return cls(ID, path, network.recycle, facilities, facility_recycle, None,
+  [pasteurization] units added: PastPump (P=1.20 atm), PastHX (T=105 C), PastTank1 (tau=15 min), PastTank2 (tau=15 min)
+  [pasteurization] cbp_sys rebuilt; now contains 51 units
+  [corn_stover] (build_etj=False) Gas stream connected: biogas -> gas_mixer -> BT.ins[1] (no ETJ waste gas component)
+  [cost_year=2024] labor_cost override: $4,648,440/yr (Kubis 2019 figure was $3,049,886)
+
+============================================================
+CBP Ethanol-Only Biorefinery — Cornstover (no ETJ) (cost_year=2024)
+============================================================
+  Ethanol MESP:          $1.920/gal
+  CEPCI basis:           800
+  Electricity price:     $8.13 ¢/kWh
+============================================================
+
+  [denaturant] M701.denaturant_fraction set to 0 (ethanol-only Kubis comparison; undenatured gallons, as Kubis)
+  [cooling tower] CT.__class__ swapped CoolingTower -> CorrectedCoolingTower (biosteam 2.44.3 recursive-flow fix)
+  [cooling tower] pre-swap design Flow rate was 4.009048e-38 kmol/hr, which is about 7.0 decay pass(es) of the 2.44.3 defect; it is recomputed from the mixed cooling utility on the next simulate()
+  [cooling tower] expect a real installed cost, pump/fan power and cooling_tower_chemicals flow to appear, which will RAISE MESP/MSSP
+  [denaturant] NOTE: the 'before' MESP below was solved during the build, before the denaturant was removed, so it still includes the denaturant cost.
+
+  Ethanol MESP before WWT splice / pellet scenario / Tier A / Tier B: $1.920/gal (NOT the final answer)
+
+============================================================
+Applying Kubis anaerobic-only WWT splice
+============================================================
+  [kubis_wwt] R601 reactions rebuilt: organics_to_biogas=0.921, organics_to_biomass=0.029 (total conversion X=0.9500000000000001), biogas_CH4_fraction=0.4892 (was BioSTEAM default: 0.86/0.05/0.51, Humbird et al. basis)
+  [kubis_wwt] Disconnected S604 RO-treated-water from M2.ins[0] (was feeding the process water balance -- ProcessWaterCenter will now correctly draw more fresh RO-grade makeup water)
+  [kubis_wwt] Removed units: ['S604', 'S602', 'S601', 'R602', 'M604', 'M602']
+  [kubis_wwt] WWTC cost basis swapped: $50,280,080 -> $35,128,901.32 (same S=393,100 kg/hr base scale, CE=551.0, n=0.6 -- Kubis's own itemized anaerobic-only CAPEX total; NOTE this total mixes 2019$ and 2014$/CE=550.8 sub-totals as Kubis states it, preserved as-is rather than re-normalized to one cost year -- see module docstring)
+  [kubis_wwt] NOTE: WWTC's power draw (kW=7139/1.05) was NOT independently re-derived for the anaerobic-only system and is left unchanged -- Kubis's workbook does not give a separately validated electricity figure for this sub-system.
+  [kubis_wwt] System rebuilt via FE.create_system(): 47 units
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/units/design_tools/tank_design.py:107: CostWarning: volume (0 gal) is below the lower bound (30000 gal) for purchase cost estimation
+  warn(f"volume ({V_total:.5g} {V_units}) is below "
+  [kubis_wwt] Resimulate OK (pre-TEA)
+  [kubis_wwt] TEA rebuilt via create_cellulosic_ethanol_tea_kubis (operating_days=350.42, matching original)
+  [kubis_wwt] Confirmation resimulate (post-TEA) OK
+  [kubis_wwt] S603 AD cake (anaerobic-only) mass: 3,504.1 kg/hr (compare to the 6,523.8 kg/hr combined anaerobic+aerobic figure from before this splice)
+  [kubis_wwt] AD_wastewater_discharge mass: 321,475.9 kg/hr
+  [kubis_wwt] WWTC installed cost: $47,135,085
+============================================================
+
+============================================================
+Applying Lynd 2017 Case 4 pellet scenario
+============================================================
+  [pellet] Press cake (S401.outs[0]): s47 — 40,456 kg/hr
+  [pellet] AD cake stream identified: sludge (S603.outs[1], 3,504.1 kg/hr)
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/ethanol_only_mesp_cornstover_kubis_wwt_fork_2024cost.py:449: RuntimeWarning: undocked inlet s47 from slurry_mixer; s47 is now docked at M_PLT_FEED
+  pellet_result = apply_pellet_scenario(
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/ethanol_only_mesp_cornstover_kubis_wwt_fork_2024cost.py:449: RuntimeWarning: undocked inlet sludge from slurry_mixer; sludge is now docked at M_PLT_FEED
+  pellet_result = apply_pellet_scenario(
+  [pellet] Pellet feed mixer (2 inlets): 43,960 kg/hr total
+  [pellet] S401 press cake not directly on BT; replaced BT.ins[0] with empty stream
+  [pellet] BT natural_gas_price set to $0.1099/kg
+  [pellet] BT.satisfy_system_electricity_demand = False (gas boiler sized for process heat; grid covers power shortfall)
+  [pellet] BT.__class__ swapped to GasFiredBoilerTurbogenerator (Kubis Scenario II basis)
+  [pellet] Gas boiler baseline (2004$):    $0.81M
+  [pellet] Gas turbine baseline (2004$):   $2.28M
+  [pellet] Heat recovery HX (2004$):       $0.12M
+  [pellet] BT installed cost (post-swap): $19.8 MM (expected ~$19–20 MM at bst.CE=800; was ~$124 MM NREL BT)
+  [pellet] Kubis pellet alignment: per-train capital (6,000 kg/hr trains, installation factor 3.0), pellet moisture 0.1177
+  [pellet] Pellet price set to $0.215/kg ($215.4/Mg)
+  [pellet] Extended integrated_sys path in-place (now 43 path elements)
+  [pellet] TEA link intact on original system: True
+  [pellet] Simulating pellet train units individually...
+  [pellet] All pellet units simulated successfully (2 passes)
+  [pellet] System caches invalidated — will recompute from updated _path
+  [pellet] pellet_bagged in system.products (fresh): True
+  [pellet] TEA verification — TCI = $400.2 MM
+  [pellet] NG makeup HEURISTIC (diverted-lignin heat-value estimate, NOT the real simulated draw): 10875.1 kg/hr -> $17.99M/yr
+  [pellet] NG makeup at PELLET STAGE (simulated BT.ins natural_gas, BEFORE Tier A/B -- NOT the final value): 0.0 kg/hr -> $0.00M/yr
+  [pellet] Pellet production: 29,079 kg/hr = 244,552 Mg/yr
+  [pellet] Pellet revenue:    $52.68M/yr at $0.215/kg
+
+======================================================================
+TIER A -- live splices into the converged Scenario II system
+======================================================================
+  [Tier A / Task5] BT.installed_cost: $19,756,065 -> $35,208,118 after 1.8x second-stage fix
+  [Tier A / boiler duty scaling] BT class -> DutyScaledCorrectedGasFiredBoilerTurbogenerator; Boiler cost will scale on live steam duty from the next simulate
+  [Tier A / Task1] FE.BT.agent steam T: 256.1 C -> 147.9 C (P=4.44 atm); BT.other_agents now ['medium_pressure_steam', 'high_pressure_steam', 'low_pressure_steam']
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/scenario_ii_integration_driver_cornstover.py:295: RuntimeWarning: undocked inlet s67 from BT; s67 is now docked at BiogasSplit
+  splitter = build_biogas_boiler_turbine_split(combined_gas, ID='BiogasSplit')
+  [Tier A / Task4] Combined gas 19,691 kg/hr split -> boiler 12,012 kg/hr (61%), turbine 7,680 kg/hr (39%); turbine net power -10,094 kW
+  [Tier A / single GT costing] BT class -> SteamOnlyDutyScaledCorrectedGasFiredBoilerTurbogenerator (steam-only, no 'Gas turbine' line); gas-turbine package costed on the train only
+  [Tier A] Full system re-simulation after splices: SUCCESS
+  [Tier A / BT steam check] steam utilities seen by BT: 5 (80,828 kW); BT Work 0 kW
+
+======================================================================
+TIER B LIVE SPLICE -- replacing D402/M402/D403 before TEA solve
+======================================================================
+  Verifying assumed topology against the real live system...
+  [OK] D402.outs[0] (overhead) -> M402: D402.outs[0].sink = M402
+  [OK] D402.outs[1] (stillage) -> P402 (bottoms product pump): D402.outs[1].sink = P402
+  [MISMATCH (informational)] P402.outs[0] -> S401 (downstream of the pump): P402.outs[0].sink = H401
+  [OK] M402.outs[0] -> D403: M402.outs[0].sink = D403
+  [OK] D403.outs[0] (overhead) -> H402: D403.outs[0].sink = H402
+  [OK] D403.outs[1] (bottoms) -> P403 (bottoms product pump): D403.outs[1].sink = P403
+  [MISMATCH (informational)] P403.outs[0] -> PWC (downstream of the pump): P403.outs[0].sink = M1
+  [OK] U401 has an outlet feeding back into M402 (reject/recycle): U401.outs sinks = [<Mixer: M402>, <HXutility: H403>]
+  [OK] D402.ins[0] (raw beer) has an upstream source unit: D402.ins[0].source = H401
+  [OK] D402.ins[0] is fed by the H401 beer/stillage economizer: D402.ins[0].source = H401 (expected H401; if this is not H401 the beer may not be preheated)
+  [OK] H401 is downstream of the P401 beer pump: H401.ins sources = ['P401', 'P402']
+  [state] raw beer: T = 107.2 C, P = 6.00 atm; bubble point at 3.2 atm = 129.6 C (subcooled by 22.4 C)
+  [OK] raw beer is preheated to within 40 C of its bubble point at stripper pressure: subcooling = 22.4 C -- if this is large the beer is NOT preheated and the stripper reboiler will absorb the difference; re-examine the H401 path before trusting duties
+  [OK] PastPump.outs[0] -> PastHX: PastPump.outs[0].sink = PastHX
+  [OK] PastHX.outs[0] -> PastTank1: PastHX.outs[0].sink = PastTank1
+  Topology verified -- proceeding with splice.
+  Real live beer feed: s33, 427,972 kg/hr, T=107.2 C
+  CO2 scrubber loop SKIPPED on the raw beer (enable_co2_scrubber_loop=False) -- see module docstring.
+  Beer already at 6.00 atm >= stripper 3.20 atm -- no pump inserted (a pump here would be a backwards machine). If a real letdown device is wanted, add a valve.
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/ua_runner_2026_10_21.py:148: RuntimeWarning: undocked inlet s33 from D402; s33 is now docked at T6_LiveStripper
+  r = solve()
+  Live stripper simulated: overhead vapor 101,989 kg/hr, stillage 325,983 kg/hr
+  [ethanol] Beer stripper: in 21,367 kg/hr, out 21,367 kg/hr, net +0
+  [ethanol] Beer stripper recovery to overhead: 99.24% (expected >99%; compare vs your pre-splice D402)
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/tier_b_live_splice_cornstover.py:1019: RuntimeWarning: undocked inlet s38 from M402; s38 is now docked at T6_LiveRectification_mixer
+  rect = RectificationColumnBD(
+  Rewired stillage (D402 -> P402 -> S401): P402.ins[0] s31 -> T6_live_stillage
+  Rewired rectification overhead (D403 -> H402): H402.ins[0] s35 -> T6_live_rect_overhead
+  Rewired rectification bottoms (D403 -> P403 -> PWC): P403.ins[0] s36 -> T6_live_rect_bottoms
+  [OK] H401 is a two-stream process exchanger (i.e. has a hot side at all -- a utility-heated exchanger has no stillage loop to close): H401 has 2 inlet(s)
+  [OK] H401's hot side traces back to the new stripper's bottoms: H401.ins[1] (s32) <- P402 <- T6_LiveStripper
+  [OK] new stripper bottoms is consumed by a downstream unit: T6_live_stillage.sink = P402
+
+  Pasteurization: real live slurry feed slurry_mixed, 416,917 kg/hr
+  [ethanol] Rectification column (single-feed): in 25,337 kg/hr, out 25,337 kg/hr, net +0
+  [ethanol] Rectification column (single-feed) recovery to overhead: 99.84% (expected >99%; compare vs your pre-splice D402)
+  Tier B condenser duty available for recovery: 221,638,268 kJ/hr
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/tier_b_live_splice_cornstover.py:1087: RuntimeWarning: undocked inlet slurry_mixed from PastPump; slurry_mixed is now docked at T6_LivePastFeedPump
+  feed_pump = build_pasteurization_feed_pump(slurry_live, ID='T6_LivePastFeedPump')
+  [recovered steam] pasteurization demand = 33,182.2 kg/hr (supply-sized would have been 92,349 kg/hr order-of-magnitude)
+  [recovered steam] T6_live_process_water (33,182 kg/hr) registered with PWC at 0.00027 USD/kg
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/tier_b_live_splice_cornstover.py:1156: RuntimeWarning: undocked inlet vapor from condenser; vapor is now docked at T6_LiveRectification_condenser
+  _sgc = install_steam_generating_condenser(rect._D, _fw_pump.outs[0])
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/tier_b_live_splice_cornstover.py:1156: RuntimeWarning: undocked outlet - from condenser; - is now docked at T6_LiveRectification_condenser
+  _sgc = install_steam_generating_condenser(rect._D, _fw_pump.outs[0])
+  [steam condenser] T6_LiveRectification.condenser replaced: HXutility -> SteamGeneratingCondenser (ID='T6_LiveRectification_condenser'); feedwater 33,182.2 kg/hr (from T6_live_process_water_pumped), steam at 1.00 atm, minimum approach 5.0 K
+  [steam condenser] the water-side train MUST be simulated after T6_LiveRectification; then assert_water_side_current().
+  [recovered steam] condenser duty -221.638 GJ/hr; to water 84.189; residual to cooling -137.450; shortfall 0.000; approach +10.13 K
+  [recovered steam] compressor 122.57 C, 493.2 kW (was ~1,282 kW supply-sized)
+  [recovered steam] pasteurization heater heat_utilities = [] (empty = no utility steam bought)
+  Live pasteurization steam heater: required steam flow = 33,182 kg/hr; slurry out T = 105.0 C
+  Feedwater preheater (diagnostic only, not in slurry path): required feedwater flow = 241,329 kg/hr, feedwater out T = 50.0 C
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/tier_b_live_splice_cornstover.py:699: RuntimeWarning: undocked inlet T6_LivePastSteamHX_pasteurized_slurry from T6_LiveFeedwaterPreheater_Split; T6_LivePastSteamHX_pasteurized_slurry is now docked at PastTank1
+  sink.ins[idx] = new_stream
+  Rewired pasteurized slurry (PastHX -> PastTank1): PastTank1.ins[0] past_heated -> T6_LivePastSteamHX_pasteurized_slurry
+  [Tier B live splice] Full system re-simulation: SUCCESS
+
+  [DIAGNOSTIC] Pre-solve_price TEA state:
+    tea.system.ID = Integrated_system_kubis_anaerobic_wwt_resim_tierb_resim, operating_hours = 8410.0
+    len(tea.system.units) = 64, duplicate IDs = {}
+    tea.TCI = 398,854,272
+    tea.FCI = 379,861,211
+    top 15 units by installed_cost:
+                              R337: $73,040,359
+                              WWTC: $42,104,477
+                              S401: $12,987,590
+                            U_PLT6: $11,741,397
+            BiogasTurbine_Expander: $9,828,821
+                            D_PLT1: $8,967,675
+                            U_PLT3: $8,231,491
+                              U401: $6,914,390
+                                BT: $6,861,381
+                            U_PLT4: $3,545,360
+              T6_LiveRectification: $3,425,971
+                                CT: $3,009,655
+                   T6_LiveStripper: $2,626,388
+                              T703: $2,591,221
+                               FWT: $2,253,368
+    ethanol_product.F_mass = 21,169.0 kg/hr
+    tea.VOC = 71,951,091, tea.FOC(tea.FCI) = 16,117,991, tea.sales = 167,075,270
+  [denaturant] check: denaturant purchase = 0 kg/hr
+
+======================================================================
+RESULT (2024 COST-YEAR VARIANT)
+======================================================================
+  Ethanol MESP BEFORE WWT splice / Scenario II: $1.920/gal
+  Ethanol MESP AFTER  Kubis WWT fork + Tier A + Tier B (live): $1.374/gal  <-- this is the answer, IF the WWT splice and Tier B both applied and resimulated OK (see above)
+
+  Kubis WWT splice: AD cake (anaerobic-only) = 3,504.1 kg/hr
+  Kubis WWT splice: WWTC installed cost = $47,135,085
+  Kubis WWT splice: disconnected RO-water recycle from ['M2'] -- expect higher 'Reverse osmosis water' utility spend
+
+  Tier B rectification: achieved y_top=0.9250 (target mass frac 0.925), x_bot=0.000495 (target 0.0005)
+  Tier B condenser duty: 221,638,268 kJ/hr (2.61x Lynd 2017 reference-case duty 84,900,000 kJ/hr)
+  Tier B pasteurization: slurry out T = 105.0 C (target ~105 C), steam flow = 33,182 kg/hr
+======================================================================
+
+======================================================================
+UA parameters -- 2024_ethanol
+======================================================================
+  [UA purge] equipment scaling exponents (held fixed, Kay 2026-10-21): 59 removed
+  [UA purge] cost-item parameters the current costing never uses, or base costs with a zero line: 12 removed
+  [UA purge] auto price parameters of solved / re-registered streams: 2 removed
+  [UA purge] price parameters of streams with zero flow: 2 removed
+  [UA purge] heat-utility agent prices with no duty in the plant: 5 removed
+  [UA purge] auto 'Electricity' price parameter: 1 removed
+  [UA purge] auto 'natural_gas' agent price parameter: 0 removed
+  [UA purge] water-feed price parameters tied to the one water price: 1 removed
+  [UA] one water price for: ['water_for_solids_loading', 'Process water']
+  [UA] added: disc mill (2), pellet (yes), gas boiler lines (yes), gas-turbine packages (['BiogasTurbine_Expander']), columns (['T6_LiveStripper', 'T6_LiveRectification']), utility prices (['Ash disposal', 'Reverse osmosis water']), labor/FOC (4)
+  [UA] R337 conversions: 40
+  [gamma guard] activity models used by the system's units: ['DortmundActivityCoefficients']
+  [UA] 151 parameters -> /Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Output/UA_2026-10-21/2024_ethanol/ua_parameters_2024_ethanol.csv
+category
+GENERIC -> -15%/+30% (Kay 2026-10-20)                                                     84
+GENERIC -> -15%/+30%, capped 0.999 (Kay 2026-10-20)                                       40
+ADDED (Kay 2026-10-21): purchase-cost multiplier                                          13
+ADDED (Kay 2026-10-21)                                                                    10
+SOURCED (EIA)                                                                              1
+SOURCED (EIA 2024 monthly spread)                                                          1
+SOURCED (Henry Hub 2024 monthly spread)                                                    1
+GENERIC -> -15%/+30% (Kay 2026-10-20); one draw for every water purchase at this price     1
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/units/design_tools/tank_design.py:107: CostWarning: volume (0 gal) is below the lower bound (30000 gal) for purchase cost estimation
+  warn(f"volume ({V_total:.5g} {V_units}) is below "
+  [UA] baseline re-simulation: Ethanol MESP 1.3746 USD/gal vs build 1.3743 (0.022%)
+  [gamma guard] gamma = 1 fallbacks during build + baseline: 0
+dot: graph is too large for cairo-renderer bitmaps. Scaling by 0.316031 to fit
+Sampling N=5000 (Latin hypercube, no fixed seed) ...
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/units/design_tools/tank_design.py:107: CostWarning: volume (0 gal) is below the lower bound (30000 gal) for purchase cost estimation
+  warn(f"volume ({V_total:.5g} {V_units}) is below "
+[100] Elapsed time: 241 sec
+[200] Elapsed time: 503 sec
+[300] Elapsed time: 742 sec
+[400] Elapsed time: 969 sec
+[500] Elapsed time: 1195 sec
+[600] Elapsed time: 1418 sec
+[700] Elapsed time: 1638 sec
+[800] Elapsed time: 1860 sec
+[900] Elapsed time: 2083 sec
+[1000] Elapsed time: 2305 sec
+[1100] Elapsed time: 2526 sec
+[1200] Elapsed time: 2748 sec
+[1300] Elapsed time: 2974 sec
+[1400] Elapsed time: 3199 sec
+[1500] Elapsed time: 3426 sec
+[1600] Elapsed time: 3656 sec
+[1700] Elapsed time: 3886 sec
+[1800] Elapsed time: 4115 sec
+[1900] Elapsed time: 4341 sec
+[2000] Elapsed time: 4565 sec
+[2100] Elapsed time: 4789 sec
+[2200] Elapsed time: 5012 sec
+[2300] Elapsed time: 5237 sec
+[2400] Elapsed time: 5460 sec
+[2500] Elapsed time: 5682 sec
+[2600] Elapsed time: 5907 sec
+[2700] Elapsed time: 6128 sec
+[2800] Elapsed time: 6349 sec
+[2900] Elapsed time: 6570 sec
+[3000] Elapsed time: 6789 sec
+[3100] Elapsed time: 7010 sec
+[3200] Elapsed time: 7237 sec
+[3300] Elapsed time: 7464 sec
+[3400] Elapsed time: 7691 sec
+[3500] Elapsed time: 7920 sec
+[3600] Elapsed time: 8146 sec
+[3700] Elapsed time: 8373 sec
+[3800] Elapsed time: 8594 sec
+[3900] Elapsed time: 8815 sec
+[4000] Elapsed time: 9039 sec
+[4100] Elapsed time: 9262 sec
+[4200] Elapsed time: 9483 sec
+[4300] Elapsed time: 9702 sec
+[4400] Elapsed time: 9927 sec
+[4500] Elapsed time: 10154 sec
+[4600] Elapsed time: 10379 sec
+[4700] Elapsed time: 10603 sec
+[4800] Elapsed time: 10830 sec
+[4900] Elapsed time: 11059 sec
+[5000] Elapsed time: 11282 sec
+  5000/5000 samples evaluated successfully
+  [gamma guard] gamma = 1 fallbacks during sampling: 0 (activity-coefficient calls, not samples)
+  [UA] parameters restored to baseline; Ethanol MESP = 1.3741 USD/gal (-0.035% vs the pre-sampling baseline 1.3746)
+
+Top drivers of Ethanol MESP (Spearman rho):
+  Stream-Corn stover | Price [USD/kg]                                rho = +0.608
+  Stream-Corn stover | Flow rate [kg/hr]                             rho = -0.497
+  - | Electricity price [USD/kWh]                   rho = +0.373
+  Glucose -> 2 Ethanol + 2 CO2 | Conversion [-]                                rho = -0.282
+  Stream-PLT pellet bagged | Pellet price [USD/kg]                         rho = -0.151
+  Water + glucan -> glucose | Conversion [-]                                rho = -0.113
+  Xylose -> 1.67 Ethanol + 1.67 CO2 | Conversion [-]                                rho = -0.111
+  Drum dryer-D PLT1 | Kubis pellet install factor [-]               rho = +0.107
+  Consolidated bioprocessing units | Reactors base cost [USD]                      rho = +0.098
+  Consolidated bioprocessing units-R337 | Disc mill specific energy [MJ/kg insoluble solids] rho = +0.095
+  Wastewater system cost | Wastewater system base cost [USD]             rho = +0.092
+  Drum dryer-D PLT1 | Pellet moisture [mass fraction]               rho = -0.088
+  TEA | Labor cost [USD/yr]                           rho = +0.083
+  Consolidated bioprocessing units-R337 | Disc mill purchase cost multiplier [x baseline] rho = +0.081
+  Steam only duty scaled corrected gas fired boiler turbogenerator-BT | Natural gas price [USD/kg]                    rho = +0.070
+  Ethanol MESP CVaR (worst 5%): $1.863/gal
+  PBP CVaR (worst 5%): 8.62 yr
+  PBP best 5%:         8.44 yr
+
+  Model table shape:  (5000, 154)
+  Non-null values:    770000
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/ua_visualization_2026_10_21.py:112: UserWarning: Tight layout not applied. The left and right margins cannot be made large enough to accommodate all axes decorations.
+  plt.tight_layout()

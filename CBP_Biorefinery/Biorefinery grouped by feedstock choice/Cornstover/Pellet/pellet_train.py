@@ -44,6 +44,7 @@ References:
     Notebook: Advanced_4_Inflation_adjusted_Feedstock_Integrated.ipynb
 """
 
+import math
 import biosteam as bst
 from biosteam.units.decorators import cost
 
@@ -437,6 +438,121 @@ def gas_boiler_purchase_cost(steam_flow_kg_hr):
     return (_GAS_BOILER_BASE_COST
             * (steam_flow_kg_hr / _GAS_BOILER_BASE_FLOW)
             ** _GAS_BOILER_N)
+
+
+# ---------------------------------------------------------------------------
+# Kubis & Lynd (2023) pellet alignment -- ADDED 2026-10-20, approved by Kay Glass
+# ---------------------------------------------------------------------------
+# Kay's decision (2026-10-20): align the pellet train with Kubis & Lynd 2023
+# Scenario II on (a) capital, using Kubis's per-train basis, and (b) pellet
+# moisture. Sources, all TEA_Economics_6.22.23.xlsm 'CAPEX' rows 101-107 unless
+# stated:
+#   * one train per 6,000 kg/hr of dryer-feed solids, trains = ROUNDUP(D/C)
+#     (C101:C107 'Base Scale' = 6000; D101:D107 = 'SOLIDS(substream)' flow;
+#     G101:G107 = ROUNDUP(D/C,0));
+#   * purchase cost per train (2008$, Sultana et al. 2010 via Lynd et al. 2017),
+#     I101:I107 = per-train cost x trains, n = 1 (H101:H107);
+#   * installation factor 3.0 (K101:K107); CEPCI base 575.4 (O101:O107).
+# Kubis's list has a feeder and "conveyor, tanks, etc." and no grinder or hammer
+# mill. Here the feeder is booked on the pellet mill and the conveyors/tanks on
+# the bagging unit (placement does not change the TEA total); the grinder and
+# hammer mill keep their power but carry no capital.
+# Dryer power: the DrumDryer cost item is on 'Peripheral drum area' (m2), so
+# the 6,000 kg/hr Sultana reference set on it (create_pellet_train) scaled the
+# 120 kW/train figure by m2/(kg/hr). On the per-train basis the dryer draws
+# 120 kW x trains (Sultana et al. 2010 Table 4, p.5614, _DRYER_KW above).
+# Moisture: Kubis's Scenario II pellet "mass liquid fraction",
+# TEA_Mastersheet_6.22.23.xlsx Mastersheet!E76 = 0.117650521985904. Kubis's
+# figure counts all liquid in the pellet (his FEED table lists extractives in
+# the mixed/liquid phase, Fermentors!B40:C43); the DrumDryer moisture_content is
+# the water mass fraction. In the 2026-10-19 run the pellets also carried about
+# 0.03 kg/kg of dissolved organics and urea (extractives ~437, urea ~137, lactic
+# acid ~64 kg/hr in 28,505 kg/hr), so on Kubis's liquid basis this setting gives
+# roughly 0.15, not 0.118. Basis choice left to Kay (2026-10-20).
+# Number of trains: counted on all non-water mass of the dryer feed; Kubis
+# counts his Aspen solids substream (D101 = 27,155 kg/hr vs 27,003 kg/hr in the
+# 2026-10-19 run; both give 5 trains, but the 30,000 kg/hr boundary can differ
+# by about the dissolved-organics flow).
+# Replaces Sultana's 0.10 (_DRYER_MOISTURE) for Kubis-aligned runs.
+
+KUBIS_PELLET_TRAIN_BASIS_KG_HR = 6000.0     # CAPEX!C101:C107
+KUBIS_PELLET_INSTALL_FACTOR = 3.0           # CAPEX!K101:K107
+KUBIS_PELLET_CE_BASE = 575.4                # CAPEX!O101:O107 (2008$)
+KUBIS_PELLET_LIQUID_FRACTION = 0.117650521985904   # Mastersheet!E76 (Scenario II)
+#: Per-train purchase cost (2008$) by pellet-train unit key, CAPEX!I101:I107.
+KUBIS_PELLET_PER_TRAIN_COST = {
+    'dryer':         (('Dryer', 430_000.),),                                # I101 = 430000*G101
+    'pellet_mill':   (('Pellet mill', 350_000.), ('Feeder', 44_700.)),      # I103, I102
+    'pellet_cooler': (('Pellet cooler', 170_000.),),                         # I104
+    'screen':        (('Screener/shaker', 18_300.),),                        # I105
+    'bagging':       (('Bagging system', 450_000.),
+                      ('Conveyor, tanks, etc.', 113_000.)),                  # I106, I107
+    'grinder':       (),
+    'hammer_mill':   (),
+}
+
+
+def kubis_pellet_trains(dryer):
+    """Number of 6,000 kg/hr pellet trains for the dryer's current feed, on
+    Kubis's basis (dry solids of the dryer feed; ROUNDUP)."""
+    feed = dryer.ins[0]
+    dry = feed.F_mass - feed.imass['Water']
+    if dry <= 0.:
+        return 0
+    return int(math.ceil(dry / KUBIS_PELLET_TRAIN_BASIS_KG_HR - 1e-9))
+
+
+class _KubisPerTrainCostMixin:
+    """Replaces a pellet unit's capital with Kubis's per-train items; keeps the
+    unit's own power (except the dryer, see module notes)."""
+    _kubis_items = ()
+    _kubis_is_dryer = False
+
+    def _cost(self):
+        super()._cost()   # library / decorator cost; keeps the power it adds
+        for d in (self.baseline_purchase_costs, self.purchase_costs, self.installed_costs):
+            d.clear()
+        n = kubis_pellet_trains(self._kubis_dryer)
+        self.design_results['Kubis pellet trains'] = n
+        f_CE = bst.CE / KUBIS_PELLET_CE_BASE
+        for name, per_train in self._kubis_items:
+            self.baseline_purchase_costs[name] = n * per_train * f_CE
+            self.F_BM[name] = KUBIS_PELLET_INSTALL_FACTOR
+        if self._kubis_is_dryer:
+            self.power_utility.consumption = n * _DRYER_KW
+            self.power_utility.production = 0.
+
+
+_KUBIS_CLASSES = {}
+
+
+def apply_kubis_pellet_alignment(units, liquid_fraction=KUBIS_PELLET_LIQUID_FRACTION):
+    """
+    Put the pellet train (the dict from create_pellet_train) on Kubis & Lynd
+    2023's per-train capital basis and pellet moisture (see the notes above).
+    Idempotent. Returns a small report dict.
+    """
+    missing = set(KUBIS_PELLET_PER_TRAIN_COST) - set(units)
+    if missing:
+        raise KeyError(f'pellet train is missing units {sorted(missing)}')
+    dryer = units['dryer']
+    for key, items in KUBIS_PELLET_PER_TRAIN_COST.items():
+        u = units[key]
+        cls = type(u)
+        if not issubclass(cls, _KubisPerTrainCostMixin):
+            new_cls = _KUBIS_CLASSES.get((cls, key))
+            if new_cls is None:
+                new_cls = type(f'KubisPerTrain{cls.__name__}', (_KubisPerTrainCostMixin, cls),
+                               {'_kubis_items': items, '_kubis_is_dryer': key == 'dryer',
+                                'line': cls.line, 'ticket_name': cls.ticket_name,
+                                '_units': {**getattr(cls, '_units', {}), 'Kubis pellet trains': ''}})
+                _KUBIS_CLASSES[(cls, key)] = new_cls
+            u.__class__ = new_cls
+        u._kubis_dryer = dryer
+    dryer.moisture_content = liquid_fraction
+    return {'applied': True, 'moisture_content': liquid_fraction,
+            'install_factor': KUBIS_PELLET_INSTALL_FACTOR,
+            'train_basis_kg_hr': KUBIS_PELLET_TRAIN_BASIS_KG_HR}
 
 
 # ---------------------------------------------------------------------------

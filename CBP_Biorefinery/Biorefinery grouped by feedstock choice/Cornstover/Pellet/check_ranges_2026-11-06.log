@@ -1,0 +1,15 @@
+corn stover bounds: 0.0440941 - 0.1146448 USD/kg wet (= (50.0, 130.0) USD/dry short ton x 0.8 / 907.15)
+
+== 2019_ethanol: ../../../Output/UA_2026-11-05/2019_ethanol/ua_parameters_2019_ethanol.csv  rows by class: {'CAPITAL base cost/install': 45, 'CAPITAL multiplier': 13, 'NON-CAPITAL': 45, 'NON-CAPITAL capped fraction': 3, 'NON-CAPITAL conversion': 40, 'SOURCED corn stover BT23': 1, 'SOURCED electricity': 1, 'SOURCED natural gas': 1, 'SOURCED pellet': 1}
+PASS 2019_ethanol
+
+== 2024_ethanol: ../../../Output/UA_2026-11-05/2024_ethanol/ua_parameters_2024_ethanol.csv  rows by class: {'CAPITAL base cost/install': 45, 'CAPITAL multiplier': 13, 'NON-CAPITAL': 46, 'NON-CAPITAL capped fraction': 3, 'NON-CAPITAL conversion': 40, 'SOURCED corn stover BT23': 1, 'SOURCED electricity': 1, 'SOURCED natural gas': 1, 'SOURCED pellet': 1}
+PASS 2024_ethanol
+
+== saf_A: ../../../Output/UA_2026-11-05/saf_A/ua_parameters_saf_A.csv  rows by class: {'CAPITAL T102 Amos': 1, 'CAPITAL base cost/install': 51, 'CAPITAL multiplier': 28, 'CATALYST': 3, 'HAFI ETJ': 10, 'NON-CAPITAL': 47, 'NON-CAPITAL capped fraction': 2, 'NON-CAPITAL conversion': 41, 'SOURCED RN/RD/H2': 3, 'SOURCED corn stover BT23': 1, 'SOURCED electricity': 1, 'SOURCED natural gas': 1}
+PASS saf_A
+
+== saf_B: ../../../Output/UA_2026-11-05/saf_B/ua_parameters_saf_B.csv  rows by class: {'CAPITAL T102 Amos': 1, 'CAPITAL base cost/install': 46, 'CAPITAL multiplier': 37, 'CATALYST': 3, 'HAFI ETJ': 10, 'NON-CAPITAL': 51, 'NON-CAPITAL capped fraction': 3, 'NON-CAPITAL conversion': 41, 'SOURCED RN/RD/H2': 3, 'SOURCED corn stover BT23': 1, 'SOURCED electricity': 1, 'SOURCED natural gas': 1, 'SOURCED pellet': 1}
+PASS saf_B
+
+OVERALL PASS

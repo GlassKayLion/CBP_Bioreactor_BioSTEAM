@@ -9,7 +9,7 @@ a much higher reflux ratio than the separation requires.
 
 Hand calculation (independent of BioSTEAM) implies:
     model's 223.4M kJ/hr duty  -> R ~ 7.9
-    Kubis's  84.9M kJ/hr duty  -> R ~ 2.38
+    Lynd 2017's 84.9M kJ/hr duty  -> R ~ 2.38
 R ~ 2.4 is normal for ethanol/water to 92.5 wt%; R ~ 7.9 is very high.
 This script checks what R actually is, and what R_min it came from.
 
@@ -106,7 +106,7 @@ R = getattr(D, 'R', None)
 if isinstance(R, (int, float)):
     print(f"  Actual R = {R:.3f}")
     print(f"  Hand-calc R implied by 223.4M kJ/hr duty: ~7.9")
-    print(f"  Hand-calc R implied by Kubis's 84.9M:     ~2.38")
+    print(f"  Hand-calc R implied by Lynd 2017's 84.9M:     ~2.38")
     if R > 5:
         print("  -> CONFIRMS the high-reflux hypothesis. Next question is WHY")
         print("     Rmin came out so high (feed quality? thermo? LHK choice?).")

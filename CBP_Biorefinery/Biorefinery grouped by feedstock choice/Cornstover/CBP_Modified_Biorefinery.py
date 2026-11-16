@@ -193,6 +193,31 @@ def Build_Flowsheet():
               FE.M301, FE.H301, FE.R301]:
         FE.remove_unit_and_associated_streams(i)  #[1,2]
 
+    # Remove the Area 200 waste-vapor condenser H201 and its stale feed
+    # (ADDED 2026-10-20, approved by Kay Glass). H201 condenses the
+    # pretreatment flash vapor (stream s12 from M204) and sends it to the WWT
+    # mixer M601. M204 is removed just above, but
+    # remove_unit_and_associated_streams() (biosteam/_flowsheet.py:170-178)
+    # only unregisters a unit; a stream that still has a sink keeps its last
+    # flow. So s12 stayed at its old NREL value (27,878 kg/hr of water, acetic
+    # acid and furfural in the 2026-10-19 run) and H201 kept condensing it into
+    # the WWT feed: 17.4 MW of cooling, ~$0.36M installed, and extra biogas,
+    # for a pretreatment step a CBP plant does not have. Empty the stale
+    # streams, undock H201's outlet from its sink, then remove H201.
+    _h201 = getattr(FE, 'H201', None)
+    if _h201 is not None:
+        if type(_h201).__name__ != 'WasteVaporCondenser':
+            raise RuntimeError(
+                f"Expected FE.H201 to be the NREL pretreatment WasteVaporCondenser, "
+                f"found {type(_h201).__name__}; not removing it.")
+        for _s in list(_h201.ins) + list(_h201.outs):
+            _s.empty()
+        for _s in list(_h201.outs):
+            _sink = _s.sink
+            if _sink is not None:
+                _sink.ins[_sink.ins.index(_s)] = None   # leaves an empty (missing) inlet
+        FE.remove_unit_and_associated_streams(_h201)
+
     # Remove NREL Area 300 (SSCF fermentation) units[2].
     # These are replaced entirely by R337 (CBP reactor)[1].
     FE.remove_unit_and_associated_streams(FE.S301)
@@ -326,6 +351,38 @@ def Build_Flowsheet():
     df = pd.DataFrame(columns=["Scale (MM Gallons of Etoh/year)",
                                 "Payback Period (years)",
                                 "Internal rate of return"])
+    # Drop process-water demands of removed units (ADDED 2026-10-20, approved
+    # by Kay Glass). The ProcessWaterCenter caches its list of process-water
+    # streams the first time it runs (bst.ProcessWaterCenter.update_process_water)
+    # -- here, when the template NREL plant is simulated before this function
+    # edits it. Streams feeding the Area 200/300 units removed above keep their
+    # old flows (remove_unit_and_associated_streams only unregisters units), so
+    # the PWC kept buying water for them: 338,048 kg/hr in the 2026-10-19 run
+    # (warm_process_water_1/2, ammonia_process_water, pretreatment_steam,
+    # saccharification_water; sum of the stale streams listed by that run's
+    # splice-accounting PWC_CACHE warning). Keep only streams whose consumer is
+    # still in the flowsheet. This runs once, here; later splices are covered
+    # by the splice-accounting PWC_CACHE check, which flags any stale stream.
+    # NOT changed here: BioSTEAM 2.44.3 also counts the facilities'
+    # makeup-water streams as process water (splice_accounting_check.py notes
+    # this as fixed upstream in BioSTEAM 2.52; not verified here).
+    _pwc = getattr(FE, 'PWC', None)
+    if _pwc is None:
+        raise RuntimeError("Build_Flowsheet: no PWC (ProcessWaterCenter) found in the flowsheet")
+    if _pwc.process_water_streams is not None:
+        _registered = FE.unit.data
+        _kept, _dropped = [], []
+        for _s in _pwc.process_water_streams:
+            _sink = _s.sink
+            if _sink is not None and _registered.get(_sink.ID) is _sink:
+                _kept.append(_s)
+            else:
+                _dropped.append(_s)
+        _pwc.process_water_streams = _kept
+        if _dropped:
+            print("  [PWC] dropped process-water demands of removed units (kg/hr): "
+                  + ", ".join(f"{_s.ID} {_s.F_mass:,.0f}" for _s in _dropped))
+
     flowsheet_sys = FE.create_system('flowsheet_sys')
     flowsheet_sys.simulate()
     print("\n\nEthanol F_mass:", FE.stream.ethanol.F_mass, "kg/hr")

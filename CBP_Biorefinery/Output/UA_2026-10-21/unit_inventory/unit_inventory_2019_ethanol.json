@@ -1,0 +1,5659 @@
+{
+ "config": "2019_ethanol",
+ "metric": "Ethanol MESP",
+ "reported_usd_gal": 1.440171408669919,
+ "system_ID": "Integrated_system_kubis_anaerobic_wwt_resim_tierb_resim",
+ "operating_hours": 8410.0,
+ "n_units": 64,
+ "facilities": [
+  "FWT",
+  "CIP",
+  "BT",
+  "CWP",
+  "ADP",
+  "CT",
+  "PWC"
+ ],
+ "flowsheet_units_not_in_system": [
+  "D402",
+  "D403",
+  "M402",
+  "PastHX",
+  "PastPump",
+  "T6_LiveRectification_condenser"
+ ],
+ "units": [
+  {
+   "ID": "U101",
+   "class": "FeedStockHandling",
+   "line": "Feed stock handling",
+   "path_position": 0,
+   "parallel": {},
+   "ins": [
+    {
+     "ID": "corn_stover",
+     "source": null,
+     "sink": "U101",
+     "F_mass_kg_hr": 104229.15999999997,
+     "F_mol_kmol_hr": 5890.703345415879,
+     "T_K": 298.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.07175605709593395,
+     "top_components_kg_hr": {
+      "Glucan": 29222.410293169327,
+      "Water": 20845.831999999995,
+      "Xylan": 16282.847951902828,
+      "Lignin": 13139.66237969939,
+      "Extract": 12215.628058807264,
+      "Ash": 4110.31374475687,
+      "Protein": 2584.578468213003,
+      "Arabinan": 1984.289359517101
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "s1",
+     "source": "U101",
+     "sink": "M_slurry",
+     "F_mass_kg_hr": 104229.15999999997,
+     "F_mol_kmol_hr": 5890.703345415879,
+     "T_K": 298.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Glucan": 29222.410293169327,
+      "Water": 20845.831999999995,
+      "Xylan": 16282.847951902828,
+      "Lignin": 13139.66237969939,
+      "Extract": 12215.628058807264,
+      "Ash": 4110.31374475687,
+      "Protein": 2584.578468213003,
+      "Arabinan": 1984.289359517101
+     }
+    }
+   ],
+   "design_results": {
+    "Flow rate": 104229.15999999997
+   },
+   "baseline_purchase_costs": {
+    "System": 0.0
+   },
+   "purchase_costs": {
+    "System": 0.0
+   },
+   "installed_costs": {
+    "System": 0.0
+   },
+   "F_BM": {
+    "System": 1.7
+   },
+   "purchase_cost_USD": 0.0,
+   "installed_cost_USD": 0.0,
+   "utility_cost_USD_hr": 58.689700183406,
+   "power_kW": {
+    "rate": 861.8164490955361,
+    "consumption": 861.8164490955361,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "M_slurry",
+   "class": "Mixer",
+   "line": "Mixer",
+   "path_position": 1,
+   "parallel": {},
+   "ins": [
+    {
+     "ID": "s1",
+     "source": "U101",
+     "sink": "M_slurry",
+     "F_mass_kg_hr": 104229.15999999997,
+     "F_mol_kmol_hr": 5890.703345415879,
+     "T_K": 298.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Glucan": 29222.410293169327,
+      "Water": 20845.831999999995,
+      "Xylan": 16282.847951902828,
+      "Lignin": 13139.66237969939,
+      "Extract": 12215.628058807264,
+      "Ash": 4110.31374475687,
+      "Protein": 2584.578468213003,
+      "Arabinan": 1984.289359517101
+     }
+    },
+    {
+     "ID": "water_for_solids_loading",
+     "source": null,
+     "sink": "M_slurry",
+     "F_mass_kg_hr": 312687.4799999999,
+     "F_mol_kmol_hr": 17356.792678215377,
+     "T_K": 328.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.000271215,
+     "top_components_kg_hr": {
+      "Water": 312687.4799999999
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "slurry_mixed",
+     "source": "M_slurry",
+     "sink": "T6_LivePastFeedPump",
+     "F_mass_kg_hr": 416916.6399999999,
+     "F_mol_kmol_hr": 23247.496023631255,
+     "T_K": 324.0275834802956,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 333533.3119999999,
+      "Glucan": 29222.410293169327,
+      "Xylan": 16282.847951902828,
+      "Lignin": 13139.66237969939,
+      "Extract": 12215.628058807264,
+      "Ash": 4110.31374475687,
+      "Protein": 2584.578468213003,
+      "Arabinan": 1984.289359517101
+     }
+    }
+   ],
+   "design_results": {},
+   "baseline_purchase_costs": {},
+   "purchase_costs": {},
+   "installed_costs": {},
+   "F_BM": {},
+   "purchase_cost_USD": 0.0,
+   "installed_cost_USD": 0.0,
+   "utility_cost_USD_hr": 0.0,
+   "power_kW": {
+    "rate": 0.0,
+    "consumption": 0.0,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "T6_LivePastFeedPump",
+   "class": "Pump",
+   "line": "Pump",
+   "path_position": 2,
+   "parallel": {
+    "self": 4.0,
+    "Motor": 4.0
+   },
+   "ins": [
+    {
+     "ID": "slurry_mixed",
+     "source": "M_slurry",
+     "sink": "T6_LivePastFeedPump",
+     "F_mass_kg_hr": 416916.6399999999,
+     "F_mol_kmol_hr": 23247.496023631255,
+     "T_K": 324.0275834802956,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 333533.3119999999,
+      "Glucan": 29222.410293169327,
+      "Xylan": 16282.847951902828,
+      "Lignin": 13139.66237969939,
+      "Extract": 12215.628058807264,
+      "Ash": 4110.31374475687,
+      "Protein": 2584.578468213003,
+      "Arabinan": 1984.289359517101
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "past_feed_pumped",
+     "source": "T6_LivePastFeedPump",
+     "sink": "T6_LivePastSteamHX",
+     "F_mass_kg_hr": 416916.6399999999,
+     "F_mol_kmol_hr": 23247.496023631255,
+     "T_K": 324.0275834802956,
+     "P_Pa": 121590.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 333533.3119999999,
+      "Glucan": 29222.410293169327,
+      "Xylan": 16282.847951902828,
+      "Lignin": 13139.66237969939,
+      "Extract": 12215.628058807264,
+      "Ash": 4110.31374475687,
+      "Protein": 2584.578468213003,
+      "Arabinan": 1984.289359517101
+     }
+    }
+   ],
+   "design_results": {
+    "Type": "MeteringPlunger",
+    "Ideal power": 0.7591853496032198,
+    "Flow rate": 442.81632057161755,
+    "Efficiency": 0.5634414598107703,
+    "Power": 1.3474076789773144,
+    "Head": 11.606259693850618,
+    "Motor size": 1.5
+   },
+   "baseline_purchase_costs": {
+    "Pump": 13066.773679823642,
+    "Motor": 1687.0316952630646
+   },
+   "purchase_costs": {
+    "Pump": 13066.773679823642,
+    "Motor": 1687.0316952630646
+   },
+   "installed_costs": {
+    "Pump": 43120.35314341802,
+    "Motor": 5567.204594368113
+   },
+   "F_BM": {
+    "Pump": 3.3,
+    "Motor": 3.3
+   },
+   "purchase_cost_USD": 14753.805375086707,
+   "installed_cost_USD": 48687.557737786134,
+   "utility_cost_USD_hr": 0.27370160458868037,
+   "power_kW": {
+    "rate": 4.019113136397657,
+    "consumption": 4.019113136397657,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "T6_LiveSteamRec_Compressor",
+   "class": "IsentropicCompressor",
+   "line": "Isentropic compressor",
+   "path_position": 3,
+   "parallel": {},
+   "ins": [
+    {
+     "ID": "T6_LiveRectification_condenser_clean_steam",
+     "source": "T6_LiveRectification_condenser",
+     "sink": "T6_LiveSteamRec_Compressor",
+     "F_mass_kg_hr": 33182.157309532166,
+     "F_mol_kmol_hr": 1841.8896242263324,
+     "T_K": 373.124295848,
+     "P_Pa": 101325.0,
+     "phases": "gl",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 33182.157309532166
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "T6_LiveSteamRec_compressed_steam",
+     "source": "T6_LiveSteamRec_Compressor",
+     "sink": "T6_LivePastSteamHX",
+     "F_mass_kg_hr": 33182.157309532166,
+     "F_mol_kmol_hr": 1841.8896242263324,
+     "T_K": 395.7170038452427,
+     "P_Pa": 121590.0,
+     "phases": "gl",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 33182.157309532166
+     }
+    }
+   ],
+   "design_results": {
+    "Ideal power": 295.923127241354,
+    "Ideal duty": 0.0,
+    "Type": "Screw",
+    "Compressors in parallel": 2.0,
+    "Driver": "Electric motor",
+    "Driver efficiency": 0.8
+   },
+   "baseline_purchase_costs": {
+    "Compressor(s)": 547740.3421182553
+   },
+   "purchase_costs": {
+    "Compressor(s)": 547740.3421182553
+   },
+   "installed_costs": {
+    "Compressor(s)": 1177641.7355542488
+   },
+   "F_BM": {
+    "Compressor(s)": 2.15
+   },
+   "purchase_cost_USD": 547740.3421182553,
+   "installed_cost_USD": 1177641.7355542488,
+   "utility_cost_USD_hr": 33.587274941893675,
+   "power_kW": {
+    "rate": 493.2052120689233,
+    "consumption": 493.2052120689233,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "T6_LivePastSteamHX",
+   "class": "HXprocess",
+   "line": "Heat exchanger",
+   "path_position": 4,
+   "parallel": {},
+   "ins": [
+    {
+     "ID": "T6_LiveSteamRec_compressed_steam",
+     "source": "T6_LiveSteamRec_Compressor",
+     "sink": "T6_LivePastSteamHX",
+     "F_mass_kg_hr": 33182.157309532166,
+     "F_mol_kmol_hr": 1841.8896242263324,
+     "T_K": 395.7170038452427,
+     "P_Pa": 121590.0,
+     "phases": "gl",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 33182.157309532166
+     }
+    },
+    {
+     "ID": "past_feed_pumped",
+     "source": "T6_LivePastFeedPump",
+     "sink": "T6_LivePastSteamHX",
+     "F_mass_kg_hr": 416916.6399999999,
+     "F_mol_kmol_hr": 23247.496023631255,
+     "T_K": 324.0275834802956,
+     "P_Pa": 121590.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 333533.3119999999,
+      "Glucan": 29222.410293169327,
+      "Xylan": 16282.847951902828,
+      "Lignin": 13139.66237969939,
+      "Extract": 12215.628058807264,
+      "Ash": 4110.31374475687,
+      "Protein": 2584.578468213003,
+      "Arabinan": 1984.289359517101
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "T6_LivePastSteamHX_condensate",
+     "source": "T6_LivePastSteamHX",
+     "sink": null,
+     "F_mass_kg_hr": 33182.157309532166,
+     "F_mol_kmol_hr": 1841.8896242263324,
+     "T_K": 329.0375419543841,
+     "P_Pa": 121590.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 33182.157309532166
+     }
+    },
+    {
+     "ID": "T6_LivePastSteamHX_pasteurized_slurry",
+     "source": "T6_LivePastSteamHX",
+     "sink": "PastTank1",
+     "F_mass_kg_hr": 416916.6399999999,
+     "F_mol_kmol_hr": 23247.496023631255,
+     "T_K": 378.15,
+     "P_Pa": 121590.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 333533.3119999999,
+      "Glucan": 29222.410293169327,
+      "Xylan": 16282.847951902828,
+      "Lignin": 13139.66237969939,
+      "Extract": 12215.628058807264,
+      "Ash": 4110.31374475687,
+      "Protein": 2584.578468213003,
+      "Arabinan": 1984.289359517101
+     }
+    }
+   ],
+   "design_results": {
+    "Area": 49247.51325119968,
+    "Overall heat transfer coefficient": 0.5,
+    "Log-mean temperature difference": 10.008845905541644,
+    "Fouling correction factor": 1.0,
+    "Tube side pressure drop": 1.5,
+    "Shell side pressure drop": 5.0,
+    "Operating pressure": 17.64,
+    "Total tube length": 20.0
+   },
+   "baseline_purchase_costs": {
+    "Floating head": 541805.965730834
+   },
+   "purchase_costs": {
+    "Floating head": 532125.8464858135
+   },
+   "installed_costs": {
+    "Floating head": 1707844.7921217235
+   },
+   "F_BM": {
+    "Double pipe": 1.8,
+    "Floating head": 3.17,
+    "Fixed head": 3.17,
+    "U tube": 3.17,
+    "Kettle vaporizer": 3.17
+   },
+   "purchase_cost_USD": 532125.8464858135,
+   "installed_cost_USD": 1707844.7921217235,
+   "utility_cost_USD_hr": 0.0,
+   "power_kW": {
+    "rate": 0.0,
+    "consumption": 0.0,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "PastTank1",
+   "class": "StorageTank",
+   "line": "Storage tank",
+   "path_position": 5,
+   "parallel": {
+    "self": 1.0
+   },
+   "ins": [
+    {
+     "ID": "T6_LivePastSteamHX_pasteurized_slurry",
+     "source": "T6_LivePastSteamHX",
+     "sink": "PastTank1",
+     "F_mass_kg_hr": 416916.6399999999,
+     "F_mol_kmol_hr": 23247.496023631255,
+     "T_K": 378.15,
+     "P_Pa": 121590.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 333533.3119999999,
+      "Glucan": 29222.410293169327,
+      "Xylan": 16282.847951902828,
+      "Lignin": 13139.66237969939,
+      "Extract": 12215.628058807264,
+      "Ash": 4110.31374475687,
+      "Protein": 2584.578468213003,
+      "Arabinan": 1984.289359517101
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "past_tank1_out",
+     "source": "PastTank1",
+     "sink": "PastTank2",
+     "F_mass_kg_hr": 416916.6399999999,
+     "F_mol_kmol_hr": 23247.496023631255,
+     "T_K": 378.15,
+     "P_Pa": 121590.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 333533.3119999999,
+      "Glucan": 29222.410293169327,
+      "Xylan": 16282.847951902828,
+      "Lignin": 13139.66237969939,
+      "Extract": 12215.628058807264,
+      "Ash": 4110.31374475687,
+      "Protein": 2584.578468213003,
+      "Arabinan": 1984.289359517101
+     }
+    }
+   ],
+   "design_results": {
+    "Residence time": 0.25,
+    "Total volume": 103.50853595051973
+   },
+   "baseline_purchase_costs": {
+    "Tank": 47075.355755732395
+   },
+   "purchase_costs": {
+    "Tank": 94150.71151146479
+   },
+   "installed_costs": {
+    "Tank": 155348.6739939169
+   },
+   "F_BM": {
+    "Tank": 2.3
+   },
+   "purchase_cost_USD": 94150.71151146479,
+   "installed_cost_USD": 155348.6739939169,
+   "utility_cost_USD_hr": 0.0,
+   "power_kW": {
+    "rate": 0.0,
+    "consumption": 0.0,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "PastTank2",
+   "class": "StorageTank",
+   "line": "Storage tank",
+   "path_position": 6,
+   "parallel": {
+    "self": 1.0
+   },
+   "ins": [
+    {
+     "ID": "past_tank1_out",
+     "source": "PastTank1",
+     "sink": "PastTank2",
+     "F_mass_kg_hr": 416916.6399999999,
+     "F_mol_kmol_hr": 23247.496023631255,
+     "T_K": 378.15,
+     "P_Pa": 121590.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 333533.3119999999,
+      "Glucan": 29222.410293169327,
+      "Xylan": 16282.847951902828,
+      "Lignin": 13139.66237969939,
+      "Extract": 12215.628058807264,
+      "Ash": 4110.31374475687,
+      "Protein": 2584.578468213003,
+      "Arabinan": 1984.289359517101
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "past_tank2_out",
+     "source": "PastTank2",
+     "sink": "R337",
+     "F_mass_kg_hr": 416916.6399999999,
+     "F_mol_kmol_hr": 23247.496023631255,
+     "T_K": 378.15,
+     "P_Pa": 121590.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 333533.3119999999,
+      "Glucan": 29222.410293169327,
+      "Xylan": 16282.847951902828,
+      "Lignin": 13139.66237969939,
+      "Extract": 12215.628058807264,
+      "Ash": 4110.31374475687,
+      "Protein": 2584.578468213003,
+      "Arabinan": 1984.289359517101
+     }
+    }
+   ],
+   "design_results": {
+    "Residence time": 0.25,
+    "Total volume": 103.50853595051973
+   },
+   "baseline_purchase_costs": {
+    "Tank": 47075.355755732395
+   },
+   "purchase_costs": {
+    "Tank": 94150.71151146479
+   },
+   "installed_costs": {
+    "Tank": 155348.6739939169
+   },
+   "F_BM": {
+    "Tank": 2.3
+   },
+   "purchase_cost_USD": 94150.71151146479,
+   "installed_cost_USD": 155348.6739939169,
+   "utility_cost_USD_hr": 0.0,
+   "power_kW": {
+    "rate": 0.0,
+    "consumption": 0.0,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "CSL_storage",
+   "class": "CSLStorageTank",
+   "line": "CSLStorage tank",
+   "path_position": 7,
+   "parallel": {},
+   "ins": [
+    {
+     "ID": "CSL",
+     "source": null,
+     "sink": "CSL_storage",
+     "F_mass_kg_hr": 2668.2664959999993,
+     "F_mol_kmol_hr": 71.65638169300588,
+     "T_K": 298.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.06833440152,
+     "top_components_kg_hr": {
+      "CSL": 2668.2664959999993
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "s19",
+     "source": "CSL_storage",
+     "sink": "R337",
+     "F_mass_kg_hr": 2668.2664959999993,
+     "F_mol_kmol_hr": 71.65638169300588,
+     "T_K": 298.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "CSL": 2668.2664959999993
+     }
+    }
+   ],
+   "design_results": {
+    "Flow rate": 2668.2664959999993
+   },
+   "baseline_purchase_costs": {
+    "Agitator": 34146.85288632899,
+    "Pump": 5872.452373682341,
+    "Tank": 128401.02183086528
+   },
+   "purchase_costs": {
+    "Agitator": 34146.85288632899,
+    "Pump": 5872.452373682341,
+    "Tank": 128401.02183086528
+   },
+   "installed_costs": {
+    "Agitator": 51220.27932949348,
+    "Pump": 18204.602358415257,
+    "Tank": 333842.65676024975
+   },
+   "F_BM": {
+    "Agitator": 1.5,
+    "Pump": 3.1,
+    "Tank": 2.6
+   },
+   "purchase_cost_USD": 168420.3270908766,
+   "installed_cost_USD": 403267.5384481585,
+   "utility_cost_USD_hr": 1.021359518631982,
+   "power_kW": {
+    "rate": 14.997937131159794,
+    "consumption": 14.997937131159794,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "Urea_storage",
+   "class": "DAPStorageTank",
+   "line": "DAPStorage tank",
+   "path_position": 8,
+   "parallel": {},
+   "ins": [
+    {
+     "ID": "Urea_purchased",
+     "source": null,
+     "sink": "Urea_storage",
+     "F_mass_kg_hr": 160.23121365140452,
+     "F_mol_kmol_hr": 2.668062941554237,
+     "T_K": 298.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.245281667,
+     "top_components_kg_hr": {
+      "Urea": 160.23121365140452
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "Urea",
+     "source": "Urea_storage",
+     "sink": "R337",
+     "F_mass_kg_hr": 160.23121365140452,
+     "F_mol_kmol_hr": 2.668062941554237,
+     "T_K": 298.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.245281667,
+     "top_components_kg_hr": {
+      "Urea": 160.23121365140452
+     }
+    }
+   ],
+   "design_results": {
+    "Flow rate": 160.23121365140452
+   },
+   "baseline_purchase_costs": {
+    "Bag unloader": 34556.7383475563,
+    "Agitator": 11307.891008208186,
+    "Pump": 3443.853339448066,
+    "Tank": 117291.78982563806
+   },
+   "purchase_costs": {
+    "Bag unloader": 34556.7383475563,
+    "Agitator": 11307.891008208186,
+    "Pump": 3443.853339448066,
+    "Tank": 117291.78982563806
+   },
+   "installed_costs": {
+    "Bag unloader": 58746.45519084571,
+    "Agitator": 16961.83651231228,
+    "Pump": 10675.945352289003,
+    "Tank": 211125.2216861485
+   },
+   "F_BM": {
+    "Bag unloader": 1.7,
+    "Agitator": 1.5,
+    "Pump": 3.1,
+    "Tank": 1.8
+   },
+   "purchase_cost_USD": 166600.27252085062,
+   "installed_cost_USD": 297509.4587415955,
+   "utility_cost_USD_hr": 0.29981862111125845,
+   "power_kW": {
+    "rate": 4.4026229238070265,
+    "consumption": 4.4026229238070265,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "R337",
+   "class": "Consolidated_Bioprocessing_Units",
+   "line": "Consolidated bioprocessing units",
+   "path_position": 9,
+   "parallel": {
+    "Heat exchangers": 21.0,
+    "Reactors": 21.0,
+    "Agitators": 21.0,
+    "Recirculation pumps": 21.0
+   },
+   "ins": [
+    {
+     "ID": "past_tank2_out",
+     "source": "PastTank2",
+     "sink": "R337",
+     "F_mass_kg_hr": 416916.6399999999,
+     "F_mol_kmol_hr": 23247.496023631255,
+     "T_K": 378.15,
+     "P_Pa": 121590.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 333533.3119999999,
+      "Glucan": 29222.410293169327,
+      "Xylan": 16282.847951902828,
+      "Lignin": 13139.66237969939,
+      "Extract": 12215.628058807264,
+      "Ash": 4110.31374475687,
+      "Protein": 2584.578468213003,
+      "Arabinan": 1984.289359517101
+     }
+    },
+    {
+     "ID": "s19",
+     "source": "CSL_storage",
+     "sink": "R337",
+     "F_mass_kg_hr": 2668.2664959999993,
+     "F_mol_kmol_hr": 71.65638169300588,
+     "T_K": 298.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "CSL": 2668.2664959999993
+     }
+    },
+    {
+     "ID": "Urea",
+     "source": "Urea_storage",
+     "sink": "R337",
+     "F_mass_kg_hr": 160.23121365140452,
+     "F_mol_kmol_hr": 2.668062941554237,
+     "T_K": 298.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.245281667,
+     "top_components_kg_hr": {
+      "Urea": 160.23121365140452
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "s73",
+     "source": "R337",
+     "sink": "D401",
+     "F_mass_kg_hr": 22612.765092708705,
+     "F_mol_kmol_hr": 555.8440910985723,
+     "T_K": 333.15,
+     "P_Pa": 101325.0,
+     "phases": "g",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "CO2": 20246.932336181493,
+      "Water": 1270.0977147388373,
+      "Ethanol": 895.6666202871104,
+      "O2": 177.2911047411111,
+      "Furfural": 12.34269583675562,
+      "AceticAcid": 10.411837584918402,
+      "LacticAcid": 0.02228494981411497,
+      "Glycerol": 0.000434090550121914
+     }
+    },
+    {
+     "ID": "s74",
+     "source": "R337",
+     "sink": "M401",
+     "F_mass_kg_hr": 397162.61935825966,
+     "F_mol_kmol_hr": 23287.464727428756,
+     "T_K": 333.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 328374.5130332427,
+      "Ethanol": 20471.03584850265,
+      "Lignin": 12482.67926071442,
+      "Extract": 12215.628058807264,
+      "Ash": 4110.31374475687,
+      "Glucan": 3331.354773421304,
+      "Protein": 2915.2995177075168,
+      "C_thermocellum": 1902.4410546814502
+     }
+    }
+   ],
+   "design_results": {
+    "Flow rate": 389.09243595537293,
+    "Reactor volume": 3599.1050325871997,
+    "Batch time": 155.4,
+    "Loading time": 7.4,
+    "Number of reactors": 21.0,
+    "Recirculation flow rate": 18.52821123597014,
+    "Reactor duty": -82046984.28972435,
+    "Disc mill insoluble solids": 70525.64477737017,
+    "Disc mill power": 9795.228449137594
+   },
+   "baseline_purchase_costs": {
+    "Heat exchangers": 1520350.197167629,
+    "Reactors": 20118011.185488306,
+    "Agitators": 1251416.5725570335,
+    "Cleaning in place": 475464.6828959962,
+    "Recirculation pumps": 368222.4905837809,
+    "Disc mill": 11771386.240489233
+   },
+   "purchase_costs": {
+    "Heat exchangers": 1520350.197167629,
+    "Reactors": 20118011.185488306,
+    "Agitators": 1251416.5725570335,
+    "Cleaning in place": 475464.6828959962,
+    "Recirculation pumps": 368222.4905837809,
+    "Disc mill": 11771386.240489233
+   },
+   "installed_costs": {
+    "Heat exchangers": 3344770.4337687837,
+    "Reactors": 30177016.77823246,
+    "Agitators": 1877124.8588355503,
+    "Cleaning in place": 855836.4292127931,
+    "Recirculation pumps": 846911.7283426961,
+    "Disc mill": 18363362.535163205
+   },
+   "F_BM": {
+    "Heat exchangers": 2.2,
+    "Reactors": 1.5,
+    "Agitators": 1.5,
+    "Cleaning in place": 1.8,
+    "Recirculation pumps": 2.3,
+    "Disc mill": 1.56
+   },
+   "purchase_cost_USD": 35504851.369181976,
+   "installed_cost_USD": 55465022.76355548,
+   "utility_cost_USD_hr": 707.7704271602163,
+   "power_kW": {
+    "rate": 10393.104657271899,
+    "consumption": 10393.104657271899,
+    "production": 0.0
+   },
+   "heat_utilities": [
+    {
+     "agent": "cooling_water",
+     "duty_kJ_hr": -82046984.28972435,
+     "flow_kmol_hr": 121073.81301845475,
+     "cost_USD_hr": 0.0
+    }
+   ]
+  },
+  {
+   "ID": "D401",
+   "class": "VentScrubber",
+   "line": "Vent scrubber",
+   "path_position": 10,
+   "parallel": {},
+   "ins": [
+    {
+     "ID": "stripping_water",
+     "source": null,
+     "sink": "D401",
+     "F_mass_kg_hr": 28620.985128689383,
+     "F_mol_kmol_hr": 1588.7060944203688,
+     "T_K": 298.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 28620.985128689383
+     }
+    },
+    {
+     "ID": "s73",
+     "source": "R337",
+     "sink": "D401",
+     "F_mass_kg_hr": 22612.765092708705,
+     "F_mol_kmol_hr": 555.8440910985723,
+     "T_K": 333.15,
+     "P_Pa": 101325.0,
+     "phases": "g",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "CO2": 20246.932336181493,
+      "Water": 1270.0977147388373,
+      "Ethanol": 895.6666202871104,
+      "O2": 177.2911047411111,
+      "Furfural": 12.34269583675562,
+      "AceticAcid": 10.411837584918402,
+      "LacticAcid": 0.02228494981411497,
+      "Glycerol": 0.000434090550121914
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "vent",
+     "source": "D401",
+     "sink": null,
+     "F_mass_kg_hr": 20424.223440922604,
+     "F_mol_kmol_hr": 465.59877713644715,
+     "T_K": 333.15,
+     "P_Pa": 101325.0,
+     "phases": "g",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "CO2": 20246.932336181493,
+      "O2": 177.2911047411111
+     }
+    },
+    {
+     "ID": "s28",
+     "source": "D401",
+     "sink": "M401",
+     "F_mass_kg_hr": 30809.526780475484,
+     "F_mol_kmol_hr": 1678.9514083824945,
+     "T_K": 298.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 29891.082843428223,
+      "Ethanol": 895.6666202871104,
+      "Furfural": 12.34269583675562,
+      "AceticAcid": 10.411837584918402,
+      "LacticAcid": 0.02228494981411497,
+      "Glycerol": 0.000434090550121914,
+      "SuccinicAcid": 6.429811546385855e-05
+     }
+    }
+   ],
+   "design_results": {
+    "Flow rate": 22612.765092708705
+   },
+   "baseline_purchase_costs": {
+    "Vent scrubber": 250247.15869258647
+   },
+   "purchase_costs": {
+    "Vent scrubber": 250247.15869258647
+   },
+   "installed_costs": {
+    "Vent scrubber": 600593.1808622075
+   },
+   "F_BM": {
+    "Vent scrubber": 2.4
+   },
+   "purchase_cost_USD": 250247.15869258647,
+   "installed_cost_USD": 600593.1808622075,
+   "utility_cost_USD_hr": 0.0,
+   "power_kW": {
+    "rate": 0.0,
+    "consumption": 0.0,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "M401",
+   "class": "Mixer",
+   "line": "Mixer",
+   "path_position": 11,
+   "parallel": {},
+   "ins": [
+    {
+     "ID": "s74",
+     "source": "R337",
+     "sink": "M401",
+     "F_mass_kg_hr": 397162.61935825966,
+     "F_mol_kmol_hr": 23287.464727428756,
+     "T_K": 333.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 328374.5130332427,
+      "Ethanol": 20471.03584850265,
+      "Lignin": 12482.67926071442,
+      "Extract": 12215.628058807264,
+      "Ash": 4110.31374475687,
+      "Glucan": 3331.354773421304,
+      "Protein": 2915.2995177075168,
+      "C_thermocellum": 1902.4410546814502
+     }
+    },
+    {
+     "ID": "s28",
+     "source": "D401",
+     "sink": "M401",
+     "F_mass_kg_hr": 30809.526780475484,
+     "F_mol_kmol_hr": 1678.9514083824945,
+     "T_K": 298.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 29891.082843428223,
+      "Ethanol": 895.6666202871104,
+      "Furfural": 12.34269583675562,
+      "AceticAcid": 10.411837584918402,
+      "LacticAcid": 0.02228494981411497,
+      "Glycerol": 0.000434090550121914,
+      "SuccinicAcid": 6.429811546385855e-05
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "s26",
+     "source": "M401",
+     "sink": "T302",
+     "F_mass_kg_hr": 427972.1461387351,
+     "F_mol_kmol_hr": 24966.416135811247,
+     "T_K": 330.44151587190714,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 358265.5958766709,
+      "Ethanol": 21366.70246878976,
+      "Lignin": 12482.67926071442,
+      "Extract": 12215.628058807264,
+      "Ash": 4110.31374475687,
+      "Glucan": 3331.354773421304,
+      "Protein": 2915.2995177075168,
+      "C_thermocellum": 1902.4410546814502
+     }
+    }
+   ],
+   "design_results": {},
+   "baseline_purchase_costs": {},
+   "purchase_costs": {},
+   "installed_costs": {},
+   "F_BM": {},
+   "purchase_cost_USD": 0.0,
+   "installed_cost_USD": 0.0,
+   "utility_cost_USD_hr": 0.0,
+   "power_kW": {
+    "rate": 0.0,
+    "consumption": 0.0,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "T302",
+   "class": "BeerTank",
+   "line": "Beer tank",
+   "path_position": 12,
+   "parallel": {},
+   "ins": [
+    {
+     "ID": "s26",
+     "source": "M401",
+     "sink": "T302",
+     "F_mass_kg_hr": 427972.1461387351,
+     "F_mol_kmol_hr": 24966.416135811247,
+     "T_K": 330.44151587190714,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 358265.5958766709,
+      "Ethanol": 21366.70246878976,
+      "Lignin": 12482.67926071442,
+      "Extract": 12215.628058807264,
+      "Ash": 4110.31374475687,
+      "Glucan": 3331.354773421304,
+      "Protein": 2915.2995177075168,
+      "C_thermocellum": 1902.4410546814502
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "beer",
+     "source": "T302",
+     "sink": "P401",
+     "F_mass_kg_hr": 427972.1461387351,
+     "F_mol_kmol_hr": 24966.416135811247,
+     "T_K": 330.44151587190714,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 358265.5958766709,
+      "Ethanol": 21366.70246878976,
+      "Lignin": 12482.67926071442,
+      "Extract": 12215.628058807264,
+      "Ash": 4110.31374475687,
+      "Glucan": 3331.354773421304,
+      "Protein": 2915.2995177075168,
+      "C_thermocellum": 1902.4410546814502
+     }
+    }
+   ],
+   "design_results": {
+    "Flow rate": 427972.1461387351
+   },
+   "baseline_purchase_costs": {
+    "Agitator": 79682.25797742086,
+    "Pump": 31312.288680838374,
+    "Tank": 742718.2645896571
+   },
+   "purchase_costs": {
+    "Agitator": 79682.25797742086,
+    "Pump": 31312.288680838374,
+    "Tank": 742718.2645896571
+   },
+   "installed_costs": {
+    "Agitator": 119523.38696613128,
+    "Pump": 72018.26396592826,
+    "Tank": 1336892.8762613826
+   },
+   "F_BM": {
+    "Agitator": 1.5,
+    "Pump": 2.3,
+    "Tank": 1.8
+   },
+   "purchase_cost_USD": 853712.8112479163,
+   "installed_cost_USD": 1528434.5271934422,
+   "utility_cost_USD_hr": 7.399622358210339,
+   "power_kW": {
+    "rate": 108.65818440837502,
+    "consumption": 108.65818440837502,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "P401",
+   "class": "Pump",
+   "line": "Pump",
+   "path_position": 13,
+   "parallel": {
+    "self": 1.0,
+    "Motor": 1.0
+   },
+   "ins": [
+    {
+     "ID": "beer",
+     "source": "T302",
+     "sink": "P401",
+     "F_mass_kg_hr": 427972.1461387351,
+     "F_mol_kmol_hr": 24966.416135811247,
+     "T_K": 330.44151587190714,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 358265.5958766709,
+      "Ethanol": 21366.70246878976,
+      "Lignin": 12482.67926071442,
+      "Extract": 12215.628058807264,
+      "Ash": 4110.31374475687,
+      "Glucan": 3331.354773421304,
+      "Protein": 2915.2995177075168,
+      "C_thermocellum": 1902.4410546814502
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "s30",
+     "source": "P401",
+     "sink": "H401",
+     "F_mass_kg_hr": 427972.1461387351,
+     "F_mol_kmol_hr": 24966.416135811247,
+     "T_K": 330.44151587190714,
+     "P_Pa": 607950.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 358265.5958766709,
+      "Ethanol": 21366.70246878976,
+      "Lignin": 12482.67926071442,
+      "Extract": 12215.628058807264,
+      "Ash": 4110.31374475687,
+      "Glucan": 3331.354773421304,
+      "Protein": 2915.2995177075168,
+      "C_thermocellum": 1902.4410546814502
+     }
+    }
+   ],
+   "design_results": {
+    "Type": "Centrifugal",
+    "Ideal power": 79.2787258815912,
+    "Flow rate": 1849.6623367582008,
+    "Efficiency": 0.7372980716590481,
+    "Power": 107.52601821296014,
+    "Head": 225.5695964765204,
+    "Motor size": 125.0
+   },
+   "baseline_purchase_costs": {
+    "Pump": 13983.760188343922,
+    "Motor": 5634.149084434399
+   },
+   "purchase_costs": {
+    "Pump": 20975.640282515884,
+    "Motor": 5634.149084434399
+   },
+   "installed_costs": {
+    "Pump": 53138.2887157069,
+    "Motor": 18592.691978633517
+   },
+   "F_BM": {
+    "Pump": 3.3,
+    "Motor": 3.3
+   },
+   "purchase_cost_USD": 26609.78936695028,
+   "installed_cost_USD": 71730.98069434041,
+   "utility_cost_USD_hr": 5.460493542358378,
+   "power_kW": {
+    "rate": 80.18345877178236,
+    "consumption": 80.18345877178236,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "H401",
+   "class": "HXprocess",
+   "line": "Heat exchanger",
+   "path_position": 14,
+   "parallel": {},
+   "ins": [
+    {
+     "ID": "s30",
+     "source": "P401",
+     "sink": "H401",
+     "F_mass_kg_hr": 427972.1461387351,
+     "F_mol_kmol_hr": 24966.416135811247,
+     "T_K": 330.44151587190714,
+     "P_Pa": 607950.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 358265.5958766709,
+      "Ethanol": 21366.70246878976,
+      "Lignin": 12482.67926071442,
+      "Extract": 12215.628058807264,
+      "Ash": 4110.31374475687,
+      "Glucan": 3331.354773421304,
+      "Protein": 2915.2995177075168,
+      "C_thermocellum": 1902.4410546814502
+     }
+    },
+    {
+     "ID": "s32",
+     "source": "P402",
+     "sink": "H401",
+     "F_mass_kg_hr": 325983.0727289935,
+     "F_mol_kmol_hr": 20060.02355193808,
+     "T_K": 409.2756122377595,
+     "P_Pa": 607950.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 278385.0305137053,
+      "Lignin": 12482.67926071442,
+      "Extract": 12215.628058807264,
+      "Ash": 4110.31374475687,
+      "Glucan": 3331.354773421304,
+      "Protein": 2915.2995177075168,
+      "C_thermocellum": 1902.4410546814502,
+      "LacticAcid": 1777.327964331142
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "s33",
+     "source": "H401",
+     "sink": "T6_LiveStripper",
+     "F_mass_kg_hr": 427972.1461387351,
+     "F_mol_kmol_hr": 24966.416135811247,
+     "T_K": 382.91878172755963,
+     "P_Pa": 607950.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 358265.5958766709,
+      "Ethanol": 21366.70246878976,
+      "Lignin": 12482.67926071442,
+      "Extract": 12215.628058807264,
+      "Ash": 4110.31374475687,
+      "Glucan": 3331.354773421304,
+      "Protein": 2915.2995177075168,
+      "C_thermocellum": 1902.4410546814502
+     }
+    },
+    {
+     "ID": "stillage",
+     "source": "H401",
+     "sink": "S401",
+     "F_mass_kg_hr": 325983.0727289935,
+     "F_mol_kmol_hr": 20060.02355193808,
+     "T_K": 340.44151587190714,
+     "P_Pa": 607950.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 278385.0305137053,
+      "Lignin": 12482.67926071442,
+      "Extract": 12215.628058807264,
+      "Ash": 4110.31374475687,
+      "Glucan": 3331.354773421304,
+      "Protein": 2915.2995177075168,
+      "C_thermocellum": 1902.4410546814502,
+      "LacticAcid": 1777.327964331142
+     }
+    }
+   ],
+   "design_results": {
+    "Area": 14840.525325247041,
+    "Overall heat transfer coefficient": 1.28,
+    "Log-mean temperature difference": 16.87763429093138,
+    "Fouling correction factor": 0.811706961834626,
+    "Tube side pressure drop": 5.0,
+    "Shell side pressure drop": 5.0,
+    "Operating pressure": 88.2,
+    "Total tube length": 20.0
+   },
+   "baseline_purchase_costs": {
+    "Floating head": 169864.077082791
+   },
+   "purchase_costs": {
+    "Floating head": 169198.91812882686
+   },
+   "installed_costs": {
+    "Floating head": 537803.9653984832
+   },
+   "F_BM": {
+    "Double pipe": 1.8,
+    "Floating head": 3.17,
+    "Fixed head": 3.17,
+    "U tube": 3.17,
+    "Kettle vaporizer": 3.17
+   },
+   "purchase_cost_USD": 169198.91812882686,
+   "installed_cost_USD": 537803.9653984832,
+   "utility_cost_USD_hr": 0.0,
+   "power_kW": {
+    "rate": 0.0,
+    "consumption": 0.0,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "T6_LiveStripper",
+   "class": "BeerStripperColumn",
+   "line": "Beer stripper column",
+   "path_position": 15,
+   "parallel": {},
+   "ins": [
+    {
+     "ID": "s33",
+     "source": "H401",
+     "sink": "T6_LiveStripper",
+     "F_mass_kg_hr": 427972.1461387351,
+     "F_mol_kmol_hr": 24966.416135811247,
+     "T_K": 382.91878172755963,
+     "P_Pa": 607950.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 358265.5958766709,
+      "Ethanol": 21366.70246878976,
+      "Lignin": 12482.67926071442,
+      "Extract": 12215.628058807264,
+      "Ash": 4110.31374475687,
+      "Glucan": 3331.354773421304,
+      "Protein": 2915.2995177075168,
+      "C_thermocellum": 1902.4410546814502
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "T6_live_wet_vapor",
+     "source": "T6_LiveStripper",
+     "sink": "T6_LiveRectification_mixer",
+     "F_mass_kg_hr": 101989.07340974154,
+     "F_mol_kmol_hr": 4906.392583873172,
+     "T_K": 406.24334102221627,
+     "P_Pa": 324240.0,
+     "phases": "g",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 79880.5653629656,
+      "Ethanol": 21203.7107834491,
+      "Furfural": 461.09775313354214,
+      "AceticAcid": 424.7361930890238,
+      "LacticAcid": 18.37875789048598,
+      "Glycerol": 0.5339416958331991,
+      "SuccinicAcid": 0.050617517962626
+     }
+    },
+    {
+     "ID": "T6_live_stillage",
+     "source": "T6_LiveStripper",
+     "sink": "P402",
+     "F_mass_kg_hr": 325983.0727289935,
+     "F_mol_kmol_hr": 20060.02355193808,
+     "T_K": 409.2756122377595,
+     "P_Pa": 324240.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 278385.0305137053,
+      "Lignin": 12482.67926071442,
+      "Extract": 12215.628058807264,
+      "Ash": 4110.31374475687,
+      "Glucan": 3331.354773421304,
+      "Protein": 2915.2995177075168,
+      "C_thermocellum": 1902.4410546814502,
+      "LacticAcid": 1777.327964331142
+     }
+    }
+   ],
+   "design_results": {
+    "Theoretical stages": 25.0,
+    "Actual stages": 27.0,
+    "Height": 53.848416,
+    "Diameter": 15.235274245150034,
+    "Wall thickness": 0.625,
+    "Weight": 81064.01011502573
+   },
+   "baseline_purchase_costs": {
+    "Trays": 124670.0043331221,
+    "Tower": 259964.31439954817,
+    "Platform and ladders": 50079.21136709705,
+    "Pump - Pump": 9208.116466332358,
+    "Pump - Motor": 1102.143541220004,
+    "Reboiler - Floating head": 75545.26007992326
+   },
+   "purchase_costs": {
+    "Trays": 124670.0043331221,
+    "Tower": 259964.31439954817,
+    "Platform and ladders": 50079.21136709705,
+    "Pump - Pump": 13812.174699498537,
+    "Pump - Motor": 1102.143541220004,
+    "Reboiler - Floating head": 87845.70461114171
+   },
+   "installed_costs": {
+    "Trays": 536081.018632425,
+    "Tower": 1117846.551918057,
+    "Platform and ladders": 50079.21136709705,
+    "Pump - Pump": 34990.84257206296,
+    "Pump - Motor": 3637.0736860260126,
+    "Reboiler - Floating head": 251778.9189845752
+   },
+   "F_BM": {
+    "Platform and ladders": 1.0,
+    "Tower": 4.3,
+    "Trays": 4.3,
+    "Pump - Pump": 3.3,
+    "Pump - Motor": 3.3,
+    "Reboiler - Floating head": 3.17
+   },
+   "purchase_cost_USD": 537473.5529516275,
+   "installed_cost_USD": 1994413.6171602432,
+   "utility_cost_USD_hr": 1.1278380407448272,
+   "power_kW": {
+    "rate": 16.5614983956656,
+    "consumption": 16.5614983956656,
+    "production": 0.0
+   },
+   "heat_utilities": [
+    {
+     "agent": "low_pressure_steam",
+     "duty_kJ_hr": 206134312.5230418,
+     "flow_kmol_hr": 6797.874018783243,
+     "cost_USD_hr": 0.0
+    }
+   ]
+  },
+  {
+   "ID": "P402",
+   "class": "Pump",
+   "line": "Pump",
+   "path_position": 16,
+   "parallel": {
+    "self": 1.0,
+    "Motor": 1.0
+   },
+   "ins": [
+    {
+     "ID": "T6_live_stillage",
+     "source": "T6_LiveStripper",
+     "sink": "P402",
+     "F_mass_kg_hr": 325983.0727289935,
+     "F_mol_kmol_hr": 20060.02355193808,
+     "T_K": 409.2756122377595,
+     "P_Pa": 324240.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 278385.0305137053,
+      "Lignin": 12482.67926071442,
+      "Extract": 12215.628058807264,
+      "Ash": 4110.31374475687,
+      "Glucan": 3331.354773421304,
+      "Protein": 2915.2995177075168,
+      "C_thermocellum": 1902.4410546814502,
+      "LacticAcid": 1777.327964331142
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "s32",
+     "source": "P402",
+     "sink": "H401",
+     "F_mass_kg_hr": 325983.0727289935,
+     "F_mol_kmol_hr": 20060.02355193808,
+     "T_K": 409.2756122377595,
+     "P_Pa": 607950.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 278385.0305137053,
+      "Lignin": 12482.67926071442,
+      "Extract": 12215.628058807264,
+      "Ash": 4110.31374475687,
+      "Glucan": 3331.354773421304,
+      "Protein": 2915.2995177075168,
+      "C_thermocellum": 1902.4410546814502,
+      "LacticAcid": 1777.327964331142
+     }
+    }
+   ],
+   "design_results": {
+    "Type": "Centrifugal",
+    "Ideal power": 34.57124715109545,
+    "Flow rate": 1440.3326698452906,
+    "Efficiency": 0.7122688769829436,
+    "Power": 48.53679315251523,
+    "Head": 133.67756720703892,
+    "Motor size": 50.0
+   },
+   "baseline_purchase_costs": {
+    "Pump": 10418.704592075772,
+    "Motor": 2267.467432449959
+   },
+   "purchase_costs": {
+    "Pump": 15628.056888113657,
+    "Motor": 2267.467432449959
+   },
+   "installed_costs": {
+    "Pump": 39591.07744988793,
+    "Motor": 7482.642527084864
+   },
+   "F_BM": {
+    "Pump": 3.3,
+    "Motor": 3.3
+   },
+   "purchase_cost_USD": 17895.524320563614,
+   "installed_cost_USD": 47073.719976972796,
+   "utility_cost_USD_hr": 2.4648438580807506,
+   "power_kW": {
+    "rate": 36.194476623799574,
+    "consumption": 36.194476623799574,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "S401",
+   "class": "PressureFilter",
+   "line": "Pressure filter",
+   "path_position": 17,
+   "parallel": {},
+   "ins": [
+    {
+     "ID": "stillage",
+     "source": "H401",
+     "sink": "S401",
+     "F_mass_kg_hr": 325983.0727289935,
+     "F_mol_kmol_hr": 20060.02355193808,
+     "T_K": 340.44151587190714,
+     "P_Pa": 607950.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 278385.0305137053,
+      "Lignin": 12482.67926071442,
+      "Extract": 12215.628058807264,
+      "Ash": 4110.31374475687,
+      "Glucan": 3331.354773421304,
+      "Protein": 2915.2995177075168,
+      "C_thermocellum": 1902.4410546814502,
+      "LacticAcid": 1777.327964331142
+     }
+    },
+    {
+     "ID": "s46",
+     "source": null,
+     "sink": "S401",
+     "F_mass_kg_hr": 1.0,
+     "F_mol_kmol_hr": 0.05550843506179199,
+     "T_K": 320.15,
+     "P_Pa": 395167.5,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 1.0
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "s47",
+     "source": "S401",
+     "sink": "M_PLT_FEED",
+     "F_mass_kg_hr": 40414.5100529416,
+     "F_mol_kmol_hr": 5131.15167095266,
+     "T_K": 340.44144812187983,
+     "P_Pa": 395167.5,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 14145.07851852956,
+      "Lignin": 12233.02567550013,
+      "Ash": 4027.6964384872567,
+      "Glucan": 3265.0608134302197,
+      "Protein": 2856.9935273533665,
+      "C_thermocellum": 1864.201989482353,
+      "Xylan": 734.8546977781452,
+      "Extract": 455.2764577517467
+     }
+    },
+    {
+     "ID": "s48",
+     "source": "S401",
+     "sink": "M601",
+     "F_mass_kg_hr": 285569.56267605204,
+     "F_mol_kmol_hr": 14928.92738942049,
+     "T_K": 340.44144812187983,
+     "P_Pa": 395167.5,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 264240.95199517574,
+      "Extract": 11760.351601055518,
+      "LacticAcid": 1711.0869511005203,
+      "Glucose": 1595.0388254160537,
+      "CSL": 1273.7522788651509,
+      "AceticAcid": 1044.052283911539,
+      "Xylitol": 708.9486533258436,
+      "SolubleLignin": 632.4973581403997
+     }
+    }
+   ],
+   "design_results": {
+    "Retentate flow rate": 40414.5100529416
+   },
+   "baseline_purchase_costs": {
+    "Dry air pressure filter (2)": 544198.3779808249,
+    "Pressing air pressure filter": 101046.21734360007,
+    "Dry air compressor receiver tank": 22160.388927086056,
+    "Cloth wash pump": 38923.97145216939,
+    "Pressing air compressor receiver tank": 10428.418318628734,
+    "Pressure filter": 4398806.6386589315,
+    "Wet cake conveyor": 107356.86022456297,
+    "Wet cake screw": 30673.38863558942,
+    "Recycled water tank": 1981.3994805394593,
+    "Mafifold flush pump": 22773.073371052113,
+    "Stillage tank 531": 227860.94026203782,
+    "Feed pump": 24263.062811287447,
+    "Filtrate tank": 134265.88585234495,
+    "Discharge pump": 17409.91245579642,
+    "Flitrate tank agitator": 32308.792468947384
+   },
+   "purchase_costs": {
+    "Dry air pressure filter (2)": 544198.3779808249,
+    "Pressing air pressure filter": 101046.21734360007,
+    "Dry air compressor receiver tank": 22160.388927086056,
+    "Cloth wash pump": 38923.97145216939,
+    "Pressing air compressor receiver tank": 10428.418318628734,
+    "Pressure filter": 4398806.6386589315,
+    "Wet cake conveyor": 107356.86022456297,
+    "Wet cake screw": 30673.38863558942,
+    "Recycled water tank": 1981.3994805394593,
+    "Mafifold flush pump": 22773.073371052113,
+    "Stillage tank 531": 227860.94026203782,
+    "Feed pump": 24263.062811287447,
+    "Filtrate tank": 134265.88585234495,
+    "Discharge pump": 17409.91245579642,
+    "Flitrate tank agitator": 32308.792468947384
+   },
+   "installed_costs": {
+    "Dry air pressure filter (2)": 870717.4047693199,
+    "Pressing air pressure filter": 161673.94774976012,
+    "Dry air compressor receiver tank": 68697.20567396676,
+    "Cloth wash pump": 89525.13433998958,
+    "Pressing air compressor receiver tank": 32328.09678774907,
+    "Pressure filter": 7477971.285720184,
+    "Wet cake conveyor": 182506.66238175708,
+    "Wet cake screw": 52144.76068050202,
+    "Recycled water tank": 5944.198441618378,
+    "Mafifold flush pump": 52378.06875341985,
+    "Stillage tank 531": 455721.88052407565,
+    "Feed pump": 55805.044465961124,
+    "Filtrate tank": 268531.7717046899,
+    "Discharge pump": 40042.798648331765,
+    "Flitrate tank agitator": 48463.188703421074
+   },
+   "F_BM": {
+    "Dry air pressure filter (2)": 1.6,
+    "Pressing air pressure filter": 1.6,
+    "Dry air compressor receiver tank": 3.1,
+    "Cloth wash pump": 2.3,
+    "Pressing air compressor receiver tank": 3.1,
+    "Pressure filter": 1.7,
+    "Wet cake conveyor": 1.7,
+    "Wet cake screw": 1.7,
+    "Recycled water tank": 3.0,
+    "Mafifold flush pump": 2.3,
+    "Stillage tank 531": 2.0,
+    "Feed pump": 2.3,
+    "Filtrate tank": 2.0,
+    "Discharge pump": 2.3,
+    "Flitrate tank agitator": 1.5
+   },
+   "purchase_cost_USD": 5714457.328243398,
+   "installed_cost_USD": 9862451.449344749,
+   "utility_cost_USD_hr": 124.85627366430585,
+   "power_kW": {
+    "rate": 1833.4254576256367,
+    "consumption": 1833.4254576256367,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "M601",
+   "class": "Mixer",
+   "line": "Mixer",
+   "path_position": 18,
+   "parallel": {},
+   "ins": [
+    {
+     "ID": "",
+     "source": null,
+     "sink": "M601",
+     "F_mass_kg_hr": 0.0,
+     "F_mol_kmol_hr": 0.0,
+     "T_K": 298.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {}
+    },
+    {
+     "ID": "s48",
+     "source": "S401",
+     "sink": "M601",
+     "F_mass_kg_hr": 285569.56267605204,
+     "F_mol_kmol_hr": 14928.92738942049,
+     "T_K": 340.44144812187983,
+     "P_Pa": 395167.5,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 264240.95199517574,
+      "Extract": 11760.351601055518,
+      "LacticAcid": 1711.0869511005203,
+      "Glucose": 1595.0388254160537,
+      "CSL": 1273.7522788651509,
+      "AceticAcid": 1044.052283911539,
+      "Xylitol": 708.9486533258436,
+      "SolubleLignin": 632.4973581403997
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "s49",
+     "source": "M601",
+     "sink": "WWTC",
+     "F_mass_kg_hr": 285569.56267605204,
+     "F_mol_kmol_hr": 14928.92738942049,
+     "T_K": 340.44144812187983,
+     "P_Pa": 395167.5,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 264240.95199517574,
+      "Extract": 11760.351601055518,
+      "LacticAcid": 1711.0869511005203,
+      "Glucose": 1595.0388254160537,
+      "CSL": 1273.7522788651509,
+      "AceticAcid": 1044.052283911539,
+      "Xylitol": 708.9486533258436,
+      "SolubleLignin": 632.4973581403997
+     }
+    }
+   ],
+   "design_results": {},
+   "baseline_purchase_costs": {},
+   "purchase_costs": {},
+   "installed_costs": {},
+   "F_BM": {},
+   "purchase_cost_USD": 0.0,
+   "installed_cost_USD": 0.0,
+   "utility_cost_USD_hr": 0.0,
+   "power_kW": {
+    "rate": 0.0,
+    "consumption": 0.0,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "WWTC",
+   "class": "WastewaterSystemCost",
+   "line": "Wastewater system cost",
+   "path_position": 19,
+   "parallel": {},
+   "ins": [
+    {
+     "ID": "s49",
+     "source": "M601",
+     "sink": "WWTC",
+     "F_mass_kg_hr": 285569.56267605204,
+     "F_mol_kmol_hr": 14928.92738942049,
+     "T_K": 340.44144812187983,
+     "P_Pa": 395167.5,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 264240.95199517574,
+      "Extract": 11760.351601055518,
+      "LacticAcid": 1711.0869511005203,
+      "Glucose": 1595.0388254160537,
+      "CSL": 1273.7522788651509,
+      "AceticAcid": 1044.052283911539,
+      "Xylitol": 708.9486533258436,
+      "SolubleLignin": 632.4973581403997
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "s50",
+     "source": "WWTC",
+     "sink": "R601",
+     "F_mass_kg_hr": 285569.56267605204,
+     "F_mol_kmol_hr": 14928.92738942049,
+     "T_K": 340.44144812187983,
+     "P_Pa": 395167.5,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 264240.95199517574,
+      "Extract": 11760.351601055518,
+      "LacticAcid": 1711.0869511005203,
+      "Glucose": 1595.0388254160537,
+      "CSL": 1273.7522788651509,
+      "AceticAcid": 1044.052283911539,
+      "Xylitol": 708.9486533258436,
+      "SolubleLignin": 632.4973581403997
+     }
+    }
+   ],
+   "design_results": {
+    "Flow rate": 285569.56267605204
+   },
+   "baseline_purchase_costs": {
+    "Wastewater system": 31973087.349435125
+   },
+   "purchase_costs": {
+    "Wastewater system": 31973087.349435125
+   },
+   "installed_costs": {
+    "Wastewater system": 31973087.349435125
+   },
+   "F_BM": {
+    "Wastewater system": 1.0
+   },
+   "purchase_cost_USD": 31973087.349435125,
+   "installed_cost_USD": 31973087.349435125,
+   "utility_cost_USD_hr": 336.3597859529484,
+   "power_kW": {
+    "rate": 4939.203905329639,
+    "consumption": 4939.203905329639,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "R601",
+   "class": "AnaerobicDigestion",
+   "line": "Anaerobic digestion",
+   "path_position": 20,
+   "parallel": {},
+   "ins": [
+    {
+     "ID": "s50",
+     "source": "WWTC",
+     "sink": "R601",
+     "F_mass_kg_hr": 285569.56267605204,
+     "F_mol_kmol_hr": 14928.92738942049,
+     "T_K": 340.44144812187983,
+     "P_Pa": 395167.5,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 264240.95199517574,
+      "Extract": 11760.351601055518,
+      "LacticAcid": 1711.0869511005203,
+      "Glucose": 1595.0388254160537,
+      "CSL": 1273.7522788651509,
+      "AceticAcid": 1044.052283911539,
+      "Xylitol": 708.9486533258436,
+      "SolubleLignin": 632.4973581403997
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "biogas",
+     "source": "R601",
+     "sink": "gas_mixer",
+     "F_mass_kg_hr": 19034.16245598136,
+     "F_mol_kmol_hr": 640.82328858492,
+     "T_K": 307.55301662350445,
+     "P_Pa": 101325.0,
+     "phases": "g",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "CO2": 13672.76769675445,
+      "CH4": 4773.275765400181,
+      "Water": 587.0735701991888,
+      "AceticAcid": 0.4446965356904274,
+      "Ethanol": 0.38192617107556975,
+      "Furfural": 0.2185054789663247,
+      "LacticAcid": 0.00028966896398911366,
+      "Glycerol": 4.7945336728365795e-06
+     }
+    },
+    {
+     "ID": "s51",
+     "source": "R601",
+     "sink": "M_KUBIS_AD_WW_DISCHARGE",
+     "F_mass_kg_hr": 246948.5926569661,
+     "F_mol_kmol_hr": 13639.228230440303,
+     "T_K": 307.55301662350445,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 244950.25830597538,
+      "Extract": 983.4523464273072,
+      "WWTsludge": 148.80609523899716,
+      "LacticAcid": 143.08833598632793,
+      "Glucose": 133.9827828233008,
+      "CSL": 106.5133309375779,
+      "AceticAcid": 86.87853528553664,
+      "Lignin": 63.91131781485801
+     }
+    },
+    {
+     "ID": "s52",
+     "source": "R601",
+     "sink": "M603",
+     "F_mass_kg_hr": 19586.807563104492,
+     "F_mol_kmol_hr": 1121.472489997059,
+     "T_K": 308.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 18703.620119001134,
+      "WWTsludge": 432.0139486290638,
+      "Lignin": 185.74226739943106,
+      "Extract": 74.97929766768958,
+      "Ash": 61.739912975281776,
+      "Glucan": 49.32270623336652,
+      "LacticAcid": 10.909199943754798,
+      "Xylan": 10.617231007038203
+     }
+    }
+   ],
+   "design_results": {},
+   "baseline_purchase_costs": {},
+   "purchase_costs": {},
+   "installed_costs": {},
+   "F_BM": {},
+   "purchase_cost_USD": 0.0,
+   "installed_cost_USD": 0.0,
+   "utility_cost_USD_hr": 0.0,
+   "power_kW": {
+    "rate": 0.0,
+    "consumption": 0.0,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "M603",
+   "class": "Mixer",
+   "line": "Mixer",
+   "path_position": 21,
+   "parallel": {},
+   "ins": [
+    {
+     "ID": "s52",
+     "source": "R601",
+     "sink": "M603",
+     "F_mass_kg_hr": 19586.807563104492,
+     "F_mol_kmol_hr": 1121.472489997059,
+     "T_K": 308.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 18703.620119001134,
+      "WWTsludge": 432.0139486290638,
+      "Lignin": 185.74226739943106,
+      "Extract": 74.97929766768958,
+      "Ash": 61.739912975281776,
+      "Glucan": 49.32270623336652,
+      "LacticAcid": 10.909199943754798,
+      "Xylan": 10.617231007038203
+     }
+    },
+    {
+     "ID": "empty_M603_slot1",
+     "source": null,
+     "sink": "M603",
+     "F_mass_kg_hr": 0.0,
+     "F_mol_kmol_hr": 0.0,
+     "T_K": 298.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {}
+    }
+   ],
+   "outs": [
+    {
+     "ID": "s61",
+     "source": "M603",
+     "sink": "S603",
+     "F_mass_kg_hr": 19586.807563104492,
+     "F_mol_kmol_hr": 1121.472489997059,
+     "T_K": 308.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 18703.620119001134,
+      "WWTsludge": 432.0139486290638,
+      "Lignin": 185.74226739943106,
+      "Extract": 74.97929766768958,
+      "Ash": 61.739912975281776,
+      "Glucan": 49.32270623336652,
+      "LacticAcid": 10.909199943754798,
+      "Xylan": 10.617231007038203
+     }
+    }
+   ],
+   "design_results": {},
+   "baseline_purchase_costs": {},
+   "purchase_costs": {},
+   "installed_costs": {},
+   "F_BM": {},
+   "purchase_cost_USD": 0.0,
+   "installed_cost_USD": 0.0,
+   "utility_cost_USD_hr": 0.0,
+   "power_kW": {
+    "rate": 0.0,
+    "consumption": 0.0,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "S603",
+   "class": "SludgeCentrifuge",
+   "line": "Sludge centrifuge",
+   "path_position": 22,
+   "parallel": {},
+   "ins": [
+    {
+     "ID": "s61",
+     "source": "M603",
+     "sink": "S603",
+     "F_mass_kg_hr": 19586.807563104492,
+     "F_mol_kmol_hr": 1121.472489997059,
+     "T_K": 308.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 18703.620119001134,
+      "WWTsludge": 432.0139486290638,
+      "Lignin": 185.74226739943106,
+      "Extract": 74.97929766768958,
+      "Ash": 61.739912975281776,
+      "Glucan": 49.32270623336652,
+      "LacticAcid": 10.909199943754798,
+      "Xylan": 10.617231007038203
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "s62",
+     "source": "S603",
+     "sink": "M_KUBIS_AD_WW_DISCHARGE",
+     "F_mass_kg_hr": 16150.51531314849,
+     "F_mol_kmol_hr": 892.7551450907423,
+     "T_K": 308.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 15988.94924153589,
+      "Extract": 70.10564331928975,
+      "WWTsludge": 21.561816176076576,
+      "LacticAcid": 10.200101947410737,
+      "Glucose": 9.570711464143939,
+      "Lignin": 9.181240277553878,
+      "CSL": 7.544293845241194,
+      "AceticAcid": 6.167272506431463
+     }
+    },
+    {
+     "ID": "sludge",
+     "source": "S603",
+     "sink": "M_PLT_FEED",
+     "F_mass_kg_hr": 3436.2922499560023,
+     "F_mol_kmol_hr": 228.71734490631655,
+     "T_K": 308.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 2714.6708774652448,
+      "WWTsludge": 410.45213245298726,
+      "Lignin": 176.56102712187717,
+      "Ash": 58.557220461406,
+      "Glucan": 46.8610099652592,
+      "Xylan": 10.087325007476926,
+      "Extract": 4.873654348399824,
+      "Protein": 3.6668863881650604
+     }
+    }
+   ],
+   "design_results": {},
+   "baseline_purchase_costs": {},
+   "purchase_costs": {},
+   "installed_costs": {},
+   "F_BM": {},
+   "purchase_cost_USD": 0.0,
+   "installed_cost_USD": 0.0,
+   "utility_cost_USD_hr": 0.0,
+   "power_kW": {
+    "rate": 0.0,
+    "consumption": 0.0,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "M_PLT_FEED",
+   "class": "Mixer",
+   "line": "Mixer",
+   "path_position": 23,
+   "parallel": {},
+   "ins": [
+    {
+     "ID": "s47",
+     "source": "S401",
+     "sink": "M_PLT_FEED",
+     "F_mass_kg_hr": 40414.5100529416,
+     "F_mol_kmol_hr": 5131.15167095266,
+     "T_K": 340.44144812187983,
+     "P_Pa": 395167.5,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 14145.07851852956,
+      "Lignin": 12233.02567550013,
+      "Ash": 4027.6964384872567,
+      "Glucan": 3265.0608134302197,
+      "Protein": 2856.9935273533665,
+      "C_thermocellum": 1864.201989482353,
+      "Xylan": 734.8546977781452,
+      "Extract": 455.2764577517467
+     }
+    },
+    {
+     "ID": "sludge",
+     "source": "S603",
+     "sink": "M_PLT_FEED",
+     "F_mass_kg_hr": 3436.2922499560023,
+     "F_mol_kmol_hr": 228.71734490631655,
+     "T_K": 308.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 2714.6708774652448,
+      "WWTsludge": 410.45213245298726,
+      "Lignin": 176.56102712187717,
+      "Ash": 58.557220461406,
+      "Glucan": 46.8610099652592,
+      "Xylan": 10.087325007476926,
+      "Extract": 4.873654348399824,
+      "Protein": 3.6668863881650604
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "PLT_mixed_cake",
+     "source": "M_PLT_FEED",
+     "sink": "D_PLT1",
+     "F_mass_kg_hr": 43850.8023028976,
+     "F_mol_kmol_hr": 5359.869015858974,
+     "T_K": 336.7701033694757,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 16859.749395994804,
+      "Lignin": 12409.586702622008,
+      "Ash": 4086.2536589486626,
+      "Glucan": 3311.921823395479,
+      "Protein": 2860.6604137415316,
+      "C_thermocellum": 1864.2194039587434,
+      "Xylan": 744.9420227856222,
+      "Extract": 460.15011210014654
+     }
+    }
+   ],
+   "design_results": {},
+   "baseline_purchase_costs": {},
+   "purchase_costs": {},
+   "installed_costs": {},
+   "F_BM": {},
+   "purchase_cost_USD": 0.0,
+   "installed_cost_USD": 0.0,
+   "utility_cost_USD_hr": 0.0,
+   "power_kW": {
+    "rate": 0.0,
+    "consumption": 0.0,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "D_PLT1",
+   "class": "KubisPerTrainDrumDryer",
+   "line": "Drum dryer",
+   "path_position": 24,
+   "parallel": {
+    "Drum dryer": 1.0
+   },
+   "ins": [
+    {
+     "ID": "PLT_mixed_cake",
+     "source": "M_PLT_FEED",
+     "sink": "D_PLT1",
+     "F_mass_kg_hr": 43850.8023028976,
+     "F_mol_kmol_hr": 5359.869015858974,
+     "T_K": 336.7701033694757,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 16859.749395994804,
+      "Lignin": 12409.586702622008,
+      "Ash": 4086.2536589486626,
+      "Glucan": 3311.921823395479,
+      "Protein": 2860.6604137415316,
+      "C_thermocellum": 1864.2194039587434,
+      "Xylan": 744.9420227856222,
+      "Extract": 460.15011210014654
+     }
+    },
+    {
+     "ID": "PLT_dryer_air",
+     "source": null,
+     "sink": "D_PLT1",
+     "F_mass_kg_hr": 22777.09477091129,
+     "F_mol_kmol_hr": 783.618874304582,
+     "T_K": 298.15,
+     "P_Pa": 1013250.0,
+     "phases": "g",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "N2": 16151.03083755528,
+      "O2": 6626.063933356012
+     }
+    },
+    {
+     "ID": "PLT_dryer_natural_gas",
+     "source": null,
+     "sink": "D_PLT1",
+     "F_mass_kg_hr": 749.9637960008916,
+     "F_mol_kmol_hr": 46.74867794595665,
+     "T_K": 298.15,
+     "P_Pa": 101325.0,
+     "phases": "g",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "CH4": 749.9637960008916
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "PLT_dried_solids",
+     "source": "D_PLT1",
+     "sink": "U_PLT1",
+     "F_mass_kg_hr": 29060.481023085074,
+     "F_mol_kmol_hr": 4392.592447364406,
+     "T_K": 343.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Lignin": 11789.107367490906,
+      "Ash": 3881.9409760012295,
+      "Water": 3418.980761527417,
+      "Glucan": 3146.325732225705,
+      "Protein": 2717.627393054455,
+      "C_thermocellum": 1771.0084337608064,
+      "Xylan": 707.694921646341,
+      "Extract": 437.1426064951392
+     }
+    },
+    {
+     "ID": "PLT_dryer_hot_air",
+     "source": "D_PLT1",
+     "sink": null,
+     "F_mass_kg_hr": 37567.41605072383,
+     "F_mol_kmol_hr": 1750.8954427991514,
+     "T_K": 343.15,
+     "P_Pa": 1013250.0,
+     "phases": "g",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "N2": 16151.03083755528,
+      "Water": 13440.76863446739,
+      "O2": 6626.063933356012,
+      "Lignin": 620.4793351311004,
+      "Ash": 204.31268294743313,
+      "Glucan": 165.59609116977396,
+      "Protein": 143.0330206870766,
+      "C_thermocellum": 93.21097019793717
+     }
+    },
+    {
+     "ID": "PLT_dryer_emissions",
+     "source": "D_PLT1",
+     "sink": null,
+     "F_mass_kg_hr": 3741.7669877150474,
+     "F_mol_kmol_hr": 140.24603383786996,
+     "T_K": 373.15,
+     "P_Pa": 101325.0,
+     "phases": "g",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "CO2": 2057.3859420625795,
+      "Water": 1684.381045652468
+     }
+    }
+   ],
+   "design_results": {
+    "Evaporation": 14790.321279812528,
+    "Volume": 739.5160639906264,
+    "Diameter": 3.352014645177749,
+    "Length": 83.80036612944373,
+    "Peripheral drum area": 882.4735477268914,
+    "Kubis pellet trains": 5.0
+   },
+   "baseline_purchase_costs": {
+    "Dryer": 2269942.648592284
+   },
+   "purchase_costs": {
+    "Dryer": 2269942.648592284
+   },
+   "installed_costs": {
+    "Dryer": 6809827.945776852
+   },
+   "F_BM": {
+    "Drum dryer": 2.06,
+    "Dryer": 3.0
+   },
+   "purchase_cost_USD": 2269942.648592284,
+   "installed_cost_USD": 6809827.945776852,
+   "utility_cost_USD_hr": 136.26618533041028,
+   "power_kW": {
+    "rate": 600.0,
+    "consumption": 600.0,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "U_PLT1",
+   "class": "KubisPerTrainGrinder",
+   "line": "Grinder",
+   "path_position": 25,
+   "parallel": {},
+   "ins": [
+    {
+     "ID": "PLT_dried_solids",
+     "source": "D_PLT1",
+     "sink": "U_PLT1",
+     "F_mass_kg_hr": 29060.481023085074,
+     "F_mol_kmol_hr": 4392.592447364406,
+     "T_K": 343.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Lignin": 11789.107367490906,
+      "Ash": 3881.9409760012295,
+      "Water": 3418.980761527417,
+      "Glucan": 3146.325732225705,
+      "Protein": 2717.627393054455,
+      "C_thermocellum": 1771.0084337608064,
+      "Xylan": 707.694921646341,
+      "Extract": 437.1426064951392
+     }
+    },
+    {
+     "ID": "PLT_fines_recycle",
+     "source": "U_PLT5",
+     "sink": "U_PLT1",
+     "F_mass_kg_hr": 898.8182417234169,
+     "F_mol_kmol_hr": 135.85434617595885,
+     "T_K": 343.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Lignin": 364.6112727313592,
+      "Ash": 120.0599329369807,
+      "Water": 105.74643530921246,
+      "Glucan": 97.30896444438757,
+      "Protein": 84.05026366318357,
+      "C_thermocellum": 54.77341234775185,
+      "Xylan": 21.887454074642942,
+      "Extract": 13.519863476586444
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "PLT_ground_solids",
+     "source": "U_PLT1",
+     "sink": "U_PLT2",
+     "F_mass_kg_hr": 29960.6080574472,
+     "F_mol_kmol_hr": 4528.47820586529,
+     "T_K": 343.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Lignin": 12153.709091045297,
+      "Ash": 4001.9977645660197,
+      "Water": 3524.8811769737454,
+      "Glucan": 3243.632148146249,
+      "Protein": 2801.67545543945,
+      "C_thermocellum": 1825.780411591727,
+      "Xylan": 729.5818024880974,
+      "Extract": 450.6621158862144
+     }
+    }
+   ],
+   "design_results": {
+    "Flow rate": 29960.6080574472,
+    "Kubis pellet trains": 5.0
+   },
+   "baseline_purchase_costs": {},
+   "purchase_costs": {},
+   "installed_costs": {},
+   "F_BM": {
+    "Grinder": 1.56
+   },
+   "purchase_cost_USD": 0.0,
+   "installed_cost_USD": 0.0,
+   "utility_cost_USD_hr": 38.085924962626876,
+   "power_kW": {
+    "rate": 559.2646837390143,
+    "consumption": 559.2646837390143,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "U_PLT2",
+   "class": "KubisPerTrainHammerMill",
+   "line": "Hammer mill",
+   "path_position": 26,
+   "parallel": {},
+   "ins": [
+    {
+     "ID": "PLT_ground_solids",
+     "source": "U_PLT1",
+     "sink": "U_PLT2",
+     "F_mass_kg_hr": 29960.6080574472,
+     "F_mol_kmol_hr": 4528.47820586529,
+     "T_K": 343.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Lignin": 12153.709091045297,
+      "Ash": 4001.9977645660197,
+      "Water": 3524.8811769737454,
+      "Glucan": 3243.632148146249,
+      "Protein": 2801.67545543945,
+      "C_thermocellum": 1825.780411591727,
+      "Xylan": 729.5818024880974,
+      "Extract": 450.6621158862144
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "PLT_fine_solids",
+     "source": "U_PLT2",
+     "sink": "U_PLT3",
+     "F_mass_kg_hr": 29960.6080574472,
+     "F_mol_kmol_hr": 4528.47820586529,
+     "T_K": 343.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Lignin": 12153.709091045297,
+      "Ash": 4001.9977645660197,
+      "Water": 3524.8811769737454,
+      "Glucan": 3243.632148146249,
+      "Protein": 2801.67545543945,
+      "C_thermocellum": 1825.780411591727,
+      "Xylan": 729.5818024880974,
+      "Extract": 450.6621158862144
+     }
+    }
+   ],
+   "design_results": {
+    "Flow rate": 29960.6080574472,
+    "Kubis pellet trains": 5.0
+   },
+   "baseline_purchase_costs": {},
+   "purchase_costs": {},
+   "installed_costs": {},
+   "F_BM": {
+    "Hammer mill": 1.56
+   },
+   "purchase_cost_USD": 0.0,
+   "installed_cost_USD": 0.0,
+   "utility_cost_USD_hr": 25.503967608901924,
+   "power_kW": {
+    "rate": 374.50760071809,
+    "consumption": 374.50760071809,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "U_PLT3",
+   "class": "KubisPerTrainPelletMill",
+   "line": "Pellet mill",
+   "path_position": 27,
+   "parallel": {},
+   "ins": [
+    {
+     "ID": "PLT_fine_solids",
+     "source": "U_PLT2",
+     "sink": "U_PLT3",
+     "F_mass_kg_hr": 29960.6080574472,
+     "F_mol_kmol_hr": 4528.47820586529,
+     "T_K": 343.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Lignin": 12153.709091045297,
+      "Ash": 4001.9977645660197,
+      "Water": 3524.8811769737454,
+      "Glucan": 3243.632148146249,
+      "Protein": 2801.67545543945,
+      "C_thermocellum": 1825.780411591727,
+      "Xylan": 729.5818024880974,
+      "Extract": 450.6621158862144
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "PLT_pellet_hot",
+     "source": "U_PLT3",
+     "sink": "U_PLT4",
+     "F_mass_kg_hr": 29960.6080574472,
+     "F_mol_kmol_hr": 4528.47820586529,
+     "T_K": 343.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Lignin": 12153.709091045297,
+      "Ash": 4001.9977645660197,
+      "Water": 3524.8811769737454,
+      "Glucan": 3243.632148146249,
+      "Protein": 2801.67545543945,
+      "C_thermocellum": 1825.780411591727,
+      "Xylan": 729.5818024880974,
+      "Extract": 450.6621158862144
+     }
+    }
+   ],
+   "design_results": {
+    "Flow rate": 29960.6080574472,
+    "Kubis pellet trains": 5.0
+   },
+   "baseline_purchase_costs": {
+    "Pellet mill": 1847627.7372262776,
+    "Feeder": 235968.45672575603
+   },
+   "purchase_costs": {
+    "Pellet mill": 1847627.7372262776,
+    "Feeder": 235968.45672575603
+   },
+   "installed_costs": {
+    "Pellet mill": 5542883.211678833,
+    "Feeder": 707905.370177268
+   },
+   "F_BM": {
+    "Pellet mill": 3.0,
+    "Feeder": 3.0
+   },
+   "purchase_cost_USD": 2083596.1939520335,
+   "installed_cost_USD": 6250788.581856101,
+   "utility_cost_USD_hr": 102.0158704356077,
+   "power_kW": {
+    "rate": 1498.03040287236,
+    "consumption": 1498.03040287236,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "U_PLT4",
+   "class": "KubisPerTrainPelletCooler",
+   "line": "Pellet cooler",
+   "path_position": 28,
+   "parallel": {},
+   "ins": [
+    {
+     "ID": "PLT_pellet_hot",
+     "source": "U_PLT3",
+     "sink": "U_PLT4",
+     "F_mass_kg_hr": 29960.6080574472,
+     "F_mol_kmol_hr": 4528.47820586529,
+     "T_K": 343.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Lignin": 12153.709091045297,
+      "Ash": 4001.9977645660197,
+      "Water": 3524.8811769737454,
+      "Glucan": 3243.632148146249,
+      "Protein": 2801.67545543945,
+      "C_thermocellum": 1825.780411591727,
+      "Xylan": 729.5818024880974,
+      "Extract": 450.6621158862144
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "PLT_pellet_cool",
+     "source": "U_PLT4",
+     "sink": "U_PLT5",
+     "F_mass_kg_hr": 29960.6080574472,
+     "F_mol_kmol_hr": 4528.47820586529,
+     "T_K": 343.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Lignin": 12153.709091045297,
+      "Ash": 4001.9977645660197,
+      "Water": 3524.8811769737454,
+      "Glucan": 3243.632148146249,
+      "Protein": 2801.67545543945,
+      "C_thermocellum": 1825.780411591727,
+      "Xylan": 729.5818024880974,
+      "Extract": 450.6621158862144
+     }
+    }
+   ],
+   "design_results": {
+    "Flow rate": 29960.6080574472,
+    "Kubis pellet trains": 5.0
+   },
+   "baseline_purchase_costs": {
+    "Pellet cooler": 897419.1866527634
+   },
+   "purchase_costs": {
+    "Pellet cooler": 897419.1866527634
+   },
+   "installed_costs": {
+    "Pellet cooler": 2692257.5599582903
+   },
+   "F_BM": {
+    "Pellet cooler": 3.0
+   },
+   "purchase_cost_USD": 897419.1866527634,
+   "installed_cost_USD": 2692257.5599582903,
+   "utility_cost_USD_hr": 1.7002645072601283,
+   "power_kW": {
+    "rate": 24.967173381206,
+    "consumption": 24.967173381206,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "U_PLT5",
+   "class": "KubisPerTrainPelletScreen",
+   "line": "Pellet screen",
+   "path_position": 29,
+   "parallel": {},
+   "ins": [
+    {
+     "ID": "PLT_pellet_cool",
+     "source": "U_PLT4",
+     "sink": "U_PLT5",
+     "F_mass_kg_hr": 29960.6080574472,
+     "F_mol_kmol_hr": 4528.47820586529,
+     "T_K": 343.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Lignin": 12153.709091045297,
+      "Ash": 4001.9977645660197,
+      "Water": 3524.8811769737454,
+      "Glucan": 3243.632148146249,
+      "Protein": 2801.67545543945,
+      "C_thermocellum": 1825.780411591727,
+      "Xylan": 729.5818024880974,
+      "Extract": 450.6621158862144
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "PLT_pellet_product",
+     "source": "U_PLT5",
+     "sink": "U_PLT6",
+     "F_mass_kg_hr": 29061.789815723787,
+     "F_mol_kmol_hr": 4392.623859689333,
+     "T_K": 343.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Lignin": 11789.097818313938,
+      "Ash": 3881.937831629039,
+      "Water": 3419.1347416645326,
+      "Glucan": 3146.323183701862,
+      "Protein": 2717.6251917762665,
+      "C_thermocellum": 1771.006999243975,
+      "Xylan": 707.6943484134545,
+      "Extract": 437.14225240962793
+     }
+    },
+    {
+     "ID": "PLT_fines_recycle",
+     "source": "U_PLT5",
+     "sink": "U_PLT1",
+     "F_mass_kg_hr": 898.8182417234169,
+     "F_mol_kmol_hr": 135.85434617595885,
+     "T_K": 343.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Lignin": 364.6112727313592,
+      "Ash": 120.0599329369807,
+      "Water": 105.74643530921246,
+      "Glucan": 97.30896444438757,
+      "Protein": 84.05026366318357,
+      "C_thermocellum": 54.77341234775185,
+      "Xylan": 21.887454074642942,
+      "Extract": 13.519863476586444
+     }
+    }
+   ],
+   "design_results": {
+    "Kubis pellet trains": 5.0
+   },
+   "baseline_purchase_costs": {
+    "Screener/shaker": 96604.53597497394
+   },
+   "purchase_costs": {
+    "Screener/shaker": 96604.53597497394
+   },
+   "installed_costs": {
+    "Screener/shaker": 289813.60792492185
+   },
+   "F_BM": {
+    "Screener/shaker": 3.0
+   },
+   "purchase_cost_USD": 96604.53597497394,
+   "installed_cost_USD": 289813.60792492185,
+   "utility_cost_USD_hr": 0.34049999999999997,
+   "power_kW": {
+    "rate": 5.0,
+    "consumption": 5.0,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "U_PLT6",
+   "class": "KubisPerTrainBagging",
+   "line": "Bagging",
+   "path_position": 30,
+   "parallel": {},
+   "ins": [
+    {
+     "ID": "PLT_pellet_product",
+     "source": "U_PLT5",
+     "sink": "U_PLT6",
+     "F_mass_kg_hr": 29061.789815723787,
+     "F_mol_kmol_hr": 4392.623859689333,
+     "T_K": 343.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Lignin": 11789.097818313938,
+      "Ash": 3881.937831629039,
+      "Water": 3419.1347416645326,
+      "Glucan": 3146.323183701862,
+      "Protein": 2717.6251917762665,
+      "C_thermocellum": 1771.006999243975,
+      "Xylan": 707.6943484134545,
+      "Extract": 437.14225240962793
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "PLT_pellet_bagged",
+     "source": "U_PLT6",
+     "sink": null,
+     "F_mass_kg_hr": 29061.789815723787,
+     "F_mol_kmol_hr": 4392.623859689333,
+     "T_K": 343.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.166,
+     "top_components_kg_hr": {
+      "Lignin": 11789.097818313938,
+      "Ash": 3881.937831629039,
+      "Water": 3419.1347416645326,
+      "Glucan": 3146.323183701862,
+      "Protein": 2717.6251917762665,
+      "C_thermocellum": 1771.006999243975,
+      "Xylan": 707.6943484134545,
+      "Extract": 437.14225240962793
+     }
+    }
+   ],
+   "design_results": {
+    "Flow rate": 29061.789815723787,
+    "Kubis pellet trains": 5.0
+   },
+   "baseline_purchase_costs": {
+    "Bagging system": 2375521.3764337855,
+    "Conveyor, tanks, etc.": 596519.8123044838
+   },
+   "purchase_costs": {
+    "Bagging system": 2375521.3764337855,
+    "Conveyor, tanks, etc.": 596519.8123044838
+   },
+   "installed_costs": {
+    "Bagging system": 7126564.129301356,
+    "Conveyor, tanks, etc.": 1789559.4369134516
+   },
+   "F_BM": {
+    "Bagging": 1.56,
+    "Bagging system": 3.0,
+    "Conveyor, tanks, etc.": 3.0
+   },
+   "purchase_cost_USD": 2972041.1887382693,
+   "installed_cost_USD": 8916123.566214807,
+   "utility_cost_USD_hr": 13.1940525763386,
+   "power_kW": {
+    "rate": 193.74526543815858,
+    "consumption": 193.74526543815858,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "T6_LiveRectification_mixer",
+   "class": "Mixer",
+   "line": "Mixer",
+   "path_position": 31,
+   "parallel": {},
+   "ins": [
+    {
+     "ID": "T6_live_wet_vapor",
+     "source": "T6_LiveStripper",
+     "sink": "T6_LiveRectification_mixer",
+     "F_mass_kg_hr": 101989.07340974154,
+     "F_mol_kmol_hr": 4906.392583873172,
+     "T_K": 406.24334102221627,
+     "P_Pa": 324240.0,
+     "phases": "g",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 79880.5653629656,
+      "Ethanol": 21203.7107834491,
+      "Furfural": 461.09775313354214,
+      "AceticAcid": 424.7361930890238,
+      "LacticAcid": 18.37875789048598,
+      "Glycerol": 0.5339416958331991,
+      "SuccinicAcid": 0.050617517962626
+     }
+    },
+    {
+     "ID": "s38",
+     "source": "U401",
+     "sink": "T6_LiveRectification_mixer",
+     "F_mass_kg_hr": 5990.05913540963,
+     "F_mol_kmol_hr": 194.0595410029175,
+     "T_K": 388.15,
+     "P_Pa": 314107.5,
+     "phases": "g",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Ethanol": 4095.6423656156976,
+      "Water": 1894.4167697939322
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "T6_LiveRectification_combined_equivalent_feed",
+     "source": "T6_LiveRectification_mixer",
+     "sink": "T6_LiveRectification",
+     "F_mass_kg_hr": 107986.76382623012,
+     "F_mol_kmol_hr": 5100.699354973483,
+     "T_K": 405.27660913933425,
+     "P_Pa": 314107.5,
+     "phases": "g",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 81777.39560256411,
+      "Ethanol": 25304.57096033917,
+      "Furfural": 461.09775313354214,
+      "AceticAcid": 424.7361930890238,
+      "LacticAcid": 18.37875789048598,
+      "Glycerol": 0.5339416958331991,
+      "SuccinicAcid": 0.050617517962626
+     }
+    }
+   ],
+   "design_results": {},
+   "baseline_purchase_costs": {},
+   "purchase_costs": {},
+   "installed_costs": {},
+   "F_BM": {},
+   "purchase_cost_USD": 0.0,
+   "installed_cost_USD": 0.0,
+   "utility_cost_USD_hr": 0.0,
+   "power_kW": {
+    "rate": 0.0,
+    "consumption": 0.0,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "T6_LiveRectification",
+   "class": "BinaryDistillation",
+   "line": "Divided Distillation Column",
+   "path_position": 32,
+   "parallel": {},
+   "ins": [
+    {
+     "ID": "T6_LiveRectification_combined_equivalent_feed",
+     "source": "T6_LiveRectification_mixer",
+     "sink": "T6_LiveRectification",
+     "F_mass_kg_hr": 107986.76382623012,
+     "F_mol_kmol_hr": 5100.699354973483,
+     "T_K": 405.27660913933425,
+     "P_Pa": 314107.5,
+     "phases": "g",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 81777.39560256411,
+      "Ethanol": 25304.57096033917,
+      "Furfural": 461.09775313354214,
+      "AceticAcid": 424.7361930890238,
+      "LacticAcid": 18.37875789048598,
+      "Glycerol": 0.5339416958331991,
+      "SuccinicAcid": 0.050617517962626
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "T6_live_rect_overhead",
+     "source": "T6_LiveRectification",
+     "sink": "H402",
+     "F_mass_kg_hr": 27312.697360860697,
+     "F_mol_kmol_hr": 662.0985582084347,
+     "T_K": 383.2543733293,
+     "P_Pa": 314107.5,
+     "phases": "g",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Ethanol": 25264.677231429785,
+      "Water": 2048.0201294309118
+     }
+    },
+    {
+     "ID": "T6_live_rect_bottoms",
+     "source": "T6_LiveRectification",
+     "sink": "P403",
+     "F_mass_kg_hr": 80674.06646536943,
+     "F_mol_kmol_hr": 4438.600796765049,
+     "T_K": 407.98709275102755,
+     "P_Pa": 314107.5,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 79729.3754731332,
+      "Furfural": 461.09775313354214,
+      "AceticAcid": 424.7361930890238,
+      "Ethanol": 39.89372890938353,
+      "LacticAcid": 18.37875789048598,
+      "Glycerol": 0.5339416958331991,
+      "SuccinicAcid": 0.050617517962626
+     }
+    }
+   ],
+   "design_results": {
+    "Theoretical feed stage": 10.0,
+    "Theoretical stages": 15.0,
+    "Minimum reflux": 7.389611332245622,
+    "Reflux": 8.867533598694745,
+    "Rectifier stages": 15.0,
+    "Stripper stages": 9.0,
+    "Rectifier height": 34.660416,
+    "Stripper height": 25.804416,
+    "Rectifier diameter": 17.622220761394384,
+    "Stripper diameter": 6.812165890766056,
+    "Rectifier wall thickness": 0.75,
+    "Stripper wall thickness": 0.375,
+    "Rectifier weight": 41470.53840641539,
+    "Stripper weight": 10304.871504185463
+   },
+   "baseline_purchase_costs": {
+    "Rectifier trays": 121922.21972493046,
+    "Stripper trays": 17905.593479026527,
+    "Rectifier tower": 164099.26607243344,
+    "Stripper platform and ladders": 38574.50555489984,
+    "Stripper tower": 67403.71295730065,
+    "Rectifier platform and ladders": 16681.280599647973,
+    "Condenser - Floating head": 221050.2488244382,
+    "Reflux drum - Horizontal pressure vessel": 32320.84474704781,
+    "Reflux drum - Platform and ladders": 3717.215216974151,
+    "Pump - Pump": 5790.146078649238,
+    "Pump - Motor": 575.5313413337259,
+    "Reboiler - Floating head": 38514.01794017547
+   },
+   "purchase_costs": {
+    "Rectifier trays": 121922.21972493046,
+    "Stripper trays": 17905.593479026527,
+    "Rectifier tower": 164099.26607243344,
+    "Stripper platform and ladders": 38574.50555489984,
+    "Stripper tower": 67403.71295730065,
+    "Rectifier platform and ladders": 16681.280599647973,
+    "Condenser - Floating head": 218276.8593530267,
+    "Reflux drum - Horizontal pressure vessel": 32320.84474704781,
+    "Reflux drum - Platform and ladders": 3717.215216974151,
+    "Pump - Pump": 5790.146078649238,
+    "Pump - Motor": 575.5313413337259,
+    "Reboiler - Floating head": 44784.9546057755
+   },
+   "installed_costs": {
+    "Rectifier trays": 524265.544817201,
+    "Stripper trays": 76994.05195981407,
+    "Rectifier tower": 705626.8441114638,
+    "Stripper platform and ladders": 38574.50555489984,
+    "Stripper tower": 289835.9657163928,
+    "Rectifier platform and ladders": 16681.280599647973,
+    "Condenser - Floating head": 697955.8993020576,
+    "Reflux drum - Horizontal pressure vessel": 98578.57647849582,
+    "Reflux drum - Platform and ladders": 3717.215216974151,
+    "Pump - Pump": 19107.482059542483,
+    "Pump - Motor": 1899.2534264012954,
+    "Reboiler - Floating head": 128360.37353595629
+   },
+   "F_BM": {
+    "Rectifier tower": 4.3,
+    "Stripper tower": 4.3,
+    "Rectifier trays": 4.3,
+    "Stripper trays": 4.3,
+    "Platform and ladders": 1.0,
+    "Rectifier platform and ladders": 1.0,
+    "Stripper platform and ladders": 1.0,
+    "Tower": 4.3,
+    "Trays": 4.3,
+    "Vacuum system": 1.0,
+    "Condenser - Floating head": 3.17,
+    "Reflux drum - Horizontal pressure vessel": 3.05,
+    "Reflux drum - Platform and ladders": 1.0,
+    "Pump - Pump": 3.3,
+    "Pump - Motor": 3.3,
+    "Reboiler - Floating head": 3.17
+   },
+   "purchase_cost_USD": 732052.129731046,
+   "installed_cost_USD": 2601596.992778847,
+   "utility_cost_USD_hr": 0.3629517061365925,
+   "power_kW": {
+    "rate": 5.329687314781094,
+    "consumption": 5.329687314781094,
+    "production": 0.0
+   },
+   "heat_utilities": [
+    {
+     "agent": "cooling_water",
+     "duty_kJ_hr": -136666655.2643327,
+     "flow_kmol_hr": 201674.11646601817,
+     "cost_USD_hr": 0.0
+    },
+    {
+     "agent": "low_pressure_steam",
+     "duty_kJ_hr": 62510830.33552149,
+     "flow_kmol_hr": 2061.475085002691,
+     "cost_USD_hr": 0.0
+    }
+   ]
+  },
+  {
+   "ID": "H402",
+   "class": "HXutility",
+   "line": "Heat exchanger",
+   "path_position": 33,
+   "parallel": {},
+   "ins": [
+    {
+     "ID": "T6_live_rect_overhead",
+     "source": "T6_LiveRectification",
+     "sink": "H402",
+     "F_mass_kg_hr": 27312.697360860697,
+     "F_mol_kmol_hr": 662.0985582084347,
+     "T_K": 383.2543733293,
+     "P_Pa": 314107.5,
+     "phases": "g",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Ethanol": 25264.677231429785,
+      "Water": 2048.0201294309118
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "s37",
+     "source": "H402",
+     "sink": "U401",
+     "F_mass_kg_hr": 27312.697360860697,
+     "F_mol_kmol_hr": 662.0985582084347,
+     "T_K": 388.15,
+     "P_Pa": 314107.5,
+     "phases": "g",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Ethanol": 25264.677231429785,
+      "Water": 2048.0201294309118
+     }
+    }
+   ],
+   "design_results": {
+    "Area": 10.700106289358413,
+    "Overall heat transfer coefficient": 0.5,
+    "Log-mean temperature difference": 143.48389383142123,
+    "Fouling correction factor": 0.9999999999999973,
+    "Tube side pressure drop": 1.5,
+    "Shell side pressure drop": 3.0,
+    "Operating pressure": 638.3419689119171,
+    "Total tube length": 20.0
+   },
+   "baseline_purchase_costs": {
+    "Double pipe": 2253.0349647027965
+   },
+   "purchase_costs": {
+    "Double pipe": 4555.040679779219
+   },
+   "installed_costs": {
+    "Double pipe": 6357.468651541456
+   },
+   "F_BM": {
+    "Double pipe": 1.8,
+    "Floating head": 3.17,
+    "Fixed head": 3.17,
+    "U tube": 3.17,
+    "Kettle vaporizer": 3.17
+   },
+   "purchase_cost_USD": 4555.040679779219,
+   "installed_cost_USD": 6357.468651541456,
+   "utility_cost_USD_hr": 0.0,
+   "power_kW": {
+    "rate": 0.0,
+    "consumption": 0.0,
+    "production": 0.0
+   },
+   "heat_utilities": [
+    {
+     "agent": "low_pressure_steam",
+     "duty_kJ_hr": 256761.79937313,
+     "flow_kmol_hr": 8.467461547817422,
+     "cost_USD_hr": 0.0
+    }
+   ]
+  },
+  {
+   "ID": "U401",
+   "class": "MolecularSieve",
+   "line": "Molecular sieve",
+   "path_position": 34,
+   "parallel": {},
+   "ins": [
+    {
+     "ID": "s37",
+     "source": "H402",
+     "sink": "U401",
+     "F_mass_kg_hr": 27312.697360860697,
+     "F_mol_kmol_hr": 662.0985582084347,
+     "T_K": 388.15,
+     "P_Pa": 314107.5,
+     "phases": "g",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Ethanol": 25264.677231429785,
+      "Water": 2048.0201294309118
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "s38",
+     "source": "U401",
+     "sink": "T6_LiveRectification_mixer",
+     "F_mass_kg_hr": 5990.05913540963,
+     "F_mol_kmol_hr": 194.0595410029175,
+     "T_K": 388.15,
+     "P_Pa": 314107.5,
+     "phases": "g",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Ethanol": 4095.6423656156976,
+      "Water": 1894.4167697939322
+     }
+    },
+    {
+     "ID": "s39",
+     "source": "U401",
+     "sink": "H403",
+     "F_mass_kg_hr": 21322.638225451064,
+     "F_mol_kmol_hr": 468.03901720551715,
+     "T_K": 388.15,
+     "P_Pa": 314107.5,
+     "phases": "g",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Ethanol": 21169.034865814087,
+      "Water": 153.60335963697975
+     }
+    }
+   ],
+   "design_results": {
+    "Flow rate": 21322.638225451064
+   },
+   "baseline_purchase_costs": {
+    "Column": 2917008.2542392355
+   },
+   "purchase_costs": {
+    "Column": 2917008.2542392355
+   },
+   "installed_costs": {
+    "Column": 5250614.8576306235
+   },
+   "F_BM": {
+    "Column": 1.8
+   },
+   "purchase_cost_USD": 2917008.2542392355,
+   "installed_cost_USD": 5250614.8576306235,
+   "utility_cost_USD_hr": 9.664689960600159,
+   "power_kW": {
+    "rate": 141.91908899559706,
+    "consumption": 141.91908899559706,
+    "production": 0.0
+   },
+   "heat_utilities": [
+    {
+     "agent": "low_pressure_steam",
+     "duty_kJ_hr": 33871010.82112902,
+     "flow_kmol_hr": 1116.994359806747,
+     "cost_USD_hr": 0.0
+    },
+    {
+     "agent": "cooling_water",
+     "duty_kJ_hr": -1183619.6478947885,
+     "flow_kmol_hr": 1746.6253656337078,
+     "cost_USD_hr": 0.0
+    }
+   ]
+  },
+  {
+   "ID": "H403",
+   "class": "HXutility",
+   "line": "Heat exchanger",
+   "path_position": 35,
+   "parallel": {},
+   "ins": [
+    {
+     "ID": "s39",
+     "source": "U401",
+     "sink": "H403",
+     "F_mass_kg_hr": 21322.638225451064,
+     "F_mol_kmol_hr": 468.03901720551715,
+     "T_K": 388.15,
+     "P_Pa": 314107.5,
+     "phases": "g",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Ethanol": 21169.034865814087,
+      "Water": 153.60335963697975
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "s40",
+     "source": "H403",
+     "sink": "T701",
+     "F_mass_kg_hr": 21322.638225451064,
+     "F_mol_kmol_hr": 468.03901720551715,
+     "T_K": 340.0,
+     "P_Pa": 314107.5,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Ethanol": 21169.034865814087,
+      "Water": 153.60335963697975
+     }
+    }
+   ],
+   "design_results": {
+    "Area": 2178.5966011425976,
+    "Overall heat transfer coefficient": 0.5,
+    "Log-mean temperature difference": 56.169236556730574,
+    "Fouling correction factor": 0.9942151494520965,
+    "Tube side pressure drop": 1.5,
+    "Shell side pressure drop": 5.0,
+    "Operating pressure": 45.57,
+    "Total tube length": 20.0
+   },
+   "baseline_purchase_costs": {
+    "Floating head": 45530.912719559725
+   },
+   "purchase_costs": {
+    "Floating head": 44959.66272263947
+   },
+   "installed_costs": {
+    "Floating head": 143761.74332408406
+   },
+   "F_BM": {
+    "Double pipe": 1.8,
+    "Floating head": 3.17,
+    "Fixed head": 3.17,
+    "U tube": 3.17,
+    "Kettle vaporizer": 3.17
+   },
+   "purchase_cost_USD": 44959.66272263947,
+   "installed_cost_USD": 143761.74332408406,
+   "utility_cost_USD_hr": 0.0,
+   "power_kW": {
+    "rate": 0.0,
+    "consumption": 0.0,
+    "production": 0.0
+   },
+   "heat_utilities": [
+    {
+     "agent": "cooling_water",
+     "duty_kJ_hr": -20346742.276174977,
+     "flow_kmol_hr": 30024.963028273345,
+     "cost_USD_hr": 0.0
+    }
+   ]
+  },
+  {
+   "ID": "T701",
+   "class": "StorageTank",
+   "line": "Storage tank",
+   "path_position": 36,
+   "parallel": {
+    "self": 1.0
+   },
+   "ins": [
+    {
+     "ID": "s40",
+     "source": "H403",
+     "sink": "T701",
+     "F_mass_kg_hr": 21322.638225451064,
+     "F_mol_kmol_hr": 468.03901720551715,
+     "T_K": 340.0,
+     "P_Pa": 314107.5,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Ethanol": 21169.034865814087,
+      "Water": 153.60335963697975
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "s41",
+     "source": "T701",
+     "sink": "P701",
+     "F_mass_kg_hr": 21322.638225451064,
+     "F_mol_kmol_hr": 468.03901720551715,
+     "T_K": 340.0,
+     "P_Pa": 314107.5,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Ethanol": 21169.034865814087,
+      "Water": 153.60335963697975
+     }
+    }
+   ],
+   "design_results": {
+    "Residence time": 12.0,
+    "Total volume": 341.6137313125877
+   },
+   "baseline_purchase_costs": {
+    "Tank": 165598.3033837235
+   },
+   "purchase_costs": {
+    "Tank": 165598.3033837235
+   },
+   "installed_costs": {
+    "Tank": 380876.09778256406
+   },
+   "F_BM": {
+    "Tank": 2.3
+   },
+   "purchase_cost_USD": 165598.3033837235,
+   "installed_cost_USD": 380876.09778256406,
+   "utility_cost_USD_hr": 0.0,
+   "power_kW": {
+    "rate": 0.0,
+    "consumption": 0.0,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "P701",
+   "class": "Pump",
+   "line": "Pump",
+   "path_position": 37,
+   "parallel": {
+    "self": 1.0,
+    "Motor": 1.0
+   },
+   "ins": [
+    {
+     "ID": "s41",
+     "source": "T701",
+     "sink": "P701",
+     "F_mass_kg_hr": 21322.638225451064,
+     "F_mol_kmol_hr": 468.03901720551715,
+     "T_K": 340.0,
+     "P_Pa": 314107.5,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Ethanol": 21169.034865814087,
+      "Water": 153.60335963697975
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "s42",
+     "source": "P701",
+     "sink": "M701",
+     "F_mass_kg_hr": 21322.638225451064,
+     "F_mol_kmol_hr": 468.03901720551715,
+     "T_K": 340.0,
+     "P_Pa": 314107.5,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Ethanol": 21169.034865814087,
+      "Water": 153.60335963697975
+     }
+    }
+   ],
+   "design_results": {
+    "Type": "Centrifugal",
+    "Ideal power": 1.0744766015545715,
+    "Flow rate": 125.34377158077695,
+    "Efficiency": 0.46264066238596324,
+    "Power": 2.3224863028969494,
+    "Head": 97.7900631062547,
+    "Motor size": 3.0
+   },
+   "baseline_purchase_costs": {
+    "Pump": 4692.304246322309,
+    "Motor": 448.25726694828217
+   },
+   "purchase_costs": {
+    "Pump": 4692.304246322309,
+    "Motor": 448.25726694828217
+   },
+   "installed_costs": {
+    "Pump": 15484.60401286362,
+    "Motor": 1479.248980929331
+   },
+   "F_BM": {
+    "Pump": 3.3,
+    "Motor": 3.3
+   },
+   "purchase_cost_USD": 5140.561513270592,
+   "installed_cost_USD": 16963.85299379295,
+   "utility_cost_USD_hr": 0.11794281672429696,
+   "power_kW": {
+    "rate": 1.7319062661423932,
+    "consumption": 1.7319062661423932,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "T702",
+   "class": "StorageTank",
+   "line": "Storage tank",
+   "path_position": 38,
+   "parallel": {},
+   "ins": [
+    {
+     "ID": "denaturant",
+     "source": null,
+     "sink": "T702",
+     "F_mass_kg_hr": 0.0,
+     "F_mol_kmol_hr": 0.0,
+     "T_K": 298.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.6244619577330773,
+     "top_components_kg_hr": {}
+    }
+   ],
+   "outs": [
+    {
+     "ID": "s43",
+     "source": "T702",
+     "sink": "P702",
+     "F_mass_kg_hr": 0.0,
+     "F_mol_kmol_hr": 0.0,
+     "T_K": 298.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {}
+    }
+   ],
+   "design_results": {
+    "Residence time": 168.0,
+    "Total volume": 0.0
+   },
+   "baseline_purchase_costs": {},
+   "purchase_costs": {},
+   "installed_costs": {},
+   "F_BM": {
+    "Tank": 2.3
+   },
+   "purchase_cost_USD": 0.0,
+   "installed_cost_USD": 0.0,
+   "utility_cost_USD_hr": 0.0,
+   "power_kW": {
+    "rate": 0.0,
+    "consumption": 0.0,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "P702",
+   "class": "Pump",
+   "line": "Pump",
+   "path_position": 39,
+   "parallel": {},
+   "ins": [
+    {
+     "ID": "s43",
+     "source": "T702",
+     "sink": "P702",
+     "F_mass_kg_hr": 0.0,
+     "F_mol_kmol_hr": 0.0,
+     "T_K": 298.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {}
+    }
+   ],
+   "outs": [
+    {
+     "ID": "s44",
+     "source": "P702",
+     "sink": "M701",
+     "F_mass_kg_hr": 0.0,
+     "F_mol_kmol_hr": 0.0,
+     "T_K": 298.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {}
+    }
+   ],
+   "design_results": {},
+   "baseline_purchase_costs": {},
+   "purchase_costs": {},
+   "installed_costs": {},
+   "F_BM": {
+    "Pump": 3.3,
+    "Motor": 3.3
+   },
+   "purchase_cost_USD": 0.0,
+   "installed_cost_USD": 0.0,
+   "utility_cost_USD_hr": 0.0,
+   "power_kW": {
+    "rate": 0.0,
+    "consumption": 0.0,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "M701",
+   "class": "Mixer",
+   "line": "Mixer",
+   "path_position": 40,
+   "parallel": {},
+   "ins": [
+    {
+     "ID": "s44",
+     "source": "P702",
+     "sink": "M701",
+     "F_mass_kg_hr": 0.0,
+     "F_mol_kmol_hr": 0.0,
+     "T_K": 298.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {}
+    },
+    {
+     "ID": "s42",
+     "source": "P701",
+     "sink": "M701",
+     "F_mass_kg_hr": 21322.638225451064,
+     "F_mol_kmol_hr": 468.03901720551715,
+     "T_K": 340.0,
+     "P_Pa": 314107.5,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Ethanol": 21169.034865814087,
+      "Water": 153.60335963697975
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "s45",
+     "source": "M701",
+     "sink": "T703",
+     "F_mass_kg_hr": 21322.638225451064,
+     "F_mol_kmol_hr": 468.03901720551715,
+     "T_K": 340.0,
+     "P_Pa": 314107.5,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Ethanol": 21169.034865814087,
+      "Water": 153.60335963697975
+     }
+    }
+   ],
+   "design_results": {},
+   "baseline_purchase_costs": {},
+   "purchase_costs": {},
+   "installed_costs": {},
+   "F_BM": {},
+   "purchase_cost_USD": 0.0,
+   "installed_cost_USD": 0.0,
+   "utility_cost_USD_hr": 0.0,
+   "power_kW": {
+    "rate": 0.0,
+    "consumption": 0.0,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "T703",
+   "class": "StorageTank",
+   "line": "Storage tank",
+   "path_position": 41,
+   "parallel": {
+    "self": 2.0
+   },
+   "ins": [
+    {
+     "ID": "s45",
+     "source": "M701",
+     "sink": "T703",
+     "F_mass_kg_hr": 21322.638225451064,
+     "F_mol_kmol_hr": 468.03901720551715,
+     "T_K": 340.0,
+     "P_Pa": 314107.5,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Ethanol": 21169.034865814087,
+      "Water": 153.60335963697975
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "ethanol",
+     "source": "T703",
+     "sink": "Splitter_ETJ",
+     "F_mass_kg_hr": 21322.638225451064,
+     "F_mol_kmol_hr": 468.03901720551715,
+     "T_K": 340.0,
+     "P_Pa": 314107.5,
+     "phases": "l",
+     "price_USD_kg": 0.5946348335266005,
+     "top_components_kg_hr": {
+      "Ethanol": 21169.034865814087,
+      "Water": 153.60335963697975
+     }
+    }
+   ],
+   "design_results": {
+    "Residence time": 156.0,
+    "Total volume": 4440.978507063639
+   },
+   "baseline_purchase_costs": {
+    "Tank": 855525.4836269536
+   },
+   "purchase_costs": {
+    "Tank": 855525.4836269536
+   },
+   "installed_costs": {
+    "Tank": 1967708.612341993
+   },
+   "F_BM": {
+    "Tank": 2.3
+   },
+   "purchase_cost_USD": 855525.4836269536,
+   "installed_cost_USD": 1967708.612341993,
+   "utility_cost_USD_hr": 0.0,
+   "power_kW": {
+    "rate": 0.0,
+    "consumption": 0.0,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "Splitter_ETJ",
+   "class": "Splitter",
+   "line": "Splitter",
+   "path_position": 42,
+   "parallel": {},
+   "ins": [
+    {
+     "ID": "ethanol",
+     "source": "T703",
+     "sink": "Splitter_ETJ",
+     "F_mass_kg_hr": 21322.638225451064,
+     "F_mol_kmol_hr": 468.03901720551715,
+     "T_K": 340.0,
+     "P_Pa": 314107.5,
+     "phases": "l",
+     "price_USD_kg": 0.5946348335266005,
+     "top_components_kg_hr": {
+      "Ethanol": 21169.034865814087,
+      "Water": 153.60335963697975
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "ethanol_product",
+     "source": "Splitter_ETJ",
+     "sink": null,
+     "F_mass_kg_hr": 21169.034865814087,
+     "F_mol_kmol_hr": 459.51273509183477,
+     "T_K": 340.0,
+     "P_Pa": 314107.5,
+     "phases": "l",
+     "price_USD_kg": 0.48219672506586686,
+     "top_components_kg_hr": {
+      "Ethanol": 21169.034865814087
+     }
+    },
+    {
+     "ID": "etj_feed",
+     "source": "Splitter_ETJ",
+     "sink": null,
+     "F_mass_kg_hr": 153.60335963697975,
+     "F_mol_kmol_hr": 8.52628211368237,
+     "T_K": 340.0,
+     "P_Pa": 314107.5,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 153.60335963697975
+     }
+    }
+   ],
+   "design_results": {},
+   "baseline_purchase_costs": {},
+   "purchase_costs": {},
+   "installed_costs": {},
+   "F_BM": {},
+   "purchase_cost_USD": 0.0,
+   "installed_cost_USD": 0.0,
+   "utility_cost_USD_hr": 0.0,
+   "power_kW": {
+    "rate": 0.0,
+    "consumption": 0.0,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "M_KUBIS_AD_WW_DISCHARGE",
+   "class": "Mixer",
+   "line": "Mixer",
+   "path_position": 43,
+   "parallel": {},
+   "ins": [
+    {
+     "ID": "s51",
+     "source": "R601",
+     "sink": "M_KUBIS_AD_WW_DISCHARGE",
+     "F_mass_kg_hr": 246948.5926569661,
+     "F_mol_kmol_hr": 13639.228230440303,
+     "T_K": 307.55301662350445,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 244950.25830597538,
+      "Extract": 983.4523464273072,
+      "WWTsludge": 148.80609523899716,
+      "LacticAcid": 143.08833598632793,
+      "Glucose": 133.9827828233008,
+      "CSL": 106.5133309375779,
+      "AceticAcid": 86.87853528553664,
+      "Lignin": 63.91131781485801
+     }
+    },
+    {
+     "ID": "s62",
+     "source": "S603",
+     "sink": "M_KUBIS_AD_WW_DISCHARGE",
+     "F_mass_kg_hr": 16150.51531314849,
+     "F_mol_kmol_hr": 892.7551450907423,
+     "T_K": 308.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 15988.94924153589,
+      "Extract": 70.10564331928975,
+      "WWTsludge": 21.561816176076576,
+      "LacticAcid": 10.200101947410737,
+      "Glucose": 9.570711464143939,
+      "Lignin": 9.181240277553878,
+      "CSL": 7.544293845241194,
+      "AceticAcid": 6.167272506431463
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "AD_wastewater_discharge",
+     "source": "M_KUBIS_AD_WW_DISCHARGE",
+     "sink": null,
+     "F_mass_kg_hr": 263099.10797011456,
+     "F_mol_kmol_hr": 14531.98337553105,
+     "T_K": 307.5896370541378,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 260939.2075475113,
+      "Extract": 1053.557989746597,
+      "WWTsludge": 170.36791141507373,
+      "LacticAcid": 153.28843793373866,
+      "Glucose": 143.55349428744472,
+      "CSL": 114.05762478281909,
+      "AceticAcid": 93.0458077919681,
+      "Lignin": 73.09255809241189
+     }
+    }
+   ],
+   "design_results": {},
+   "baseline_purchase_costs": {},
+   "purchase_costs": {},
+   "installed_costs": {},
+   "F_BM": {},
+   "purchase_cost_USD": 0.0,
+   "installed_cost_USD": 0.0,
+   "utility_cost_USD_hr": 0.0,
+   "power_kW": {
+    "rate": 0.0,
+    "consumption": 0.0,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "gas_mixer",
+   "class": "Mixer",
+   "line": "Mixer",
+   "path_position": 44,
+   "parallel": {},
+   "ins": [
+    {
+     "ID": "biogas",
+     "source": "R601",
+     "sink": "gas_mixer",
+     "F_mass_kg_hr": 19034.16245598136,
+     "F_mol_kmol_hr": 640.82328858492,
+     "T_K": 307.55301662350445,
+     "P_Pa": 101325.0,
+     "phases": "g",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "CO2": 13672.76769675445,
+      "CH4": 4773.275765400181,
+      "Water": 587.0735701991888,
+      "AceticAcid": 0.4446965356904274,
+      "Ethanol": 0.38192617107556975,
+      "Furfural": 0.2185054789663247,
+      "LacticAcid": 0.00028966896398911366,
+      "Glycerol": 4.7945336728365795e-06
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "s67",
+     "source": "gas_mixer",
+     "sink": "BiogasSplit",
+     "F_mass_kg_hr": 19034.16245598136,
+     "F_mol_kmol_hr": 640.82328858492,
+     "T_K": 307.55301662350445,
+     "P_Pa": 101325.0,
+     "phases": "g",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "CO2": 13672.76769675445,
+      "CH4": 4773.275765400181,
+      "Water": 587.0735701991888,
+      "AceticAcid": 0.4446965356904274,
+      "Ethanol": 0.38192617107556975,
+      "Furfural": 0.2185054789663247,
+      "LacticAcid": 0.00028966896398911366,
+      "Glycerol": 4.7945336728365795e-06
+     }
+    }
+   ],
+   "design_results": {},
+   "baseline_purchase_costs": {},
+   "purchase_costs": {},
+   "installed_costs": {},
+   "F_BM": {},
+   "purchase_cost_USD": 0.0,
+   "installed_cost_USD": 0.0,
+   "utility_cost_USD_hr": 0.0,
+   "power_kW": {
+    "rate": 0.0,
+    "consumption": 0.0,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "BiogasSplit",
+   "class": "Splitter",
+   "line": "Splitter",
+   "path_position": 45,
+   "parallel": {},
+   "ins": [
+    {
+     "ID": "s67",
+     "source": "gas_mixer",
+     "sink": "BiogasSplit",
+     "F_mass_kg_hr": 19034.16245598136,
+     "F_mol_kmol_hr": 640.82328858492,
+     "T_K": 307.55301662350445,
+     "P_Pa": 101325.0,
+     "phases": "g",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "CO2": 13672.76769675445,
+      "CH4": 4773.275765400181,
+      "Water": 587.0735701991888,
+      "AceticAcid": 0.4446965356904274,
+      "Ethanol": 0.38192617107556975,
+      "Furfural": 0.2185054789663247,
+      "LacticAcid": 0.00028966896398911366,
+      "Glycerol": 4.7945336728365795e-06
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "BiogasSplit_to_boiler",
+     "source": "BiogasSplit",
+     "sink": "BT",
+     "F_mass_kg_hr": 11610.83909814863,
+     "F_mol_kmol_hr": 390.90220603680115,
+     "T_K": 307.55301662350445,
+     "P_Pa": 101325.0,
+     "phases": "g",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "CO2": 8340.388295020215,
+      "CH4": 2911.69821689411,
+      "Water": 358.11487782150516,
+      "AceticAcid": 0.27126488677116073,
+      "Ethanol": 0.23297496435609757,
+      "Furfural": 0.13328834216945804,
+      "LacticAcid": 0.00017669806803335934,
+      "Glycerol": 2.9246655404303136e-06
+     }
+    },
+    {
+     "ID": "BiogasSplit_to_turbine",
+     "source": "BiogasSplit",
+     "sink": null,
+     "F_mass_kg_hr": 7423.323357832731,
+     "F_mol_kmol_hr": 249.92108254811876,
+     "T_K": 307.55301662350445,
+     "P_Pa": 101325.0,
+     "phases": "g",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "CO2": 5332.379401734236,
+      "CH4": 1861.5775485060701,
+      "Water": 228.95869237768358,
+      "AceticAcid": 0.17343164891926666,
+      "Ethanol": 0.1489512067194722,
+      "Furfural": 0.08521713679686664,
+      "LacticAcid": 0.00011297089595575431,
+      "Glycerol": 1.8698681324062661e-06
+     }
+    }
+   ],
+   "design_results": {},
+   "baseline_purchase_costs": {},
+   "purchase_costs": {},
+   "installed_costs": {},
+   "F_BM": {},
+   "purchase_cost_USD": 0.0,
+   "installed_cost_USD": 0.0,
+   "utility_cost_USD_hr": 0.0,
+   "power_kW": {
+    "rate": 0.0,
+    "consumption": 0.0,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "P403",
+   "class": "Pump",
+   "line": "Pump",
+   "path_position": 46,
+   "parallel": {
+    "self": 1.0,
+    "Motor": 1.0
+   },
+   "ins": [
+    {
+     "ID": "T6_live_rect_bottoms",
+     "source": "T6_LiveRectification",
+     "sink": "P403",
+     "F_mass_kg_hr": 80674.06646536943,
+     "F_mol_kmol_hr": 4438.600796765049,
+     "T_K": 407.98709275102755,
+     "P_Pa": 314107.5,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 79729.3754731332,
+      "Furfural": 461.09775313354214,
+      "AceticAcid": 424.7361930890238,
+      "Ethanol": 39.89372890938353,
+      "LacticAcid": 18.37875789048598,
+      "Glycerol": 0.5339416958331991,
+      "SuccinicAcid": 0.050617517962626
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "recycle_process_water",
+     "source": "P403",
+     "sink": "M1",
+     "F_mass_kg_hr": 80674.06646536943,
+     "F_mol_kmol_hr": 4438.600796765049,
+     "T_K": 407.98709275102755,
+     "P_Pa": 314107.5,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 79729.3754731332,
+      "Furfural": 461.09775313354214,
+      "AceticAcid": 424.7361930890238,
+      "Ethanol": 39.89372890938353,
+      "LacticAcid": 18.37875789048598,
+      "Glycerol": 0.5339416958331991,
+      "SuccinicAcid": 0.050617517962626
+     }
+    }
+   ],
+   "design_results": {
+    "Type": "Centrifugal",
+    "Ideal power": 3.2706069284790846,
+    "Flow rate": 381.53479301519053,
+    "Efficiency": 0.5814492448577623,
+    "Power": 5.624922480171353,
+    "Head": 62.598668611809096,
+    "Motor size": 7.5
+   },
+   "baseline_purchase_costs": {
+    "Pump": 5409.7267274335045,
+    "Motor": 531.5192013428425
+   },
+   "purchase_costs": {
+    "Pump": 5409.7267274335045,
+    "Motor": 531.5192013428425
+   },
+   "installed_costs": {
+    "Pump": 17852.098200530563,
+    "Motor": 1754.01336443138
+   },
+   "F_BM": {
+    "Pump": 3.3,
+    "Motor": 3.3
+   },
+   "purchase_cost_USD": 5941.245928776347,
+   "installed_cost_USD": 19606.111564961942,
+   "utility_cost_USD_hr": 0.2856504257268226,
+   "power_kW": {
+    "rate": 4.194573065004738,
+    "consumption": 4.194573065004738,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "M1",
+   "class": "Mixer",
+   "line": "Mixer",
+   "path_position": 47,
+   "parallel": {},
+   "ins": [
+    {
+     "ID": "recycle_process_water",
+     "source": "P403",
+     "sink": "M1",
+     "F_mass_kg_hr": 80674.06646536943,
+     "F_mol_kmol_hr": 4438.600796765049,
+     "T_K": 407.98709275102755,
+     "P_Pa": 314107.5,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 79729.3754731332,
+      "Furfural": 461.09775313354214,
+      "AceticAcid": 424.7361930890238,
+      "Ethanol": 39.89372890938353,
+      "LacticAcid": 18.37875789048598,
+      "Glycerol": 0.5339416958331991,
+      "SuccinicAcid": 0.050617517962626
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "s68",
+     "source": "M1",
+     "sink": "PWC",
+     "F_mass_kg_hr": 80674.06646536943,
+     "F_mol_kmol_hr": 4438.600796765049,
+     "T_K": 407.98709275102755,
+     "P_Pa": 314107.5,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 79729.3754731332,
+      "Furfural": 461.09775313354214,
+      "AceticAcid": 424.7361930890238,
+      "Ethanol": 39.89372890938353,
+      "LacticAcid": 18.37875789048598,
+      "Glycerol": 0.5339416958331991,
+      "SuccinicAcid": 0.050617517962626
+     }
+    }
+   ],
+   "design_results": {},
+   "baseline_purchase_costs": {},
+   "purchase_costs": {},
+   "installed_costs": {},
+   "F_BM": {},
+   "purchase_cost_USD": 0.0,
+   "installed_cost_USD": 0.0,
+   "utility_cost_USD_hr": 0.0,
+   "power_kW": {
+    "rate": 0.0,
+    "consumption": 0.0,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "T6_LiveFeedwaterPreheater_Split",
+   "class": "Splitter",
+   "line": "Splitter",
+   "path_position": 48,
+   "parallel": {},
+   "ins": [
+    {
+     "ID": "",
+     "source": null,
+     "sink": "T6_LiveFeedwaterPreheater_Split",
+     "F_mass_kg_hr": 0.0,
+     "F_mol_kmol_hr": 0.0,
+     "T_K": 298.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {}
+    }
+   ],
+   "outs": [
+    {
+     "ID": "T6_LiveFeedwaterPreheater_hot_fraction",
+     "source": "T6_LiveFeedwaterPreheater_Split",
+     "sink": "T6_LiveFeedwaterPreheater",
+     "F_mass_kg_hr": 0.0,
+     "F_mol_kmol_hr": 0.0,
+     "T_K": 298.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {}
+    },
+    {
+     "ID": "T6_LiveFeedwaterPreheater_to_cooling_tower",
+     "source": "T6_LiveFeedwaterPreheater_Split",
+     "sink": null,
+     "F_mass_kg_hr": 0.0,
+     "F_mol_kmol_hr": 0.0,
+     "T_K": 298.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {}
+    }
+   ],
+   "design_results": {},
+   "baseline_purchase_costs": {},
+   "purchase_costs": {},
+   "installed_costs": {},
+   "F_BM": {},
+   "purchase_cost_USD": 0.0,
+   "installed_cost_USD": 0.0,
+   "utility_cost_USD_hr": 0.0,
+   "power_kW": {
+    "rate": 0.0,
+    "consumption": 0.0,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "T6_LiveFeedwaterPreheater",
+   "class": "HXprocess",
+   "line": "Heat exchanger",
+   "path_position": 49,
+   "parallel": {},
+   "ins": [
+    {
+     "ID": "T6_LiveFeedwaterPreheater_hot_fraction",
+     "source": "T6_LiveFeedwaterPreheater_Split",
+     "sink": "T6_LiveFeedwaterPreheater",
+     "F_mass_kg_hr": 0.0,
+     "F_mol_kmol_hr": 0.0,
+     "T_K": 298.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {}
+    },
+    {
+     "ID": "T6_LiveFeedwaterPreheater_feedwater_in",
+     "source": null,
+     "sink": "T6_LiveFeedwaterPreheater",
+     "F_mass_kg_hr": 241329.35088195791,
+     "F_mol_kmol_hr": 13395.814601935574,
+     "T_K": 306.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 241329.35088195791
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "T6_LiveFeedwaterPreheater_cooled_slurry_fraction",
+     "source": "T6_LiveFeedwaterPreheater",
+     "sink": null,
+     "F_mass_kg_hr": 0.0,
+     "F_mol_kmol_hr": 0.0,
+     "T_K": 333.15,
+     "P_Pa": 121590.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {}
+    },
+    {
+     "ID": "T6_LiveFeedwaterPreheater_feedwater_preheated",
+     "source": "T6_LiveFeedwaterPreheater",
+     "sink": null,
+     "F_mass_kg_hr": 241329.35088195791,
+     "F_mol_kmol_hr": 13395.814601935574,
+     "T_K": 306.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 241329.35088195791
+     }
+    }
+   ],
+   "design_results": {},
+   "baseline_purchase_costs": {},
+   "purchase_costs": {},
+   "installed_costs": {},
+   "F_BM": {
+    "Double pipe": 1.8,
+    "Floating head": 3.17,
+    "Fixed head": 3.17,
+    "U tube": 3.17,
+    "Kettle vaporizer": 3.17
+   },
+   "purchase_cost_USD": 0.0,
+   "installed_cost_USD": 0.0,
+   "utility_cost_USD_hr": 0.0,
+   "power_kW": {
+    "rate": 0.0,
+    "consumption": 0.0,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "BiogasTurbine_AirComp",
+   "class": "KubisPackageCompressor",
+   "line": "Kubis package compressor",
+   "path_position": 50,
+   "parallel": {},
+   "ins": [
+    {
+     "ID": "BiogasTurbine_combustion_air",
+     "source": null,
+     "sink": "BiogasTurbine_AirComp",
+     "F_mass_kg_hr": 65958.0915460757,
+     "F_mol_kmol_hr": 2286.2158734826326,
+     "T_K": 298.15,
+     "P_Pa": 101325.0,
+     "phases": "g",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "N2": 50595.29700267252,
+      "O2": 15362.794543403174
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "BiogasTurbine_air_hp",
+     "source": "BiogasTurbine_AirComp",
+     "sink": "BiogasTurbine_Combustor",
+     "F_mass_kg_hr": 65958.0915460757,
+     "F_mol_kmol_hr": 2286.2158734826326,
+     "T_K": 685.6864593141701,
+     "P_Pa": 1560405.0,
+     "phases": "g",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "N2": 50595.29700267252,
+      "O2": 15362.794543403174
+     }
+    }
+   ],
+   "design_results": {
+    "Ideal power": 6487.493700609755,
+    "Ideal duty": 0.0,
+    "Type": "Screw",
+    "Compressors in parallel": 2.0,
+    "Driver": "Electric motor",
+    "Driver efficiency": 1.0050761421319796
+   },
+   "baseline_purchase_costs": {},
+   "purchase_costs": {},
+   "installed_costs": {},
+   "F_BM": {
+    "Compressor(s)": 2.15
+   },
+   "purchase_cost_USD": 0.0,
+   "installed_cost_USD": 0.0,
+   "utility_cost_USD_hr": 499.5079731363079,
+   "power_kW": {
+    "rate": 7334.918841942848,
+    "consumption": 7334.918841942848,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "BiogasTurbine_FuelComp",
+   "class": "KubisPackageCompressor",
+   "line": "Kubis package compressor",
+   "path_position": 51,
+   "parallel": {},
+   "ins": [
+    {
+     "ID": "T6_BiogasTurbine_cleaned_fuel",
+     "source": null,
+     "sink": "BiogasTurbine_FuelComp",
+     "F_mass_kg_hr": 7441.049719029765,
+     "F_mol_kmol_hr": 245.35227587456708,
+     "T_K": 307.6409804924305,
+     "P_Pa": 101325.0,
+     "phases": "g",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "CO2": 5515.53206718998,
+      "CH4": 1925.517651839785
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "BiogasTurbine_fuel_hp",
+     "source": "BiogasTurbine_FuelComp",
+     "sink": "BiogasTurbine_Combustor",
+     "F_mass_kg_hr": 7441.049719029765,
+     "F_mol_kmol_hr": 245.35227587456708,
+     "T_K": 559.5099242652946,
+     "P_Pa": 1560405.0,
+     "phases": "g",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "CO2": 5515.53206718998,
+      "CH4": 1925.517651839785
+     }
+    }
+   ],
+   "design_results": {
+    "Ideal power": 642.1687212876318,
+    "Ideal duty": 0.0,
+    "Type": "Screw",
+    "Compressors in parallel": 1.0,
+    "Driver": "Electric motor",
+    "Driver efficiency": 1.0050761421319796
+   },
+   "baseline_purchase_costs": {},
+   "purchase_costs": {},
+   "installed_costs": {},
+   "F_BM": {
+    "Compressor(s)": 2.15
+   },
+   "purchase_cost_USD": 0.0,
+   "installed_cost_USD": 0.0,
+   "utility_cost_USD_hr": 49.44411681691048,
+   "power_kW": {
+    "rate": 726.0516419516958,
+    "consumption": 726.0516419516958,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "BiogasTurbine_Combustor",
+   "class": "BiogasCombustor",
+   "line": "Biogas combustor",
+   "path_position": 52,
+   "parallel": {},
+   "ins": [
+    {
+     "ID": "BiogasTurbine_fuel_hp",
+     "source": "BiogasTurbine_FuelComp",
+     "sink": "BiogasTurbine_Combustor",
+     "F_mass_kg_hr": 7441.049719029765,
+     "F_mol_kmol_hr": 245.35227587456708,
+     "T_K": 559.5099242652946,
+     "P_Pa": 1560405.0,
+     "phases": "g",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "CO2": 5515.53206718998,
+      "CH4": 1925.517651839785
+     }
+    },
+    {
+     "ID": "BiogasTurbine_air_hp",
+     "source": "BiogasTurbine_AirComp",
+     "sink": "BiogasTurbine_Combustor",
+     "F_mass_kg_hr": 65958.0915460757,
+     "F_mol_kmol_hr": 2286.2158734826326,
+     "T_K": 685.6864593141701,
+     "P_Pa": 1560405.0,
+     "phases": "g",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "N2": 50595.29700267252,
+      "O2": 15362.794543403174
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "BiogasTurbine_flue_gas",
+     "source": "BiogasTurbine_Combustor",
+     "sink": "BiogasTurbine_Expander",
+     "F_mass_kg_hr": 73399.14126510546,
+     "F_mol_kmol_hr": 2531.5681493571997,
+     "T_K": 1701.7426313083397,
+     "P_Pa": 1560405.0,
+     "phases": "g",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "N2": 50595.29700267252,
+      "CO2": 10797.83098510176,
+      "O2": 7681.397271701587,
+      "Water": 4324.616005629591
+     }
+    }
+   ],
+   "design_results": {},
+   "baseline_purchase_costs": {},
+   "purchase_costs": {},
+   "installed_costs": {},
+   "F_BM": {},
+   "purchase_cost_USD": 0.0,
+   "installed_cost_USD": 0.0,
+   "utility_cost_USD_hr": 0.0,
+   "power_kW": {
+    "rate": 0.0,
+    "consumption": 0.0,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "BiogasTurbine_Expander",
+   "class": "KubisPackageExpander",
+   "line": "Kubis package expander",
+   "path_position": 53,
+   "parallel": {},
+   "ins": [
+    {
+     "ID": "BiogasTurbine_flue_gas",
+     "source": "BiogasTurbine_Combustor",
+     "sink": "BiogasTurbine_Expander",
+     "F_mass_kg_hr": 73399.14126510546,
+     "F_mol_kmol_hr": 2531.5681493571997,
+     "T_K": 1701.7426313083397,
+     "P_Pa": 1560405.0,
+     "phases": "g",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "N2": 50595.29700267252,
+      "CO2": 10797.83098510176,
+      "O2": 7681.397271701587,
+      "Water": 4324.616005629591
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "BiogasTurbine_exhaust",
+     "source": "BiogasTurbine_Expander",
+     "sink": null,
+     "F_mass_kg_hr": 73399.14126510546,
+     "F_mol_kmol_hr": 2531.5681493571997,
+     "T_K": 1006.9851519443803,
+     "P_Pa": 101325.0,
+     "phases": "g",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "N2": 50595.29700267252,
+      "CO2": 10797.83098510176,
+      "O2": 7681.397271701587,
+      "Water": 4324.616005629591
+     }
+    }
+   ],
+   "design_results": {
+    "Ideal power": -20478.996747270216,
+    "Ideal duty": 0.0,
+    "Type": "Default",
+    "Turbines in parallel": 1.0,
+    "Motor efficiency": 0.985,
+    "Package net electric power": 10093.660132560504
+   },
+   "baseline_purchase_costs": {
+    "Gas turbine package": 1184724.001434739
+   },
+   "purchase_costs": {
+    "Gas turbine package": 1184724.001434739
+   },
+   "installed_costs": {
+    "Gas turbine package": 7463761.2090388555
+   },
+   "F_BM": {
+    "Gas turbine package": 6.3
+   },
+   "purchase_cost_USD": 1184724.001434739,
+   "installed_cost_USD": 7463761.2090388555,
+   "utility_cost_USD_hr": -1236.3303449805887,
+   "power_kW": {
+    "rate": -18154.630616455048,
+    "consumption": 0.0,
+    "production": 18154.630616455048
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "T6_LiveCleanSteamFeedPump",
+   "class": "Pump",
+   "line": "Pump",
+   "path_position": 54,
+   "parallel": {
+    "self": 1.0,
+    "Motor": 1.0
+   },
+   "ins": [
+    {
+     "ID": "T6_live_process_water",
+     "source": null,
+     "sink": "T6_LiveCleanSteamFeedPump",
+     "F_mass_kg_hr": 33182.157309532166,
+     "F_mol_kmol_hr": 1841.8896242263324,
+     "T_K": 306.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 33182.157309532166
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "T6_live_process_water_pumped",
+     "source": "T6_LiveCleanSteamFeedPump",
+     "sink": "T6_LiveRectification_condenser",
+     "F_mass_kg_hr": 33182.157309532166,
+     "F_mol_kmol_hr": 1841.8896242263324,
+     "T_K": 306.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 33182.157309532166
+     }
+    }
+   ],
+   "design_results": {
+    "Type": "Centrifugal",
+    "Ideal power": 1.2590577809469834,
+    "Flow rate": 146.87620993671618,
+    "Efficiency": 0.4806832890052495,
+    "Power": 2.619308408978689,
+    "Head": 70.87034105392458,
+    "Motor size": 3.0
+   },
+   "baseline_purchase_costs": {
+    "Pump": 4691.349151828702,
+    "Motor": 455.07932400984976
+   },
+   "purchase_costs": {
+    "Pump": 4691.349151828702,
+    "Motor": 455.07932400984976
+   },
+   "installed_costs": {
+    "Pump": 15481.452201034715,
+    "Motor": 1501.761769232504
+   },
+   "F_BM": {
+    "Pump": 3.3,
+    "Motor": 3.3
+   },
+   "purchase_cost_USD": 5146.428475838552,
+   "installed_cost_USD": 16983.21397026722,
+   "utility_cost_USD_hr": 0.1330163330734144,
+   "power_kW": {
+    "rate": 1.9532501185523408,
+    "consumption": 1.9532501185523408,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "M2",
+   "class": "Mixer",
+   "line": "Mixer",
+   "path_position": 55,
+   "parallel": {},
+   "ins": [
+    {
+     "ID": "empty_RO_water_placeholder_M2",
+     "source": null,
+     "sink": "M2",
+     "F_mass_kg_hr": 0.0,
+     "F_mol_kmol_hr": 0.0,
+     "T_K": 298.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {}
+    }
+   ],
+   "outs": [
+    {
+     "ID": "s69",
+     "source": "M2",
+     "sink": "PWC",
+     "F_mass_kg_hr": 0.0,
+     "F_mol_kmol_hr": 0.0,
+     "T_K": 307.67885803347707,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {}
+    }
+   ],
+   "design_results": {},
+   "baseline_purchase_costs": {},
+   "purchase_costs": {},
+   "installed_costs": {},
+   "F_BM": {},
+   "purchase_cost_USD": 0.0,
+   "installed_cost_USD": 0.0,
+   "utility_cost_USD_hr": 0.0,
+   "power_kW": {
+    "rate": 0.0,
+    "consumption": 0.0,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "slurry_mixer",
+   "class": "Mixer",
+   "line": "Mixer",
+   "path_position": 56,
+   "parallel": {},
+   "ins": [],
+   "outs": [
+    {
+     "ID": "s66",
+     "source": "slurry_mixer",
+     "sink": null,
+     "F_mass_kg_hr": 0.0,
+     "F_mol_kmol_hr": 0.0,
+     "T_K": 336.7052640097205,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {}
+    }
+   ],
+   "design_results": {},
+   "baseline_purchase_costs": {},
+   "purchase_costs": {},
+   "installed_costs": {},
+   "F_BM": {},
+   "purchase_cost_USD": 0.0,
+   "installed_cost_USD": 0.0,
+   "utility_cost_USD_hr": 0.0,
+   "power_kW": {
+    "rate": 0.0,
+    "consumption": 0.0,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "FWT",
+   "class": "FireWaterTank",
+   "line": "Fire water tank",
+   "path_position": 57,
+   "parallel": {},
+   "ins": [
+    {
+     "ID": "fire_water",
+     "source": null,
+     "sink": "FWT",
+     "F_mass_kg_hr": 8338.3328,
+     "F_mol_kmol_hr": 462.8478047524102,
+     "T_K": 298.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 8338.3328
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "s65",
+     "source": "FWT",
+     "sink": null,
+     "F_mass_kg_hr": 8338.3328,
+     "F_mol_kmol_hr": 462.8478047524102,
+     "T_K": 298.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 8338.3328
+     }
+    }
+   ],
+   "design_results": {
+    "Flow rate": 8338.3328
+   },
+   "baseline_purchase_costs": {
+    "Pump": 17449.083593658106,
+    "Tank": 934159.8798527523
+   },
+   "purchase_costs": {
+    "Pump": 17449.083593658106,
+    "Tank": 934159.8798527523
+   },
+   "installed_costs": {
+    "Pump": 29663.442109218784,
+    "Tank": 1681487.783734954
+   },
+   "F_BM": {
+    "Pump": 1.7,
+    "Tank": 1.8
+   },
+   "purchase_cost_USD": 951608.9634464104,
+   "installed_cost_USD": 1711151.2258441728,
+   "utility_cost_USD_hr": 6.420789852860122,
+   "power_kW": {
+    "rate": 94.28472618003117,
+    "consumption": 94.28472618003117,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "CIP",
+   "class": "CIPpackage",
+   "line": "CIP Package",
+   "path_position": 58,
+   "parallel": {},
+   "ins": [
+    {
+     "ID": "CIP",
+     "source": null,
+     "sink": "CIP",
+     "F_mass_kg_hr": 126.11728359999996,
+     "F_mol_kmol_hr": 7.000573046880202,
+     "T_K": 298.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 126.11728359999996
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "s63",
+     "source": "CIP",
+     "sink": null,
+     "F_mass_kg_hr": 126.11728359999996,
+     "F_mol_kmol_hr": 7.000573046880202,
+     "T_K": 298.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 126.11728359999996
+     }
+    }
+   ],
+   "design_results": {
+    "Flow rate": 126.11728359999996
+   },
+   "baseline_purchase_costs": {
+    "CIP Package": 743050.4649349649
+   },
+   "purchase_costs": {
+    "CIP Package": 743050.4649349649
+   },
+   "installed_costs": {
+    "CIP Package": 1337490.8368829368
+   },
+   "F_BM": {
+    "CIP Package": 1.8
+   },
+   "purchase_cost_USD": 743050.4649349649,
+   "installed_cost_USD": 1337490.8368829368,
+   "utility_cost_USD_hr": 0.0,
+   "power_kW": {
+    "rate": 0.0,
+    "consumption": 0.0,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "BT",
+   "class": "SteamOnlyDutyScaledCorrectedGasFiredBoilerTurbogenerator",
+   "line": "Steam only duty scaled corrected gas fired boiler turbogenerator",
+   "path_position": 59,
+   "parallel": {},
+   "ins": [
+    {
+     "ID": "PLT_empty_solid_fuel",
+     "source": null,
+     "sink": "BT",
+     "F_mass_kg_hr": 0.0,
+     "F_mol_kmol_hr": 0.0,
+     "T_K": 298.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {}
+    },
+    {
+     "ID": "BiogasSplit_to_boiler",
+     "source": "BiogasSplit",
+     "sink": "BT",
+     "F_mass_kg_hr": 11610.83909814863,
+     "F_mol_kmol_hr": 390.90220603680115,
+     "T_K": 307.55301662350445,
+     "P_Pa": 101325.0,
+     "phases": "g",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "CO2": 8340.388295020215,
+      "CH4": 2911.69821689411,
+      "Water": 358.11487782150516,
+      "AceticAcid": 0.27126488677116073,
+      "Ethanol": 0.23297496435609757,
+      "Furfural": 0.13328834216945804,
+      "LacticAcid": 0.00017669806803335934,
+      "Glycerol": 2.9246655404303136e-06
+     }
+    },
+    {
+     "ID": "makeup_water",
+     "source": null,
+     "sink": "BT",
+     "F_mass_kg_hr": 4195.799114439767,
+     "F_mol_kmol_hr": 232.90224267620417,
+     "T_K": 298.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.000271215,
+     "top_components_kg_hr": {
+      "Water": 4195.799114439767
+     }
+    },
+    {
+     "ID": "natural_gas",
+     "source": null,
+     "sink": "BT",
+     "F_mass_kg_hr": 4670.666574504992,
+     "F_mol_kmol_hr": 291.14403741726596,
+     "T_K": 288.7055555555556,
+     "P_Pa": 101559.77492836995,
+     "phases": "g",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "CH4": 4670.666574504992
+     }
+    },
+    {
+     "ID": "FGD_lime",
+     "source": null,
+     "sink": "BT",
+     "F_mass_kg_hr": 0.0,
+     "F_mol_kmol_hr": 0.0,
+     "T_K": 298.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.29971060325646043,
+     "top_components_kg_hr": {}
+    },
+    {
+     "ID": "boiler_chemicals",
+     "source": null,
+     "sink": "BT",
+     "F_mass_kg_hr": 0.27055911289612433,
+     "F_mol_kmol_hr": 0.27055911289612433,
+     "T_K": 298.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 7.510031540669169,
+     "top_components_kg_hr": {
+      "Ash": 0.27055911289612433
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "emissions",
+     "source": "BT",
+     "sink": null,
+     "F_mass_kg_hr": 46530.47224344047,
+     "F_mol_kmol_hr": 1627.3708947604975,
+     "T_K": 529.2,
+     "P_Pa": 101325.0,
+     "phases": "g",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "CO2": 29142.341601142518,
+      "Water": 17388.130642297954
+     }
+    },
+    {
+     "ID": "blowdown",
+     "source": "BT",
+     "sink": null,
+     "F_mass_kg_hr": 4195.799114439767,
+     "F_mol_kmol_hr": 232.90224267620417,
+     "T_K": 298.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 4195.799114439767
+     }
+    },
+    {
+     "ID": "ash",
+     "source": "BT",
+     "sink": null,
+     "F_mass_kg_hr": 0.35172684676496163,
+     "F_mol_kmol_hr": 0.2750646067806955,
+     "T_K": 298.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Ash": 0.27055911289612433,
+      "Water": 0.0811677338688373
+     }
+    }
+   ],
+   "design_results": {
+    "Flow rate": 139859.97048132558,
+    "Work": 0.0,
+    "Ash disposal": 0.35172684676496163,
+    "Boiler steam duty (cost basis)": 84103.58763307374
+   },
+   "baseline_purchase_costs": {
+    "Boiler": 869122.4066971039,
+    "Heat recovery HX": 122499.86282578875
+   },
+   "purchase_costs": {
+    "Boiler": 869122.4066971039,
+    "Heat recovery HX": 122499.86282578875
+   },
+   "installed_costs": {
+    "Boiler": 1783439.1785424573,
+    "Heat recovery HX": 220499.75308641972
+   },
+   "F_BM": {
+    "Baghouse bags": 0.0,
+    "Boiler": 2.052,
+    "Deaerator": 0.0,
+    "Amine addition pkg": 0.0,
+    "Hot process water softener system": 0.0,
+    "Turbogenerator": 0.0,
+    "Gas turbine": 3.5,
+    "Heat recovery HX": 1.8
+   },
+   "purchase_cost_USD": 991622.2695228927,
+   "installed_cost_USD": 5210360.854340442,
+   "utility_cost_USD_hr": 594.1871747414361,
+   "power_kW": {
+    "rate": 0.0,
+    "consumption": 0.0,
+    "production": 0.0
+   },
+   "heat_utilities": [
+    {
+     "agent": "low_pressure_steam",
+     "duty_kJ_hr": -302772915.4790655,
+     "flow_kmol_hr": -9984.810925140499,
+     "cost_USD_hr": -0.0
+    },
+    {
+     "agent": null,
+     "duty_kJ_hr": 0.0,
+     "flow_kmol_hr": 0.0,
+     "cost_USD_hr": 0.0
+    }
+   ]
+  },
+  {
+   "ID": "CWP",
+   "class": "ChilledWaterPackage",
+   "line": "Chilled water package",
+   "path_position": 60,
+   "parallel": {},
+   "ins": [
+    {
+     "ID": "recirculated_chilled_water",
+     "source": null,
+     "sink": "CWP",
+     "F_mass_kg_hr": 0.0,
+     "F_mol_kmol_hr": 0.0,
+     "T_K": 300.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {}
+    }
+   ],
+   "outs": [
+    {
+     "ID": "",
+     "source": "CWP",
+     "sink": null,
+     "F_mass_kg_hr": 0.0,
+     "F_mol_kmol_hr": 0.0,
+     "T_K": 300.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {}
+    }
+   ],
+   "design_results": {
+    "Duty": 0.0
+   },
+   "baseline_purchase_costs": {
+    "Chilled water package": 0.0
+   },
+   "purchase_costs": {
+    "Chilled water package": 0.0
+   },
+   "installed_costs": {
+    "Chilled water package": 0.0
+   },
+   "F_BM": {
+    "Chilled water package": 1.5
+   },
+   "purchase_cost_USD": 0.0,
+   "installed_cost_USD": 0.0,
+   "utility_cost_USD_hr": 0.0,
+   "power_kW": {
+    "rate": 0.0,
+    "consumption": 0.0,
+    "production": 0.0
+   },
+   "heat_utilities": [
+    {
+     "agent": null,
+     "duty_kJ_hr": 0.0,
+     "flow_kmol_hr": 0.0,
+     "cost_USD_hr": 0.0
+    },
+    {
+     "agent": null,
+     "duty_kJ_hr": 0.0,
+     "flow_kmol_hr": 0.0,
+     "cost_USD_hr": 0.0
+    }
+   ]
+  },
+  {
+   "ID": "ADP",
+   "class": "AirDistributionPackage",
+   "line": "Air distribution package",
+   "path_position": 61,
+   "parallel": {},
+   "ins": [
+    {
+     "ID": "plant_air",
+     "source": null,
+     "sink": "ADP",
+     "F_mass_kg_hr": 83383.328,
+     "F_mol_kmol_hr": 2976.5515074928426,
+     "T_K": 298.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "N2": 83383.328
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "s64",
+     "source": "ADP",
+     "sink": null,
+     "F_mass_kg_hr": 83383.328,
+     "F_mol_kmol_hr": 2976.5515074928426,
+     "T_K": 298.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "N2": 83383.328
+     }
+    }
+   ],
+   "design_results": {
+    "Flow rate": 83383.328
+   },
+   "baseline_purchase_costs": {
+    "Plant air compressor": 30882.328586516087,
+    "Instrument air dryer": 17463.221522137075,
+    "Plant air reciever": 18627.436290279544
+   },
+   "purchase_costs": {
+    "Plant air compressor": 30882.328586516087,
+    "Instrument air dryer": 17463.221522137075,
+    "Plant air reciever": 18627.436290279544
+   },
+   "installed_costs": {
+    "Plant air compressor": 49411.72573842574,
+    "Instrument air dryer": 31433.798739846734,
+    "Plant air reciever": 57745.05249986658
+   },
+   "F_BM": {
+    "Plant air compressor": 1.6,
+    "Instrument air dryer": 1.8,
+    "Plant air reciever": 3.1
+   },
+   "purchase_cost_USD": 66972.9863989327,
+   "installed_cost_USD": 138590.57697813906,
+   "utility_cost_USD_hr": 7.6219258954947495,
+   "power_kW": {
+    "rate": 111.92255353149413,
+    "consumption": 111.92255353149413,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  },
+  {
+   "ID": "CT",
+   "class": "CorrectedCoolingTower",
+   "line": "Cooling tower",
+   "path_position": 62,
+   "parallel": {},
+   "ins": [
+    {
+     "ID": "",
+     "source": null,
+     "sink": "CT",
+     "F_mass_kg_hr": 0.0,
+     "F_mol_kmol_hr": 0.0,
+     "T_K": 301.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {}
+    },
+    {
+     "ID": "cooling_tower_makeup_water",
+     "source": null,
+     "sink": "CT",
+     "F_mass_kg_hr": 70254.45218048425,
+     "F_mol_kmol_hr": 3899.7146966621804,
+     "T_K": 301.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 70254.45218048425
+     }
+    },
+    {
+     "ID": "cooling_tower_chemicals",
+     "source": null,
+     "sink": "CT",
+     "F_mass_kg_hr": 1.6114523539926364,
+     "F_mol_kmol_hr": 0.08944919834677209,
+     "T_K": 301.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 1.67034,
+     "top_components_kg_hr": {
+      "Water": 1.6114523539926364
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "",
+     "source": "CT",
+     "sink": null,
+     "F_mass_kg_hr": 0.0,
+     "F_mol_kmol_hr": 0.0,
+     "T_K": 310.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {}
+    },
+    {
+     "ID": "cooling_tower_blowdown",
+     "source": "CT",
+     "sink": null,
+     "F_mass_kg_hr": 6386.768380044023,
+     "F_mol_kmol_hr": 354.51951787838004,
+     "T_K": 310.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 6386.768380044023
+     }
+    },
+    {
+     "ID": "cooling_tower_evaporation",
+     "source": "CT",
+     "sink": null,
+     "F_mass_kg_hr": 63867.68380044022,
+     "F_mol_kmol_hr": 3545.1951787838,
+     "T_K": 310.15,
+     "P_Pa": 101325.0,
+     "phases": "g",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 63867.68380044022
+     }
+    }
+   ],
+   "design_results": {
+    "Flow rate": 354519.51787838
+   },
+   "baseline_purchase_costs": {
+    "Cooling tower": 1104706.6960698576,
+    "Cooling water pump": 202708.5644890975
+   },
+   "purchase_costs": {
+    "Cooling tower": 1104706.6960698576,
+    "Cooling water pump": 202708.5644890975
+   },
+   "installed_costs": {
+    "Cooling tower": 1657060.0441047864,
+    "Cooling water pump": 628396.5499162022
+   },
+   "F_BM": {
+    "Cooling tower": 1.5,
+    "Cooling water pump": 3.1
+   },
+   "purchase_cost_USD": 1307415.2605589551,
+   "installed_cost_USD": 2285456.594020989,
+   "utility_cost_USD_hr": 109.67584893842049,
+   "power_kW": {
+    "rate": 1610.5117318417106,
+    "consumption": 1610.5117318417106,
+    "production": 0.0
+   },
+   "heat_utilities": [
+    {
+     "agent": "cooling_water",
+     "duty_kJ_hr": 240244001.47812682,
+     "flow_kmol_hr": -354519.51787838,
+     "cost_USD_hr": -0.0
+    }
+   ]
+  },
+  {
+   "ID": "PWC",
+   "class": "ProcessWaterCenter",
+   "line": "Process water center",
+   "path_position": 63,
+   "parallel": {},
+   "ins": [
+    {
+     "ID": "s69",
+     "source": "M2",
+     "sink": "PWC",
+     "F_mass_kg_hr": 0.0,
+     "F_mol_kmol_hr": 0.0,
+     "T_K": 307.67885803347707,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {}
+    },
+    {
+     "ID": "makeup_RO_water",
+     "source": null,
+     "sink": "PWC",
+     "F_mass_kg_hr": 74450.251294924,
+     "F_mol_kmol_hr": 4132.616939338384,
+     "T_K": 298.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 74450.251294924
+     }
+    },
+    {
+     "ID": "s68",
+     "source": "M1",
+     "sink": "PWC",
+     "F_mass_kg_hr": 80674.06646536943,
+     "F_mol_kmol_hr": 4438.600796765049,
+     "T_K": 407.98709275102755,
+     "P_Pa": 314107.5,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 79729.3754731332,
+      "Furfural": 461.09775313354214,
+      "AceticAcid": 424.7361930890238,
+      "Ethanol": 39.89372890938353,
+      "LacticAcid": 18.37875789048598,
+      "Glycerol": 0.5339416958331991,
+      "SuccinicAcid": 0.050617517962626
+     }
+    },
+    {
+     "ID": "makeup_process_water",
+     "source": null,
+     "sink": "PWC",
+     "F_mass_kg_hr": 64989.46834361236,
+     "F_mol_kmol_hr": 3607.4636832517926,
+     "T_K": 298.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 64989.46834361236
+     }
+    }
+   ],
+   "outs": [
+    {
+     "ID": "s70",
+     "source": "PWC",
+     "sink": null,
+     "F_mass_kg_hr": 74450.251294924,
+     "F_mol_kmol_hr": 4132.616939338384,
+     "T_K": 298.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 74450.251294924
+     }
+    },
+    {
+     "ID": "s71",
+     "source": "PWC",
+     "sink": null,
+     "F_mass_kg_hr": 144718.84381674556,
+     "F_mol_kmol_hr": 8033.116544219438,
+     "T_K": 298.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {
+      "Water": 144718.84381674556
+     }
+    },
+    {
+     "ID": "s72",
+     "source": "PWC",
+     "sink": null,
+     "F_mass_kg_hr": 0.0,
+     "F_mol_kmol_hr": 0.0,
+     "T_K": 298.15,
+     "P_Pa": 101325.0,
+     "phases": "l",
+     "price_USD_kg": 0.0,
+     "top_components_kg_hr": {}
+    }
+   ],
+   "design_results": {
+    "Process water flow rate": 144716.59454411318,
+    "Makeup water flow rate": 64988.45825378105
+   },
+   "baseline_purchase_costs": {
+    "Tank": 131184.0887910537,
+    "Process water pump": 6070.027162135524,
+    "Makeup water pump": 3764.5551539997637
+   },
+   "purchase_costs": {
+    "Tank": 131184.0887910537,
+    "Process water pump": 6070.027162135524,
+    "Makeup water pump": 3764.5551539997637
+   },
+   "installed_costs": {
+    "Tank": 223012.95094479134,
+    "Process water pump": 18817.084202620124,
+    "Makeup water pump": 11670.120977399267
+   },
+   "F_BM": {
+    "Tank": 1.7,
+    "Process water pump": 3.1,
+    "Makeup water pump": 3.1
+   },
+   "purchase_cost_USD": 141018.671107189,
+   "installed_cost_USD": 253500.15612481072,
+   "utility_cost_USD_hr": 39.30459205795925,
+   "power_kW": {
+    "rate": 21.827437535882716,
+    "consumption": 21.827437535882716,
+    "production": 0.0
+   },
+   "heat_utilities": []
+  }
+ ]
+}

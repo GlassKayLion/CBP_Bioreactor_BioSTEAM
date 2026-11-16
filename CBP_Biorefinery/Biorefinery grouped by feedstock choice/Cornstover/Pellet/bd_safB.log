@@ -1,0 +1,60 @@
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/_unit.py:961: CostWarning: [38;2;229;63;229m<IsentropicCompressor: K201>[0m power (944.1 hp) is out of bounds (10 to 750 hp) for cost correlation
+  self._cost(**cost_kwargs) if cost_kwargs else self._cost()
+  [Tier B live splice] Full system re-simulation: SUCCESS
+  [H2 make-up fix] H2 loop subsystem: SYS30; T102 inside it: False
+  [H2 make-up fix] M203 now re-runs T102 (h2_flow) before mixing, so the fresh-H2 make-up is recomputed on every pass of the H2 recycle loop
+  SAF flow: 8,342.4 kg/hr after the build, 8,284.5 kg/hr after the splices
+
+======================================================================
+RESULT -- configuration B, 2024$
+======================================================================
+  MSSP BEFORE splices: $5.859/gal SAF
+  MSSP AFTER  WWT splice + pellet + Tier A + Tier B: $4.860/gal SAF
+  Tier B y_top=0.9250 (target 0.925), x_bot=0.000495 (target 0.0005)
+  Tier B condenser duty: 221,638,268 kJ/hr (2.61x Kubis reference)
+======================================================================
+
+  [breakdown] saf_B: Minimum SAF selling price = 4.8596 USD/gal (build reported 4.8596)
+
+======================================================================
+MESP CONTRIBUTION BREAKDOWN -- Corn Stover Scenario II
+======================================================================
+  Feedstock                                        $ 2.2197/gal   ($    54,112,071/yr)
+  water_for_solids_loading                         $ 0.0291/gal   ($       710,019/yr)
+  CSL                                              $ 0.0630/gal   ($     1,535,969/yr)
+  Urea_purchased                                   $ 0.0187/gal   ($       455,833/yr)
+  denaturant                                       $ 0.1306/gal   ($     3,184,985/yr)
+  Hydrogen_In                                      $ 1.0952/gal   ($    26,699,701/yr)
+  FGD_lime                                         $ 0.0000/gal   ($             0/yr)
+  boiler_chemicals                                 $ 0.0011/gal   ($        25,740/yr)
+  cooling_tower_chemicals                          $ 0.0043/gal   ($       104,812/yr)
+  Co-product credits / disposal costs (net)        $-3.1530/gal   ($   -76,866,141/yr)
+  Utilities                                        $ 0.9960/gal   ($    24,281,796/yr)
+  Fixed operating costs                            $ 0.7964/gal   ($    19,415,949/yr)
+  Capital depreciation                             $ 0.6783/gal   ($    16,536,093/yr)
+  Average income tax                               $ 0.2749/gal   ($     6,702,763/yr)
+  Average return on investment (residual)          $ 1.7052/gal   ($    41,569,513/yr)
+----------------------------------------------------------------------
+  SUM OF COMPONENTS                                $ 4.8596/gal
+  SOLVED MESP (tea.solve_price result)             $ 4.8596/gal
+  Residual (should be ~0; NOT hidden if large)     $ 0.0000/gal
+  Co-products credited: RD, RN, PLT_pellet_bagged
+  Annual ethanol production used for /gal figures: 24,378,374 gal/yr
+  NOTE ON METHOD: this is the same average-annual presentation convention
+  Humbird et al. 2011 (NREL) and Kubis & Lynd 2023 use for their own MESP
+  contribution figures -- NOT a full NPV-discounted attribution across the
+  30-yr cash flow. "Average return on investment" is a residual by
+  construction, so the residual check above only catches arithmetic/unit
+  bugs in this function -- it does NOT validate the underlying convention.
+======================================================================
+
+======================================================================
+UTILITY COST DECOMPOSITION (electricity vs. everything else)
+======================================================================
+  Electricity (net, all cost_units incl. BT import/export): $    11,671,881/yr
+  Other utilities (steam/cooling/chilled water, usually ~$0
+    in this codebase's models, PLUS natural-gas utility-
+    stream cost -- residual, exact by construction):     $    12,609,915/yr
+  TOTAL (== tea.utility_cost, unchanged):                      $    24,281,796/yr
+======================================================================
+  [breakdown] wrote /Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Output/UA_2026-10-21/breakdown/breakdown_saf_B.csv and .json

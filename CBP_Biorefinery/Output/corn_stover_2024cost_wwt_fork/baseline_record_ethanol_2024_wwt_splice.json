@@ -1,13 +1,13 @@
 {
   "meta": {
     "label": "ethanol_2024_wwt_splice",
-    "recorded_at_local": "2026-10-07T12:40:35-04:00",
+    "recorded_at_local": "2026-10-20T14:19:16-04:00",
     "script": "/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/ethanol_only_mesp_cornstover_kubis_wwt_fork_2024cost.py",
     "working_directory": "/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet",
     "system_ID": "Integrated_system_kubis_anaerobic_wwt_resim_tierb_resim",
     "versions": {
       "python": "3.9.18",
-      "platform": "macOS-26.6.2-x86_64-i386-64bit",
+      "platform": "macOS-26.7.1-x86_64-i386-64bit",
       "biosteam": "2.44.3",
       "thermosteam": "0.42.2",
       "numpy": "1.26.4"
@@ -28,13 +28,13 @@
     "use_two_feed_column": false
   },
   "kpis": {
-    "MESP_USD_per_gal": 1.3392954077319648,
-    "MESP_before_splices_USD_per_gal": 1.8543709771756247,
+    "MESP_USD_per_gal": 1.3743195526754963,
+    "MESP_before_splices_USD_per_gal": 1.9196320159663027,
     "IRR": 0.1,
-    "payback_yr": 8.576303697178874,
-    "TCI_USD": 387401715.12225264,
-    "AOC_USD_per_yr": 86301742.94727208,
-    "sales_USD_per_yr": 131472917.94305566
+    "payback_yr": 8.57732486553987,
+    "TCI_USD": 398854271.7739386,
+    "AOC_USD_per_yr": 88069082.06215028,
+    "sales_USD_per_yr": 134570092.34524792
   },
   "settings": {
     "CEPCI": 800,
@@ -158,18 +158,18 @@
       "steam_power_depreciation": "MACRS20"
     },
     "results": {
-      "installed_equipment_cost": 205505174.066925,
-      "DPI": 230596259.00134087,
-      "TDC": 345894388.5020113,
-      "FCI": 368954014.4021454,
-      "TCI": 387401715.12225264,
-      "VOC": 70585700.0005572,
-      "FOC": 15716042.946714882,
-      "AOC": 86301742.94727208,
-      "sales": 131472917.94305566,
-      "utility_cost": 10049189.293717897,
-      "material_cost": 60536510.70683931,
-      "NPV": 6.752088665962219e-08
+      "installed_equipment_cost": 210422849.9097447,
+      "DPI": 237413257.00829676,
+      "TDC": 356119885.51244515,
+      "FCI": 379861211.21327484,
+      "TCI": 398854271.7739386,
+      "VOC": 71951090.65247701,
+      "FOC": 16117991.409673274,
+      "AOC": 88069082.06215028,
+      "sales": 134570092.34524792,
+      "utility_cost": 15040491.830238868,
+      "material_cost": 56910598.82223815,
+      "NPV": 2.882443368434906e-07
     },
     "operating_hours_per_year": 8410.0
   },
@@ -211,12 +211,24 @@
       "heat_utilities": []
     },
     {
+      "ID": "T6_LiveSteamRec_Compressor",
+      "class": "IsentropicCompressor",
+      "line": "Isentropic compressor",
+      "in_tea_cost_units": true,
+      "purchase_cost_USD": 721304.1542298013,
+      "installed_cost_USD": 1550803.9315940726,
+      "utility_cost_USD_per_hr": 40.097583741203465,
+      "power_consumption_kW": 493.2052120689233,
+      "power_production_kW": 0.0,
+      "heat_utilities": []
+    },
+    {
       "ID": "T6_LivePastSteamHX",
       "class": "HXprocess",
       "line": "Heat exchanger",
       "in_tea_cost_units": true,
-      "purchase_cost_USD": 700741.8554545294,
-      "installed_cost_USD": 2249013.7180202487,
+      "purchase_cost_USD": 700741.8554545692,
+      "installed_cost_USD": 2249013.7180203767,
       "utility_cost_USD_per_hr": 0.0,
       "power_consumption_kW": 0.0,
       "power_production_kW": 0.0,
@@ -277,8 +289,8 @@
       "in_tea_cost_units": true,
       "purchase_cost_USD": 46755359.82772936,
       "installed_cost_USD": 73040359.19480559,
-      "utility_cost_USD_per_hr": 48.607335721319,
-      "power_consumption_kW": 597.876208134305,
+      "utility_cost_USD_per_hr": 844.9594086362054,
+      "power_consumption_kW": 10393.104657271899,
       "power_production_kW": 0.0,
       "heat_utilities": [
         {
@@ -391,24 +403,6 @@
       "heat_utilities": []
     },
     {
-      "ID": "H201",
-      "class": "WasteVaporCondenser",
-      "line": "Waste vapor condenser",
-      "in_tea_cost_units": true,
-      "purchase_cost_USD": 213101.05141766096,
-      "installed_cost_USD": 468822.31311885413,
-      "utility_cost_USD_per_hr": 0.0,
-      "power_consumption_kW": 0.0,
-      "power_production_kW": 0.0,
-      "heat_utilities": [
-        {
-          "agent": "cooling_water",
-          "duty_kJ_per_hr": -62583596.39400615,
-          "cost_USD_per_hr": 0.0
-        }
-      ]
-    },
-    {
       "ID": "M601",
       "class": "Mixer",
       "line": "Mixer",
@@ -425,10 +419,10 @@
       "class": "WastewaterSystemCost",
       "line": "Wastewater system cost",
       "in_tea_cost_units": true,
-      "purchase_cost_USD": 44524629.47429737,
-      "installed_cost_USD": 44524629.47429737,
-      "utility_cost_USD_per_hr": 440.7586995816383,
-      "power_consumption_kW": 5421.386218716339,
+      "purchase_cost_USD": 42104477.16798041,
+      "installed_cost_USD": 42104477.16798041,
+      "utility_cost_USD_per_hr": 401.55727750329964,
+      "power_consumption_kW": 4939.203905329639,
       "power_production_kW": 0.0,
       "heat_utilities": []
     },
@@ -482,71 +476,71 @@
     },
     {
       "ID": "D_PLT1",
-      "class": "DrumDryer",
+      "class": "KubisPerTrainDrumDryer",
       "line": "Drum dryer",
       "in_tea_cost_units": true,
-      "purchase_cost_USD": 192394.48649108966,
-      "installed_cost_USD": 396332.6421716447,
-      "utility_cost_USD_per_hr": 87.5849090441199,
-      "power_consumption_kW": 18.13515650935245,
+      "purchase_cost_USD": 2989224.8870351063,
+      "installed_cost_USD": 8967674.66110532,
+      "utility_cost_USD_per_hr": 131.201021180498,
+      "power_consumption_kW": 600.0,
       "power_production_kW": 0.0,
       "heat_utilities": []
     },
     {
       "ID": "U_PLT1",
-      "class": "Grinder",
+      "class": "KubisPerTrainGrinder",
       "line": "Grinder",
       "in_tea_cost_units": true,
-      "purchase_cost_USD": 3716431.8441331554,
-      "installed_cost_USD": 5797633.676847722,
-      "utility_cost_USD_per_hr": 44.59645635465183,
-      "power_consumption_kW": 548.5418985812033,
+      "purchase_cost_USD": 0,
+      "installed_cost_USD": 0,
+      "utility_cost_USD_per_hr": 45.46821878798186,
+      "power_consumption_kW": 559.2646837390143,
       "power_production_kW": 0.0,
       "heat_utilities": []
     },
     {
       "ID": "U_PLT2",
-      "class": "HammerMill",
+      "class": "KubisPerTrainHammerMill",
       "line": "Hammer mill",
       "in_tea_cost_units": true,
-      "purchase_cost_USD": 541011.4518160174,
-      "installed_cost_USD": 843977.8648329872,
-      "utility_cost_USD_per_hr": 29.86369845177578,
-      "power_consumption_kW": 367.3271642284844,
+      "purchase_cost_USD": 0,
+      "installed_cost_USD": 0,
+      "utility_cost_USD_per_hr": 30.447467938380715,
+      "power_consumption_kW": 374.50760071809,
       "power_production_kW": 0.0,
       "heat_utilities": []
     },
     {
       "ID": "U_PLT3",
-      "class": "PelletMill",
+      "class": "KubisPerTrainPelletMill",
       "line": "Pellet mill",
       "in_tea_cost_units": true,
-      "purchase_cost_USD": 1877937.7366485915,
-      "installed_cost_USD": 2929582.869171803,
-      "utility_cost_USD_per_hr": 119.45479380710312,
-      "power_consumption_kW": 1469.3086569139375,
+      "purchase_cost_USD": 2743830.3788668755,
+      "installed_cost_USD": 8231491.136600626,
+      "utility_cost_USD_per_hr": 121.78987175352286,
+      "power_consumption_kW": 1498.03040287236,
       "power_production_kW": 0.0,
       "heat_utilities": []
     },
     {
       "ID": "U_PLT4",
-      "class": "PelletCooler",
+      "class": "KubisPerTrainPelletCooler",
       "line": "Pellet cooler",
       "in_tea_cost_units": true,
-      "purchase_cost_USD": 593969.6914595469,
-      "installed_cost_USD": 926592.7186768933,
-      "utility_cost_USD_per_hr": 1.9909132301183852,
-      "power_consumption_kW": 24.48847761523229,
+      "purchase_cost_USD": 1181786.5832464374,
+      "installed_cost_USD": 3545359.749739312,
+      "utility_cost_USD_per_hr": 2.0298311958920476,
+      "power_consumption_kW": 24.967173381206,
       "power_production_kW": 0.0,
       "heat_utilities": []
     },
     {
       "ID": "U_PLT5",
-      "class": "PelletScreen",
+      "class": "KubisPerTrainPelletScreen",
       "line": "Pellet screen",
       "in_tea_cost_units": true,
-      "purchase_cost_USD": 47472.94337967779,
-      "installed_cost_USD": 47472.94337967779,
+      "purchase_cost_USD": 127215.84984358707,
+      "installed_cost_USD": 381647.5495307612,
       "utility_cost_USD_per_hr": 0.4065,
       "power_consumption_kW": 5.0,
       "power_production_kW": 0.0,
@@ -554,13 +548,13 @@
     },
     {
       "ID": "U_PLT6",
-      "class": "Bagging",
+      "class": "KubisPerTrainBagging",
       "line": "Bagging",
       "in_tea_cost_units": true,
-      "purchase_cost_USD": 1669912.281919,
-      "installed_cost_USD": 2605063.15979364,
-      "utility_cost_USD_per_hr": 15.44948666571867,
-      "power_consumption_kW": 190.03058629420258,
+      "purchase_cost_USD": 3913799.096280848,
+      "installed_cost_USD": 11741397.288842544,
+      "utility_cost_USD_per_hr": 15.751490080122291,
+      "power_consumption_kW": 193.74526543815858,
       "power_production_kW": 0.0,
       "heat_utilities": []
     },
@@ -581,15 +575,15 @@
       "class": "BinaryDistillation",
       "line": "Divided Distillation Column",
       "in_tea_cost_units": true,
-      "purchase_cost_USD": 925606.7008747631,
-      "installed_cost_USD": 3303144.4205505513,
+      "purchase_cost_USD": 964019.2654894433,
+      "installed_cost_USD": 3425971.348515354,
       "utility_cost_USD_per_hr": 0.43330357869170294,
       "power_consumption_kW": 5.329687314781094,
       "power_production_kW": 0.0,
       "heat_utilities": [
         {
           "agent": "cooling_water",
-          "duty_kJ_per_hr": -220855317.1227327,
+          "duty_kJ_per_hr": -136666655.2643327,
           "cost_USD_per_hr": 0.0
         },
         {
@@ -687,8 +681,8 @@
       "class": "StorageTank",
       "line": "Storage tank",
       "in_tea_cost_units": true,
-      "purchase_cost_USD": 124337.49703927428,
-      "installed_cost_USD": 285976.2431903308,
+      "purchase_cost_USD": 0,
+      "installed_cost_USD": 0,
       "utility_cost_USD_per_hr": 0.0,
       "power_consumption_kW": 0.0,
       "power_production_kW": 0.0,
@@ -699,10 +693,10 @@
       "class": "Pump",
       "line": "Pump",
       "in_tea_cost_units": true,
-      "purchase_cost_USD": 6125.519802181908,
-      "installed_cost_USD": 20214.215347200294,
-      "utility_cost_USD_per_hr": 0.004364677324339661,
-      "power_consumption_kW": 0.05368606795005733,
+      "purchase_cost_USD": 0,
+      "installed_cost_USD": 0,
+      "utility_cost_USD_per_hr": 0.0,
+      "power_consumption_kW": 0.0,
       "power_production_kW": 0.0,
       "heat_utilities": []
     },
@@ -723,8 +717,8 @@
       "class": "StorageTank",
       "line": "Storage tank",
       "in_tea_cost_units": true,
-      "purchase_cost_USD": 1140230.002056297,
-      "installed_cost_USD": 2622529.004729483,
+      "purchase_cost_USD": 1126617.9208256179,
+      "installed_cost_USD": 2591221.2178989206,
       "utility_cost_USD_per_hr": 0.0,
       "power_consumption_kW": 0.0,
       "power_production_kW": 0.0,
@@ -827,56 +821,26 @@
       "heat_utilities": []
     },
     {
-      "ID": "T6_live_clean_steam_heater",
-      "class": "HXutility",
-      "line": "Heat exchanger",
-      "in_tea_cost_units": true,
-      "purchase_cost_USD": 96199.19608785183,
-      "installed_cost_USD": 275721.2740839294,
-      "utility_cost_USD_per_hr": 0.0,
-      "power_consumption_kW": 0.0,
-      "power_production_kW": 0.0,
-      "heat_utilities": [
-        {
-          "agent": "low_pressure_steam",
-          "duty_kJ_per_hr": 246264742.31194735,
-          "cost_USD_per_hr": 0.0
-        }
-      ]
-    },
-    {
-      "ID": "T6_LiveSteamRec_Compressor",
-      "class": "IsentropicCompressor",
-      "line": "Isentropic compressor",
-      "in_tea_cost_units": true,
-      "purchase_cost_USD": 1854388.965603011,
-      "installed_cost_USD": 3986936.2760464735,
-      "utility_cost_USD_per_hr": 104.18915726291367,
-      "power_consumption_kW": 1281.5394497283355,
-      "power_production_kW": 0.0,
-      "heat_utilities": []
-    },
-    {
       "ID": "BiogasTurbine_AirComp",
-      "class": "IsentropicCompressor",
-      "line": "Isentropic compressor",
+      "class": "KubisPackageCompressor",
+      "line": "Kubis package compressor",
       "in_tea_cost_units": true,
-      "purchase_cost_USD": 6134494.143773649,
-      "installed_cost_USD": 13189162.409113344,
-      "utility_cost_USD_per_hr": 770.2781402044944,
-      "power_consumption_kW": 9474.515869673978,
+      "purchase_cost_USD": 0,
+      "installed_cost_USD": 0,
+      "utility_cost_USD_per_hr": 596.3289018499536,
+      "power_consumption_kW": 7334.918841942848,
       "power_production_kW": 0.0,
       "heat_utilities": []
     },
     {
       "ID": "BiogasTurbine_FuelComp",
-      "class": "IsentropicCompressor",
-      "line": "Isentropic compressor",
+      "class": "KubisPackageCompressor",
+      "line": "Kubis package compressor",
       "in_tea_cost_units": true,
-      "purchase_cost_USD": 949075.2899594886,
-      "installed_cost_USD": 2040511.8734129004,
-      "utility_cost_USD_per_hr": 76.25203504609733,
-      "power_consumption_kW": 937.9094101610989,
+      "purchase_cost_USD": 0,
+      "installed_cost_USD": 0,
+      "utility_cost_USD_per_hr": 59.02799849067287,
+      "power_consumption_kW": 726.0516419516958,
       "power_production_kW": 0.0,
       "heat_utilities": []
     },
@@ -894,14 +858,26 @@
     },
     {
       "ID": "BiogasTurbine_Expander",
-      "class": "IsentropicTurbine",
-      "line": "Isentropic turbine",
+      "class": "KubisPackageExpander",
+      "line": "Kubis package expander",
       "in_tea_cost_units": true,
-      "purchase_cost_USD": 0.0,
-      "installed_cost_USD": 0.0,
-      "utility_cost_USD_per_hr": -1001.4031686475686,
+      "purchase_cost_USD": 1560130.3722597389,
+      "installed_cost_USD": 9828821.345236355,
+      "utility_cost_USD_per_hr": -1475.9714691177953,
       "power_consumption_kW": 0.0,
-      "power_production_kW": 12317.382148186576,
+      "power_production_kW": 18154.630616455048,
+      "heat_utilities": []
+    },
+    {
+      "ID": "T6_LiveCleanSteamFeedPump",
+      "class": "Pump",
+      "line": "Pump",
+      "in_tea_cost_units": true,
+      "purchase_cost_USD": 6777.189762421137,
+      "installed_cost_USD": 22364.72621598975,
+      "utility_cost_USD_per_hr": 0.1587992346383053,
+      "power_consumption_kW": 1.9532501185523408,
+      "power_production_kW": 0.0,
       "heat_utilities": []
     },
     {
@@ -927,24 +903,6 @@
       "power_consumption_kW": 0.0,
       "power_production_kW": 0.0,
       "heat_utilities": []
-    },
-    {
-      "ID": "BT",
-      "class": "CorrectedGasFiredBoilerTurbogenerator",
-      "line": "Corrected gas fired boiler turbogenerator",
-      "in_tea_cost_units": true,
-      "purchase_cost_USD": 1272499.8628257888,
-      "installed_cost_USD": 12585239.50617284,
-      "utility_cost_USD_per_hr": 0.004404118842016284,
-      "power_consumption_kW": 0.0,
-      "power_production_kW": 0.0,
-      "heat_utilities": [
-        {
-          "agent": "cooling_water",
-          "duty_kJ_per_hr": -17882765.139435053,
-          "cost_USD_per_hr": 0.0
-        }
-      ]
     },
     {
       "ID": "ADP",
@@ -983,6 +941,29 @@
       "heat_utilities": []
     },
     {
+      "ID": "BT",
+      "class": "SteamOnlyDutyScaledCorrectedGasFiredBoilerTurbogenerator",
+      "line": "Steam only duty scaled corrected gas fired boiler turbogenerator",
+      "in_tea_cost_units": true,
+      "purchase_cost_USD": 991622.2695228925,
+      "installed_cost_USD": 6861380.548925685,
+      "utility_cost_USD_per_hr": 513.3174414518256,
+      "power_consumption_kW": 0.0,
+      "power_production_kW": 0.0,
+      "heat_utilities": [
+        {
+          "agent": "low_pressure_steam",
+          "duty_kJ_per_hr": -302772915.4790654,
+          "cost_USD_per_hr": -0.0
+        },
+        {
+          "agent": null,
+          "duty_kJ_per_hr": 0.0,
+          "cost_USD_per_hr": 0.0
+        }
+      ]
+    },
+    {
       "ID": "CWP",
       "class": "ChilledWaterPackage",
       "line": "Chilled water package",
@@ -1007,18 +988,18 @@
     },
     {
       "ID": "CT",
-      "class": "CoolingTower",
+      "class": "CorrectedCoolingTower",
       "line": "Cooling tower",
       "in_tea_cost_units": true,
-      "purchase_cost_USD": 1.3848029286032512e-39,
-      "installed_cost_USD": 2.0772045433936403e-39,
-      "utility_cost_USD_per_hr": 6.32069449097528e-63,
-      "power_consumption_kW": 7.774531969219287e-62,
+      "purchase_cost_USD": 1721699.1085550026,
+      "installed_cost_USD": 3009654.774019409,
+      "utility_cost_USD_per_hr": 130.93460379873108,
+      "power_consumption_kW": 1610.5117318417106,
       "power_production_kW": 0.0,
       "heat_utilities": [
         {
           "agent": "cooling_water",
-          "duty_kJ_per_hr": 404899024.869968,
+          "duty_kJ_per_hr": 240244001.47812682,
           "cost_USD_per_hr": -0.0
         }
       ]
@@ -1028,10 +1009,10 @@
       "class": "ProcessWaterCenter",
       "line": "Process water center",
       "in_tea_cost_units": true,
-      "purchase_cost_USD": 451951.6409879271,
-      "installed_cost_USD": 828874.0845378006,
-      "utility_cost_USD_per_hr": 186.98494896070576,
-      "power_consumption_kW": 93.19984329805352,
+      "purchase_cost_USD": 185703.59981193615,
+      "installed_cost_USD": 333827.36609028577,
+      "utility_cost_USD_per_hr": 61.01386784960003,
+      "power_consumption_kW": 21.827437535882716,
       "power_production_kW": 0.0,
       "heat_utilities": []
     }
@@ -1073,9 +1054,29 @@
       "value": 1.5
     },
     {
+      "unit": "T6_LiveSteamRec_Compressor",
+      "item": "Ideal power",
+      "value": 295.923127241354
+    },
+    {
+      "unit": "T6_LiveSteamRec_Compressor",
+      "item": "Ideal duty",
+      "value": 0.0
+    },
+    {
+      "unit": "T6_LiveSteamRec_Compressor",
+      "item": "Compressors in parallel",
+      "value": 2
+    },
+    {
+      "unit": "T6_LiveSteamRec_Compressor",
+      "item": "Driver efficiency",
+      "value": 0.8
+    },
+    {
       "unit": "T6_LivePastSteamHX",
       "item": "Area",
-      "value": 49247.51325119704
+      "value": 49247.51325119968
     },
     {
       "unit": "T6_LivePastSteamHX",
@@ -1085,7 +1086,7 @@
     {
       "unit": "T6_LivePastSteamHX",
       "item": "Log-mean temperature difference",
-      "value": 10.008845905542183
+      "value": 10.008845905541644
     },
     {
       "unit": "T6_LivePastSteamHX",
@@ -1176,6 +1177,16 @@
       "unit": "R337",
       "item": "Reactor duty",
       "value": -82046984.28972435
+    },
+    {
+      "unit": "R337",
+      "item": "Disc mill insoluble solids",
+      "value": 70525.64477737017
+    },
+    {
+      "unit": "R337",
+      "item": "Disc mill power",
+      "value": 9795.228449137594
     },
     {
       "unit": "D401",
@@ -1323,64 +1334,94 @@
       "value": 40414.5100529416
     },
     {
-      "unit": "H201",
-      "item": "Duty",
-      "value": -14.957838526292102
-    },
-    {
       "unit": "WWTC",
       "item": "Flow rate",
-      "value": 313447.85946298676
+      "value": 285569.56267605204
     },
     {
       "unit": "D_PLT1",
       "item": "Evaporation",
-      "value": 15405.011686068863
+      "value": 14790.321279812528
     },
     {
       "unit": "D_PLT1",
       "item": "Volume",
-      "value": 770.2505843034431
+      "value": 739.5160639906264
     },
     {
       "unit": "D_PLT1",
       "item": "Diameter",
-      "value": 3.3978227159218326
+      "value": 3.352014645177749
     },
     {
       "unit": "D_PLT1",
       "item": "Length",
-      "value": 84.94556789804581
+      "value": 83.80036612944373
     },
     {
       "unit": "D_PLT1",
       "item": "Peripheral drum area",
-      "value": 906.7578254676224
+      "value": 882.4735477268914
+    },
+    {
+      "unit": "D_PLT1",
+      "item": "Kubis pellet trains",
+      "value": 5
     },
     {
       "unit": "U_PLT1",
       "item": "Flow rate",
-      "value": 29386.173138278748
+      "value": 29960.6080574472
+    },
+    {
+      "unit": "U_PLT1",
+      "item": "Kubis pellet trains",
+      "value": 5
     },
     {
       "unit": "U_PLT2",
       "item": "Flow rate",
-      "value": 29386.173138278748
+      "value": 29960.6080574472
+    },
+    {
+      "unit": "U_PLT2",
+      "item": "Kubis pellet trains",
+      "value": 5
     },
     {
       "unit": "U_PLT3",
       "item": "Flow rate",
-      "value": 29386.173138278748
+      "value": 29960.6080574472
+    },
+    {
+      "unit": "U_PLT3",
+      "item": "Kubis pellet trains",
+      "value": 5
     },
     {
       "unit": "U_PLT4",
       "item": "Flow rate",
-      "value": 29386.173138278748
+      "value": 29960.6080574472
+    },
+    {
+      "unit": "U_PLT4",
+      "item": "Kubis pellet trains",
+      "value": 5
+    },
+    {
+      "unit": "U_PLT5",
+      "item": "Kubis pellet trains",
+      "value": 5
     },
     {
       "unit": "U_PLT6",
       "item": "Flow rate",
-      "value": 28504.587944130388
+      "value": 29061.789815723787
+    },
+    {
+      "unit": "U_PLT6",
+      "item": "Kubis pellet trains",
+      "value": 5
     },
     {
       "unit": "T6_LiveRectification",
@@ -1585,37 +1626,7 @@
     {
       "unit": "T702",
       "item": "Total volume",
-      "value": 112.79191948485915
-    },
-    {
-      "unit": "P702",
-      "item": "Ideal power",
-      "value": 0.025340290848641363
-    },
-    {
-      "unit": "P702",
-      "item": "Flow rate",
-      "value": 2.956088223165683
-    },
-    {
-      "unit": "P702",
-      "item": "Efficiency",
-      "value": 0.35198262084282433
-    },
-    {
-      "unit": "P702",
-      "item": "Power",
-      "value": 0.07199301712102688
-    },
-    {
-      "unit": "P702",
-      "item": "Head",
-      "value": 137.79151953294198
-    },
-    {
-      "unit": "P702",
-      "item": "Motor size",
-      "value": 0.25
+      "value": 0.0
     },
     {
       "unit": "T703",
@@ -1625,7 +1636,7 @@
     {
       "unit": "T703",
       "item": "Total volume",
-      "value": 4547.432516718171
+      "value": 4440.978507063639
     },
     {
       "unit": "P403",
@@ -1658,69 +1669,9 @@
       "value": 7.5
     },
     {
-      "unit": "T6_live_clean_steam_heater",
-      "item": "Area",
-      "value": 3852.3984729216363
-    },
-    {
-      "unit": "T6_live_clean_steam_heater",
-      "item": "Overall heat transfer coefficient",
-      "value": 1.0
-    },
-    {
-      "unit": "T6_live_clean_steam_heater",
-      "item": "Log-mean temperature difference",
-      "value": 191.11812493308372
-    },
-    {
-      "unit": "T6_live_clean_steam_heater",
-      "item": "Fouling correction factor",
-      "value": 1.0
-    },
-    {
-      "unit": "T6_live_clean_steam_heater",
-      "item": "Tube side pressure drop",
-      "value": 1.5
-    },
-    {
-      "unit": "T6_live_clean_steam_heater",
-      "item": "Shell side pressure drop",
-      "value": 1.5
-    },
-    {
-      "unit": "T6_live_clean_steam_heater",
-      "item": "Operating pressure",
-      "value": 638.3419689119171
-    },
-    {
-      "unit": "T6_live_clean_steam_heater",
-      "item": "Total tube length",
-      "value": 20
-    },
-    {
-      "unit": "T6_LiveSteamRec_Compressor",
-      "item": "Ideal power",
-      "value": 768.9236698370013
-    },
-    {
-      "unit": "T6_LiveSteamRec_Compressor",
-      "item": "Ideal duty",
-      "value": 0.0
-    },
-    {
-      "unit": "T6_LiveSteamRec_Compressor",
-      "item": "Compressors in parallel",
-      "value": 5
-    },
-    {
-      "unit": "T6_LiveSteamRec_Compressor",
-      "item": "Driver efficiency",
-      "value": 0.8
-    },
-    {
       "unit": "BiogasTurbine_AirComp",
       "item": "Ideal power",
-      "value": 6670.059172250481
+      "value": 6487.493700609755
     },
     {
       "unit": "BiogasTurbine_AirComp",
@@ -1735,12 +1686,12 @@
     {
       "unit": "BiogasTurbine_AirComp",
       "item": "Driver efficiency",
-      "value": 0.8
+      "value": 1.0050761421319796
     },
     {
       "unit": "BiogasTurbine_FuelComp",
       "item": "Ideal power",
-      "value": 660.2882247534137
+      "value": 642.1687212876318
     },
     {
       "unit": "BiogasTurbine_FuelComp",
@@ -1755,12 +1706,12 @@
     {
       "unit": "BiogasTurbine_FuelComp",
       "item": "Driver efficiency",
-      "value": 0.8
+      "value": 1.0050761421319796
     },
     {
       "unit": "BiogasTurbine_Expander",
       "item": "Ideal power",
-      "value": -21055.35409946423
+      "value": -20478.996747270216
     },
     {
       "unit": "BiogasTurbine_Expander",
@@ -1775,22 +1726,42 @@
     {
       "unit": "BiogasTurbine_Expander",
       "item": "Motor efficiency",
-      "value": 0.65
+      "value": 0.985
     },
     {
-      "unit": "BT",
+      "unit": "BiogasTurbine_Expander",
+      "item": "Package net electric power",
+      "value": 10093.660132560504
+    },
+    {
+      "unit": "T6_LiveCleanSteamFeedPump",
+      "item": "Ideal power",
+      "value": 1.2590577809469834
+    },
+    {
+      "unit": "T6_LiveCleanSteamFeedPump",
       "item": "Flow rate",
-      "value": 55070.60190789083
+      "value": 146.87620993671618
     },
     {
-      "unit": "BT",
-      "item": "Work",
-      "value": 28148.796978740345
+      "unit": "T6_LiveCleanSteamFeedPump",
+      "item": "Efficiency",
+      "value": 0.4806832890052495
     },
     {
-      "unit": "BT",
-      "item": "Ash disposal",
-      "value": 0.13849430320805925
+      "unit": "T6_LiveCleanSteamFeedPump",
+      "item": "Power",
+      "value": 2.619308408978689
+    },
+    {
+      "unit": "T6_LiveCleanSteamFeedPump",
+      "item": "Head",
+      "value": 70.87034105392458
+    },
+    {
+      "unit": "T6_LiveCleanSteamFeedPump",
+      "item": "Motor size",
+      "value": 3.0
     },
     {
       "unit": "ADP",
@@ -1808,6 +1779,26 @@
       "value": 126.11728359999996
     },
     {
+      "unit": "BT",
+      "item": "Flow rate",
+      "value": 139859.97048132558
+    },
+    {
+      "unit": "BT",
+      "item": "Work",
+      "value": 0.0
+    },
+    {
+      "unit": "BT",
+      "item": "Ash disposal",
+      "value": 0.35172684676496163
+    },
+    {
+      "unit": "BT",
+      "item": "Boiler steam duty (cost basis)",
+      "value": 84103.58763307372
+    },
+    {
       "unit": "CWP",
       "item": "Duty",
       "value": 0
@@ -1815,24 +1806,25 @@
     {
       "unit": "CT",
       "item": "Flow rate",
-      "value": 1.7113959935614865e-59
+      "value": 354519.51787838
     },
     {
       "unit": "PWC",
       "item": "Process water flow rate",
-      "value": 495188.8005907362
+      "value": 144716.59454411318
     },
     {
       "unit": "PWC",
       "item": "Makeup water flow rate",
-      "value": 415460.6643004041
+      "value": 64988.45825378105
     }
   ],
   "unit_design_results_non_numeric_skipped": 13,
   "unit_type_counts": {
     "FeedStockHandling": 1,
     "Mixer": 12,
-    "Pump": 6,
+    "Pump": 7,
+    "IsentropicCompressor": 1,
     "HXprocess": 3,
     "StorageTank": 5,
     "CSLStorageTank": 1,
@@ -1842,30 +1834,29 @@
     "BeerTank": 1,
     "BeerStripperColumn": 1,
     "PressureFilter": 1,
-    "WasteVaporCondenser": 1,
     "WastewaterSystemCost": 1,
     "AnaerobicDigestion": 1,
     "SludgeCentrifuge": 1,
-    "DrumDryer": 1,
-    "Grinder": 1,
-    "HammerMill": 1,
-    "PelletMill": 1,
-    "PelletCooler": 1,
-    "PelletScreen": 1,
-    "Bagging": 1,
+    "KubisPerTrainDrumDryer": 1,
+    "KubisPerTrainGrinder": 1,
+    "KubisPerTrainHammerMill": 1,
+    "KubisPerTrainPelletMill": 1,
+    "KubisPerTrainPelletCooler": 1,
+    "KubisPerTrainPelletScreen": 1,
+    "KubisPerTrainBagging": 1,
     "BinaryDistillation": 1,
-    "HXutility": 3,
+    "HXutility": 2,
     "MolecularSieve": 1,
     "Splitter": 3,
-    "IsentropicCompressor": 3,
+    "KubisPackageCompressor": 2,
     "BiogasCombustor": 1,
-    "IsentropicTurbine": 1,
-    "CorrectedGasFiredBoilerTurbogenerator": 1,
+    "KubisPackageExpander": 1,
     "AirDistributionPackage": 1,
     "FireWaterTank": 1,
     "CIPpackage": 1,
+    "SteamOnlyDutyScaledCorrectedGasFiredBoilerTurbogenerator": 1,
     "ChilledWaterPackage": 1,
-    "CoolingTower": 1,
+    "CorrectedCoolingTower": 1,
     "ProcessWaterCenter": 1
   },
   "heat_utility_totals_by_agent": {
@@ -1874,24 +1865,24 @@
       "cost_USD_per_hr": 0.0
     },
     "low_pressure_steam": {
-      "duty_kJ_per_hr": 549037657.7910128,
+      "duty_kJ_per_hr": 5.960464477539063e-08,
       "cost_USD_per_hr": 0.0
     }
   },
   "unit_totals": {
-    "n_units": 65,
-    "sum_purchase_cost_USD": 130923682.35325003,
-    "sum_installed_cost_USD": 205505174.06692505,
-    "sum_installed_cost_USD_tea_cost_units_only": 205505174.06692505,
-    "sum_utility_cost_USD_per_hr": 1194.9095474099754
+    "n_units": 64,
+    "sum_purchase_cost_USD": 124930120.41638784,
+    "sum_installed_cost_USD": 210422849.9097448,
+    "sum_installed_cost_USD_tea_cost_units_only": 210422849.9097448,
+    "sum_utility_cost_USD_per_hr": 1788.4056873054537
   },
   "system_electricity": {
-    "consumption_kWh_per_yr": 199728706.1624504,
-    "production_kWh_per_yr": 103589183.8662491,
-    "net_consumption_kWh_per_yr": 96139522.2962013,
+    "consumption_kWh_per_yr": 269926801.05184835,
+    "production_kWh_per_yr": 152680443.48438695,
+    "net_consumption_kWh_per_yr": 117246357.5674614,
     "system_operating_hours_per_yr": 8410.0,
-    "sum_unit_power_consumption_kW": 23748.95435938768,
-    "sum_unit_power_production_kW": 12317.382148186576
+    "sum_unit_power_consumption_kW": 32095.933537675188,
+    "sum_unit_power_production_kW": 18154.630616455048
   },
   "streams": [
     {
@@ -1929,9 +1920,9 @@
       "F_mass_kg_per_hr": 312687.4799999999,
       "T_K": 328.15,
       "P_Pa": 101325.0,
-      "price_USD_per_kg": 0.00047128252054725635,
-      "cost_or_sales_USD_per_hr": 147.36414371796977,
-      "annual_cost_or_sales_MM_USD": 1.2393324486681259
+      "price_USD_per_kg": 0.00027,
+      "cost_or_sales_USD_per_hr": 84.42561959999998,
+      "annual_cost_or_sales_MM_USD": 0.7100194608359998
     },
     {
       "index": 3,
@@ -1961,25 +1952,25 @@
     },
     {
       "index": 5,
-      "ID": "T6_LivePastSteamHX_steam_in",
-      "source": null,
-      "sink": "T6_LivePastSteamHX",
-      "role": "feed",
+      "ID": "T6_LiveRectification_condenser_clean_steam",
+      "source": "T6_LiveRectification_condenser",
+      "sink": "T6_LiveSteamRec_Compressor",
+      "role": "internal",
       "F_mass_kg_per_hr": 33182.157309532166,
-      "T_K": 395.7170038452432,
-      "P_Pa": 121590.0,
+      "T_K": 373.124295848,
+      "P_Pa": 101325.0,
       "price_USD_per_kg": 0.0,
       "cost_or_sales_USD_per_hr": 0.0,
       "annual_cost_or_sales_MM_USD": 0.0
     },
     {
       "index": 6,
-      "ID": "T6_LivePastSteamHX_condensate",
-      "source": "T6_LivePastSteamHX",
-      "sink": null,
-      "role": "product",
+      "ID": "T6_LiveSteamRec_compressed_steam",
+      "source": "T6_LiveSteamRec_Compressor",
+      "sink": "T6_LivePastSteamHX",
+      "role": "internal",
       "F_mass_kg_per_hr": 33182.157309532166,
-      "T_K": 329.03754195438455,
+      "T_K": 395.7170038452427,
       "P_Pa": 121590.0,
       "price_USD_per_kg": 0.0,
       "cost_or_sales_USD_per_hr": 0.0,
@@ -1987,6 +1978,19 @@
     },
     {
       "index": 7,
+      "ID": "T6_LivePastSteamHX_condensate",
+      "source": "T6_LivePastSteamHX",
+      "sink": null,
+      "role": "product",
+      "F_mass_kg_per_hr": 33182.157309532166,
+      "T_K": 329.0375419543841,
+      "P_Pa": 121590.0,
+      "price_USD_per_kg": 0.0,
+      "cost_or_sales_USD_per_hr": 0.0,
+      "annual_cost_or_sales_MM_USD": 0.0
+    },
+    {
+      "index": 8,
       "ID": "T6_LivePastSteamHX_pasteurized_slurry",
       "source": "T6_LivePastSteamHX",
       "sink": "PastTank1",
@@ -1999,7 +2003,7 @@
       "annual_cost_or_sales_MM_USD": 0.0
     },
     {
-      "index": 8,
+      "index": 9,
       "ID": "past_tank1_out",
       "source": "PastTank1",
       "sink": "PastTank2",
@@ -2012,7 +2016,7 @@
       "annual_cost_or_sales_MM_USD": 0.0
     },
     {
-      "index": 9,
+      "index": 10,
       "ID": "past_tank2_out",
       "source": "PastTank2",
       "sink": "R337",
@@ -2025,7 +2029,7 @@
       "annual_cost_or_sales_MM_USD": 0.0
     },
     {
-      "index": 10,
+      "index": 11,
       "ID": "CSL",
       "source": null,
       "sink": "CSL_storage",
@@ -2038,7 +2042,7 @@
       "annual_cost_or_sales_MM_USD": 1.5359687178495829
     },
     {
-      "index": 11,
+      "index": 12,
       "ID": "s19",
       "source": "CSL_storage",
       "sink": "R337",
@@ -2051,7 +2055,7 @@
       "annual_cost_or_sales_MM_USD": 0.0
     },
     {
-      "index": 12,
+      "index": 13,
       "ID": "Urea_purchased",
       "source": null,
       "sink": "Urea_storage",
@@ -2064,7 +2068,7 @@
       "annual_cost_or_sales_MM_USD": 0.45583275736429213
     },
     {
-      "index": 13,
+      "index": 14,
       "ID": "Urea",
       "source": "Urea_storage",
       "sink": "R337",
@@ -2077,7 +2081,7 @@
       "annual_cost_or_sales_MM_USD": 0.0
     },
     {
-      "index": 14,
+      "index": 15,
       "ID": "s73",
       "source": "R337",
       "sink": "D401",
@@ -2090,7 +2094,7 @@
       "annual_cost_or_sales_MM_USD": 0.0
     },
     {
-      "index": 15,
+      "index": 16,
       "ID": "s74",
       "source": "R337",
       "sink": "M401",
@@ -2103,7 +2107,7 @@
       "annual_cost_or_sales_MM_USD": 0.0
     },
     {
-      "index": 16,
+      "index": 17,
       "ID": "stripping_water",
       "source": null,
       "sink": "D401",
@@ -2116,7 +2120,7 @@
       "annual_cost_or_sales_MM_USD": 0.0
     },
     {
-      "index": 17,
+      "index": 18,
       "ID": "vent",
       "source": "D401",
       "sink": null,
@@ -2129,7 +2133,7 @@
       "annual_cost_or_sales_MM_USD": 0.0
     },
     {
-      "index": 18,
+      "index": 19,
       "ID": "s28",
       "source": "D401",
       "sink": "M401",
@@ -2142,7 +2146,7 @@
       "annual_cost_or_sales_MM_USD": 0.0
     },
     {
-      "index": 19,
+      "index": 20,
       "ID": "s26",
       "source": "M401",
       "sink": "T302",
@@ -2155,7 +2159,7 @@
       "annual_cost_or_sales_MM_USD": 0.0
     },
     {
-      "index": 20,
+      "index": 21,
       "ID": "beer",
       "source": "T302",
       "sink": "P401",
@@ -2168,7 +2172,7 @@
       "annual_cost_or_sales_MM_USD": 0.0
     },
     {
-      "index": 21,
+      "index": 22,
       "ID": "s30",
       "source": "P401",
       "sink": "H401",
@@ -2181,7 +2185,7 @@
       "annual_cost_or_sales_MM_USD": 0.0
     },
     {
-      "index": 22,
+      "index": 23,
       "ID": "s32",
       "source": "P402",
       "sink": "H401",
@@ -2194,7 +2198,7 @@
       "annual_cost_or_sales_MM_USD": 0.0
     },
     {
-      "index": 23,
+      "index": 24,
       "ID": "s33",
       "source": "H401",
       "sink": "T6_LiveStripper",
@@ -2207,7 +2211,7 @@
       "annual_cost_or_sales_MM_USD": 0.0
     },
     {
-      "index": 24,
+      "index": 25,
       "ID": "stillage",
       "source": "H401",
       "sink": "S401",
@@ -2220,7 +2224,7 @@
       "annual_cost_or_sales_MM_USD": 0.0
     },
     {
-      "index": 25,
+      "index": 26,
       "ID": "T6_live_wet_vapor",
       "source": "T6_LiveStripper",
       "sink": "T6_LiveRectification_mixer",
@@ -2233,7 +2237,7 @@
       "annual_cost_or_sales_MM_USD": 0.0
     },
     {
-      "index": 26,
+      "index": 27,
       "ID": "T6_live_stillage",
       "source": "T6_LiveStripper",
       "sink": "P402",
@@ -2246,7 +2250,7 @@
       "annual_cost_or_sales_MM_USD": 0.0
     },
     {
-      "index": 27,
+      "index": 28,
       "ID": "s46",
       "source": null,
       "sink": "S401",
@@ -2259,7 +2263,7 @@
       "annual_cost_or_sales_MM_USD": 0.0
     },
     {
-      "index": 28,
+      "index": 29,
       "ID": "s47",
       "source": "S401",
       "sink": "M_PLT_FEED",
@@ -2272,7 +2276,7 @@
       "annual_cost_or_sales_MM_USD": 0.0
     },
     {
-      "index": 29,
+      "index": 30,
       "ID": "s48",
       "source": "S401",
       "sink": "M601",
@@ -2285,26 +2289,13 @@
       "annual_cost_or_sales_MM_USD": 0.0
     },
     {
-      "index": 30,
-      "ID": "s12",
-      "source": "M204",
-      "sink": "H201",
-      "role": "internal",
-      "F_mass_kg_per_hr": 27878.296786934752,
-      "T_K": 387.9613965221712,
-      "P_Pa": 101325.0,
-      "price_USD_per_kg": 0.0,
-      "cost_or_sales_USD_per_hr": 0.0,
-      "annual_cost_or_sales_MM_USD": 0.0
-    },
-    {
       "index": 31,
-      "ID": "pretreatment_wastewater",
-      "source": "H201",
+      "ID": "",
+      "source": null,
       "sink": "M601",
-      "role": "internal",
-      "F_mass_kg_per_hr": 27878.296786934752,
-      "T_K": 373.15,
+      "role": "feed",
+      "F_mass_kg_per_hr": 0.0,
+      "T_K": 298.15,
       "P_Pa": 101325.0,
       "price_USD_per_kg": 0.0,
       "cost_or_sales_USD_per_hr": 0.0,
@@ -2316,9 +2307,9 @@
       "source": "M601",
       "sink": "WWTC",
       "role": "internal",
-      "F_mass_kg_per_hr": 313447.85946298676,
-      "T_K": 343.4374901151118,
-      "P_Pa": 101325.0,
+      "F_mass_kg_per_hr": 285569.56267605204,
+      "T_K": 340.44144812187983,
+      "P_Pa": 395167.5,
       "price_USD_per_kg": 0.0,
       "cost_or_sales_USD_per_hr": 0.0,
       "annual_cost_or_sales_MM_USD": 0.0
@@ -2329,9 +2320,9 @@
       "source": "WWTC",
       "sink": "R601",
       "role": "internal",
-      "F_mass_kg_per_hr": 313447.85946298676,
-      "T_K": 343.4374901151118,
-      "P_Pa": 101325.0,
+      "F_mass_kg_per_hr": 285569.56267605204,
+      "T_K": 340.44144812187983,
+      "P_Pa": 395167.5,
       "price_USD_per_kg": 0.0,
       "cost_or_sales_USD_per_hr": 0.0,
       "annual_cost_or_sales_MM_USD": 0.0
@@ -2342,8 +2333,8 @@
       "source": "R601",
       "sink": "gas_mixer",
       "role": "internal",
-      "F_mass_kg_per_hr": 19590.145814958938,
-      "T_K": 307.59147453767696,
+      "F_mass_kg_per_hr": 19034.16245598136,
+      "T_K": 307.55301662350445,
       "P_Pa": 101325.0,
       "price_USD_per_kg": 0.0,
       "cost_or_sales_USD_per_hr": 0.0,
@@ -2355,8 +2346,8 @@
       "source": "R601",
       "sink": "M_KUBIS_AD_WW_DISCHARGE",
       "role": "internal",
-      "F_mass_kg_per_hr": 272322.74127032206,
-      "T_K": 307.59147453767696,
+      "F_mass_kg_per_hr": 246948.5926569661,
+      "T_K": 307.55301662350445,
       "P_Pa": 101325.0,
       "price_USD_per_kg": 0.0,
       "cost_or_sales_USD_per_hr": 0.0,
@@ -2368,7 +2359,7 @@
       "source": "R601",
       "sink": "M603",
       "role": "internal",
-      "F_mass_kg_per_hr": 21534.972377705737,
+      "F_mass_kg_per_hr": 19586.807563104492,
       "T_K": 308.15,
       "P_Pa": 101325.0,
       "price_USD_per_kg": 0.0,
@@ -2394,7 +2385,7 @@
       "source": "M603",
       "sink": "S603",
       "role": "internal",
-      "F_mass_kg_per_hr": 21534.972377705737,
+      "F_mass_kg_per_hr": 19586.807563104492,
       "T_K": 308.15,
       "P_Pa": 101325.0,
       "price_USD_per_kg": 0.0,
@@ -2407,7 +2398,7 @@
       "source": "S603",
       "sink": "M_KUBIS_AD_WW_DISCHARGE",
       "role": "internal",
-      "F_mass_kg_per_hr": 18041.16591445667,
+      "F_mass_kg_per_hr": 16150.51531314849,
       "T_K": 308.15,
       "P_Pa": 101325.0,
       "price_USD_per_kg": 0.0,
@@ -2420,7 +2411,7 @@
       "source": "S603",
       "sink": "M_PLT_FEED",
       "role": "internal",
-      "F_mass_kg_per_hr": 3493.8064632490723,
+      "F_mass_kg_per_hr": 3436.2922499560023,
       "T_K": 308.15,
       "P_Pa": 101325.0,
       "price_USD_per_kg": 0.0,
@@ -2433,8 +2424,8 @@
       "source": "M_PLT_FEED",
       "sink": "D_PLT1",
       "role": "internal",
-      "F_mass_kg_per_hr": 43908.31651619068,
-      "T_K": 336.7120958155061,
+      "F_mass_kg_per_hr": 43850.8023028976,
+      "T_K": 336.7701033694757,
       "P_Pa": 101325.0,
       "price_USD_per_kg": 0.0,
       "cost_or_sales_USD_per_hr": 0.0,
@@ -2446,7 +2437,7 @@
       "source": null,
       "sink": "D_PLT1",
       "role": "feed",
-      "F_mass_kg_per_hr": 23723.71799654605,
+      "F_mass_kg_per_hr": 22777.09477091129,
       "T_K": 298.15,
       "P_Pa": 1013250.0,
       "price_USD_per_kg": 0.0,
@@ -2459,7 +2450,7 @@
       "source": null,
       "sink": "D_PLT1",
       "role": "feed",
-      "F_mass_kg_per_hr": 783.5352212912607,
+      "F_mass_kg_per_hr": 749.9637960008916,
       "T_K": 298.15,
       "P_Pa": 101325.0,
       "price_USD_per_kg": 0.0,
@@ -2472,7 +2463,7 @@
       "source": "D_PLT1",
       "sink": "U_PLT1",
       "role": "internal",
-      "F_mass_kg_per_hr": 28503.304830121815,
+      "F_mass_kg_per_hr": 29060.481023085074,
       "T_K": 343.15,
       "P_Pa": 101325.0,
       "price_USD_per_kg": 0.0,
@@ -2485,7 +2476,7 @@
       "source": "D_PLT1",
       "sink": null,
       "role": "product",
-      "F_mass_kg_per_hr": 39128.72968261491,
+      "F_mass_kg_per_hr": 37567.41605072383,
       "T_K": 343.15,
       "P_Pa": 1013250.0,
       "price_USD_per_kg": 0.0,
@@ -2498,7 +2489,7 @@
       "source": "D_PLT1",
       "sink": null,
       "role": "product",
-      "F_mass_kg_per_hr": 3909.2636742909626,
+      "F_mass_kg_per_hr": 3741.7669877150474,
       "T_K": 373.15,
       "P_Pa": 101325.0,
       "price_USD_per_kg": 0.0,
@@ -2511,7 +2502,7 @@
       "source": "U_PLT5",
       "sink": "U_PLT1",
       "role": "internal",
-      "F_mass_kg_per_hr": 881.5851941483633,
+      "F_mass_kg_per_hr": 898.8182417234169,
       "T_K": 343.15,
       "P_Pa": 101325.0,
       "price_USD_per_kg": 0.0,
@@ -2524,7 +2515,7 @@
       "source": "U_PLT1",
       "sink": "U_PLT2",
       "role": "internal",
-      "F_mass_kg_per_hr": 29386.173138278748,
+      "F_mass_kg_per_hr": 29960.6080574472,
       "T_K": 343.15,
       "P_Pa": 101325.0,
       "price_USD_per_kg": 0.0,
@@ -2537,7 +2528,7 @@
       "source": "U_PLT2",
       "sink": "U_PLT3",
       "role": "internal",
-      "F_mass_kg_per_hr": 29386.173138278748,
+      "F_mass_kg_per_hr": 29960.6080574472,
       "T_K": 343.15,
       "P_Pa": 101325.0,
       "price_USD_per_kg": 0.0,
@@ -2550,7 +2541,7 @@
       "source": "U_PLT3",
       "sink": "U_PLT4",
       "role": "internal",
-      "F_mass_kg_per_hr": 29386.173138278748,
+      "F_mass_kg_per_hr": 29960.6080574472,
       "T_K": 343.15,
       "P_Pa": 101325.0,
       "price_USD_per_kg": 0.0,
@@ -2563,7 +2554,7 @@
       "source": "U_PLT4",
       "sink": "U_PLT5",
       "role": "internal",
-      "F_mass_kg_per_hr": 29386.173138278748,
+      "F_mass_kg_per_hr": 29960.6080574472,
       "T_K": 343.15,
       "P_Pa": 101325.0,
       "price_USD_per_kg": 0.0,
@@ -2576,7 +2567,7 @@
       "source": "U_PLT5",
       "sink": "U_PLT6",
       "role": "internal",
-      "F_mass_kg_per_hr": 28504.587944130388,
+      "F_mass_kg_per_hr": 29061.789815723787,
       "T_K": 343.15,
       "P_Pa": 101325.0,
       "price_USD_per_kg": 0.0,
@@ -2589,12 +2580,12 @@
       "source": "U_PLT6",
       "sink": null,
       "role": "product",
-      "F_mass_kg_per_hr": 28504.587944130388,
+      "F_mass_kg_per_hr": 29061.789815723787,
       "T_K": 343.15,
       "P_Pa": 101325.0,
       "price_USD_per_kg": 0.21541361464309924,
-      "cost_or_sales_USD_per_hr": 6140.276322957236,
-      "annual_cost_or_sales_MM_USD": 51.63972387607035
+      "cost_or_sales_USD_per_hr": 6260.30519220307,
+      "annual_cost_or_sales_MM_USD": 52.649166666427824
     },
     {
       "index": 54,
@@ -2719,12 +2710,12 @@
       "source": null,
       "sink": "T702",
       "role": "feed",
-      "F_mass_kg_per_hr": 469.0837502079227,
+      "F_mass_kg_per_hr": 0.0,
       "T_K": 298.15,
       "P_Pa": 101325.0,
       "price_USD_per_kg": 0.807348534336243,
-      "cost_or_sales_USD_per_hr": 378.7140782113147,
-      "annual_cost_or_sales_MM_USD": 3.1849853977571567
+      "cost_or_sales_USD_per_hr": 0.0,
+      "annual_cost_or_sales_MM_USD": 0.0
     },
     {
       "index": 64,
@@ -2732,7 +2723,7 @@
       "source": "T702",
       "sink": "P702",
       "role": "internal",
-      "F_mass_kg_per_hr": 469.0837502079227,
+      "F_mass_kg_per_hr": 0.0,
       "T_K": 298.15,
       "P_Pa": 101325.0,
       "price_USD_per_kg": 0.0,
@@ -2745,7 +2736,7 @@
       "source": "P702",
       "sink": "M701",
       "role": "internal",
-      "F_mass_kg_per_hr": 469.0837502079227,
+      "F_mass_kg_per_hr": 0.0,
       "T_K": 298.15,
       "P_Pa": 101325.0,
       "price_USD_per_kg": 0.0,
@@ -2758,9 +2749,9 @@
       "source": "M701",
       "sink": "T703",
       "role": "internal",
-      "F_mass_kg_per_hr": 21791.721975658988,
-      "T_K": 339.26006524525064,
-      "P_Pa": 101325.0,
+      "F_mass_kg_per_hr": 21322.638225451064,
+      "T_K": 340.0,
+      "P_Pa": 314107.5,
       "price_USD_per_kg": 0.0,
       "cost_or_sales_USD_per_hr": 0.0,
       "annual_cost_or_sales_MM_USD": 0.0
@@ -2771,12 +2762,12 @@
       "source": "T703",
       "sink": "Splitter_ETJ",
       "role": "internal",
-      "F_mass_kg_per_hr": 21791.721975658988,
-      "T_K": 339.26006524525064,
-      "P_Pa": 101325.0,
-      "price_USD_per_kg": 0.5650742990971326,
-      "cost_or_sales_USD_per_hr": 12313.942021515084,
-      "annual_cost_or_sales_MM_USD": 103.56025240094186
+      "F_mass_kg_per_hr": 21322.638225451064,
+      "T_K": 340.0,
+      "P_Pa": 314107.5,
+      "price_USD_per_kg": 0.5946348335266005,
+      "cost_or_sales_USD_per_hr": 12679.183431539022,
+      "annual_cost_or_sales_MM_USD": 106.63193265924318
     },
     {
       "index": 68,
@@ -2785,11 +2776,11 @@
       "sink": null,
       "role": "product",
       "F_mass_kg_per_hr": 21169.034865814087,
-      "T_K": 339.26006524525064,
-      "P_Pa": 101325.0,
-      "price_USD_per_kg": 0.44842152511592015,
-      "cost_or_sales_USD_per_hr": 9492.650899760441,
-      "annual_cost_or_sales_MM_USD": 79.83319406698531
+      "T_K": 340.0,
+      "P_Pa": 314107.5,
+      "price_USD_per_kg": 0.4601482736739968,
+      "cost_or_sales_USD_per_hr": 9740.894848849,
+      "annual_cost_or_sales_MM_USD": 81.92092567882008
     },
     {
       "index": 69,
@@ -2797,9 +2788,9 @@
       "source": "Splitter_ETJ",
       "sink": null,
       "role": "product",
-      "F_mass_kg_per_hr": 622.6871098449025,
-      "T_K": 339.26006524525064,
-      "P_Pa": 101325.0,
+      "F_mass_kg_per_hr": 153.60335963697975,
+      "T_K": 340.0,
+      "P_Pa": 314107.5,
       "price_USD_per_kg": 0.0,
       "cost_or_sales_USD_per_hr": 0.0,
       "annual_cost_or_sales_MM_USD": 0.0
@@ -2810,8 +2801,8 @@
       "source": "M_KUBIS_AD_WW_DISCHARGE",
       "sink": null,
       "role": "product",
-      "F_mass_kg_per_hr": 290363.90718477865,
-      "T_K": 307.6261568729807,
+      "F_mass_kg_per_hr": 263099.10797011456,
+      "T_K": 307.5896370541378,
       "P_Pa": 101325.0,
       "price_USD_per_kg": 0.0,
       "cost_or_sales_USD_per_hr": 0.0,
@@ -2823,8 +2814,8 @@
       "source": "gas_mixer",
       "sink": "BiogasSplit",
       "role": "internal",
-      "F_mass_kg_per_hr": 19590.145814958938,
-      "T_K": 307.59147453767696,
+      "F_mass_kg_per_hr": 19034.16245598136,
+      "T_K": 307.55301662350445,
       "P_Pa": 101325.0,
       "price_USD_per_kg": 0.0,
       "cost_or_sales_USD_per_hr": 0.0,
@@ -2836,8 +2827,8 @@
       "source": "BiogasSplit",
       "sink": "BT",
       "role": "internal",
-      "F_mass_kg_per_hr": 11949.988947124953,
-      "T_K": 307.59147453767696,
+      "F_mass_kg_per_hr": 11610.83909814863,
+      "T_K": 307.55301662350445,
       "P_Pa": 101325.0,
       "price_USD_per_kg": 0.0,
       "cost_or_sales_USD_per_hr": 0.0,
@@ -2849,8 +2840,8 @@
       "source": "BiogasSplit",
       "sink": null,
       "role": "product",
-      "F_mass_kg_per_hr": 7640.156867833986,
-      "T_K": 307.59147453767696,
+      "F_mass_kg_per_hr": 7423.323357832731,
+      "T_K": 307.55301662350445,
       "P_Pa": 101325.0,
       "price_USD_per_kg": 0.0,
       "cost_or_sales_USD_per_hr": 0.0,
@@ -2962,11 +2953,11 @@
     },
     {
       "index": 82,
-      "ID": "T6_live_clean_steam_feed_water",
+      "ID": "BiogasTurbine_combustion_air",
       "source": null,
-      "sink": "T6_live_clean_steam_heater",
+      "sink": "BiogasTurbine_AirComp",
       "role": "feed",
-      "F_mass_kg_per_hr": 86220.18295563705,
+      "F_mass_kg_per_hr": 65958.0915460757,
       "T_K": 298.15,
       "P_Pa": 101325.0,
       "price_USD_per_kg": 0.0,
@@ -2975,51 +2966,51 @@
     },
     {
       "index": 83,
-      "ID": "T6_live_clean_steam_steam",
-      "source": "T6_live_clean_steam_heater",
-      "sink": "T6_LiveSteamRec_Compressor",
+      "ID": "BiogasTurbine_air_hp",
+      "source": "BiogasTurbine_AirComp",
+      "sink": "BiogasTurbine_Combustor",
       "role": "internal",
-      "F_mass_kg_per_hr": 86220.18295563705,
-      "T_K": 373.124295848,
-      "P_Pa": 101325.0,
+      "F_mass_kg_per_hr": 65958.0915460757,
+      "T_K": 685.6864593141701,
+      "P_Pa": 1560405.0,
       "price_USD_per_kg": 0.0,
       "cost_or_sales_USD_per_hr": 0.0,
       "annual_cost_or_sales_MM_USD": 0.0
     },
     {
       "index": 84,
-      "ID": "T6_LiveSteamRec_compressed_steam",
-      "source": "T6_LiveSteamRec_Compressor",
-      "sink": null,
-      "role": "product",
-      "F_mass_kg_per_hr": 86220.18295563705,
-      "T_K": 395.7170038452432,
-      "P_Pa": 121590.0,
-      "price_USD_per_kg": 0.0,
-      "cost_or_sales_USD_per_hr": 0.0,
-      "annual_cost_or_sales_MM_USD": 0.0
-    },
-    {
-      "index": 85,
-      "ID": "BiogasTurbine_combustion_air",
+      "ID": "T6_BiogasTurbine_cleaned_fuel",
       "source": null,
-      "sink": "BiogasTurbine_AirComp",
+      "sink": "BiogasTurbine_FuelComp",
       "role": "feed",
-      "F_mass_kg_per_hr": 67814.22746656225,
-      "T_K": 298.15,
+      "F_mass_kg_per_hr": 7441.049719029765,
+      "T_K": 307.6409804924305,
       "P_Pa": 101325.0,
       "price_USD_per_kg": 0.0,
       "cost_or_sales_USD_per_hr": 0.0,
       "annual_cost_or_sales_MM_USD": 0.0
     },
     {
-      "index": 86,
-      "ID": "BiogasTurbine_air_hp",
-      "source": "BiogasTurbine_AirComp",
+      "index": 85,
+      "ID": "BiogasTurbine_fuel_hp",
+      "source": "BiogasTurbine_FuelComp",
       "sink": "BiogasTurbine_Combustor",
       "role": "internal",
-      "F_mass_kg_per_hr": 67814.22746656225,
-      "T_K": 685.6864593141697,
+      "F_mass_kg_per_hr": 7441.049719029765,
+      "T_K": 559.5099242652946,
+      "P_Pa": 1560405.0,
+      "price_USD_per_kg": 0.0,
+      "cost_or_sales_USD_per_hr": 0.0,
+      "annual_cost_or_sales_MM_USD": 0.0
+    },
+    {
+      "index": 86,
+      "ID": "BiogasTurbine_flue_gas",
+      "source": "BiogasTurbine_Combustor",
+      "sink": "BiogasTurbine_Expander",
+      "role": "internal",
+      "F_mass_kg_per_hr": 73399.14126510546,
+      "T_K": 1701.7426313083397,
       "P_Pa": 1560405.0,
       "price_USD_per_kg": 0.0,
       "cost_or_sales_USD_per_hr": 0.0,
@@ -3027,12 +3018,12 @@
     },
     {
       "index": 87,
-      "ID": "T6_BiogasTurbine_cleaned_fuel",
-      "source": null,
-      "sink": "BiogasTurbine_FuelComp",
-      "role": "feed",
-      "F_mass_kg_per_hr": 7650.449344547576,
-      "T_K": 307.66649741161734,
+      "ID": "BiogasTurbine_exhaust",
+      "source": "BiogasTurbine_Expander",
+      "sink": null,
+      "role": "product",
+      "F_mass_kg_per_hr": 73399.14126510546,
+      "T_K": 1006.9851519443803,
       "P_Pa": 101325.0,
       "price_USD_per_kg": 0.0,
       "cost_or_sales_USD_per_hr": 0.0,
@@ -3040,45 +3031,32 @@
     },
     {
       "index": 88,
-      "ID": "BiogasTurbine_fuel_hp",
-      "source": "BiogasTurbine_FuelComp",
-      "sink": "BiogasTurbine_Combustor",
-      "role": "internal",
-      "F_mass_kg_per_hr": 7650.449344547576,
-      "T_K": 559.5456586244097,
-      "P_Pa": 1560405.0,
-      "price_USD_per_kg": 0.0,
-      "cost_or_sales_USD_per_hr": 0.0,
-      "annual_cost_or_sales_MM_USD": 0.0
-    },
-    {
-      "index": 89,
-      "ID": "BiogasTurbine_flue_gas",
-      "source": "BiogasTurbine_Combustor",
-      "sink": "BiogasTurbine_Expander",
-      "role": "internal",
-      "F_mass_kg_per_hr": 75464.67681110984,
-      "T_K": 1701.7468912389118,
-      "P_Pa": 1560405.0,
-      "price_USD_per_kg": 0.0,
-      "cost_or_sales_USD_per_hr": 0.0,
-      "annual_cost_or_sales_MM_USD": 0.0
-    },
-    {
-      "index": 90,
-      "ID": "BiogasTurbine_exhaust",
-      "source": "BiogasTurbine_Expander",
-      "sink": null,
-      "role": "product",
-      "F_mass_kg_per_hr": 75464.67681110984,
-      "T_K": 1006.987892278017,
+      "ID": "T6_live_process_water",
+      "source": null,
+      "sink": "T6_LiveCleanSteamFeedPump",
+      "role": "feed",
+      "F_mass_kg_per_hr": 33182.157309532166,
+      "T_K": 306.15,
       "P_Pa": 101325.0,
       "price_USD_per_kg": 0.0,
       "cost_or_sales_USD_per_hr": 0.0,
       "annual_cost_or_sales_MM_USD": 0.0
     },
     {
-      "index": 91,
+      "index": 89,
+      "ID": "T6_live_process_water_pumped",
+      "source": "T6_LiveCleanSteamFeedPump",
+      "sink": "T6_LiveRectification_condenser",
+      "role": "internal",
+      "F_mass_kg_per_hr": 33182.157309532166,
+      "T_K": 306.15,
+      "P_Pa": 101325.0,
+      "price_USD_per_kg": 0.0,
+      "cost_or_sales_USD_per_hr": 0.0,
+      "annual_cost_or_sales_MM_USD": 0.0
+    },
+    {
+      "index": 90,
       "ID": "empty_RO_water_placeholder_M2",
       "source": null,
       "sink": "M2",
@@ -3091,13 +3069,26 @@
       "annual_cost_or_sales_MM_USD": 0.0
     },
     {
-      "index": 92,
+      "index": 91,
       "ID": "s69",
       "source": "M2",
       "sink": "PWC",
       "role": "internal",
       "F_mass_kg_per_hr": 0.0,
-      "T_K": 307.7025382750306,
+      "T_K": 307.67885803347707,
+      "P_Pa": 101325.0,
+      "price_USD_per_kg": 0.0,
+      "cost_or_sales_USD_per_hr": 0.0,
+      "annual_cost_or_sales_MM_USD": 0.0
+    },
+    {
+      "index": 92,
+      "ID": "s66",
+      "source": "slurry_mixer",
+      "sink": null,
+      "role": "product",
+      "F_mass_kg_per_hr": 0.0,
+      "T_K": 336.7052640097205,
       "P_Pa": 101325.0,
       "price_USD_per_kg": 0.0,
       "cost_or_sales_USD_per_hr": 0.0,
@@ -3105,123 +3096,6 @@
     },
     {
       "index": 93,
-      "ID": "s66",
-      "source": "slurry_mixer",
-      "sink": null,
-      "role": "product",
-      "F_mass_kg_per_hr": 0.0,
-      "T_K": 336.64757931512537,
-      "P_Pa": 101325.0,
-      "price_USD_per_kg": 0.0,
-      "cost_or_sales_USD_per_hr": 0.0,
-      "annual_cost_or_sales_MM_USD": 0.0
-    },
-    {
-      "index": 94,
-      "ID": "PLT_empty_solid_fuel",
-      "source": null,
-      "sink": "BT",
-      "role": "feed",
-      "F_mass_kg_per_hr": 0.0,
-      "T_K": 298.15,
-      "P_Pa": 101325.0,
-      "price_USD_per_kg": 0.0,
-      "cost_or_sales_USD_per_hr": 0.0,
-      "annual_cost_or_sales_MM_USD": 0.0
-    },
-    {
-      "index": 95,
-      "ID": "makeup_water",
-      "source": null,
-      "sink": "BT",
-      "role": "feed",
-      "F_mass_kg_per_hr": 1652.1180572367248,
-      "T_K": 298.15,
-      "P_Pa": 101325.0,
-      "price_USD_per_kg": 0.0,
-      "cost_or_sales_USD_per_hr": 0.0,
-      "annual_cost_or_sales_MM_USD": 0.0
-    },
-    {
-      "index": 96,
-      "ID": "natural_gas",
-      "source": null,
-      "sink": "BT",
-      "role": "feed",
-      "F_mass_kg_per_hr": 0.0,
-      "T_K": 288.7055555555556,
-      "P_Pa": 101559.77492836995,
-      "price_USD_per_kg": 0.0,
-      "cost_or_sales_USD_per_hr": 0.0,
-      "annual_cost_or_sales_MM_USD": 0.0
-    },
-    {
-      "index": 97,
-      "ID": "FGD_lime",
-      "source": null,
-      "sink": "BT",
-      "role": "feed",
-      "F_mass_kg_per_hr": 0.0,
-      "T_K": 298.15,
-      "P_Pa": 101325.0,
-      "price_USD_per_kg": 0.370612476049488,
-      "cost_or_sales_USD_per_hr": 0.0,
-      "annual_cost_or_sales_MM_USD": 0.0
-    },
-    {
-      "index": 98,
-      "ID": "boiler_chemicals",
-      "source": null,
-      "sink": "BT",
-      "role": "feed",
-      "F_mass_kg_per_hr": 0.1065340793908148,
-      "T_K": 298.15,
-      "P_Pa": 101325.0,
-      "price_USD_per_kg": 9.286663048472429,
-      "cost_or_sales_USD_per_hr": 0.989346098481708,
-      "annual_cost_or_sales_MM_USD": 0.008320400688231163
-    },
-    {
-      "index": 99,
-      "ID": "emissions",
-      "source": "BT",
-      "sink": null,
-      "role": "product",
-      "F_mass_kg_per_hr": 23905.096689893166,
-      "T_K": 529.2,
-      "P_Pa": 101325.0,
-      "price_USD_per_kg": 0.0,
-      "cost_or_sales_USD_per_hr": 0.0,
-      "annual_cost_or_sales_MM_USD": 0.0
-    },
-    {
-      "index": 100,
-      "ID": "blowdown",
-      "source": "BT",
-      "sink": null,
-      "role": "product",
-      "F_mass_kg_per_hr": 1652.1180572367248,
-      "T_K": 298.15,
-      "P_Pa": 101325.0,
-      "price_USD_per_kg": 0.0,
-      "cost_or_sales_USD_per_hr": 0.0,
-      "annual_cost_or_sales_MM_USD": 0.0
-    },
-    {
-      "index": 101,
-      "ID": "ash",
-      "source": "BT",
-      "sink": null,
-      "role": "product",
-      "F_mass_kg_per_hr": 0.13849430320805925,
-      "T_K": 298.15,
-      "P_Pa": 101325.0,
-      "price_USD_per_kg": 0.0,
-      "cost_or_sales_USD_per_hr": 0.0,
-      "annual_cost_or_sales_MM_USD": 0.0
-    },
-    {
-      "index": 102,
       "ID": "plant_air",
       "source": null,
       "sink": "ADP",
@@ -3234,7 +3108,7 @@
       "annual_cost_or_sales_MM_USD": 0.0
     },
     {
-      "index": 103,
+      "index": 94,
       "ID": "s64",
       "source": "ADP",
       "sink": null,
@@ -3247,7 +3121,7 @@
       "annual_cost_or_sales_MM_USD": 0.0
     },
     {
-      "index": 104,
+      "index": 95,
       "ID": "fire_water",
       "source": null,
       "sink": "FWT",
@@ -3260,7 +3134,7 @@
       "annual_cost_or_sales_MM_USD": 0.0
     },
     {
-      "index": 105,
+      "index": 96,
       "ID": "s65",
       "source": "FWT",
       "sink": null,
@@ -3273,7 +3147,7 @@
       "annual_cost_or_sales_MM_USD": 0.0
     },
     {
-      "index": 106,
+      "index": 97,
       "ID": "CIP",
       "source": null,
       "sink": "CIP",
@@ -3286,7 +3160,7 @@
       "annual_cost_or_sales_MM_USD": 0.0
     },
     {
-      "index": 107,
+      "index": 98,
       "ID": "s63",
       "source": "CIP",
       "sink": null,
@@ -3299,7 +3173,111 @@
       "annual_cost_or_sales_MM_USD": 0.0
     },
     {
-      "index": 108,
+      "index": 99,
+      "ID": "PLT_empty_solid_fuel",
+      "source": null,
+      "sink": "BT",
+      "role": "feed",
+      "F_mass_kg_per_hr": 0.0,
+      "T_K": 298.15,
+      "P_Pa": 101325.0,
+      "price_USD_per_kg": 0.0,
+      "cost_or_sales_USD_per_hr": 0.0,
+      "annual_cost_or_sales_MM_USD": 0.0
+    },
+    {
+      "index": 100,
+      "ID": "makeup_water",
+      "source": null,
+      "sink": "BT",
+      "role": "feed",
+      "F_mass_kg_per_hr": 4195.799114439767,
+      "T_K": 298.15,
+      "P_Pa": 101325.0,
+      "price_USD_per_kg": 0.0,
+      "cost_or_sales_USD_per_hr": 0.0,
+      "annual_cost_or_sales_MM_USD": 0.0
+    },
+    {
+      "index": 101,
+      "ID": "natural_gas",
+      "source": null,
+      "sink": "BT",
+      "role": "feed",
+      "F_mass_kg_per_hr": 4670.666574504991,
+      "T_K": 288.7055555555556,
+      "P_Pa": 101559.77492836995,
+      "price_USD_per_kg": 0.0,
+      "cost_or_sales_USD_per_hr": 0.0,
+      "annual_cost_or_sales_MM_USD": 0.0
+    },
+    {
+      "index": 102,
+      "ID": "FGD_lime",
+      "source": null,
+      "sink": "BT",
+      "role": "feed",
+      "F_mass_kg_per_hr": 0.0,
+      "T_K": 298.15,
+      "P_Pa": 101325.0,
+      "price_USD_per_kg": 0.370612476049488,
+      "cost_or_sales_USD_per_hr": 0.0,
+      "annual_cost_or_sales_MM_USD": 0.0
+    },
+    {
+      "index": 103,
+      "ID": "boiler_chemicals",
+      "source": null,
+      "sink": "BT",
+      "role": "feed",
+      "F_mass_kg_per_hr": 0.27055911289612433,
+      "T_K": 298.15,
+      "P_Pa": 101325.0,
+      "price_USD_per_kg": 9.286663048472429,
+      "cost_or_sales_USD_per_hr": 2.512591316159918,
+      "annual_cost_or_sales_MM_USD": 0.021130892968904906
+    },
+    {
+      "index": 104,
+      "ID": "emissions",
+      "source": "BT",
+      "sink": null,
+      "role": "product",
+      "F_mass_kg_per_hr": 46530.47224344047,
+      "T_K": 529.2,
+      "P_Pa": 101325.0,
+      "price_USD_per_kg": 0.0,
+      "cost_or_sales_USD_per_hr": 0.0,
+      "annual_cost_or_sales_MM_USD": 0.0
+    },
+    {
+      "index": 105,
+      "ID": "blowdown",
+      "source": "BT",
+      "sink": null,
+      "role": "product",
+      "F_mass_kg_per_hr": 4195.799114439767,
+      "T_K": 298.15,
+      "P_Pa": 101325.0,
+      "price_USD_per_kg": 0.0,
+      "cost_or_sales_USD_per_hr": 0.0,
+      "annual_cost_or_sales_MM_USD": 0.0
+    },
+    {
+      "index": 106,
+      "ID": "ash",
+      "source": "BT",
+      "sink": null,
+      "role": "product",
+      "F_mass_kg_per_hr": 0.35172684676496163,
+      "T_K": 298.15,
+      "P_Pa": 101325.0,
+      "price_USD_per_kg": 0.0,
+      "cost_or_sales_USD_per_hr": 0.0,
+      "annual_cost_or_sales_MM_USD": 0.0
+    },
+    {
+      "index": 107,
       "ID": "recirculated_chilled_water",
       "source": null,
       "sink": "CWP",
@@ -3312,7 +3290,7 @@
       "annual_cost_or_sales_MM_USD": 0.0
     },
     {
-      "index": 109,
+      "index": 108,
       "ID": "",
       "source": "CWP",
       "sink": null,
@@ -3325,12 +3303,25 @@
       "annual_cost_or_sales_MM_USD": 0.0
     },
     {
-      "index": 110,
+      "index": 109,
       "ID": "",
       "source": null,
       "sink": "CT",
       "role": "feed",
-      "F_mass_kg_per_hr": 3.0831278014888378e-58,
+      "F_mass_kg_per_hr": 0.0,
+      "T_K": 301.15,
+      "P_Pa": 101325.0,
+      "price_USD_per_kg": 0.0,
+      "cost_or_sales_USD_per_hr": 0.0,
+      "annual_cost_or_sales_MM_USD": 0.0
+    },
+    {
+      "index": 110,
+      "ID": "cooling_tower_makeup_water",
+      "source": null,
+      "sink": "CT",
+      "role": "feed",
+      "F_mass_kg_per_hr": 70254.45218048425,
       "T_K": 301.15,
       "P_Pa": 101325.0,
       "price_USD_per_kg": 0.0,
@@ -3339,37 +3330,24 @@
     },
     {
       "index": 111,
-      "ID": "cooling_tower_makeup_water",
-      "source": null,
-      "sink": "CT",
-      "role": "feed",
-      "F_mass_kg_per_hr": 118404.45133129263,
-      "T_K": 301.15,
-      "P_Pa": 101325.0,
-      "price_USD_per_kg": 0.0,
-      "cost_or_sales_USD_per_hr": 0.0,
-      "annual_cost_or_sales_MM_USD": 0.0
-    },
-    {
-      "index": 112,
       "ID": "cooling_tower_chemicals",
       "source": null,
       "sink": "CT",
       "role": "feed",
-      "F_mass_kg_per_hr": 1.7113959935614865e-59,
+      "F_mass_kg_per_hr": 1.6114523539926364,
       "T_K": 301.15,
       "P_Pa": 101325.0,
       "price_USD_per_kg": 5.576612750467922,
-      "cost_or_sales_USD_per_hr": 9.543792718794705e-59,
-      "annual_cost_or_sales_MM_USD": 8.026329676506348e-61
+      "cost_or_sales_USD_per_hr": 8.986445744046884,
+      "annual_cost_or_sales_MM_USD": 0.0755760087074343
     },
     {
-      "index": 113,
+      "index": 112,
       "ID": "",
       "source": "CT",
       "sink": null,
       "role": "product",
-      "F_mass_kg_per_hr": 3.0831278014888378e-58,
+      "F_mass_kg_per_hr": 0.0,
       "T_K": 310.15,
       "P_Pa": 101325.0,
       "price_USD_per_kg": 0,
@@ -3377,12 +3355,25 @@
       "annual_cost_or_sales_MM_USD": 0.0
     },
     {
-      "index": 114,
+      "index": 113,
       "ID": "cooling_tower_blowdown",
       "source": "CT",
       "sink": null,
       "role": "product",
-      "F_mass_kg_per_hr": 10764.041030117512,
+      "F_mass_kg_per_hr": 6386.768380044023,
+      "T_K": 310.15,
+      "P_Pa": 101325.0,
+      "price_USD_per_kg": 0.0,
+      "cost_or_sales_USD_per_hr": 0.0,
+      "annual_cost_or_sales_MM_USD": 0.0
+    },
+    {
+      "index": 114,
+      "ID": "cooling_tower_evaporation",
+      "source": "CT",
+      "sink": null,
+      "role": "product",
+      "F_mass_kg_per_hr": 63867.68380044022,
       "T_K": 310.15,
       "P_Pa": 101325.0,
       "price_USD_per_kg": 0.0,
@@ -3391,12 +3382,12 @@
     },
     {
       "index": 115,
-      "ID": "cooling_tower_evaporation",
-      "source": "CT",
-      "sink": null,
-      "role": "product",
-      "F_mass_kg_per_hr": 107640.41030117511,
-      "T_K": 310.15,
+      "ID": "makeup_RO_water",
+      "source": null,
+      "sink": "PWC",
+      "role": "feed",
+      "F_mass_kg_per_hr": 74450.251294924,
+      "T_K": 298.15,
       "P_Pa": 101325.0,
       "price_USD_per_kg": 0.0,
       "cost_or_sales_USD_per_hr": 0.0,
@@ -3404,11 +3395,11 @@
     },
     {
       "index": 116,
-      "ID": "makeup_RO_water",
+      "ID": "makeup_process_water",
       "source": null,
       "sink": "PWC",
       "role": "feed",
-      "F_mass_kg_per_hr": 120056.56938852936,
+      "F_mass_kg_per_hr": 64989.46834361236,
       "T_K": 298.15,
       "P_Pa": 101325.0,
       "price_USD_per_kg": 0.0,
@@ -3417,11 +3408,11 @@
     },
     {
       "index": 117,
-      "ID": "makeup_process_water",
-      "source": null,
-      "sink": "PWC",
-      "role": "feed",
-      "F_mass_kg_per_hr": 415467.1216407318,
+      "ID": "s70",
+      "source": "PWC",
+      "sink": null,
+      "role": "product",
+      "F_mass_kg_per_hr": 74450.251294924,
       "T_K": 298.15,
       "P_Pa": 101325.0,
       "price_USD_per_kg": 0.0,
@@ -3430,11 +3421,11 @@
     },
     {
       "index": 118,
-      "ID": "s70",
+      "ID": "s71",
       "source": "PWC",
       "sink": null,
       "role": "product",
-      "F_mass_kg_per_hr": 120056.56938852936,
+      "F_mass_kg_per_hr": 144718.84381674556,
       "T_K": 298.15,
       "P_Pa": 101325.0,
       "price_USD_per_kg": 0.0,
@@ -3443,19 +3434,6 @@
     },
     {
       "index": 119,
-      "ID": "s71",
-      "source": "PWC",
-      "sink": null,
-      "role": "product",
-      "F_mass_kg_per_hr": 495196.49711386504,
-      "T_K": 298.15,
-      "P_Pa": 101325.0,
-      "price_USD_per_kg": 0.0,
-      "cost_or_sales_USD_per_hr": 0.0,
-      "annual_cost_or_sales_MM_USD": 0.0
-    },
-    {
-      "index": 120,
       "ID": "s72",
       "source": "PWC",
       "sink": null,
@@ -3765,2439 +3743,2409 @@
     },
     {
       "stream_index": 5,
-      "stream": "T6_LivePastSteamHX_steam_in",
+      "stream": "T6_LiveRectification_condenser_clean_steam",
       "chemical": "Water",
       "mass_kg_per_hr": 33182.157309532166
     },
     {
       "stream_index": 6,
-      "stream": "T6_LivePastSteamHX_condensate",
+      "stream": "T6_LiveSteamRec_compressed_steam",
       "chemical": "Water",
       "mass_kg_per_hr": 33182.157309532166
     },
     {
       "stream_index": 7,
+      "stream": "T6_LivePastSteamHX_condensate",
+      "chemical": "Water",
+      "mass_kg_per_hr": 33182.157309532166
+    },
+    {
+      "stream_index": 8,
       "stream": "T6_LivePastSteamHX_pasteurized_slurry",
       "chemical": "Water",
       "mass_kg_per_hr": 333533.3119999999
     },
     {
-      "stream_index": 7,
+      "stream_index": 8,
       "stream": "T6_LivePastSteamHX_pasteurized_slurry",
       "chemical": "Sucrose",
       "mass_kg_per_hr": 642.0551638225515
     },
     {
-      "stream_index": 7,
+      "stream_index": 8,
       "stream": "T6_LivePastSteamHX_pasteurized_slurry",
       "chemical": "Extract",
       "mass_kg_per_hr": 12215.628058807264
     },
     {
-      "stream_index": 7,
+      "stream_index": 8,
       "stream": "T6_LivePastSteamHX_pasteurized_slurry",
       "chemical": "Acetate",
       "mass_kg_per_hr": 1509.060273341126
     },
     {
-      "stream_index": 7,
+      "stream_index": 8,
       "stream": "T6_LivePastSteamHX_pasteurized_slurry",
       "chemical": "Ash",
       "mass_kg_per_hr": 4110.31374475687
     },
     {
-      "stream_index": 7,
+      "stream_index": 8,
       "stream": "T6_LivePastSteamHX_pasteurized_slurry",
       "chemical": "Lignin",
       "mass_kg_per_hr": 13139.66237969939
     },
     {
-      "stream_index": 7,
+      "stream_index": 8,
       "stream": "T6_LivePastSteamHX_pasteurized_slurry",
       "chemical": "Protein",
       "mass_kg_per_hr": 2584.578468213003
     },
     {
-      "stream_index": 7,
+      "stream_index": 8,
       "stream": "T6_LivePastSteamHX_pasteurized_slurry",
       "chemical": "Glucan",
       "mass_kg_per_hr": 29222.410293169327
     },
     {
-      "stream_index": 7,
+      "stream_index": 8,
       "stream": "T6_LivePastSteamHX_pasteurized_slurry",
       "chemical": "Xylan",
       "mass_kg_per_hr": 16282.847951902828
     },
     {
-      "stream_index": 7,
+      "stream_index": 8,
       "stream": "T6_LivePastSteamHX_pasteurized_slurry",
       "chemical": "Arabinan",
       "mass_kg_per_hr": 1984.289359517101
     },
     {
-      "stream_index": 7,
+      "stream_index": 8,
       "stream": "T6_LivePastSteamHX_pasteurized_slurry",
       "chemical": "Mannan",
       "mass_kg_per_hr": 500.24109067996045
     },
     {
-      "stream_index": 7,
+      "stream_index": 8,
       "stream": "T6_LivePastSteamHX_pasteurized_slurry",
       "chemical": "Galactan",
       "mass_kg_per_hr": 1192.24121609056
     },
     {
-      "stream_index": 8,
+      "stream_index": 9,
       "stream": "past_tank1_out",
       "chemical": "Water",
       "mass_kg_per_hr": 333533.3119999999
     },
     {
-      "stream_index": 8,
+      "stream_index": 9,
       "stream": "past_tank1_out",
       "chemical": "Sucrose",
       "mass_kg_per_hr": 642.0551638225515
     },
     {
-      "stream_index": 8,
+      "stream_index": 9,
       "stream": "past_tank1_out",
       "chemical": "Extract",
       "mass_kg_per_hr": 12215.628058807264
     },
     {
-      "stream_index": 8,
+      "stream_index": 9,
       "stream": "past_tank1_out",
       "chemical": "Acetate",
       "mass_kg_per_hr": 1509.060273341126
     },
     {
-      "stream_index": 8,
+      "stream_index": 9,
       "stream": "past_tank1_out",
       "chemical": "Ash",
       "mass_kg_per_hr": 4110.31374475687
     },
     {
-      "stream_index": 8,
+      "stream_index": 9,
       "stream": "past_tank1_out",
       "chemical": "Lignin",
       "mass_kg_per_hr": 13139.66237969939
     },
     {
-      "stream_index": 8,
+      "stream_index": 9,
       "stream": "past_tank1_out",
       "chemical": "Protein",
       "mass_kg_per_hr": 2584.578468213003
     },
     {
-      "stream_index": 8,
+      "stream_index": 9,
       "stream": "past_tank1_out",
       "chemical": "Glucan",
       "mass_kg_per_hr": 29222.410293169327
     },
     {
-      "stream_index": 8,
+      "stream_index": 9,
       "stream": "past_tank1_out",
       "chemical": "Xylan",
       "mass_kg_per_hr": 16282.847951902828
     },
     {
-      "stream_index": 8,
+      "stream_index": 9,
       "stream": "past_tank1_out",
       "chemical": "Arabinan",
       "mass_kg_per_hr": 1984.289359517101
     },
     {
-      "stream_index": 8,
+      "stream_index": 9,
       "stream": "past_tank1_out",
       "chemical": "Mannan",
       "mass_kg_per_hr": 500.24109067996045
     },
     {
-      "stream_index": 8,
+      "stream_index": 9,
       "stream": "past_tank1_out",
-      "chemical": "Galactan",
-      "mass_kg_per_hr": 1192.24121609056
-    },
-    {
-      "stream_index": 9,
-      "stream": "past_tank2_out",
-      "chemical": "Water",
-      "mass_kg_per_hr": 333533.3119999999
-    },
-    {
-      "stream_index": 9,
-      "stream": "past_tank2_out",
-      "chemical": "Sucrose",
-      "mass_kg_per_hr": 642.0551638225515
-    },
-    {
-      "stream_index": 9,
-      "stream": "past_tank2_out",
-      "chemical": "Extract",
-      "mass_kg_per_hr": 12215.628058807264
-    },
-    {
-      "stream_index": 9,
-      "stream": "past_tank2_out",
-      "chemical": "Acetate",
-      "mass_kg_per_hr": 1509.060273341126
-    },
-    {
-      "stream_index": 9,
-      "stream": "past_tank2_out",
-      "chemical": "Ash",
-      "mass_kg_per_hr": 4110.31374475687
-    },
-    {
-      "stream_index": 9,
-      "stream": "past_tank2_out",
-      "chemical": "Lignin",
-      "mass_kg_per_hr": 13139.66237969939
-    },
-    {
-      "stream_index": 9,
-      "stream": "past_tank2_out",
-      "chemical": "Protein",
-      "mass_kg_per_hr": 2584.578468213003
-    },
-    {
-      "stream_index": 9,
-      "stream": "past_tank2_out",
-      "chemical": "Glucan",
-      "mass_kg_per_hr": 29222.410293169327
-    },
-    {
-      "stream_index": 9,
-      "stream": "past_tank2_out",
-      "chemical": "Xylan",
-      "mass_kg_per_hr": 16282.847951902828
-    },
-    {
-      "stream_index": 9,
-      "stream": "past_tank2_out",
-      "chemical": "Arabinan",
-      "mass_kg_per_hr": 1984.289359517101
-    },
-    {
-      "stream_index": 9,
-      "stream": "past_tank2_out",
-      "chemical": "Mannan",
-      "mass_kg_per_hr": 500.24109067996045
-    },
-    {
-      "stream_index": 9,
-      "stream": "past_tank2_out",
       "chemical": "Galactan",
       "mass_kg_per_hr": 1192.24121609056
     },
     {
       "stream_index": 10,
+      "stream": "past_tank2_out",
+      "chemical": "Water",
+      "mass_kg_per_hr": 333533.3119999999
+    },
+    {
+      "stream_index": 10,
+      "stream": "past_tank2_out",
+      "chemical": "Sucrose",
+      "mass_kg_per_hr": 642.0551638225515
+    },
+    {
+      "stream_index": 10,
+      "stream": "past_tank2_out",
+      "chemical": "Extract",
+      "mass_kg_per_hr": 12215.628058807264
+    },
+    {
+      "stream_index": 10,
+      "stream": "past_tank2_out",
+      "chemical": "Acetate",
+      "mass_kg_per_hr": 1509.060273341126
+    },
+    {
+      "stream_index": 10,
+      "stream": "past_tank2_out",
+      "chemical": "Ash",
+      "mass_kg_per_hr": 4110.31374475687
+    },
+    {
+      "stream_index": 10,
+      "stream": "past_tank2_out",
+      "chemical": "Lignin",
+      "mass_kg_per_hr": 13139.66237969939
+    },
+    {
+      "stream_index": 10,
+      "stream": "past_tank2_out",
+      "chemical": "Protein",
+      "mass_kg_per_hr": 2584.578468213003
+    },
+    {
+      "stream_index": 10,
+      "stream": "past_tank2_out",
+      "chemical": "Glucan",
+      "mass_kg_per_hr": 29222.410293169327
+    },
+    {
+      "stream_index": 10,
+      "stream": "past_tank2_out",
+      "chemical": "Xylan",
+      "mass_kg_per_hr": 16282.847951902828
+    },
+    {
+      "stream_index": 10,
+      "stream": "past_tank2_out",
+      "chemical": "Arabinan",
+      "mass_kg_per_hr": 1984.289359517101
+    },
+    {
+      "stream_index": 10,
+      "stream": "past_tank2_out",
+      "chemical": "Mannan",
+      "mass_kg_per_hr": 500.24109067996045
+    },
+    {
+      "stream_index": 10,
+      "stream": "past_tank2_out",
+      "chemical": "Galactan",
+      "mass_kg_per_hr": 1192.24121609056
+    },
+    {
+      "stream_index": 11,
       "stream": "CSL",
       "chemical": "CSL",
       "mass_kg_per_hr": 2668.2664959999993
     },
     {
-      "stream_index": 11,
+      "stream_index": 12,
       "stream": "s19",
       "chemical": "CSL",
       "mass_kg_per_hr": 2668.2664959999993
     },
     {
-      "stream_index": 12,
+      "stream_index": 13,
       "stream": "Urea_purchased",
       "chemical": "Urea",
       "mass_kg_per_hr": 160.23121365140452
     },
     {
-      "stream_index": 13,
+      "stream_index": 14,
       "stream": "Urea",
       "chemical": "Urea",
       "mass_kg_per_hr": 160.23121365140452
     },
     {
-      "stream_index": 14,
+      "stream_index": 15,
       "stream": "s73",
       "chemical": "Water",
       "mass_kg_per_hr": 1270.0977147388373
     },
     {
-      "stream_index": 14,
+      "stream_index": 15,
       "stream": "s73",
       "chemical": "Ethanol",
       "mass_kg_per_hr": 895.6666202871104
     },
     {
-      "stream_index": 14,
+      "stream_index": 15,
       "stream": "s73",
       "chemical": "AceticAcid",
       "mass_kg_per_hr": 10.411837584918402
     },
     {
-      "stream_index": 14,
+      "stream_index": 15,
       "stream": "s73",
       "chemical": "Furfural",
       "mass_kg_per_hr": 12.34269583675562
     },
     {
-      "stream_index": 14,
+      "stream_index": 15,
       "stream": "s73",
       "chemical": "Glycerol",
       "mass_kg_per_hr": 0.000434090550121914
     },
     {
-      "stream_index": 14,
+      "stream_index": 15,
       "stream": "s73",
       "chemical": "LacticAcid",
       "mass_kg_per_hr": 0.02228494981411497
     },
     {
-      "stream_index": 14,
+      "stream_index": 15,
       "stream": "s73",
       "chemical": "SuccinicAcid",
       "mass_kg_per_hr": 6.429811546385855e-05
     },
     {
-      "stream_index": 14,
+      "stream_index": 15,
       "stream": "s73",
       "chemical": "O2",
       "mass_kg_per_hr": 177.2911047411111
     },
     {
-      "stream_index": 14,
+      "stream_index": 15,
       "stream": "s73",
       "chemical": "CO2",
       "mass_kg_per_hr": 20246.932336181493
     },
     {
-      "stream_index": 15,
+      "stream_index": 16,
       "stream": "s74",
       "chemical": "Water",
       "mass_kg_per_hr": 328374.5130332427
     },
     {
-      "stream_index": 15,
+      "stream_index": 16,
       "stream": "s74",
       "chemical": "Ethanol",
       "mass_kg_per_hr": 20471.03584850265
     },
     {
-      "stream_index": 15,
+      "stream_index": 16,
       "stream": "s74",
       "chemical": "AceticAcid",
       "mass_kg_per_hr": 1498.6484357562078
     },
     {
-      "stream_index": 15,
+      "stream_index": 16,
       "stream": "s74",
       "chemical": "Furfural",
       "mass_kg_per_hr": 586.9808299657743
     },
     {
-      "stream_index": 15,
+      "stream_index": 16,
       "stream": "s74",
       "chemical": "Glycerol",
       "mass_kg_per_hr": 175.59566044690806
     },
     {
-      "stream_index": 15,
+      "stream_index": 16,
       "stream": "s74",
       "chemical": "LacticAcid",
       "mass_kg_per_hr": 1795.684437271814
     },
     {
-      "stream_index": 15,
+      "stream_index": 16,
       "stream": "s74",
       "chemical": "SuccinicAcid",
       "mass_kg_per_hr": 442.26924797042943
     },
     {
-      "stream_index": 15,
+      "stream_index": 16,
       "stream": "s74",
       "chemical": "Urea",
       "mass_kg_per_hr": 146.31282125588154
     },
     {
-      "stream_index": 15,
+      "stream_index": 16,
       "stream": "s74",
       "chemical": "HMF",
       "mass_kg_per_hr": 308.6833005332776
     },
     {
-      "stream_index": 15,
+      "stream_index": 16,
       "stream": "s74",
       "chemical": "Glucose",
       "mass_kg_per_hr": 1655.4116897409046
     },
     {
-      "stream_index": 15,
+      "stream_index": 16,
       "stream": "s74",
       "chemical": "Xylose",
       "mass_kg_per_hr": 174.2114123806271
     },
     {
-      "stream_index": 15,
+      "stream_index": 16,
       "stream": "s74",
       "chemical": "Mannose",
       "mass_kg_per_hr": 28.006782442065717
     },
     {
-      "stream_index": 15,
+      "stream_index": 16,
       "stream": "s74",
       "chemical": "Galactose",
       "mass_kg_per_hr": 66.74949535258106
     },
     {
-      "stream_index": 15,
+      "stream_index": 16,
       "stream": "s74",
       "chemical": "Arabinose",
       "mass_kg_per_hr": 21.230060792462616
     },
     {
-      "stream_index": 15,
+      "stream_index": 16,
       "stream": "s74",
       "chemical": "Extract",
       "mass_kg_per_hr": 12215.628058807264
     },
     {
-      "stream_index": 15,
+      "stream_index": 16,
       "stream": "s74",
       "chemical": "Ash",
       "mass_kg_per_hr": 4110.31374475687
     },
     {
-      "stream_index": 15,
+      "stream_index": 16,
       "stream": "s74",
       "chemical": "Lignin",
       "mass_kg_per_hr": 12482.67926071442
     },
     {
-      "stream_index": 15,
+      "stream_index": 16,
       "stream": "s74",
       "chemical": "SolubleLignin",
       "mass_kg_per_hr": 656.9831189849695
     },
     {
-      "stream_index": 15,
+      "stream_index": 16,
       "stream": "s74",
       "chemical": "GlucoseOligomer",
       "mass_kg_per_hr": 87.66723087950798
     },
     {
-      "stream_index": 15,
+      "stream_index": 16,
       "stream": "s74",
       "chemical": "GalactoseOligomer",
       "mass_kg_per_hr": 28.613789186173445
     },
     {
-      "stream_index": 15,
+      "stream_index": 16,
       "stream": "s74",
       "chemical": "MannoseOligomer",
       "mass_kg_per_hr": 1.5007232720398813
     },
     {
-      "stream_index": 15,
+      "stream_index": 16,
       "stream": "s74",
       "chemical": "XyloseOligomer",
       "mass_kg_per_hr": 390.7883508456679
     },
     {
-      "stream_index": 15,
+      "stream_index": 16,
       "stream": "s74",
       "chemical": "ArabinoseOligomer",
       "mass_kg_per_hr": 47.62294462841042
     },
     {
-      "stream_index": 15,
+      "stream_index": 16,
       "stream": "s74",
       "chemical": "C_thermocellum",
       "mass_kg_per_hr": 1902.4410546814502
     },
     {
-      "stream_index": 15,
+      "stream_index": 16,
       "stream": "s74",
       "chemical": "Protein",
       "mass_kg_per_hr": 2915.2995177075168
     },
     {
-      "stream_index": 15,
+      "stream_index": 16,
       "stream": "s74",
       "chemical": "Glucan",
       "mass_kg_per_hr": 3331.354773421304
     },
     {
-      "stream_index": 15,
+      "stream_index": 16,
       "stream": "s74",
       "chemical": "Xylan",
       "mass_kg_per_hr": 749.0110057875295
     },
     {
-      "stream_index": 15,
+      "stream_index": 16,
       "stream": "s74",
       "chemical": "Xylitol",
       "mass_kg_per_hr": 736.2946361110064
     },
     {
-      "stream_index": 15,
+      "stream_index": 16,
       "stream": "s74",
       "chemical": "Arabitol",
       "mass_kg_per_hr": 89.7276456932001
     },
     {
-      "stream_index": 15,
+      "stream_index": 16,
       "stream": "s74",
       "chemical": "CSL",
       "mass_kg_per_hr": 1322.884197978056
     },
     {
-      "stream_index": 15,
+      "stream_index": 16,
       "stream": "s74",
       "chemical": "Arabinan",
       "mass_kg_per_hr": 180.5703317160561
     },
     {
-      "stream_index": 15,
+      "stream_index": 16,
       "stream": "s74",
       "chemical": "Mannan",
       "mass_kg_per_hr": 57.02748433751546
     },
     {
-      "stream_index": 15,
+      "stream_index": 16,
       "stream": "s74",
       "chemical": "Galactan",
       "mass_kg_per_hr": 110.87843309642214
     },
     {
-      "stream_index": 16,
+      "stream_index": 17,
       "stream": "stripping_water",
       "chemical": "Water",
       "mass_kg_per_hr": 28620.985128689383
     },
     {
-      "stream_index": 17,
+      "stream_index": 18,
       "stream": "vent",
       "chemical": "O2",
       "mass_kg_per_hr": 177.2911047411111
     },
     {
-      "stream_index": 17,
+      "stream_index": 18,
       "stream": "vent",
       "chemical": "CO2",
       "mass_kg_per_hr": 20246.932336181493
     },
     {
-      "stream_index": 18,
+      "stream_index": 19,
       "stream": "s28",
       "chemical": "Water",
       "mass_kg_per_hr": 29891.082843428223
     },
     {
-      "stream_index": 18,
+      "stream_index": 19,
       "stream": "s28",
       "chemical": "Ethanol",
       "mass_kg_per_hr": 895.6666202871104
     },
     {
-      "stream_index": 18,
+      "stream_index": 19,
       "stream": "s28",
       "chemical": "AceticAcid",
       "mass_kg_per_hr": 10.411837584918402
     },
     {
-      "stream_index": 18,
+      "stream_index": 19,
       "stream": "s28",
       "chemical": "Furfural",
       "mass_kg_per_hr": 12.34269583675562
     },
     {
-      "stream_index": 18,
+      "stream_index": 19,
       "stream": "s28",
       "chemical": "Glycerol",
       "mass_kg_per_hr": 0.000434090550121914
     },
     {
-      "stream_index": 18,
+      "stream_index": 19,
       "stream": "s28",
       "chemical": "LacticAcid",
       "mass_kg_per_hr": 0.02228494981411497
     },
     {
-      "stream_index": 18,
+      "stream_index": 19,
       "stream": "s28",
       "chemical": "SuccinicAcid",
       "mass_kg_per_hr": 6.429811546385855e-05
     },
     {
-      "stream_index": 19,
+      "stream_index": 20,
       "stream": "s26",
       "chemical": "Water",
       "mass_kg_per_hr": 358265.5958766709
     },
     {
-      "stream_index": 19,
+      "stream_index": 20,
       "stream": "s26",
       "chemical": "Ethanol",
       "mass_kg_per_hr": 21366.70246878976
     },
     {
-      "stream_index": 19,
+      "stream_index": 20,
       "stream": "s26",
       "chemical": "AceticAcid",
       "mass_kg_per_hr": 1509.060273341126
     },
     {
-      "stream_index": 19,
+      "stream_index": 20,
       "stream": "s26",
       "chemical": "Furfural",
       "mass_kg_per_hr": 599.32352580253
     },
     {
-      "stream_index": 19,
+      "stream_index": 20,
       "stream": "s26",
       "chemical": "Glycerol",
       "mass_kg_per_hr": 175.59609453745816
     },
     {
-      "stream_index": 19,
+      "stream_index": 20,
       "stream": "s26",
       "chemical": "LacticAcid",
       "mass_kg_per_hr": 1795.7067222216278
     },
     {
-      "stream_index": 19,
+      "stream_index": 20,
       "stream": "s26",
       "chemical": "SuccinicAcid",
       "mass_kg_per_hr": 442.2693122685449
     },
     {
-      "stream_index": 19,
+      "stream_index": 20,
       "stream": "s26",
       "chemical": "Urea",
       "mass_kg_per_hr": 146.31282125588154
     },
     {
-      "stream_index": 19,
+      "stream_index": 20,
       "stream": "s26",
       "chemical": "HMF",
       "mass_kg_per_hr": 308.6833005332776
     },
     {
-      "stream_index": 19,
+      "stream_index": 20,
       "stream": "s26",
       "chemical": "Glucose",
       "mass_kg_per_hr": 1655.4116897409046
     },
     {
-      "stream_index": 19,
+      "stream_index": 20,
       "stream": "s26",
       "chemical": "Xylose",
       "mass_kg_per_hr": 174.2114123806271
     },
     {
-      "stream_index": 19,
+      "stream_index": 20,
       "stream": "s26",
       "chemical": "Mannose",
       "mass_kg_per_hr": 28.006782442065717
     },
     {
-      "stream_index": 19,
+      "stream_index": 20,
       "stream": "s26",
       "chemical": "Galactose",
       "mass_kg_per_hr": 66.74949535258106
     },
     {
-      "stream_index": 19,
+      "stream_index": 20,
       "stream": "s26",
       "chemical": "Arabinose",
       "mass_kg_per_hr": 21.230060792462616
     },
     {
-      "stream_index": 19,
+      "stream_index": 20,
       "stream": "s26",
       "chemical": "Extract",
       "mass_kg_per_hr": 12215.628058807264
     },
     {
-      "stream_index": 19,
+      "stream_index": 20,
       "stream": "s26",
       "chemical": "Ash",
       "mass_kg_per_hr": 4110.31374475687
     },
     {
-      "stream_index": 19,
+      "stream_index": 20,
       "stream": "s26",
       "chemical": "Lignin",
       "mass_kg_per_hr": 12482.67926071442
     },
     {
-      "stream_index": 19,
+      "stream_index": 20,
       "stream": "s26",
       "chemical": "SolubleLignin",
       "mass_kg_per_hr": 656.9831189849695
     },
     {
-      "stream_index": 19,
+      "stream_index": 20,
       "stream": "s26",
       "chemical": "GlucoseOligomer",
       "mass_kg_per_hr": 87.66723087950798
     },
     {
-      "stream_index": 19,
+      "stream_index": 20,
       "stream": "s26",
       "chemical": "GalactoseOligomer",
       "mass_kg_per_hr": 28.613789186173445
     },
     {
-      "stream_index": 19,
+      "stream_index": 20,
       "stream": "s26",
       "chemical": "MannoseOligomer",
       "mass_kg_per_hr": 1.5007232720398813
     },
     {
-      "stream_index": 19,
+      "stream_index": 20,
       "stream": "s26",
       "chemical": "XyloseOligomer",
       "mass_kg_per_hr": 390.7883508456679
     },
     {
-      "stream_index": 19,
+      "stream_index": 20,
       "stream": "s26",
       "chemical": "ArabinoseOligomer",
       "mass_kg_per_hr": 47.62294462841042
     },
     {
-      "stream_index": 19,
+      "stream_index": 20,
       "stream": "s26",
       "chemical": "C_thermocellum",
       "mass_kg_per_hr": 1902.4410546814502
     },
     {
-      "stream_index": 19,
+      "stream_index": 20,
       "stream": "s26",
       "chemical": "Protein",
       "mass_kg_per_hr": 2915.2995177075168
     },
     {
-      "stream_index": 19,
+      "stream_index": 20,
       "stream": "s26",
       "chemical": "Glucan",
       "mass_kg_per_hr": 3331.354773421304
     },
     {
-      "stream_index": 19,
+      "stream_index": 20,
       "stream": "s26",
       "chemical": "Xylan",
       "mass_kg_per_hr": 749.0110057875295
     },
     {
-      "stream_index": 19,
+      "stream_index": 20,
       "stream": "s26",
       "chemical": "Xylitol",
       "mass_kg_per_hr": 736.2946361110064
     },
     {
-      "stream_index": 19,
+      "stream_index": 20,
       "stream": "s26",
       "chemical": "Arabitol",
       "mass_kg_per_hr": 89.7276456932001
     },
     {
-      "stream_index": 19,
+      "stream_index": 20,
       "stream": "s26",
       "chemical": "CSL",
       "mass_kg_per_hr": 1322.884197978056
     },
     {
-      "stream_index": 19,
+      "stream_index": 20,
       "stream": "s26",
       "chemical": "Arabinan",
       "mass_kg_per_hr": 180.5703317160561
     },
     {
-      "stream_index": 19,
+      "stream_index": 20,
       "stream": "s26",
       "chemical": "Mannan",
       "mass_kg_per_hr": 57.02748433751546
     },
     {
-      "stream_index": 19,
+      "stream_index": 20,
       "stream": "s26",
       "chemical": "Galactan",
       "mass_kg_per_hr": 110.87843309642214
     },
     {
-      "stream_index": 20,
+      "stream_index": 21,
       "stream": "beer",
       "chemical": "Water",
       "mass_kg_per_hr": 358265.5958766709
     },
     {
-      "stream_index": 20,
+      "stream_index": 21,
       "stream": "beer",
       "chemical": "Ethanol",
       "mass_kg_per_hr": 21366.70246878976
     },
     {
-      "stream_index": 20,
+      "stream_index": 21,
       "stream": "beer",
       "chemical": "AceticAcid",
       "mass_kg_per_hr": 1509.060273341126
     },
     {
-      "stream_index": 20,
+      "stream_index": 21,
       "stream": "beer",
       "chemical": "Furfural",
       "mass_kg_per_hr": 599.32352580253
     },
     {
-      "stream_index": 20,
+      "stream_index": 21,
       "stream": "beer",
       "chemical": "Glycerol",
       "mass_kg_per_hr": 175.59609453745816
     },
     {
-      "stream_index": 20,
+      "stream_index": 21,
       "stream": "beer",
       "chemical": "LacticAcid",
       "mass_kg_per_hr": 1795.7067222216278
     },
     {
-      "stream_index": 20,
+      "stream_index": 21,
       "stream": "beer",
       "chemical": "SuccinicAcid",
       "mass_kg_per_hr": 442.2693122685449
     },
     {
-      "stream_index": 20,
+      "stream_index": 21,
       "stream": "beer",
       "chemical": "Urea",
       "mass_kg_per_hr": 146.31282125588154
     },
     {
-      "stream_index": 20,
+      "stream_index": 21,
       "stream": "beer",
       "chemical": "HMF",
       "mass_kg_per_hr": 308.6833005332776
     },
     {
-      "stream_index": 20,
+      "stream_index": 21,
       "stream": "beer",
       "chemical": "Glucose",
       "mass_kg_per_hr": 1655.4116897409046
     },
     {
-      "stream_index": 20,
+      "stream_index": 21,
       "stream": "beer",
       "chemical": "Xylose",
       "mass_kg_per_hr": 174.2114123806271
     },
     {
-      "stream_index": 20,
+      "stream_index": 21,
       "stream": "beer",
       "chemical": "Mannose",
       "mass_kg_per_hr": 28.006782442065717
     },
     {
-      "stream_index": 20,
+      "stream_index": 21,
       "stream": "beer",
       "chemical": "Galactose",
       "mass_kg_per_hr": 66.74949535258106
     },
     {
-      "stream_index": 20,
+      "stream_index": 21,
       "stream": "beer",
       "chemical": "Arabinose",
       "mass_kg_per_hr": 21.230060792462616
     },
     {
-      "stream_index": 20,
+      "stream_index": 21,
       "stream": "beer",
       "chemical": "Extract",
       "mass_kg_per_hr": 12215.628058807264
     },
     {
-      "stream_index": 20,
+      "stream_index": 21,
       "stream": "beer",
       "chemical": "Ash",
       "mass_kg_per_hr": 4110.31374475687
     },
     {
-      "stream_index": 20,
+      "stream_index": 21,
       "stream": "beer",
       "chemical": "Lignin",
       "mass_kg_per_hr": 12482.67926071442
     },
     {
-      "stream_index": 20,
+      "stream_index": 21,
       "stream": "beer",
       "chemical": "SolubleLignin",
       "mass_kg_per_hr": 656.9831189849695
     },
     {
-      "stream_index": 20,
+      "stream_index": 21,
       "stream": "beer",
       "chemical": "GlucoseOligomer",
       "mass_kg_per_hr": 87.66723087950798
     },
     {
-      "stream_index": 20,
+      "stream_index": 21,
       "stream": "beer",
       "chemical": "GalactoseOligomer",
       "mass_kg_per_hr": 28.613789186173445
     },
     {
-      "stream_index": 20,
+      "stream_index": 21,
       "stream": "beer",
       "chemical": "MannoseOligomer",
       "mass_kg_per_hr": 1.5007232720398813
     },
     {
-      "stream_index": 20,
+      "stream_index": 21,
       "stream": "beer",
       "chemical": "XyloseOligomer",
       "mass_kg_per_hr": 390.7883508456679
     },
     {
-      "stream_index": 20,
+      "stream_index": 21,
       "stream": "beer",
       "chemical": "ArabinoseOligomer",
       "mass_kg_per_hr": 47.62294462841042
     },
     {
-      "stream_index": 20,
+      "stream_index": 21,
       "stream": "beer",
       "chemical": "C_thermocellum",
       "mass_kg_per_hr": 1902.4410546814502
     },
     {
-      "stream_index": 20,
+      "stream_index": 21,
       "stream": "beer",
       "chemical": "Protein",
       "mass_kg_per_hr": 2915.2995177075168
     },
     {
-      "stream_index": 20,
+      "stream_index": 21,
       "stream": "beer",
       "chemical": "Glucan",
       "mass_kg_per_hr": 3331.354773421304
     },
     {
-      "stream_index": 20,
+      "stream_index": 21,
       "stream": "beer",
       "chemical": "Xylan",
       "mass_kg_per_hr": 749.0110057875295
     },
     {
-      "stream_index": 20,
+      "stream_index": 21,
       "stream": "beer",
       "chemical": "Xylitol",
       "mass_kg_per_hr": 736.2946361110064
     },
     {
-      "stream_index": 20,
+      "stream_index": 21,
       "stream": "beer",
       "chemical": "Arabitol",
       "mass_kg_per_hr": 89.7276456932001
     },
     {
-      "stream_index": 20,
+      "stream_index": 21,
       "stream": "beer",
       "chemical": "CSL",
       "mass_kg_per_hr": 1322.884197978056
     },
     {
-      "stream_index": 20,
+      "stream_index": 21,
       "stream": "beer",
       "chemical": "Arabinan",
       "mass_kg_per_hr": 180.5703317160561
     },
     {
-      "stream_index": 20,
+      "stream_index": 21,
       "stream": "beer",
       "chemical": "Mannan",
       "mass_kg_per_hr": 57.02748433751546
     },
     {
-      "stream_index": 20,
+      "stream_index": 21,
       "stream": "beer",
-      "chemical": "Galactan",
-      "mass_kg_per_hr": 110.87843309642214
-    },
-    {
-      "stream_index": 21,
-      "stream": "s30",
-      "chemical": "Water",
-      "mass_kg_per_hr": 358265.5958766709
-    },
-    {
-      "stream_index": 21,
-      "stream": "s30",
-      "chemical": "Ethanol",
-      "mass_kg_per_hr": 21366.70246878976
-    },
-    {
-      "stream_index": 21,
-      "stream": "s30",
-      "chemical": "AceticAcid",
-      "mass_kg_per_hr": 1509.060273341126
-    },
-    {
-      "stream_index": 21,
-      "stream": "s30",
-      "chemical": "Furfural",
-      "mass_kg_per_hr": 599.32352580253
-    },
-    {
-      "stream_index": 21,
-      "stream": "s30",
-      "chemical": "Glycerol",
-      "mass_kg_per_hr": 175.59609453745816
-    },
-    {
-      "stream_index": 21,
-      "stream": "s30",
-      "chemical": "LacticAcid",
-      "mass_kg_per_hr": 1795.7067222216278
-    },
-    {
-      "stream_index": 21,
-      "stream": "s30",
-      "chemical": "SuccinicAcid",
-      "mass_kg_per_hr": 442.2693122685449
-    },
-    {
-      "stream_index": 21,
-      "stream": "s30",
-      "chemical": "Urea",
-      "mass_kg_per_hr": 146.31282125588154
-    },
-    {
-      "stream_index": 21,
-      "stream": "s30",
-      "chemical": "HMF",
-      "mass_kg_per_hr": 308.6833005332776
-    },
-    {
-      "stream_index": 21,
-      "stream": "s30",
-      "chemical": "Glucose",
-      "mass_kg_per_hr": 1655.4116897409046
-    },
-    {
-      "stream_index": 21,
-      "stream": "s30",
-      "chemical": "Xylose",
-      "mass_kg_per_hr": 174.2114123806271
-    },
-    {
-      "stream_index": 21,
-      "stream": "s30",
-      "chemical": "Mannose",
-      "mass_kg_per_hr": 28.006782442065717
-    },
-    {
-      "stream_index": 21,
-      "stream": "s30",
-      "chemical": "Galactose",
-      "mass_kg_per_hr": 66.74949535258106
-    },
-    {
-      "stream_index": 21,
-      "stream": "s30",
-      "chemical": "Arabinose",
-      "mass_kg_per_hr": 21.230060792462616
-    },
-    {
-      "stream_index": 21,
-      "stream": "s30",
-      "chemical": "Extract",
-      "mass_kg_per_hr": 12215.628058807264
-    },
-    {
-      "stream_index": 21,
-      "stream": "s30",
-      "chemical": "Ash",
-      "mass_kg_per_hr": 4110.31374475687
-    },
-    {
-      "stream_index": 21,
-      "stream": "s30",
-      "chemical": "Lignin",
-      "mass_kg_per_hr": 12482.67926071442
-    },
-    {
-      "stream_index": 21,
-      "stream": "s30",
-      "chemical": "SolubleLignin",
-      "mass_kg_per_hr": 656.9831189849695
-    },
-    {
-      "stream_index": 21,
-      "stream": "s30",
-      "chemical": "GlucoseOligomer",
-      "mass_kg_per_hr": 87.66723087950798
-    },
-    {
-      "stream_index": 21,
-      "stream": "s30",
-      "chemical": "GalactoseOligomer",
-      "mass_kg_per_hr": 28.613789186173445
-    },
-    {
-      "stream_index": 21,
-      "stream": "s30",
-      "chemical": "MannoseOligomer",
-      "mass_kg_per_hr": 1.5007232720398813
-    },
-    {
-      "stream_index": 21,
-      "stream": "s30",
-      "chemical": "XyloseOligomer",
-      "mass_kg_per_hr": 390.7883508456679
-    },
-    {
-      "stream_index": 21,
-      "stream": "s30",
-      "chemical": "ArabinoseOligomer",
-      "mass_kg_per_hr": 47.62294462841042
-    },
-    {
-      "stream_index": 21,
-      "stream": "s30",
-      "chemical": "C_thermocellum",
-      "mass_kg_per_hr": 1902.4410546814502
-    },
-    {
-      "stream_index": 21,
-      "stream": "s30",
-      "chemical": "Protein",
-      "mass_kg_per_hr": 2915.2995177075168
-    },
-    {
-      "stream_index": 21,
-      "stream": "s30",
-      "chemical": "Glucan",
-      "mass_kg_per_hr": 3331.354773421304
-    },
-    {
-      "stream_index": 21,
-      "stream": "s30",
-      "chemical": "Xylan",
-      "mass_kg_per_hr": 749.0110057875295
-    },
-    {
-      "stream_index": 21,
-      "stream": "s30",
-      "chemical": "Xylitol",
-      "mass_kg_per_hr": 736.2946361110064
-    },
-    {
-      "stream_index": 21,
-      "stream": "s30",
-      "chemical": "Arabitol",
-      "mass_kg_per_hr": 89.7276456932001
-    },
-    {
-      "stream_index": 21,
-      "stream": "s30",
-      "chemical": "CSL",
-      "mass_kg_per_hr": 1322.884197978056
-    },
-    {
-      "stream_index": 21,
-      "stream": "s30",
-      "chemical": "Arabinan",
-      "mass_kg_per_hr": 180.5703317160561
-    },
-    {
-      "stream_index": 21,
-      "stream": "s30",
-      "chemical": "Mannan",
-      "mass_kg_per_hr": 57.02748433751546
-    },
-    {
-      "stream_index": 21,
-      "stream": "s30",
       "chemical": "Galactan",
       "mass_kg_per_hr": 110.87843309642214
     },
     {
       "stream_index": 22,
+      "stream": "s30",
+      "chemical": "Water",
+      "mass_kg_per_hr": 358265.5958766709
+    },
+    {
+      "stream_index": 22,
+      "stream": "s30",
+      "chemical": "Ethanol",
+      "mass_kg_per_hr": 21366.70246878976
+    },
+    {
+      "stream_index": 22,
+      "stream": "s30",
+      "chemical": "AceticAcid",
+      "mass_kg_per_hr": 1509.060273341126
+    },
+    {
+      "stream_index": 22,
+      "stream": "s30",
+      "chemical": "Furfural",
+      "mass_kg_per_hr": 599.32352580253
+    },
+    {
+      "stream_index": 22,
+      "stream": "s30",
+      "chemical": "Glycerol",
+      "mass_kg_per_hr": 175.59609453745816
+    },
+    {
+      "stream_index": 22,
+      "stream": "s30",
+      "chemical": "LacticAcid",
+      "mass_kg_per_hr": 1795.7067222216278
+    },
+    {
+      "stream_index": 22,
+      "stream": "s30",
+      "chemical": "SuccinicAcid",
+      "mass_kg_per_hr": 442.2693122685449
+    },
+    {
+      "stream_index": 22,
+      "stream": "s30",
+      "chemical": "Urea",
+      "mass_kg_per_hr": 146.31282125588154
+    },
+    {
+      "stream_index": 22,
+      "stream": "s30",
+      "chemical": "HMF",
+      "mass_kg_per_hr": 308.6833005332776
+    },
+    {
+      "stream_index": 22,
+      "stream": "s30",
+      "chemical": "Glucose",
+      "mass_kg_per_hr": 1655.4116897409046
+    },
+    {
+      "stream_index": 22,
+      "stream": "s30",
+      "chemical": "Xylose",
+      "mass_kg_per_hr": 174.2114123806271
+    },
+    {
+      "stream_index": 22,
+      "stream": "s30",
+      "chemical": "Mannose",
+      "mass_kg_per_hr": 28.006782442065717
+    },
+    {
+      "stream_index": 22,
+      "stream": "s30",
+      "chemical": "Galactose",
+      "mass_kg_per_hr": 66.74949535258106
+    },
+    {
+      "stream_index": 22,
+      "stream": "s30",
+      "chemical": "Arabinose",
+      "mass_kg_per_hr": 21.230060792462616
+    },
+    {
+      "stream_index": 22,
+      "stream": "s30",
+      "chemical": "Extract",
+      "mass_kg_per_hr": 12215.628058807264
+    },
+    {
+      "stream_index": 22,
+      "stream": "s30",
+      "chemical": "Ash",
+      "mass_kg_per_hr": 4110.31374475687
+    },
+    {
+      "stream_index": 22,
+      "stream": "s30",
+      "chemical": "Lignin",
+      "mass_kg_per_hr": 12482.67926071442
+    },
+    {
+      "stream_index": 22,
+      "stream": "s30",
+      "chemical": "SolubleLignin",
+      "mass_kg_per_hr": 656.9831189849695
+    },
+    {
+      "stream_index": 22,
+      "stream": "s30",
+      "chemical": "GlucoseOligomer",
+      "mass_kg_per_hr": 87.66723087950798
+    },
+    {
+      "stream_index": 22,
+      "stream": "s30",
+      "chemical": "GalactoseOligomer",
+      "mass_kg_per_hr": 28.613789186173445
+    },
+    {
+      "stream_index": 22,
+      "stream": "s30",
+      "chemical": "MannoseOligomer",
+      "mass_kg_per_hr": 1.5007232720398813
+    },
+    {
+      "stream_index": 22,
+      "stream": "s30",
+      "chemical": "XyloseOligomer",
+      "mass_kg_per_hr": 390.7883508456679
+    },
+    {
+      "stream_index": 22,
+      "stream": "s30",
+      "chemical": "ArabinoseOligomer",
+      "mass_kg_per_hr": 47.62294462841042
+    },
+    {
+      "stream_index": 22,
+      "stream": "s30",
+      "chemical": "C_thermocellum",
+      "mass_kg_per_hr": 1902.4410546814502
+    },
+    {
+      "stream_index": 22,
+      "stream": "s30",
+      "chemical": "Protein",
+      "mass_kg_per_hr": 2915.2995177075168
+    },
+    {
+      "stream_index": 22,
+      "stream": "s30",
+      "chemical": "Glucan",
+      "mass_kg_per_hr": 3331.354773421304
+    },
+    {
+      "stream_index": 22,
+      "stream": "s30",
+      "chemical": "Xylan",
+      "mass_kg_per_hr": 749.0110057875295
+    },
+    {
+      "stream_index": 22,
+      "stream": "s30",
+      "chemical": "Xylitol",
+      "mass_kg_per_hr": 736.2946361110064
+    },
+    {
+      "stream_index": 22,
+      "stream": "s30",
+      "chemical": "Arabitol",
+      "mass_kg_per_hr": 89.7276456932001
+    },
+    {
+      "stream_index": 22,
+      "stream": "s30",
+      "chemical": "CSL",
+      "mass_kg_per_hr": 1322.884197978056
+    },
+    {
+      "stream_index": 22,
+      "stream": "s30",
+      "chemical": "Arabinan",
+      "mass_kg_per_hr": 180.5703317160561
+    },
+    {
+      "stream_index": 22,
+      "stream": "s30",
+      "chemical": "Mannan",
+      "mass_kg_per_hr": 57.02748433751546
+    },
+    {
+      "stream_index": 22,
+      "stream": "s30",
+      "chemical": "Galactan",
+      "mass_kg_per_hr": 110.87843309642214
+    },
+    {
+      "stream_index": 23,
       "stream": "s32",
       "chemical": "Water",
       "mass_kg_per_hr": 278385.0305137053
     },
     {
-      "stream_index": 22,
+      "stream_index": 23,
       "stream": "s32",
       "chemical": "Ethanol",
       "mass_kg_per_hr": 162.99168534066297
     },
     {
-      "stream_index": 22,
+      "stream_index": 23,
       "stream": "s32",
       "chemical": "AceticAcid",
       "mass_kg_per_hr": 1084.324080252102
     },
     {
-      "stream_index": 22,
+      "stream_index": 23,
       "stream": "s32",
       "chemical": "Furfural",
       "mass_kg_per_hr": 138.2257726689878
     },
     {
-      "stream_index": 22,
+      "stream_index": 23,
       "stream": "s32",
       "chemical": "Glycerol",
       "mass_kg_per_hr": 175.06215284162496
     },
     {
-      "stream_index": 22,
+      "stream_index": 23,
       "stream": "s32",
       "chemical": "LacticAcid",
       "mass_kg_per_hr": 1777.327964331142
     },
     {
-      "stream_index": 22,
+      "stream_index": 23,
       "stream": "s32",
       "chemical": "SuccinicAcid",
       "mass_kg_per_hr": 442.2186947505823
     },
     {
-      "stream_index": 22,
+      "stream_index": 23,
       "stream": "s32",
       "chemical": "Urea",
       "mass_kg_per_hr": 146.31282125588154
     },
     {
-      "stream_index": 22,
+      "stream_index": 23,
       "stream": "s32",
       "chemical": "HMF",
       "mass_kg_per_hr": 308.6833005332776
     },
     {
-      "stream_index": 22,
+      "stream_index": 23,
       "stream": "s32",
       "chemical": "Glucose",
       "mass_kg_per_hr": 1655.4116897409046
     },
     {
-      "stream_index": 22,
+      "stream_index": 23,
       "stream": "s32",
       "chemical": "Xylose",
       "mass_kg_per_hr": 174.2114123806271
     },
     {
-      "stream_index": 22,
+      "stream_index": 23,
       "stream": "s32",
       "chemical": "Mannose",
       "mass_kg_per_hr": 28.006782442065717
     },
     {
-      "stream_index": 22,
+      "stream_index": 23,
       "stream": "s32",
       "chemical": "Galactose",
       "mass_kg_per_hr": 66.74949535258106
     },
     {
-      "stream_index": 22,
+      "stream_index": 23,
       "stream": "s32",
       "chemical": "Arabinose",
       "mass_kg_per_hr": 21.230060792462616
     },
     {
-      "stream_index": 22,
+      "stream_index": 23,
       "stream": "s32",
       "chemical": "Extract",
       "mass_kg_per_hr": 12215.628058807264
     },
     {
-      "stream_index": 22,
+      "stream_index": 23,
       "stream": "s32",
       "chemical": "Ash",
       "mass_kg_per_hr": 4110.31374475687
     },
     {
-      "stream_index": 22,
+      "stream_index": 23,
       "stream": "s32",
       "chemical": "Lignin",
       "mass_kg_per_hr": 12482.67926071442
     },
     {
-      "stream_index": 22,
+      "stream_index": 23,
       "stream": "s32",
       "chemical": "SolubleLignin",
       "mass_kg_per_hr": 656.9831189849695
     },
     {
-      "stream_index": 22,
+      "stream_index": 23,
       "stream": "s32",
       "chemical": "GlucoseOligomer",
       "mass_kg_per_hr": 87.66723087950798
     },
     {
-      "stream_index": 22,
+      "stream_index": 23,
       "stream": "s32",
       "chemical": "GalactoseOligomer",
       "mass_kg_per_hr": 28.613789186173445
     },
     {
-      "stream_index": 22,
+      "stream_index": 23,
       "stream": "s32",
       "chemical": "MannoseOligomer",
       "mass_kg_per_hr": 1.5007232720398813
     },
     {
-      "stream_index": 22,
+      "stream_index": 23,
       "stream": "s32",
       "chemical": "XyloseOligomer",
       "mass_kg_per_hr": 390.7883508456679
     },
     {
-      "stream_index": 22,
+      "stream_index": 23,
       "stream": "s32",
       "chemical": "ArabinoseOligomer",
       "mass_kg_per_hr": 47.62294462841042
     },
     {
-      "stream_index": 22,
+      "stream_index": 23,
       "stream": "s32",
       "chemical": "C_thermocellum",
       "mass_kg_per_hr": 1902.4410546814502
     },
     {
-      "stream_index": 22,
+      "stream_index": 23,
       "stream": "s32",
       "chemical": "Protein",
       "mass_kg_per_hr": 2915.2995177075168
     },
     {
-      "stream_index": 22,
+      "stream_index": 23,
       "stream": "s32",
       "chemical": "Glucan",
       "mass_kg_per_hr": 3331.354773421304
     },
     {
-      "stream_index": 22,
+      "stream_index": 23,
       "stream": "s32",
       "chemical": "Xylan",
       "mass_kg_per_hr": 749.0110057875295
     },
     {
-      "stream_index": 22,
+      "stream_index": 23,
       "stream": "s32",
       "chemical": "Xylitol",
       "mass_kg_per_hr": 736.2946361110064
     },
     {
-      "stream_index": 22,
+      "stream_index": 23,
       "stream": "s32",
       "chemical": "Arabitol",
       "mass_kg_per_hr": 89.7276456932001
     },
     {
-      "stream_index": 22,
+      "stream_index": 23,
       "stream": "s32",
       "chemical": "CSL",
       "mass_kg_per_hr": 1322.884197978056
     },
     {
-      "stream_index": 22,
+      "stream_index": 23,
       "stream": "s32",
       "chemical": "Arabinan",
       "mass_kg_per_hr": 180.5703317160561
     },
     {
-      "stream_index": 22,
+      "stream_index": 23,
       "stream": "s32",
       "chemical": "Mannan",
       "mass_kg_per_hr": 57.02748433751546
     },
     {
-      "stream_index": 22,
+      "stream_index": 23,
       "stream": "s32",
       "chemical": "Galactan",
       "mass_kg_per_hr": 110.87843309642214
     },
     {
-      "stream_index": 23,
+      "stream_index": 24,
       "stream": "s33",
       "chemical": "Water",
       "mass_kg_per_hr": 358265.5958766709
     },
     {
-      "stream_index": 23,
+      "stream_index": 24,
       "stream": "s33",
       "chemical": "Ethanol",
       "mass_kg_per_hr": 21366.70246878976
     },
     {
-      "stream_index": 23,
+      "stream_index": 24,
       "stream": "s33",
       "chemical": "AceticAcid",
       "mass_kg_per_hr": 1509.060273341126
     },
     {
-      "stream_index": 23,
+      "stream_index": 24,
       "stream": "s33",
       "chemical": "Furfural",
       "mass_kg_per_hr": 599.32352580253
     },
     {
-      "stream_index": 23,
+      "stream_index": 24,
       "stream": "s33",
       "chemical": "Glycerol",
       "mass_kg_per_hr": 175.59609453745816
     },
     {
-      "stream_index": 23,
+      "stream_index": 24,
       "stream": "s33",
       "chemical": "LacticAcid",
       "mass_kg_per_hr": 1795.7067222216278
     },
     {
-      "stream_index": 23,
+      "stream_index": 24,
       "stream": "s33",
       "chemical": "SuccinicAcid",
       "mass_kg_per_hr": 442.2693122685449
     },
     {
-      "stream_index": 23,
+      "stream_index": 24,
       "stream": "s33",
       "chemical": "Urea",
       "mass_kg_per_hr": 146.31282125588154
     },
     {
-      "stream_index": 23,
+      "stream_index": 24,
       "stream": "s33",
       "chemical": "HMF",
       "mass_kg_per_hr": 308.6833005332776
     },
     {
-      "stream_index": 23,
+      "stream_index": 24,
       "stream": "s33",
       "chemical": "Glucose",
       "mass_kg_per_hr": 1655.4116897409046
     },
     {
-      "stream_index": 23,
+      "stream_index": 24,
       "stream": "s33",
       "chemical": "Xylose",
       "mass_kg_per_hr": 174.2114123806271
     },
     {
-      "stream_index": 23,
+      "stream_index": 24,
       "stream": "s33",
       "chemical": "Mannose",
       "mass_kg_per_hr": 28.006782442065717
     },
     {
-      "stream_index": 23,
+      "stream_index": 24,
       "stream": "s33",
       "chemical": "Galactose",
       "mass_kg_per_hr": 66.74949535258106
     },
     {
-      "stream_index": 23,
+      "stream_index": 24,
       "stream": "s33",
       "chemical": "Arabinose",
       "mass_kg_per_hr": 21.230060792462616
     },
     {
-      "stream_index": 23,
+      "stream_index": 24,
       "stream": "s33",
       "chemical": "Extract",
       "mass_kg_per_hr": 12215.628058807264
     },
     {
-      "stream_index": 23,
+      "stream_index": 24,
       "stream": "s33",
       "chemical": "Ash",
       "mass_kg_per_hr": 4110.31374475687
     },
     {
-      "stream_index": 23,
+      "stream_index": 24,
       "stream": "s33",
       "chemical": "Lignin",
       "mass_kg_per_hr": 12482.67926071442
     },
     {
-      "stream_index": 23,
+      "stream_index": 24,
       "stream": "s33",
       "chemical": "SolubleLignin",
       "mass_kg_per_hr": 656.9831189849695
     },
     {
-      "stream_index": 23,
+      "stream_index": 24,
       "stream": "s33",
       "chemical": "GlucoseOligomer",
       "mass_kg_per_hr": 87.66723087950798
     },
     {
-      "stream_index": 23,
+      "stream_index": 24,
       "stream": "s33",
       "chemical": "GalactoseOligomer",
       "mass_kg_per_hr": 28.613789186173445
     },
     {
-      "stream_index": 23,
+      "stream_index": 24,
       "stream": "s33",
       "chemical": "MannoseOligomer",
       "mass_kg_per_hr": 1.5007232720398813
     },
     {
-      "stream_index": 23,
+      "stream_index": 24,
       "stream": "s33",
       "chemical": "XyloseOligomer",
       "mass_kg_per_hr": 390.7883508456679
     },
     {
-      "stream_index": 23,
+      "stream_index": 24,
       "stream": "s33",
       "chemical": "ArabinoseOligomer",
       "mass_kg_per_hr": 47.62294462841042
     },
     {
-      "stream_index": 23,
+      "stream_index": 24,
       "stream": "s33",
       "chemical": "C_thermocellum",
       "mass_kg_per_hr": 1902.4410546814502
     },
     {
-      "stream_index": 23,
+      "stream_index": 24,
       "stream": "s33",
       "chemical": "Protein",
       "mass_kg_per_hr": 2915.2995177075168
     },
     {
-      "stream_index": 23,
+      "stream_index": 24,
       "stream": "s33",
       "chemical": "Glucan",
       "mass_kg_per_hr": 3331.354773421304
     },
     {
-      "stream_index": 23,
+      "stream_index": 24,
       "stream": "s33",
       "chemical": "Xylan",
       "mass_kg_per_hr": 749.0110057875295
     },
     {
-      "stream_index": 23,
+      "stream_index": 24,
       "stream": "s33",
       "chemical": "Xylitol",
       "mass_kg_per_hr": 736.2946361110064
     },
     {
-      "stream_index": 23,
+      "stream_index": 24,
       "stream": "s33",
       "chemical": "Arabitol",
       "mass_kg_per_hr": 89.7276456932001
     },
     {
-      "stream_index": 23,
+      "stream_index": 24,
       "stream": "s33",
       "chemical": "CSL",
       "mass_kg_per_hr": 1322.884197978056
     },
     {
-      "stream_index": 23,
+      "stream_index": 24,
       "stream": "s33",
       "chemical": "Arabinan",
       "mass_kg_per_hr": 180.5703317160561
     },
     {
-      "stream_index": 23,
+      "stream_index": 24,
       "stream": "s33",
       "chemical": "Mannan",
       "mass_kg_per_hr": 57.02748433751546
     },
     {
-      "stream_index": 23,
+      "stream_index": 24,
       "stream": "s33",
-      "chemical": "Galactan",
-      "mass_kg_per_hr": 110.87843309642214
-    },
-    {
-      "stream_index": 24,
-      "stream": "stillage",
-      "chemical": "Water",
-      "mass_kg_per_hr": 278385.0305137053
-    },
-    {
-      "stream_index": 24,
-      "stream": "stillage",
-      "chemical": "Ethanol",
-      "mass_kg_per_hr": 162.99168534066297
-    },
-    {
-      "stream_index": 24,
-      "stream": "stillage",
-      "chemical": "AceticAcid",
-      "mass_kg_per_hr": 1084.324080252102
-    },
-    {
-      "stream_index": 24,
-      "stream": "stillage",
-      "chemical": "Furfural",
-      "mass_kg_per_hr": 138.2257726689878
-    },
-    {
-      "stream_index": 24,
-      "stream": "stillage",
-      "chemical": "Glycerol",
-      "mass_kg_per_hr": 175.06215284162496
-    },
-    {
-      "stream_index": 24,
-      "stream": "stillage",
-      "chemical": "LacticAcid",
-      "mass_kg_per_hr": 1777.327964331142
-    },
-    {
-      "stream_index": 24,
-      "stream": "stillage",
-      "chemical": "SuccinicAcid",
-      "mass_kg_per_hr": 442.2186947505823
-    },
-    {
-      "stream_index": 24,
-      "stream": "stillage",
-      "chemical": "Urea",
-      "mass_kg_per_hr": 146.31282125588154
-    },
-    {
-      "stream_index": 24,
-      "stream": "stillage",
-      "chemical": "HMF",
-      "mass_kg_per_hr": 308.6833005332776
-    },
-    {
-      "stream_index": 24,
-      "stream": "stillage",
-      "chemical": "Glucose",
-      "mass_kg_per_hr": 1655.4116897409046
-    },
-    {
-      "stream_index": 24,
-      "stream": "stillage",
-      "chemical": "Xylose",
-      "mass_kg_per_hr": 174.2114123806271
-    },
-    {
-      "stream_index": 24,
-      "stream": "stillage",
-      "chemical": "Mannose",
-      "mass_kg_per_hr": 28.006782442065717
-    },
-    {
-      "stream_index": 24,
-      "stream": "stillage",
-      "chemical": "Galactose",
-      "mass_kg_per_hr": 66.74949535258106
-    },
-    {
-      "stream_index": 24,
-      "stream": "stillage",
-      "chemical": "Arabinose",
-      "mass_kg_per_hr": 21.230060792462616
-    },
-    {
-      "stream_index": 24,
-      "stream": "stillage",
-      "chemical": "Extract",
-      "mass_kg_per_hr": 12215.628058807264
-    },
-    {
-      "stream_index": 24,
-      "stream": "stillage",
-      "chemical": "Ash",
-      "mass_kg_per_hr": 4110.31374475687
-    },
-    {
-      "stream_index": 24,
-      "stream": "stillage",
-      "chemical": "Lignin",
-      "mass_kg_per_hr": 12482.67926071442
-    },
-    {
-      "stream_index": 24,
-      "stream": "stillage",
-      "chemical": "SolubleLignin",
-      "mass_kg_per_hr": 656.9831189849695
-    },
-    {
-      "stream_index": 24,
-      "stream": "stillage",
-      "chemical": "GlucoseOligomer",
-      "mass_kg_per_hr": 87.66723087950798
-    },
-    {
-      "stream_index": 24,
-      "stream": "stillage",
-      "chemical": "GalactoseOligomer",
-      "mass_kg_per_hr": 28.613789186173445
-    },
-    {
-      "stream_index": 24,
-      "stream": "stillage",
-      "chemical": "MannoseOligomer",
-      "mass_kg_per_hr": 1.5007232720398813
-    },
-    {
-      "stream_index": 24,
-      "stream": "stillage",
-      "chemical": "XyloseOligomer",
-      "mass_kg_per_hr": 390.7883508456679
-    },
-    {
-      "stream_index": 24,
-      "stream": "stillage",
-      "chemical": "ArabinoseOligomer",
-      "mass_kg_per_hr": 47.62294462841042
-    },
-    {
-      "stream_index": 24,
-      "stream": "stillage",
-      "chemical": "C_thermocellum",
-      "mass_kg_per_hr": 1902.4410546814502
-    },
-    {
-      "stream_index": 24,
-      "stream": "stillage",
-      "chemical": "Protein",
-      "mass_kg_per_hr": 2915.2995177075168
-    },
-    {
-      "stream_index": 24,
-      "stream": "stillage",
-      "chemical": "Glucan",
-      "mass_kg_per_hr": 3331.354773421304
-    },
-    {
-      "stream_index": 24,
-      "stream": "stillage",
-      "chemical": "Xylan",
-      "mass_kg_per_hr": 749.0110057875295
-    },
-    {
-      "stream_index": 24,
-      "stream": "stillage",
-      "chemical": "Xylitol",
-      "mass_kg_per_hr": 736.2946361110064
-    },
-    {
-      "stream_index": 24,
-      "stream": "stillage",
-      "chemical": "Arabitol",
-      "mass_kg_per_hr": 89.7276456932001
-    },
-    {
-      "stream_index": 24,
-      "stream": "stillage",
-      "chemical": "CSL",
-      "mass_kg_per_hr": 1322.884197978056
-    },
-    {
-      "stream_index": 24,
-      "stream": "stillage",
-      "chemical": "Arabinan",
-      "mass_kg_per_hr": 180.5703317160561
-    },
-    {
-      "stream_index": 24,
-      "stream": "stillage",
-      "chemical": "Mannan",
-      "mass_kg_per_hr": 57.02748433751546
-    },
-    {
-      "stream_index": 24,
-      "stream": "stillage",
       "chemical": "Galactan",
       "mass_kg_per_hr": 110.87843309642214
     },
     {
       "stream_index": 25,
+      "stream": "stillage",
+      "chemical": "Water",
+      "mass_kg_per_hr": 278385.0305137053
+    },
+    {
+      "stream_index": 25,
+      "stream": "stillage",
+      "chemical": "Ethanol",
+      "mass_kg_per_hr": 162.99168534066297
+    },
+    {
+      "stream_index": 25,
+      "stream": "stillage",
+      "chemical": "AceticAcid",
+      "mass_kg_per_hr": 1084.324080252102
+    },
+    {
+      "stream_index": 25,
+      "stream": "stillage",
+      "chemical": "Furfural",
+      "mass_kg_per_hr": 138.2257726689878
+    },
+    {
+      "stream_index": 25,
+      "stream": "stillage",
+      "chemical": "Glycerol",
+      "mass_kg_per_hr": 175.06215284162496
+    },
+    {
+      "stream_index": 25,
+      "stream": "stillage",
+      "chemical": "LacticAcid",
+      "mass_kg_per_hr": 1777.327964331142
+    },
+    {
+      "stream_index": 25,
+      "stream": "stillage",
+      "chemical": "SuccinicAcid",
+      "mass_kg_per_hr": 442.2186947505823
+    },
+    {
+      "stream_index": 25,
+      "stream": "stillage",
+      "chemical": "Urea",
+      "mass_kg_per_hr": 146.31282125588154
+    },
+    {
+      "stream_index": 25,
+      "stream": "stillage",
+      "chemical": "HMF",
+      "mass_kg_per_hr": 308.6833005332776
+    },
+    {
+      "stream_index": 25,
+      "stream": "stillage",
+      "chemical": "Glucose",
+      "mass_kg_per_hr": 1655.4116897409046
+    },
+    {
+      "stream_index": 25,
+      "stream": "stillage",
+      "chemical": "Xylose",
+      "mass_kg_per_hr": 174.2114123806271
+    },
+    {
+      "stream_index": 25,
+      "stream": "stillage",
+      "chemical": "Mannose",
+      "mass_kg_per_hr": 28.006782442065717
+    },
+    {
+      "stream_index": 25,
+      "stream": "stillage",
+      "chemical": "Galactose",
+      "mass_kg_per_hr": 66.74949535258106
+    },
+    {
+      "stream_index": 25,
+      "stream": "stillage",
+      "chemical": "Arabinose",
+      "mass_kg_per_hr": 21.230060792462616
+    },
+    {
+      "stream_index": 25,
+      "stream": "stillage",
+      "chemical": "Extract",
+      "mass_kg_per_hr": 12215.628058807264
+    },
+    {
+      "stream_index": 25,
+      "stream": "stillage",
+      "chemical": "Ash",
+      "mass_kg_per_hr": 4110.31374475687
+    },
+    {
+      "stream_index": 25,
+      "stream": "stillage",
+      "chemical": "Lignin",
+      "mass_kg_per_hr": 12482.67926071442
+    },
+    {
+      "stream_index": 25,
+      "stream": "stillage",
+      "chemical": "SolubleLignin",
+      "mass_kg_per_hr": 656.9831189849695
+    },
+    {
+      "stream_index": 25,
+      "stream": "stillage",
+      "chemical": "GlucoseOligomer",
+      "mass_kg_per_hr": 87.66723087950798
+    },
+    {
+      "stream_index": 25,
+      "stream": "stillage",
+      "chemical": "GalactoseOligomer",
+      "mass_kg_per_hr": 28.613789186173445
+    },
+    {
+      "stream_index": 25,
+      "stream": "stillage",
+      "chemical": "MannoseOligomer",
+      "mass_kg_per_hr": 1.5007232720398813
+    },
+    {
+      "stream_index": 25,
+      "stream": "stillage",
+      "chemical": "XyloseOligomer",
+      "mass_kg_per_hr": 390.7883508456679
+    },
+    {
+      "stream_index": 25,
+      "stream": "stillage",
+      "chemical": "ArabinoseOligomer",
+      "mass_kg_per_hr": 47.62294462841042
+    },
+    {
+      "stream_index": 25,
+      "stream": "stillage",
+      "chemical": "C_thermocellum",
+      "mass_kg_per_hr": 1902.4410546814502
+    },
+    {
+      "stream_index": 25,
+      "stream": "stillage",
+      "chemical": "Protein",
+      "mass_kg_per_hr": 2915.2995177075168
+    },
+    {
+      "stream_index": 25,
+      "stream": "stillage",
+      "chemical": "Glucan",
+      "mass_kg_per_hr": 3331.354773421304
+    },
+    {
+      "stream_index": 25,
+      "stream": "stillage",
+      "chemical": "Xylan",
+      "mass_kg_per_hr": 749.0110057875295
+    },
+    {
+      "stream_index": 25,
+      "stream": "stillage",
+      "chemical": "Xylitol",
+      "mass_kg_per_hr": 736.2946361110064
+    },
+    {
+      "stream_index": 25,
+      "stream": "stillage",
+      "chemical": "Arabitol",
+      "mass_kg_per_hr": 89.7276456932001
+    },
+    {
+      "stream_index": 25,
+      "stream": "stillage",
+      "chemical": "CSL",
+      "mass_kg_per_hr": 1322.884197978056
+    },
+    {
+      "stream_index": 25,
+      "stream": "stillage",
+      "chemical": "Arabinan",
+      "mass_kg_per_hr": 180.5703317160561
+    },
+    {
+      "stream_index": 25,
+      "stream": "stillage",
+      "chemical": "Mannan",
+      "mass_kg_per_hr": 57.02748433751546
+    },
+    {
+      "stream_index": 25,
+      "stream": "stillage",
+      "chemical": "Galactan",
+      "mass_kg_per_hr": 110.87843309642214
+    },
+    {
+      "stream_index": 26,
       "stream": "T6_live_wet_vapor",
       "chemical": "Water",
       "mass_kg_per_hr": 79880.5653629656
     },
     {
-      "stream_index": 25,
+      "stream_index": 26,
       "stream": "T6_live_wet_vapor",
       "chemical": "Ethanol",
       "mass_kg_per_hr": 21203.7107834491
     },
     {
-      "stream_index": 25,
+      "stream_index": 26,
       "stream": "T6_live_wet_vapor",
       "chemical": "AceticAcid",
       "mass_kg_per_hr": 424.7361930890238
     },
     {
-      "stream_index": 25,
+      "stream_index": 26,
       "stream": "T6_live_wet_vapor",
       "chemical": "Furfural",
       "mass_kg_per_hr": 461.09775313354214
     },
     {
-      "stream_index": 25,
+      "stream_index": 26,
       "stream": "T6_live_wet_vapor",
       "chemical": "Glycerol",
       "mass_kg_per_hr": 0.5339416958331991
     },
     {
-      "stream_index": 25,
+      "stream_index": 26,
       "stream": "T6_live_wet_vapor",
       "chemical": "LacticAcid",
       "mass_kg_per_hr": 18.37875789048598
     },
     {
-      "stream_index": 25,
+      "stream_index": 26,
       "stream": "T6_live_wet_vapor",
       "chemical": "SuccinicAcid",
       "mass_kg_per_hr": 0.050617517962626
     },
     {
-      "stream_index": 26,
+      "stream_index": 27,
       "stream": "T6_live_stillage",
       "chemical": "Water",
       "mass_kg_per_hr": 278385.0305137053
     },
     {
-      "stream_index": 26,
+      "stream_index": 27,
       "stream": "T6_live_stillage",
       "chemical": "Ethanol",
       "mass_kg_per_hr": 162.99168534066297
     },
     {
-      "stream_index": 26,
+      "stream_index": 27,
       "stream": "T6_live_stillage",
       "chemical": "AceticAcid",
       "mass_kg_per_hr": 1084.324080252102
     },
     {
-      "stream_index": 26,
+      "stream_index": 27,
       "stream": "T6_live_stillage",
       "chemical": "Furfural",
       "mass_kg_per_hr": 138.2257726689878
     },
     {
-      "stream_index": 26,
+      "stream_index": 27,
       "stream": "T6_live_stillage",
       "chemical": "Glycerol",
       "mass_kg_per_hr": 175.06215284162496
     },
     {
-      "stream_index": 26,
+      "stream_index": 27,
       "stream": "T6_live_stillage",
       "chemical": "LacticAcid",
       "mass_kg_per_hr": 1777.327964331142
     },
     {
-      "stream_index": 26,
+      "stream_index": 27,
       "stream": "T6_live_stillage",
       "chemical": "SuccinicAcid",
       "mass_kg_per_hr": 442.2186947505823
     },
     {
-      "stream_index": 26,
+      "stream_index": 27,
       "stream": "T6_live_stillage",
       "chemical": "Urea",
       "mass_kg_per_hr": 146.31282125588154
     },
     {
-      "stream_index": 26,
+      "stream_index": 27,
       "stream": "T6_live_stillage",
       "chemical": "HMF",
       "mass_kg_per_hr": 308.6833005332776
     },
     {
-      "stream_index": 26,
+      "stream_index": 27,
       "stream": "T6_live_stillage",
       "chemical": "Glucose",
       "mass_kg_per_hr": 1655.4116897409046
     },
     {
-      "stream_index": 26,
+      "stream_index": 27,
       "stream": "T6_live_stillage",
       "chemical": "Xylose",
       "mass_kg_per_hr": 174.2114123806271
     },
     {
-      "stream_index": 26,
+      "stream_index": 27,
       "stream": "T6_live_stillage",
       "chemical": "Mannose",
       "mass_kg_per_hr": 28.006782442065717
     },
     {
-      "stream_index": 26,
+      "stream_index": 27,
       "stream": "T6_live_stillage",
       "chemical": "Galactose",
       "mass_kg_per_hr": 66.74949535258106
     },
     {
-      "stream_index": 26,
+      "stream_index": 27,
       "stream": "T6_live_stillage",
       "chemical": "Arabinose",
       "mass_kg_per_hr": 21.230060792462616
     },
     {
-      "stream_index": 26,
+      "stream_index": 27,
       "stream": "T6_live_stillage",
       "chemical": "Extract",
       "mass_kg_per_hr": 12215.628058807264
     },
     {
-      "stream_index": 26,
+      "stream_index": 27,
       "stream": "T6_live_stillage",
       "chemical": "Ash",
       "mass_kg_per_hr": 4110.31374475687
     },
     {
-      "stream_index": 26,
+      "stream_index": 27,
       "stream": "T6_live_stillage",
       "chemical": "Lignin",
       "mass_kg_per_hr": 12482.67926071442
     },
     {
-      "stream_index": 26,
+      "stream_index": 27,
       "stream": "T6_live_stillage",
       "chemical": "SolubleLignin",
       "mass_kg_per_hr": 656.9831189849695
     },
     {
-      "stream_index": 26,
+      "stream_index": 27,
       "stream": "T6_live_stillage",
       "chemical": "GlucoseOligomer",
       "mass_kg_per_hr": 87.66723087950798
     },
     {
-      "stream_index": 26,
+      "stream_index": 27,
       "stream": "T6_live_stillage",
       "chemical": "GalactoseOligomer",
       "mass_kg_per_hr": 28.613789186173445
     },
     {
-      "stream_index": 26,
+      "stream_index": 27,
       "stream": "T6_live_stillage",
       "chemical": "MannoseOligomer",
       "mass_kg_per_hr": 1.5007232720398813
     },
     {
-      "stream_index": 26,
+      "stream_index": 27,
       "stream": "T6_live_stillage",
       "chemical": "XyloseOligomer",
       "mass_kg_per_hr": 390.7883508456679
     },
     {
-      "stream_index": 26,
+      "stream_index": 27,
       "stream": "T6_live_stillage",
       "chemical": "ArabinoseOligomer",
       "mass_kg_per_hr": 47.62294462841042
     },
     {
-      "stream_index": 26,
+      "stream_index": 27,
       "stream": "T6_live_stillage",
       "chemical": "C_thermocellum",
       "mass_kg_per_hr": 1902.4410546814502
     },
     {
-      "stream_index": 26,
+      "stream_index": 27,
       "stream": "T6_live_stillage",
       "chemical": "Protein",
       "mass_kg_per_hr": 2915.2995177075168
     },
     {
-      "stream_index": 26,
+      "stream_index": 27,
       "stream": "T6_live_stillage",
       "chemical": "Glucan",
       "mass_kg_per_hr": 3331.354773421304
     },
     {
-      "stream_index": 26,
+      "stream_index": 27,
       "stream": "T6_live_stillage",
       "chemical": "Xylan",
       "mass_kg_per_hr": 749.0110057875295
     },
     {
-      "stream_index": 26,
+      "stream_index": 27,
       "stream": "T6_live_stillage",
       "chemical": "Xylitol",
       "mass_kg_per_hr": 736.2946361110064
     },
     {
-      "stream_index": 26,
+      "stream_index": 27,
       "stream": "T6_live_stillage",
       "chemical": "Arabitol",
       "mass_kg_per_hr": 89.7276456932001
     },
     {
-      "stream_index": 26,
+      "stream_index": 27,
       "stream": "T6_live_stillage",
       "chemical": "CSL",
       "mass_kg_per_hr": 1322.884197978056
     },
     {
-      "stream_index": 26,
+      "stream_index": 27,
       "stream": "T6_live_stillage",
       "chemical": "Arabinan",
       "mass_kg_per_hr": 180.5703317160561
     },
     {
-      "stream_index": 26,
+      "stream_index": 27,
       "stream": "T6_live_stillage",
       "chemical": "Mannan",
       "mass_kg_per_hr": 57.02748433751546
     },
     {
-      "stream_index": 26,
+      "stream_index": 27,
       "stream": "T6_live_stillage",
       "chemical": "Galactan",
       "mass_kg_per_hr": 110.87843309642214
     },
     {
-      "stream_index": 27,
+      "stream_index": 28,
       "stream": "s46",
       "chemical": "Water",
       "mass_kg_per_hr": 1.0
     },
     {
-      "stream_index": 28,
+      "stream_index": 29,
       "stream": "s47",
       "chemical": "Water",
       "mass_kg_per_hr": 14145.07851852956
     },
     {
-      "stream_index": 28,
+      "stream_index": 29,
       "stream": "s47",
       "chemical": "Ethanol",
       "mass_kg_per_hr": 6.053511193552222
     },
     {
-      "stream_index": 28,
+      "stream_index": 29,
       "stream": "s47",
       "chemical": "AceticAcid",
       "mass_kg_per_hr": 40.27179634056307
     },
     {
-      "stream_index": 28,
+      "stream_index": 29,
       "stream": "s47",
       "chemical": "Furfural",
       "mass_kg_per_hr": 4.936042342009554
     },
     {
-      "stream_index": 28,
+      "stream_index": 29,
       "stream": "s47",
       "chemical": "Glycerol",
       "mass_kg_per_hr": 6.501808356537952
     },
     {
-      "stream_index": 28,
+      "stream_index": 29,
       "stream": "s47",
       "chemical": "LacticAcid",
       "mass_kg_per_hr": 66.24101323062166
     },
     {
-      "stream_index": 28,
+      "stream_index": 29,
       "stream": "s47",
       "chemical": "SuccinicAcid",
       "mass_kg_per_hr": 16.42400232303663
     },
     {
-      "stream_index": 28,
+      "stream_index": 29,
       "stream": "s47",
       "chemical": "Urea",
       "mass_kg_per_hr": 143.54750893414538
     },
     {
-      "stream_index": 28,
+      "stream_index": 29,
       "stream": "s47",
       "chemical": "HMF",
       "mass_kg_per_hr": 11.023080662043343
     },
     {
-      "stream_index": 28,
+      "stream_index": 29,
       "stream": "s47",
       "chemical": "Glucose",
       "mass_kg_per_hr": 60.372864324850795
     },
     {
-      "stream_index": 28,
+      "stream_index": 29,
       "stream": "s47",
       "chemical": "Xylose",
       "mass_kg_per_hr": 6.560801790254417
     },
     {
-      "stream_index": 28,
+      "stream_index": 29,
       "stream": "s47",
       "chemical": "Mannose",
       "mass_kg_per_hr": 1.0054434896701594
     },
     {
-      "stream_index": 28,
+      "stream_index": 29,
       "stream": "s47",
       "chemical": "Galactose",
       "mass_kg_per_hr": 2.39630688315766
     },
     {
-      "stream_index": 28,
+      "stream_index": 29,
       "stream": "s47",
       "chemical": "Arabinose",
       "mass_kg_per_hr": 0.7621591824494078
     },
     {
-      "stream_index": 28,
+      "stream_index": 29,
       "stream": "s47",
       "chemical": "Extract",
       "mass_kg_per_hr": 455.2764577517467
     },
     {
-      "stream_index": 28,
+      "stream_index": 29,
       "stream": "s47",
       "chemical": "Ash",
       "mass_kg_per_hr": 4027.6964384872567
     },
     {
-      "stream_index": 28,
+      "stream_index": 29,
       "stream": "s47",
       "chemical": "Lignin",
       "mass_kg_per_hr": 12233.02567550013
     },
     {
-      "stream_index": 28,
+      "stream_index": 29,
       "stream": "s47",
       "chemical": "SolubleLignin",
       "mass_kg_per_hr": 24.48576084456981
     },
     {
-      "stream_index": 28,
+      "stream_index": 29,
       "stream": "s47",
       "chemical": "GlucoseOligomer",
       "mass_kg_per_hr": 3.262974333335287
     },
     {
-      "stream_index": 28,
+      "stream_index": 29,
       "stream": "s47",
       "chemical": "GalactoseOligomer",
       "mass_kg_per_hr": 1.0650052335093758
     },
     {
-      "stream_index": 28,
+      "stream_index": 29,
       "stream": "s47",
       "chemical": "MannoseOligomer",
       "mass_kg_per_hr": 0.05585692018532439
     },
     {
-      "stream_index": 28,
+      "stream_index": 29,
       "stream": "s47",
       "chemical": "XyloseOligomer",
       "mass_kg_per_hr": 14.545142418475757
     },
     {
-      "stream_index": 28,
+      "stream_index": 29,
       "stream": "s47",
       "chemical": "ArabinoseOligomer",
       "mass_kg_per_hr": 1.772525999069436
     },
     {
-      "stream_index": 28,
+      "stream_index": 29,
       "stream": "s47",
       "chemical": "C_thermocellum",
       "mass_kg_per_hr": 1864.201989482353
     },
     {
-      "stream_index": 28,
+      "stream_index": 29,
       "stream": "s47",
       "chemical": "Protein",
       "mass_kg_per_hr": 2856.9935273533665
     },
     {
-      "stream_index": 28,
+      "stream_index": 29,
       "stream": "s47",
       "chemical": "Glucan",
       "mass_kg_per_hr": 3265.0608134302197
     },
     {
-      "stream_index": 28,
+      "stream_index": 29,
       "stream": "s47",
       "chemical": "Xylan",
       "mass_kg_per_hr": 734.8546977781452
     },
     {
-      "stream_index": 28,
+      "stream_index": 29,
       "stream": "s47",
       "chemical": "Xylitol",
       "mass_kg_per_hr": 27.345982785162775
     },
     {
-      "stream_index": 28,
+      "stream_index": 29,
       "stream": "s47",
       "chemical": "Arabitol",
       "mass_kg_per_hr": 3.332484761045452
     },
     {
-      "stream_index": 28,
+      "stream_index": 29,
       "stream": "s47",
       "chemical": "CSL",
       "mass_kg_per_hr": 49.13191911290499
     },
     {
-      "stream_index": 28,
+      "stream_index": 29,
       "stream": "s47",
       "chemical": "Arabinan",
       "mass_kg_per_hr": 176.81446881636214
     },
     {
-      "stream_index": 28,
+      "stream_index": 29,
       "stream": "s47",
       "chemical": "Mannan",
       "mass_kg_per_hr": 55.841312663295135
     },
     {
-      "stream_index": 28,
+      "stream_index": 29,
       "stream": "s47",
       "chemical": "Galactan",
       "mass_kg_per_hr": 108.57216168801655
     },
     {
-      "stream_index": 29,
+      "stream_index": 30,
       "stream": "s48",
       "chemical": "Water",
       "mass_kg_per_hr": 264240.95199517574
     },
     {
-      "stream_index": 29,
+      "stream_index": 30,
       "stream": "s48",
       "chemical": "Ethanol",
       "mass_kg_per_hr": 156.93817414711074
     },
     {
-      "stream_index": 29,
+      "stream_index": 30,
       "stream": "s48",
       "chemical": "AceticAcid",
       "mass_kg_per_hr": 1044.052283911539
     },
     {
-      "stream_index": 29,
+      "stream_index": 30,
       "stream": "s48",
       "chemical": "Furfural",
       "mass_kg_per_hr": 133.28973032697823
     },
     {
-      "stream_index": 29,
+      "stream_index": 30,
       "stream": "s48",
       "chemical": "Glycerol",
       "mass_kg_per_hr": 168.56034448508703
     },
     {
-      "stream_index": 29,
+      "stream_index": 30,
       "stream": "s48",
       "chemical": "LacticAcid",
       "mass_kg_per_hr": 1711.0869511005203
     },
     {
-      "stream_index": 29,
+      "stream_index": 30,
       "stream": "s48",
       "chemical": "SuccinicAcid",
       "mass_kg_per_hr": 425.79469242754567
     },
     {
-      "stream_index": 29,
+      "stream_index": 30,
       "stream": "s48",
       "chemical": "Urea",
       "mass_kg_per_hr": 2.7653123217361575
     },
     {
-      "stream_index": 29,
+      "stream_index": 30,
       "stream": "s48",
       "chemical": "HMF",
       "mass_kg_per_hr": 297.6602198712343
     },
     {
-      "stream_index": 29,
+      "stream_index": 30,
       "stream": "s48",
       "chemical": "Glucose",
       "mass_kg_per_hr": 1595.0388254160537
     },
     {
-      "stream_index": 29,
+      "stream_index": 30,
       "stream": "s48",
       "chemical": "Xylose",
       "mass_kg_per_hr": 167.65061059037268
     },
     {
-      "stream_index": 29,
+      "stream_index": 30,
       "stream": "s48",
       "chemical": "Mannose",
       "mass_kg_per_hr": 27.00133895239556
     },
     {
-      "stream_index": 29,
+      "stream_index": 30,
       "stream": "s48",
       "chemical": "Galactose",
       "mass_kg_per_hr": 64.3531884694234
     },
     {
-      "stream_index": 29,
+      "stream_index": 30,
       "stream": "s48",
       "chemical": "Arabinose",
       "mass_kg_per_hr": 20.467901610013207
     },
     {
-      "stream_index": 29,
+      "stream_index": 30,
       "stream": "s48",
       "chemical": "Extract",
       "mass_kg_per_hr": 11760.351601055518
     },
     {
-      "stream_index": 29,
+      "stream_index": 30,
       "stream": "s48",
       "chemical": "Ash",
       "mass_kg_per_hr": 82.61730626961298
     },
     {
-      "stream_index": 29,
+      "stream_index": 30,
       "stream": "s48",
       "chemical": "Lignin",
       "mass_kg_per_hr": 249.65358521428908
     },
     {
-      "stream_index": 29,
+      "stream_index": 30,
       "stream": "s48",
       "chemical": "SolubleLignin",
       "mass_kg_per_hr": 632.4973581403997
     },
     {
-      "stream_index": 29,
+      "stream_index": 30,
       "stream": "s48",
       "chemical": "GlucoseOligomer",
       "mass_kg_per_hr": 84.4042565461727
     },
     {
-      "stream_index": 29,
+      "stream_index": 30,
       "stream": "s48",
       "chemical": "GalactoseOligomer",
       "mass_kg_per_hr": 27.548783952664067
     },
     {
-      "stream_index": 29,
+      "stream_index": 30,
       "stream": "s48",
       "chemical": "MannoseOligomer",
       "mass_kg_per_hr": 1.444866351854557
     },
     {
-      "stream_index": 29,
+      "stream_index": 30,
       "stream": "s48",
       "chemical": "XyloseOligomer",
       "mass_kg_per_hr": 376.2432084271921
     },
     {
-      "stream_index": 29,
+      "stream_index": 30,
       "stream": "s48",
       "chemical": "ArabinoseOligomer",
       "mass_kg_per_hr": 45.85041862934099
     },
     {
-      "stream_index": 29,
+      "stream_index": 30,
       "stream": "s48",
       "chemical": "C_thermocellum",
       "mass_kg_per_hr": 38.2390651990973
     },
     {
-      "stream_index": 29,
+      "stream_index": 30,
       "stream": "s48",
       "chemical": "Protein",
       "mass_kg_per_hr": 58.30599035415024
     },
     {
-      "stream_index": 29,
+      "stream_index": 30,
       "stream": "s48",
       "chemical": "Glucan",
       "mass_kg_per_hr": 66.29395999108402
     },
     {
-      "stream_index": 29,
+      "stream_index": 30,
       "stream": "s48",
       "chemical": "Xylan",
       "mass_kg_per_hr": 14.156308009384272
     },
     {
-      "stream_index": 29,
+      "stream_index": 30,
       "stream": "s48",
       "chemical": "Xylitol",
       "mass_kg_per_hr": 708.9486533258436
     },
     {
-      "stream_index": 29,
+      "stream_index": 30,
       "stream": "s48",
       "chemical": "Arabitol",
       "mass_kg_per_hr": 86.39516093215465
     },
     {
-      "stream_index": 29,
+      "stream_index": 30,
       "stream": "s48",
       "chemical": "CSL",
       "mass_kg_per_hr": 1273.7522788651509
     },
     {
-      "stream_index": 29,
+      "stream_index": 30,
       "stream": "s48",
       "chemical": "Arabinan",
       "mass_kg_per_hr": 3.7558628996939833
     },
     {
-      "stream_index": 29,
+      "stream_index": 30,
       "stream": "s48",
       "chemical": "Mannan",
       "mass_kg_per_hr": 1.1861716742203228
     },
     {
-      "stream_index": 29,
+      "stream_index": 30,
       "stream": "s48",
       "chemical": "Galactan",
       "mass_kg_per_hr": 2.3062714084055838
     },
     {
-      "stream_index": 30,
-      "stream": "s12",
-      "chemical": "Water",
-      "mass_kg_per_hr": 27269.694084572628
-    },
-    {
-      "stream_index": 30,
-      "stream": "s12",
-      "chemical": "AceticAcid",
-      "mass_kg_per_hr": 287.31964245824105
-    },
-    {
-      "stream_index": 30,
-      "stream": "s12",
-      "chemical": "Furfural",
-      "mass_kg_per_hr": 321.28305990388395
-    },
-    {
-      "stream_index": 31,
-      "stream": "pretreatment_wastewater",
-      "chemical": "Water",
-      "mass_kg_per_hr": 27269.694084572628
-    },
-    {
-      "stream_index": 31,
-      "stream": "pretreatment_wastewater",
-      "chemical": "AceticAcid",
-      "mass_kg_per_hr": 287.31964245824105
-    },
-    {
-      "stream_index": 31,
-      "stream": "pretreatment_wastewater",
-      "chemical": "Furfural",
-      "mass_kg_per_hr": 321.28305990388395
-    },
-    {
       "stream_index": 32,
       "stream": "s49",
       "chemical": "Water",
-      "mass_kg_per_hr": 291510.64607974835
+      "mass_kg_per_hr": 264240.95199517574
     },
     {
       "stream_index": 32,
@@ -6209,13 +6157,13 @@
       "stream_index": 32,
       "stream": "s49",
       "chemical": "AceticAcid",
-      "mass_kg_per_hr": 1331.37192636978
+      "mass_kg_per_hr": 1044.052283911539
     },
     {
       "stream_index": 32,
       "stream": "s49",
       "chemical": "Furfural",
-      "mass_kg_per_hr": 454.57279023086215
+      "mass_kg_per_hr": 133.28973032697823
     },
     {
       "stream_index": 32,
@@ -6395,7 +6343,7 @@
       "stream_index": 33,
       "stream": "s50",
       "chemical": "Water",
-      "mass_kg_per_hr": 291510.64607974835
+      "mass_kg_per_hr": 264240.95199517574
     },
     {
       "stream_index": 33,
@@ -6407,13 +6355,13 @@
       "stream_index": 33,
       "stream": "s50",
       "chemical": "AceticAcid",
-      "mass_kg_per_hr": 1331.37192636978
+      "mass_kg_per_hr": 1044.052283911539
     },
     {
       "stream_index": 33,
       "stream": "s50",
       "chemical": "Furfural",
-      "mass_kg_per_hr": 454.57279023086215
+      "mass_kg_per_hr": 133.28973032697823
     },
     {
       "stream_index": 33,
@@ -6593,97 +6541,97 @@
       "stream_index": 34,
       "stream": "biogas",
       "chemical": "Water",
-      "mass_kg_per_hr": 605.5957468337824
+      "mass_kg_per_hr": 587.0735701991888
     },
     {
       "stream_index": 34,
       "stream": "biogas",
       "chemical": "Ethanol",
-      "mass_kg_per_hr": 0.35740935900331006
+      "mass_kg_per_hr": 0.38192617107556975
     },
     {
       "stream_index": 34,
       "stream": "biogas",
       "chemical": "AceticAcid",
-      "mass_kg_per_hr": 0.5300839826847056
+      "mass_kg_per_hr": 0.4446965356904274
     },
     {
       "stream_index": 34,
       "stream": "biogas",
       "chemical": "Furfural",
-      "mass_kg_per_hr": 0.6967191136617767
+      "mass_kg_per_hr": 0.2185054789663247
     },
     {
       "stream_index": 34,
       "stream": "biogas",
       "chemical": "Glycerol",
-      "mass_kg_per_hr": 4.493922329213695e-06
+      "mass_kg_per_hr": 4.7945336728365795e-06
     },
     {
       "stream_index": 34,
       "stream": "biogas",
       "chemical": "LacticAcid",
-      "mass_kg_per_hr": 0.00027139272969970715
+      "mass_kg_per_hr": 0.00028966896398911366
     },
     {
       "stream_index": 34,
       "stream": "biogas",
       "chemical": "SuccinicAcid",
-      "mass_kg_per_hr": 9.16187618502019e-07
+      "mass_kg_per_hr": 9.783120897034786e-07
     },
     {
       "stream_index": 34,
       "stream": "biogas",
       "chemical": "CH4",
-      "mass_kg_per_hr": 4912.214900660735
+      "mass_kg_per_hr": 4773.275765400181
     },
     {
       "stream_index": 34,
       "stream": "biogas",
       "chemical": "CO2",
-      "mass_kg_per_hr": 14070.750678206232
+      "mass_kg_per_hr": 13672.76769675445
     },
     {
       "stream_index": 35,
       "stream": "s51",
       "chemical": "Water",
-      "mass_kg_per_hr": 270269.57998533867
+      "mass_kg_per_hr": 244950.25830597538
     },
     {
       "stream_index": 35,
       "stream": "s51",
       "chemical": "Ethanol",
-      "mass_kg_per_hr": 12.896397969025019
+      "mass_kg_per_hr": 12.872714552431713
     },
     {
       "stream_index": 35,
       "stream": "s51",
       "chemical": "AceticAcid",
-      "mass_kg_per_hr": 110.82274357130301
+      "mass_kg_per_hr": 86.87853528553664
     },
     {
       "stream_index": 35,
       "stream": "s51",
       "chemical": "Furfural",
-      "mass_kg_per_hr": 37.51369967848582
+      "mass_kg_per_hr": 10.986080563910333
     },
     {
       "stream_index": 35,
       "stream": "s51",
       "chemical": "Glycerol",
-      "mass_kg_per_hr": 14.051303903777717
+      "mass_kg_per_hr": 14.051303609302156
     },
     {
       "stream_index": 35,
       "stream": "s51",
       "chemical": "LacticAcid",
-      "mass_kg_per_hr": 143.08835387445384
+      "mass_kg_per_hr": 143.08833598632793
     },
     {
       "stream_index": 35,
       "stream": "s51",
       "chemical": "SuccinicAcid",
-      "mass_kg_per_hr": 35.49454272209641
+      "mass_kg_per_hr": 35.4945426614395
     },
     {
       "stream_index": 35,
@@ -6827,49 +6775,49 @@
       "stream_index": 35,
       "stream": "s51",
       "chemical": "WWTsludge",
-      "mass_kg_per_hr": 153.13750017140694
+      "mass_kg_per_hr": 148.80609523899716
     },
     {
       "stream_index": 36,
       "stream": "s52",
       "chemical": "Water",
-      "mass_kg_per_hr": 20635.470347575847
+      "mass_kg_per_hr": 18703.620119001134
     },
     {
       "stream_index": 36,
       "stream": "s52",
       "chemical": "Ethanol",
-      "mass_kg_per_hr": 0.8706283452116419
+      "mass_kg_per_hr": 0.8697949497326839
     },
     {
       "stream_index": 36,
       "stream": "s52",
       "chemical": "AceticAcid",
-      "mass_kg_per_hr": 8.470645819292494
+      "mass_kg_per_hr": 6.641473730811397
     },
     {
       "stream_index": 36,
       "stream": "s52",
       "chemical": "Furfural",
-      "mass_kg_per_hr": 2.7011323286300053
+      "mass_kg_per_hr": 0.7914896865513823
     },
     {
       "stream_index": 36,
       "stream": "s52",
       "chemical": "Glycerol",
-      "mass_kg_per_hr": 1.1191226059577777
+      "mass_kg_per_hr": 1.1191225998219958
     },
     {
       "stream_index": 36,
       "stream": "s52",
       "chemical": "LacticAcid",
-      "mass_kg_per_hr": 10.909200331863186
+      "mass_kg_per_hr": 10.909199943754798
     },
     {
       "stream_index": 36,
       "stream": "s52",
       "chemical": "SuccinicAcid",
-      "mass_kg_per_hr": 2.826978680195046
+      "mass_kg_per_hr": 2.8269786787274804
     },
     {
       "stream_index": 36,
@@ -7031,49 +6979,49 @@
       "stream_index": 36,
       "stream": "s52",
       "chemical": "WWTsludge",
-      "mass_kg_per_hr": 444.58888613385045
+      "mass_kg_per_hr": 432.0139486290638
     },
     {
       "stream_index": 38,
       "stream": "s61",
       "chemical": "Water",
-      "mass_kg_per_hr": 20635.470347575847
+      "mass_kg_per_hr": 18703.620119001134
     },
     {
       "stream_index": 38,
       "stream": "s61",
       "chemical": "Ethanol",
-      "mass_kg_per_hr": 0.8706283452116419
+      "mass_kg_per_hr": 0.8697949497326839
     },
     {
       "stream_index": 38,
       "stream": "s61",
       "chemical": "AceticAcid",
-      "mass_kg_per_hr": 8.470645819292494
+      "mass_kg_per_hr": 6.641473730811397
     },
     {
       "stream_index": 38,
       "stream": "s61",
       "chemical": "Furfural",
-      "mass_kg_per_hr": 2.7011323286300053
+      "mass_kg_per_hr": 0.7914896865513823
     },
     {
       "stream_index": 38,
       "stream": "s61",
       "chemical": "Glycerol",
-      "mass_kg_per_hr": 1.1191226059577777
+      "mass_kg_per_hr": 1.1191225998219958
     },
     {
       "stream_index": 38,
       "stream": "s61",
       "chemical": "LacticAcid",
-      "mass_kg_per_hr": 10.909200331863186
+      "mass_kg_per_hr": 10.909199943754798
     },
     {
       "stream_index": 38,
       "stream": "s61",
       "chemical": "SuccinicAcid",
-      "mass_kg_per_hr": 2.826978680195046
+      "mass_kg_per_hr": 2.8269786787274804
     },
     {
       "stream_index": 38,
@@ -7235,49 +7183,49 @@
       "stream_index": 38,
       "stream": "s61",
       "chemical": "WWTsludge",
-      "mass_kg_per_hr": 444.58888613385045
+      "mass_kg_per_hr": 432.0139486290638
     },
     {
       "stream_index": 39,
       "stream": "s62",
       "chemical": "Water",
-      "mass_kg_per_hr": 17875.363241609084
+      "mass_kg_per_hr": 15988.94924153589
     },
     {
       "stream_index": 39,
       "stream": "s62",
       "chemical": "Ethanol",
-      "mass_kg_per_hr": 0.8084654813635307
+      "mass_kg_per_hr": 0.8076915903217703
     },
     {
       "stream_index": 39,
       "stream": "s62",
       "chemical": "AceticAcid",
-      "mass_kg_per_hr": 7.865841707795011
+      "mass_kg_per_hr": 6.167272506431463
     },
     {
       "stream_index": 39,
       "stream": "s62",
       "chemical": "Furfural",
-      "mass_kg_per_hr": 2.7011323286300053
+      "mass_kg_per_hr": 0.7914896865513823
     },
     {
       "stream_index": 39,
       "stream": "s62",
       "chemical": "Glycerol",
-      "mass_kg_per_hr": 0.9947880844358685
+      "mass_kg_per_hr": 0.9947880789817721
     },
     {
       "stream_index": 39,
       "stream": "s62",
       "chemical": "LacticAcid",
-      "mass_kg_per_hr": 10.20010231029208
+      "mass_kg_per_hr": 10.200101947410737
     },
     {
       "stream_index": 39,
       "stream": "s62",
       "chemical": "SuccinicAcid",
-      "mass_kg_per_hr": 2.5129013488253764
+      "mass_kg_per_hr": 2.5129013475208577
     },
     {
       "stream_index": 39,
@@ -7439,43 +7387,43 @@
       "stream_index": 39,
       "stream": "s62",
       "chemical": "WWTsludge",
-      "mass_kg_per_hr": 22.189431306940477
+      "mass_kg_per_hr": 21.561816176076576
     },
     {
       "stream_index": 40,
       "stream": "sludge",
       "chemical": "Water",
-      "mass_kg_per_hr": 2760.107105966766
+      "mass_kg_per_hr": 2714.6708774652448
     },
     {
       "stream_index": 40,
       "stream": "sludge",
       "chemical": "Ethanol",
-      "mass_kg_per_hr": 0.062162863848111184
+      "mass_kg_per_hr": 0.06210335941091369
     },
     {
       "stream_index": 40,
       "stream": "sludge",
       "chemical": "AceticAcid",
-      "mass_kg_per_hr": 0.6048041114974844
+      "mass_kg_per_hr": 0.474201224379934
     },
     {
       "stream_index": 40,
       "stream": "sludge",
       "chemical": "Glycerol",
-      "mass_kg_per_hr": 0.12433452152190912
+      "mass_kg_per_hr": 0.1243345208402237
     },
     {
       "stream_index": 40,
       "stream": "sludge",
       "chemical": "LacticAcid",
-      "mass_kg_per_hr": 0.7090980215711059
+      "mass_kg_per_hr": 0.7090979963440616
     },
     {
       "stream_index": 40,
       "stream": "sludge",
       "chemical": "SuccinicAcid",
-      "mass_kg_per_hr": 0.31407733136966964
+      "mass_kg_per_hr": 0.3140773312066229
     },
     {
       "stream_index": 40,
@@ -7619,25 +7567,25 @@
       "stream_index": 40,
       "stream": "sludge",
       "chemical": "WWTsludge",
-      "mass_kg_per_hr": 422.39945482690996
+      "mass_kg_per_hr": 410.45213245298726
     },
     {
       "stream_index": 41,
       "stream": "PLT_mixed_cake",
       "chemical": "Water",
-      "mass_kg_per_hr": 16905.185624496327
+      "mass_kg_per_hr": 16859.749395994804
     },
     {
       "stream_index": 41,
       "stream": "PLT_mixed_cake",
       "chemical": "Ethanol",
-      "mass_kg_per_hr": 6.115674057400333
+      "mass_kg_per_hr": 6.115614552963136
     },
     {
       "stream_index": 41,
       "stream": "PLT_mixed_cake",
       "chemical": "AceticAcid",
-      "mass_kg_per_hr": 40.87660045206056
+      "mass_kg_per_hr": 40.74599756494301
     },
     {
       "stream_index": 41,
@@ -7649,19 +7597,19 @@
       "stream_index": 41,
       "stream": "PLT_mixed_cake",
       "chemical": "Glycerol",
-      "mass_kg_per_hr": 6.62614287805986
+      "mass_kg_per_hr": 6.626142877378176
     },
     {
       "stream_index": 41,
       "stream": "PLT_mixed_cake",
       "chemical": "LacticAcid",
-      "mass_kg_per_hr": 66.95011125219276
+      "mass_kg_per_hr": 66.95011122696572
     },
     {
       "stream_index": 41,
       "stream": "PLT_mixed_cake",
       "chemical": "SuccinicAcid",
-      "mass_kg_per_hr": 16.738079654406295
+      "mass_kg_per_hr": 16.73807965424325
     },
     {
       "stream_index": 41,
@@ -7823,43 +7771,43 @@
       "stream_index": 41,
       "stream": "PLT_mixed_cake",
       "chemical": "WWTsludge",
-      "mass_kg_per_hr": 422.39945482690996
+      "mass_kg_per_hr": 410.45213245298726
     },
     {
       "stream_index": 42,
       "stream": "PLT_dryer_air",
       "chemical": "N2",
-      "mass_kg_per_hr": 16822.2727611872
+      "mass_kg_per_hr": 16151.03083755528
     },
     {
       "stream_index": 42,
       "stream": "PLT_dryer_air",
       "chemical": "O2",
-      "mass_kg_per_hr": 6901.44523535885
+      "mass_kg_per_hr": 6626.063933356012
     },
     {
       "stream_index": 43,
       "stream": "PLT_dryer_natural_gas",
       "chemical": "CH4",
-      "mass_kg_per_hr": 783.5352212912607
+      "mass_kg_per_hr": 749.9637960008916
     },
     {
       "stream_index": 44,
       "stream": "PLT_dried_solids",
       "chemical": "Water",
-      "mass_kg_per_hr": 2850.330483012181
+      "mass_kg_per_hr": 3418.980761527417
     },
     {
       "stream_index": 44,
       "stream": "PLT_dried_solids",
       "chemical": "Ethanol",
-      "mass_kg_per_hr": 5.8098903545303155
+      "mass_kg_per_hr": 5.809833825314978
     },
     {
       "stream_index": 44,
       "stream": "PLT_dried_solids",
       "chemical": "AceticAcid",
-      "mass_kg_per_hr": 38.832770429457526
+      "mass_kg_per_hr": 38.70869768669586
     },
     {
       "stream_index": 44,
@@ -7871,19 +7819,19 @@
       "stream_index": 44,
       "stream": "PLT_dried_solids",
       "chemical": "Glycerol",
-      "mass_kg_per_hr": 6.294835734156868
+      "mass_kg_per_hr": 6.2948357335092675
     },
     {
       "stream_index": 44,
       "stream": "PLT_dried_solids",
       "chemical": "LacticAcid",
-      "mass_kg_per_hr": 63.60260568958312
+      "mass_kg_per_hr": 63.60260566561743
     },
     {
       "stream_index": 44,
       "stream": "PLT_dried_solids",
       "chemical": "SuccinicAcid",
-      "mass_kg_per_hr": 15.90117567168598
+      "mass_kg_per_hr": 15.901175671531087
     },
     {
       "stream_index": 44,
@@ -8045,25 +7993,25 @@
       "stream_index": 44,
       "stream": "PLT_dried_solids",
       "chemical": "WWTsludge",
-      "mass_kg_per_hr": 401.27948208556444
+      "mass_kg_per_hr": 389.92952583033787
     },
     {
       "stream_index": 45,
       "stream": "PLT_dryer_hot_air",
       "chemical": "Water",
-      "mass_kg_per_hr": 14054.855141484144
+      "mass_kg_per_hr": 13440.76863446739
     },
     {
       "stream_index": 45,
       "stream": "PLT_dryer_hot_air",
       "chemical": "Ethanol",
-      "mass_kg_per_hr": 0.30578370287001666
+      "mass_kg_per_hr": 0.3057807276481568
     },
     {
       "stream_index": 45,
       "stream": "PLT_dryer_hot_air",
       "chemical": "AceticAcid",
-      "mass_kg_per_hr": 2.0438300226030277
+      "mass_kg_per_hr": 2.0372998782471505
     },
     {
       "stream_index": 45,
@@ -8075,19 +8023,19 @@
       "stream_index": 45,
       "stream": "PLT_dryer_hot_air",
       "chemical": "Glycerol",
-      "mass_kg_per_hr": 0.33130714390299304
+      "mass_kg_per_hr": 0.33130714386890886
     },
     {
       "stream_index": 45,
       "stream": "PLT_dryer_hot_air",
       "chemical": "LacticAcid",
-      "mass_kg_per_hr": 3.347505562609638
+      "mass_kg_per_hr": 3.347505561348286
     },
     {
       "stream_index": 45,
       "stream": "PLT_dryer_hot_air",
       "chemical": "SuccinicAcid",
-      "mass_kg_per_hr": 0.8369039827203147
+      "mass_kg_per_hr": 0.8369039827121626
     },
     {
       "stream_index": 45,
@@ -8105,13 +8053,13 @@
       "stream_index": 45,
       "stream": "PLT_dryer_hot_air",
       "chemical": "N2",
-      "mass_kg_per_hr": 16822.2727611872
+      "mass_kg_per_hr": 16151.03083755528
     },
     {
       "stream_index": 45,
       "stream": "PLT_dryer_hot_air",
       "chemical": "O2",
-      "mass_kg_per_hr": 6901.44523535885
+      "mass_kg_per_hr": 6626.063933356012
     },
     {
       "stream_index": 45,
@@ -8261,37 +8209,37 @@
       "stream_index": 45,
       "stream": "PLT_dryer_hot_air",
       "chemical": "WWTsludge",
-      "mass_kg_per_hr": 21.1199727413455
+      "mass_kg_per_hr": 20.522606622649363
     },
     {
       "stream_index": 46,
       "stream": "PLT_dryer_emissions",
       "chemical": "Water",
-      "mass_kg_per_hr": 1759.7807819279617
+      "mass_kg_per_hr": 1684.381045652468
     },
     {
       "stream_index": 46,
       "stream": "PLT_dryer_emissions",
       "chemical": "CO2",
-      "mass_kg_per_hr": 2149.4828923630007
+      "mass_kg_per_hr": 2057.3859420625795
     },
     {
       "stream_index": 47,
       "stream": "PLT_fines_recycle",
       "chemical": "Water",
-      "mass_kg_per_hr": 88.15851941483633
+      "mass_kg_per_hr": 105.74643530921246
     },
     {
       "stream_index": 47,
       "stream": "PLT_fines_recycle",
       "chemical": "Ethanol",
-      "mass_kg_per_hr": 0.1744080959349463
+      "mass_kg_per_hr": 0.17440639933788832
     },
     {
       "stream_index": 47,
       "stream": "PLT_fines_recycle",
       "chemical": "AceticAcid",
-      "mass_kg_per_hr": 1.2150806591403152
+      "mass_kg_per_hr": 1.211243327743346
     },
     {
       "stream_index": 47,
@@ -8303,19 +8251,19 @@
       "stream_index": 47,
       "stream": "PLT_fines_recycle",
       "chemical": "Glycerol",
-      "mass_kg_per_hr": 0.19470329689463997
+      "mass_kg_per_hr": 0.19470329687481136
     },
     {
       "stream_index": 47,
       "stream": "PLT_fines_recycle",
       "chemical": "LacticAcid",
-      "mass_kg_per_hr": 1.9676995188395559
+      "mass_kg_per_hr": 1.9676995181056531
     },
     {
       "stream_index": 47,
       "stream": "PLT_fines_recycle",
       "chemical": "SuccinicAcid",
-      "mass_kg_per_hr": 0.49179022864897204
+      "mass_kg_per_hr": 0.4917902286442298
     },
     {
       "stream_index": 47,
@@ -8477,25 +8425,25 @@
       "stream_index": 47,
       "stream": "PLT_fines_recycle",
       "chemical": "WWTsludge",
-      "mass_kg_per_hr": 12.423121751162697
+      "mass_kg_per_hr": 12.072092460592742
     },
     {
       "stream_index": 48,
       "stream": "PLT_ground_solids",
       "chemical": "Water",
-      "mass_kg_per_hr": 2938.617313827875
+      "mass_kg_per_hr": 3524.8811769737454
     },
     {
       "stream_index": 48,
       "stream": "PLT_ground_solids",
       "chemical": "Ethanol",
-      "mass_kg_per_hr": 5.8136031978315375
+      "mass_kg_per_hr": 5.813546644596272
     },
     {
       "stream_index": 48,
       "stream": "PLT_ground_solids",
       "chemical": "AceticAcid",
-      "mass_kg_per_hr": 40.502688638010476
+      "mass_kg_per_hr": 40.37477759144484
     },
     {
       "stream_index": 48,
@@ -8507,19 +8455,19 @@
       "stream_index": 48,
       "stream": "PLT_ground_solids",
       "chemical": "Glycerol",
-      "mass_kg_per_hr": 6.4901098964879935
+      "mass_kg_per_hr": 6.49010989582704
     },
     {
       "stream_index": 48,
       "stream": "PLT_ground_solids",
       "chemical": "LacticAcid",
-      "mass_kg_per_hr": 65.58998396131847
+      "mass_kg_per_hr": 65.58998393685505
     },
     {
       "stream_index": 48,
       "stream": "PLT_ground_solids",
       "chemical": "SuccinicAcid",
-      "mass_kg_per_hr": 16.393007621632385
+      "mass_kg_per_hr": 16.39300762147431
     },
     {
       "stream_index": 48,
@@ -8681,25 +8629,25 @@
       "stream_index": 48,
       "stream": "PLT_ground_solids",
       "chemical": "WWTsludge",
-      "mass_kg_per_hr": 414.1040583720895
+      "mass_kg_per_hr": 402.4030820197577
     },
     {
       "stream_index": 49,
       "stream": "PLT_fine_solids",
       "chemical": "Water",
-      "mass_kg_per_hr": 2938.617313827875
+      "mass_kg_per_hr": 3524.8811769737454
     },
     {
       "stream_index": 49,
       "stream": "PLT_fine_solids",
       "chemical": "Ethanol",
-      "mass_kg_per_hr": 5.8136031978315375
+      "mass_kg_per_hr": 5.813546644596272
     },
     {
       "stream_index": 49,
       "stream": "PLT_fine_solids",
       "chemical": "AceticAcid",
-      "mass_kg_per_hr": 40.502688638010476
+      "mass_kg_per_hr": 40.37477759144484
     },
     {
       "stream_index": 49,
@@ -8711,19 +8659,19 @@
       "stream_index": 49,
       "stream": "PLT_fine_solids",
       "chemical": "Glycerol",
-      "mass_kg_per_hr": 6.4901098964879935
+      "mass_kg_per_hr": 6.49010989582704
     },
     {
       "stream_index": 49,
       "stream": "PLT_fine_solids",
       "chemical": "LacticAcid",
-      "mass_kg_per_hr": 65.58998396131847
+      "mass_kg_per_hr": 65.58998393685505
     },
     {
       "stream_index": 49,
       "stream": "PLT_fine_solids",
       "chemical": "SuccinicAcid",
-      "mass_kg_per_hr": 16.393007621632385
+      "mass_kg_per_hr": 16.39300762147431
     },
     {
       "stream_index": 49,
@@ -8885,25 +8833,25 @@
       "stream_index": 49,
       "stream": "PLT_fine_solids",
       "chemical": "WWTsludge",
-      "mass_kg_per_hr": 414.1040583720895
+      "mass_kg_per_hr": 402.4030820197577
     },
     {
       "stream_index": 50,
       "stream": "PLT_pellet_hot",
       "chemical": "Water",
-      "mass_kg_per_hr": 2938.617313827875
+      "mass_kg_per_hr": 3524.8811769737454
     },
     {
       "stream_index": 50,
       "stream": "PLT_pellet_hot",
       "chemical": "Ethanol",
-      "mass_kg_per_hr": 5.8136031978315375
+      "mass_kg_per_hr": 5.813546644596272
     },
     {
       "stream_index": 50,
       "stream": "PLT_pellet_hot",
       "chemical": "AceticAcid",
-      "mass_kg_per_hr": 40.502688638010476
+      "mass_kg_per_hr": 40.37477759144484
     },
     {
       "stream_index": 50,
@@ -8915,19 +8863,19 @@
       "stream_index": 50,
       "stream": "PLT_pellet_hot",
       "chemical": "Glycerol",
-      "mass_kg_per_hr": 6.4901098964879935
+      "mass_kg_per_hr": 6.49010989582704
     },
     {
       "stream_index": 50,
       "stream": "PLT_pellet_hot",
       "chemical": "LacticAcid",
-      "mass_kg_per_hr": 65.58998396131847
+      "mass_kg_per_hr": 65.58998393685505
     },
     {
       "stream_index": 50,
       "stream": "PLT_pellet_hot",
       "chemical": "SuccinicAcid",
-      "mass_kg_per_hr": 16.393007621632385
+      "mass_kg_per_hr": 16.39300762147431
     },
     {
       "stream_index": 50,
@@ -9089,25 +9037,25 @@
       "stream_index": 50,
       "stream": "PLT_pellet_hot",
       "chemical": "WWTsludge",
-      "mass_kg_per_hr": 414.1040583720895
+      "mass_kg_per_hr": 402.4030820197577
     },
     {
       "stream_index": 51,
       "stream": "PLT_pellet_cool",
       "chemical": "Water",
-      "mass_kg_per_hr": 2938.617313827875
+      "mass_kg_per_hr": 3524.8811769737454
     },
     {
       "stream_index": 51,
       "stream": "PLT_pellet_cool",
       "chemical": "Ethanol",
-      "mass_kg_per_hr": 5.8136031978315375
+      "mass_kg_per_hr": 5.813546644596272
     },
     {
       "stream_index": 51,
       "stream": "PLT_pellet_cool",
       "chemical": "AceticAcid",
-      "mass_kg_per_hr": 40.502688638010476
+      "mass_kg_per_hr": 40.37477759144484
     },
     {
       "stream_index": 51,
@@ -9119,19 +9067,19 @@
       "stream_index": 51,
       "stream": "PLT_pellet_cool",
       "chemical": "Glycerol",
-      "mass_kg_per_hr": 6.4901098964879935
+      "mass_kg_per_hr": 6.49010989582704
     },
     {
       "stream_index": 51,
       "stream": "PLT_pellet_cool",
       "chemical": "LacticAcid",
-      "mass_kg_per_hr": 65.58998396131847
+      "mass_kg_per_hr": 65.58998393685505
     },
     {
       "stream_index": 51,
       "stream": "PLT_pellet_cool",
       "chemical": "SuccinicAcid",
-      "mass_kg_per_hr": 16.393007621632385
+      "mass_kg_per_hr": 16.39300762147431
     },
     {
       "stream_index": 51,
@@ -9293,25 +9241,25 @@
       "stream_index": 51,
       "stream": "PLT_pellet_cool",
       "chemical": "WWTsludge",
-      "mass_kg_per_hr": 414.1040583720895
+      "mass_kg_per_hr": 402.4030820197577
     },
     {
       "stream_index": 52,
       "stream": "PLT_pellet_product",
       "chemical": "Water",
-      "mass_kg_per_hr": 2850.4587944130385
+      "mass_kg_per_hr": 3419.1347416645326
     },
     {
       "stream_index": 52,
       "stream": "PLT_pellet_product",
       "chemical": "Ethanol",
-      "mass_kg_per_hr": 5.639195101896592
+      "mass_kg_per_hr": 5.639140245258384
     },
     {
       "stream_index": 52,
       "stream": "PLT_pellet_product",
       "chemical": "AceticAcid",
-      "mass_kg_per_hr": 39.287607978870156
+      "mass_kg_per_hr": 39.16353426370149
     },
     {
       "stream_index": 52,
@@ -9323,19 +9271,19 @@
       "stream_index": 52,
       "stream": "PLT_pellet_product",
       "chemical": "Glycerol",
-      "mass_kg_per_hr": 6.2954065995933535
+      "mass_kg_per_hr": 6.295406598952228
     },
     {
       "stream_index": 52,
       "stream": "PLT_pellet_product",
       "chemical": "LacticAcid",
-      "mass_kg_per_hr": 63.62228444247891
+      "mass_kg_per_hr": 63.6222844187494
     },
     {
       "stream_index": 52,
       "stream": "PLT_pellet_product",
       "chemical": "SuccinicAcid",
-      "mass_kg_per_hr": 15.901217392983414
+      "mass_kg_per_hr": 15.90121739283008
     },
     {
       "stream_index": 52,
@@ -9497,25 +9445,25 @@
       "stream_index": 52,
       "stream": "PLT_pellet_product",
       "chemical": "WWTsludge",
-      "mass_kg_per_hr": 401.6809366209268
+      "mass_kg_per_hr": 390.33098955916495
     },
     {
       "stream_index": 53,
       "stream": "PLT_pellet_bagged",
       "chemical": "Water",
-      "mass_kg_per_hr": 2850.4587944130385
+      "mass_kg_per_hr": 3419.1347416645326
     },
     {
       "stream_index": 53,
       "stream": "PLT_pellet_bagged",
       "chemical": "Ethanol",
-      "mass_kg_per_hr": 5.639195101896592
+      "mass_kg_per_hr": 5.639140245258384
     },
     {
       "stream_index": 53,
       "stream": "PLT_pellet_bagged",
       "chemical": "AceticAcid",
-      "mass_kg_per_hr": 39.287607978870156
+      "mass_kg_per_hr": 39.16353426370149
     },
     {
       "stream_index": 53,
@@ -9527,19 +9475,19 @@
       "stream_index": 53,
       "stream": "PLT_pellet_bagged",
       "chemical": "Glycerol",
-      "mass_kg_per_hr": 6.2954065995933535
+      "mass_kg_per_hr": 6.295406598952228
     },
     {
       "stream_index": 53,
       "stream": "PLT_pellet_bagged",
       "chemical": "LacticAcid",
-      "mass_kg_per_hr": 63.62228444247891
+      "mass_kg_per_hr": 63.6222844187494
     },
     {
       "stream_index": 53,
       "stream": "PLT_pellet_bagged",
       "chemical": "SuccinicAcid",
-      "mass_kg_per_hr": 15.901217392983414
+      "mass_kg_per_hr": 15.90121739283008
     },
     {
       "stream_index": 53,
@@ -9701,7 +9649,7 @@
       "stream_index": 53,
       "stream": "PLT_pellet_bagged",
       "chemical": "WWTsludge",
-      "mass_kg_per_hr": 401.6809366209268
+      "mass_kg_per_hr": 390.33098955916495
     },
     {
       "stream_index": 54,
@@ -9872,24 +9820,6 @@
       "mass_kg_per_hr": 21169.034865814087
     },
     {
-      "stream_index": 63,
-      "stream": "denaturant",
-      "chemical": "Denaturant",
-      "mass_kg_per_hr": 469.0837502079227
-    },
-    {
-      "stream_index": 64,
-      "stream": "s43",
-      "chemical": "Denaturant",
-      "mass_kg_per_hr": 469.0837502079227
-    },
-    {
-      "stream_index": 65,
-      "stream": "s44",
-      "chemical": "Denaturant",
-      "mass_kg_per_hr": 469.0837502079227
-    },
-    {
       "stream_index": 66,
       "stream": "s45",
       "chemical": "Water",
@@ -9902,12 +9832,6 @@
       "mass_kg_per_hr": 21169.034865814087
     },
     {
-      "stream_index": 66,
-      "stream": "s45",
-      "chemical": "Denaturant",
-      "mass_kg_per_hr": 469.0837502079227
-    },
-    {
       "stream_index": 67,
       "stream": "ethanol",
       "chemical": "Water",
@@ -9918,12 +9842,6 @@
       "stream": "ethanol",
       "chemical": "Ethanol",
       "mass_kg_per_hr": 21169.034865814087
-    },
-    {
-      "stream_index": 67,
-      "stream": "ethanol",
-      "chemical": "Denaturant",
-      "mass_kg_per_hr": 469.0837502079227
     },
     {
       "stream_index": 68,
@@ -9938,52 +9856,46 @@
       "mass_kg_per_hr": 153.60335963697975
     },
     {
-      "stream_index": 69,
-      "stream": "etj_feed",
-      "chemical": "Denaturant",
-      "mass_kg_per_hr": 469.0837502079227
-    },
-    {
       "stream_index": 70,
       "stream": "AD_wastewater_discharge",
       "chemical": "Water",
-      "mass_kg_per_hr": 288144.94322694774
+      "mass_kg_per_hr": 260939.2075475113
     },
     {
       "stream_index": 70,
       "stream": "AD_wastewater_discharge",
       "chemical": "Ethanol",
-      "mass_kg_per_hr": 13.70486345038855
+      "mass_kg_per_hr": 13.680406142753485
     },
     {
       "stream_index": 70,
       "stream": "AD_wastewater_discharge",
       "chemical": "AceticAcid",
-      "mass_kg_per_hr": 118.68858527909802
+      "mass_kg_per_hr": 93.0458077919681
     },
     {
       "stream_index": 70,
       "stream": "AD_wastewater_discharge",
       "chemical": "Furfural",
-      "mass_kg_per_hr": 40.21483200711583
+      "mass_kg_per_hr": 11.777570250461714
     },
     {
       "stream_index": 70,
       "stream": "AD_wastewater_discharge",
       "chemical": "Glycerol",
-      "mass_kg_per_hr": 15.046091988213584
+      "mass_kg_per_hr": 15.046091688283928
     },
     {
       "stream_index": 70,
       "stream": "AD_wastewater_discharge",
       "chemical": "LacticAcid",
-      "mass_kg_per_hr": 153.2884561847459
+      "mass_kg_per_hr": 153.28843793373866
     },
     {
       "stream_index": 70,
       "stream": "AD_wastewater_discharge",
       "chemical": "SuccinicAcid",
-      "mass_kg_per_hr": 38.00744407092179
+      "mass_kg_per_hr": 38.00744400896036
     },
     {
       "stream_index": 70,
@@ -10145,169 +10057,169 @@
       "stream_index": 70,
       "stream": "AD_wastewater_discharge",
       "chemical": "WWTsludge",
-      "mass_kg_per_hr": 175.3269314783474
+      "mass_kg_per_hr": 170.36791141507373
     },
     {
       "stream_index": 71,
       "stream": "s67",
       "chemical": "Water",
-      "mass_kg_per_hr": 605.5957468337824
+      "mass_kg_per_hr": 587.0735701991888
     },
     {
       "stream_index": 71,
       "stream": "s67",
       "chemical": "Ethanol",
-      "mass_kg_per_hr": 0.35740935900331006
+      "mass_kg_per_hr": 0.38192617107556975
     },
     {
       "stream_index": 71,
       "stream": "s67",
       "chemical": "AceticAcid",
-      "mass_kg_per_hr": 0.5300839826847056
+      "mass_kg_per_hr": 0.4446965356904274
     },
     {
       "stream_index": 71,
       "stream": "s67",
       "chemical": "Furfural",
-      "mass_kg_per_hr": 0.6967191136617767
+      "mass_kg_per_hr": 0.2185054789663247
     },
     {
       "stream_index": 71,
       "stream": "s67",
       "chemical": "Glycerol",
-      "mass_kg_per_hr": 4.493922329213695e-06
+      "mass_kg_per_hr": 4.7945336728365795e-06
     },
     {
       "stream_index": 71,
       "stream": "s67",
       "chemical": "LacticAcid",
-      "mass_kg_per_hr": 0.00027139272969970715
+      "mass_kg_per_hr": 0.00028966896398911366
     },
     {
       "stream_index": 71,
       "stream": "s67",
       "chemical": "SuccinicAcid",
-      "mass_kg_per_hr": 9.16187618502019e-07
+      "mass_kg_per_hr": 9.783120897034786e-07
     },
     {
       "stream_index": 71,
       "stream": "s67",
       "chemical": "CH4",
-      "mass_kg_per_hr": 4912.214900660735
+      "mass_kg_per_hr": 4773.275765400181
     },
     {
       "stream_index": 71,
       "stream": "s67",
       "chemical": "CO2",
-      "mass_kg_per_hr": 14070.750678206232
+      "mass_kg_per_hr": 13672.76769675445
     },
     {
       "stream_index": 72,
       "stream": "BiogasSplit_to_boiler",
       "chemical": "Water",
-      "mass_kg_per_hr": 369.4134055686073
+      "mass_kg_per_hr": 358.11487782150516
     },
     {
       "stream_index": 72,
       "stream": "BiogasSplit_to_boiler",
       "chemical": "Ethanol",
-      "mass_kg_per_hr": 0.21801970899201914
+      "mass_kg_per_hr": 0.23297496435609757
     },
     {
       "stream_index": 72,
       "stream": "BiogasSplit_to_boiler",
       "chemical": "AceticAcid",
-      "mass_kg_per_hr": 0.3233512294376704
+      "mass_kg_per_hr": 0.27126488677116073
     },
     {
       "stream_index": 72,
       "stream": "BiogasSplit_to_boiler",
       "chemical": "Furfural",
-      "mass_kg_per_hr": 0.4249986593336838
+      "mass_kg_per_hr": 0.13328834216945804
     },
     {
       "stream_index": 72,
       "stream": "BiogasSplit_to_boiler",
       "chemical": "Glycerol",
-      "mass_kg_per_hr": 2.7412926208203538e-06
+      "mass_kg_per_hr": 2.9246655404303136e-06
     },
     {
       "stream_index": 72,
       "stream": "BiogasSplit_to_boiler",
       "chemical": "LacticAcid",
-      "mass_kg_per_hr": 0.00016554956511682134
+      "mass_kg_per_hr": 0.00017669806803335934
     },
     {
       "stream_index": 72,
       "stream": "BiogasSplit_to_boiler",
       "chemical": "SuccinicAcid",
-      "mass_kg_per_hr": 5.588744472862316e-07
+      "mass_kg_per_hr": 5.967703747191218e-07
     },
     {
       "stream_index": 72,
       "stream": "BiogasSplit_to_boiler",
       "chemical": "CH4",
-      "mass_kg_per_hr": 2996.4510894030486
+      "mass_kg_per_hr": 2911.69821689411
     },
     {
       "stream_index": 72,
       "stream": "BiogasSplit_to_boiler",
       "chemical": "CO2",
-      "mass_kg_per_hr": 8583.157913705802
+      "mass_kg_per_hr": 8340.388295020215
     },
     {
       "stream_index": 73,
       "stream": "BiogasSplit_to_turbine",
       "chemical": "Water",
-      "mass_kg_per_hr": 236.18234126517515
+      "mass_kg_per_hr": 228.95869237768358
     },
     {
       "stream_index": 73,
       "stream": "BiogasSplit_to_turbine",
       "chemical": "Ethanol",
-      "mass_kg_per_hr": 0.13938965001129094
+      "mass_kg_per_hr": 0.1489512067194722
     },
     {
       "stream_index": 73,
       "stream": "BiogasSplit_to_turbine",
       "chemical": "AceticAcid",
-      "mass_kg_per_hr": 0.20673275324703522
+      "mass_kg_per_hr": 0.17343164891926666
     },
     {
       "stream_index": 73,
       "stream": "BiogasSplit_to_turbine",
       "chemical": "Furfural",
-      "mass_kg_per_hr": 0.27172045432809294
+      "mass_kg_per_hr": 0.08521713679686664
     },
     {
       "stream_index": 73,
       "stream": "BiogasSplit_to_turbine",
       "chemical": "Glycerol",
-      "mass_kg_per_hr": 1.752629708393341e-06
+      "mass_kg_per_hr": 1.8698681324062661e-06
     },
     {
       "stream_index": 73,
       "stream": "BiogasSplit_to_turbine",
       "chemical": "LacticAcid",
-      "mass_kg_per_hr": 0.00010584316458288578
+      "mass_kg_per_hr": 0.00011297089595575431
     },
     {
       "stream_index": 73,
       "stream": "BiogasSplit_to_turbine",
       "chemical": "SuccinicAcid",
-      "mass_kg_per_hr": 3.5731317121578744e-07
+      "mass_kg_per_hr": 3.8154171498435667e-07
     },
     {
       "stream_index": 73,
       "stream": "BiogasSplit_to_turbine",
       "chemical": "CH4",
-      "mass_kg_per_hr": 1915.7638112576865
+      "mass_kg_per_hr": 1861.5775485060701
     },
     {
       "stream_index": 73,
       "stream": "BiogasSplit_to_turbine",
       "chemical": "CO2",
-      "mass_kg_per_hr": 5487.592764500431
+      "mass_kg_per_hr": 5332.379401734236
     },
     {
       "stream_index": 74,
@@ -10407,250 +10319,323 @@
     },
     {
       "stream_index": 82,
-      "stream": "T6_live_clean_steam_feed_water",
-      "chemical": "Water",
-      "mass_kg_per_hr": 86220.18295563705
+      "stream": "BiogasTurbine_combustion_air",
+      "chemical": "N2",
+      "mass_kg_per_hr": 50595.29700267252
+    },
+    {
+      "stream_index": 82,
+      "stream": "BiogasTurbine_combustion_air",
+      "chemical": "O2",
+      "mass_kg_per_hr": 15362.794543403174
     },
     {
       "stream_index": 83,
-      "stream": "T6_live_clean_steam_steam",
-      "chemical": "Water",
-      "mass_kg_per_hr": 86220.18295563705
+      "stream": "BiogasTurbine_air_hp",
+      "chemical": "N2",
+      "mass_kg_per_hr": 50595.29700267252
+    },
+    {
+      "stream_index": 83,
+      "stream": "BiogasTurbine_air_hp",
+      "chemical": "O2",
+      "mass_kg_per_hr": 15362.794543403174
     },
     {
       "stream_index": 84,
-      "stream": "T6_LiveSteamRec_compressed_steam",
-      "chemical": "Water",
-      "mass_kg_per_hr": 86220.18295563705
+      "stream": "T6_BiogasTurbine_cleaned_fuel",
+      "chemical": "CH4",
+      "mass_kg_per_hr": 1925.517651839785
+    },
+    {
+      "stream_index": 84,
+      "stream": "T6_BiogasTurbine_cleaned_fuel",
+      "chemical": "CO2",
+      "mass_kg_per_hr": 5515.53206718998
     },
     {
       "stream_index": 85,
-      "stream": "BiogasTurbine_combustion_air",
-      "chemical": "N2",
-      "mass_kg_per_hr": 52019.10636363233
+      "stream": "BiogasTurbine_fuel_hp",
+      "chemical": "CH4",
+      "mass_kg_per_hr": 1925.517651839785
     },
     {
       "stream_index": 85,
-      "stream": "BiogasTurbine_combustion_air",
-      "chemical": "O2",
-      "mass_kg_per_hr": 15795.121102929927
+      "stream": "BiogasTurbine_fuel_hp",
+      "chemical": "CO2",
+      "mass_kg_per_hr": 5515.53206718998
     },
     {
       "stream_index": 86,
-      "stream": "BiogasTurbine_air_hp",
-      "chemical": "N2",
-      "mass_kg_per_hr": 52019.10636363233
+      "stream": "BiogasTurbine_flue_gas",
+      "chemical": "Water",
+      "mass_kg_per_hr": 4324.616005629591
     },
     {
       "stream_index": 86,
-      "stream": "BiogasTurbine_air_hp",
+      "stream": "BiogasTurbine_flue_gas",
+      "chemical": "N2",
+      "mass_kg_per_hr": 50595.29700267252
+    },
+    {
+      "stream_index": 86,
+      "stream": "BiogasTurbine_flue_gas",
       "chemical": "O2",
-      "mass_kg_per_hr": 15795.121102929927
+      "mass_kg_per_hr": 7681.397271701587
+    },
+    {
+      "stream_index": 86,
+      "stream": "BiogasTurbine_flue_gas",
+      "chemical": "CO2",
+      "mass_kg_per_hr": 10797.83098510176
     },
     {
       "stream_index": 87,
-      "stream": "T6_BiogasTurbine_cleaned_fuel",
-      "chemical": "CH4",
-      "mass_kg_per_hr": 1979.7039145914005
+      "stream": "BiogasTurbine_exhaust",
+      "chemical": "Water",
+      "mass_kg_per_hr": 4324.616005629591
     },
     {
       "stream_index": 87,
-      "stream": "T6_BiogasTurbine_cleaned_fuel",
+      "stream": "BiogasTurbine_exhaust",
+      "chemical": "N2",
+      "mass_kg_per_hr": 50595.29700267252
+    },
+    {
+      "stream_index": 87,
+      "stream": "BiogasTurbine_exhaust",
+      "chemical": "O2",
+      "mass_kg_per_hr": 7681.397271701587
+    },
+    {
+      "stream_index": 87,
+      "stream": "BiogasTurbine_exhaust",
       "chemical": "CO2",
-      "mass_kg_per_hr": 5670.745429956176
+      "mass_kg_per_hr": 10797.83098510176
     },
     {
       "stream_index": 88,
-      "stream": "BiogasTurbine_fuel_hp",
-      "chemical": "CH4",
-      "mass_kg_per_hr": 1979.7039145914005
-    },
-    {
-      "stream_index": 88,
-      "stream": "BiogasTurbine_fuel_hp",
-      "chemical": "CO2",
-      "mass_kg_per_hr": 5670.745429956176
+      "stream": "T6_live_process_water",
+      "chemical": "Water",
+      "mass_kg_per_hr": 33182.157309532166
     },
     {
       "stream_index": 89,
-      "stream": "BiogasTurbine_flue_gas",
+      "stream": "T6_live_process_water_pumped",
       "chemical": "Water",
-      "mass_kg_per_hr": 4446.315632198574
+      "mass_kg_per_hr": 33182.157309532166
     },
     {
-      "stream_index": 89,
-      "stream": "BiogasTurbine_flue_gas",
-      "chemical": "N2",
-      "mass_kg_per_hr": 52019.10636363233
-    },
-    {
-      "stream_index": 89,
-      "stream": "BiogasTurbine_flue_gas",
-      "chemical": "O2",
-      "mass_kg_per_hr": 7897.560551464963
-    },
-    {
-      "stream_index": 89,
-      "stream": "BiogasTurbine_flue_gas",
-      "chemical": "CO2",
-      "mass_kg_per_hr": 11101.694263813966
-    },
-    {
-      "stream_index": 90,
-      "stream": "BiogasTurbine_exhaust",
-      "chemical": "Water",
-      "mass_kg_per_hr": 4446.315632198574
-    },
-    {
-      "stream_index": 90,
-      "stream": "BiogasTurbine_exhaust",
-      "chemical": "N2",
-      "mass_kg_per_hr": 52019.10636363233
-    },
-    {
-      "stream_index": 90,
-      "stream": "BiogasTurbine_exhaust",
-      "chemical": "O2",
-      "mass_kg_per_hr": 7897.560551464963
-    },
-    {
-      "stream_index": 90,
-      "stream": "BiogasTurbine_exhaust",
-      "chemical": "CO2",
-      "mass_kg_per_hr": 11101.694263813966
-    },
-    {
-      "stream_index": 95,
-      "stream": "makeup_water",
-      "chemical": "Water",
-      "mass_kg_per_hr": 1652.1180572367248
-    },
-    {
-      "stream_index": 98,
-      "stream": "boiler_chemicals",
-      "chemical": "Ash",
-      "mass_kg_per_hr": 0.1065340793908148
-    },
-    {
-      "stream_index": 99,
-      "stream": "emissions",
-      "chemical": "Water",
-      "mass_kg_per_hr": 7099.869454616508
-    },
-    {
-      "stream_index": 99,
-      "stream": "emissions",
-      "chemical": "CO2",
-      "mass_kg_per_hr": 16805.227235276656
-    },
-    {
-      "stream_index": 100,
-      "stream": "blowdown",
-      "chemical": "Water",
-      "mass_kg_per_hr": 1652.1180572367248
-    },
-    {
-      "stream_index": 101,
-      "stream": "ash",
-      "chemical": "Water",
-      "mass_kg_per_hr": 0.03196022381724444
-    },
-    {
-      "stream_index": 101,
-      "stream": "ash",
-      "chemical": "Ash",
-      "mass_kg_per_hr": 0.1065340793908148
-    },
-    {
-      "stream_index": 102,
+      "stream_index": 93,
       "stream": "plant_air",
       "chemical": "N2",
       "mass_kg_per_hr": 83383.328
     },
     {
-      "stream_index": 103,
+      "stream_index": 94,
       "stream": "s64",
       "chemical": "N2",
       "mass_kg_per_hr": 83383.328
     },
     {
-      "stream_index": 104,
+      "stream_index": 95,
       "stream": "fire_water",
       "chemical": "Water",
       "mass_kg_per_hr": 8338.3328
     },
     {
-      "stream_index": 105,
+      "stream_index": 96,
       "stream": "s65",
       "chemical": "Water",
       "mass_kg_per_hr": 8338.3328
     },
     {
-      "stream_index": 106,
+      "stream_index": 97,
       "stream": "CIP",
       "chemical": "Water",
       "mass_kg_per_hr": 126.11728359999996
     },
     {
-      "stream_index": 107,
+      "stream_index": 98,
       "stream": "s63",
       "chemical": "Water",
       "mass_kg_per_hr": 126.11728359999996
     },
     {
-      "stream_index": 111,
+      "stream_index": 100,
+      "stream": "makeup_water",
+      "chemical": "Water",
+      "mass_kg_per_hr": 4195.799114439767
+    },
+    {
+      "stream_index": 101,
+      "stream": "natural_gas",
+      "chemical": "CH4",
+      "mass_kg_per_hr": 4670.666574504991
+    },
+    {
+      "stream_index": 103,
+      "stream": "boiler_chemicals",
+      "chemical": "Ash",
+      "mass_kg_per_hr": 0.27055911289612433
+    },
+    {
+      "stream_index": 104,
+      "stream": "emissions",
+      "chemical": "Water",
+      "mass_kg_per_hr": 17388.13064229795
+    },
+    {
+      "stream_index": 104,
+      "stream": "emissions",
+      "chemical": "CO2",
+      "mass_kg_per_hr": 29142.341601142514
+    },
+    {
+      "stream_index": 105,
+      "stream": "blowdown",
+      "chemical": "Water",
+      "mass_kg_per_hr": 4195.799114439767
+    },
+    {
+      "stream_index": 106,
+      "stream": "ash",
+      "chemical": "Water",
+      "mass_kg_per_hr": 0.0811677338688373
+    },
+    {
+      "stream_index": 106,
+      "stream": "ash",
+      "chemical": "Ash",
+      "mass_kg_per_hr": 0.27055911289612433
+    },
+    {
+      "stream_index": 110,
       "stream": "cooling_tower_makeup_water",
       "chemical": "Water",
-      "mass_kg_per_hr": 118404.45133129263
+      "mass_kg_per_hr": 70254.45218048425
+    },
+    {
+      "stream_index": 111,
+      "stream": "cooling_tower_chemicals",
+      "chemical": "Water",
+      "mass_kg_per_hr": 1.6114523539926364
+    },
+    {
+      "stream_index": 113,
+      "stream": "cooling_tower_blowdown",
+      "chemical": "Water",
+      "mass_kg_per_hr": 6386.768380044023
     },
     {
       "stream_index": 114,
-      "stream": "cooling_tower_blowdown",
+      "stream": "cooling_tower_evaporation",
       "chemical": "Water",
-      "mass_kg_per_hr": 10764.041030117512
+      "mass_kg_per_hr": 63867.68380044022
     },
     {
       "stream_index": 115,
-      "stream": "cooling_tower_evaporation",
+      "stream": "makeup_RO_water",
       "chemical": "Water",
-      "mass_kg_per_hr": 107640.41030117511
+      "mass_kg_per_hr": 74450.251294924
     },
     {
       "stream_index": 116,
-      "stream": "makeup_RO_water",
+      "stream": "makeup_process_water",
       "chemical": "Water",
-      "mass_kg_per_hr": 120056.56938852936
+      "mass_kg_per_hr": 64989.46834361236
     },
     {
       "stream_index": 117,
-      "stream": "makeup_process_water",
+      "stream": "s70",
       "chemical": "Water",
-      "mass_kg_per_hr": 415467.1216407318
+      "mass_kg_per_hr": 74450.251294924
     },
     {
       "stream_index": 118,
-      "stream": "s70",
-      "chemical": "Water",
-      "mass_kg_per_hr": 120056.56938852936
-    },
-    {
-      "stream_index": 119,
       "stream": "s71",
       "chemical": "Water",
-      "mass_kg_per_hr": 495196.49711386504
+      "mass_kg_per_hr": 144718.84381674556
     }
   ],
   "stream_totals": {
-    "n_streams": 121,
-    "feed_cost_MM_USD_per_yr": 60.53651070683932,
-    "product_sales_MM_USD_per_yr": 131.47291794305568,
-    "tea_material_cost_MM_USD_per_yr": 60.53651070683931,
-    "tea_sales_MM_USD_per_yr": 131.47291794305565,
-    "tea_material_cost_minus_stream_feed_sum_MM_USD_per_yr": -1.4210854715202004e-14,
-    "tea_sales_minus_stream_product_sum_MM_USD_per_yr": -2.842170943040401e-14,
+    "n_streams": 120,
+    "feed_cost_MM_USD_per_yr": 56.91059882223814,
+    "product_sales_MM_USD_per_yr": 134.5700923452479,
+    "tea_material_cost_MM_USD_per_yr": 56.91059882223815,
+    "tea_sales_MM_USD_per_yr": 134.57009234524793,
+    "tea_material_cost_minus_stream_feed_sum_MM_USD_per_yr": 7.105427357601002e-15,
+    "tea_sales_minus_stream_product_sum_MM_USD_per_yr": 2.842170943040401e-14,
     "note": "Streams priced through BioSTEAM utility prices (e.g. natural gas 'Fuel', 'Ash disposal', process / reverse-osmosis water) have stream.price = 0, so their cost is inside the units' utility costs, not in stream cost; BioSTEAM also adds unit-level inlet costs / outlet revenues to material_cost / sales. The two difference rows above are mainly those, plus any mismatch between system.feeds / system.products and the live isfeed() / isproduct() roles recorded here."
   },
+  "splice_accounting": {
+    "findings": [
+      {
+        "check": "BT_UNRECOGNIZED_AGENT",
+        "level": "PASS",
+        "message": "BT: every heating agent drawn by process units (['low_pressure_steam']) is recognized by the BT or declared purchased."
+      },
+      {
+        "check": "BT_STEAM_CONSERVATION",
+        "level": "PASS",
+        "message": "BT steam: 'low_pressure_steam' net duty over all units incl. facility = +0.000 MW vs one-sided 84.104 MW (relative 0.000%, tol 0.50%)."
+      },
+      {
+        "check": "COOLING_UNRECOGNIZED_AGENT",
+        "level": "PASS",
+        "message": "every cooling agent drawn by process units (['cooling_water']) is served by a facility or declared purchased."
+      },
+      {
+        "check": "CT_CONSERVATION",
+        "level": "PASS",
+        "message": "CT cooling: 'cooling_water' net duty over all units incl. facility = +0.000 MW vs one-sided 66.734 MW (relative 0.000%, tol 0.50%)."
+      },
+      {
+        "check": "CT_FLOW_RATE",
+        "level": "PASS",
+        "message": "CT: design 'Flow rate' 3.545e+05 kmol/hr vs cooling-water flow 3.545e+05 kmol/hr (relative difference 0.00%); installed cost $3,009,655, power 1,610.5 kW."
+      },
+      {
+        "check": "CWP_CONSERVATION",
+        "level": "PASS",
+        "message": "CWP chilled water: no 'chilled_water' duty in the system (nothing to balance)."
+      },
+      {
+        "check": "PWC_CACHE",
+        "level": "PASS",
+        "message": "PWC: cached makeup-water streams match the facilities' (n=2)."
+      },
+      {
+        "check": "PWC_CACHE",
+        "level": "WARN",
+        "message": "PWC: process_water_streams cache differs from a fresh scan of unpriced pure-water feeds. Cached but no longer matching (stale): [('recirculated_chilled_water', 0)]; fresh but not cached (missing): [] (water kg/hr). Informational: confirm which set the PWC should use."
+      },
+      {
+        "check": "PWC_CACHE",
+        "level": "WARN",
+        "message": "PWC: facility makeup-water streams are also counted as process water (double count; BioSTEAM 2.44.3, fixed upstream in 2.52): [('cooling_tower_makeup_water', 70253), ('makeup_water', 4196)] (water kg/hr)."
+      },
+      {
+        "check": "TEA_COVERAGE",
+        "level": "PASS",
+        "message": "tea.system is the checked system ('Integrated_system_kubis_anaerobic_wwt_resim_tierb_resim')."
+      },
+      {
+        "check": "TEA_COVERAGE",
+        "level": "PASS",
+        "message": "every unit with an installed cost is in system.cost_units."
+      }
+    ],
+    "n_fail": 0,
+    "n_error": 0,
+    "n_warn": 2,
+    "ok": true,
+    "net_duty_MW_by_agent": {
+      "cooling_water": 0.0,
+      "low_pressure_steam": 1.655684577094184e-14
+    }
+  },
   "warnings": [
-    "streams: ValueError: stream ID '' appears 4 time(s); rows are also keyed by 'index' (position in system.streams) because IDs are not unique"
+    "streams: ValueError: stream ID '' appears 5 time(s); rows are also keyed by 'index' (position in system.streams) because IDs are not unique"
   ]
 }

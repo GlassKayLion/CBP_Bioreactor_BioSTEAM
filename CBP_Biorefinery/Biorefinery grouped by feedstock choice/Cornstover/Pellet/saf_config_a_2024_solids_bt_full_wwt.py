@@ -175,6 +175,12 @@ from scenario_ii_integration_driver_cornstover import (  # noqa: E402
     apply_tier_a_live_splices,
 )
 from tier_b_live_splice_cornstover import apply_tier_b_live_splice  # noqa: E402
+from corrected_cooling_tower import apply_corrected_cooling_tower  # noqa: E402
+from etj_h2_makeup_fix_2026_10_23 import apply_etj_h2_makeup_fix  # noqa: E402
+from etj_h2_tank_amos_cost_2026_10_30 import apply_etj_h2_tank_amos_cost  # noqa: E402
+from etj_catalyst_replacement_price_2026_11_05 import apply_etj_catalyst_replacement_price  # noqa: E402
+from beer_stripper_energy_balance_2026_11_09 import apply_beer_stripper_feed_stage_and_energy_balance  # noqa: E402
+from turbine_exhaust_heat_recovery_2026_11_09 import apply_turbine_exhaust_heat_recovery  # noqa: E402
 from parameters import SAF_DENSITY_KGGAL  # noqa: E402
 
 # 2024$-basis cost-year constants. cepci and electricity_price are read
@@ -203,7 +209,13 @@ CORNSTOVER_PRICE_2024_USD_PER_KG = (
    # constants' current values (see item 5 of the ethanol 2024 script's docstring).
 
 
-_KUBIS_REFERENCE_CONDENSER_DUTY_KJ_PER_HR = 84.9e6
+# NOTE: this 84.9e6 kJ/hr (-20.3 MMkcal/hr) figure is from LYND 2017's
+# reference-case rectification column (2 atm, 35 stages), NOT from Kubis.
+# Kubis does not disclose a condenser duty for the revised Scenario I column
+# (3.1 atm, 24 stages, feeds at 16/10) that this model implements, so any
+# ratio against it is a comparison with Lynd 2017 across a different column
+# geometry -- not an open Kubis validation gap.
+_LYND2017_REFERENCE_CONDENSER_DUTY_KJ_PER_HR = 84.9e6
 _KUBIS_TARGET_Y_TOP_MASS = 0.925
 _KUBIS_TARGET_X_BOT_MASS = 0.0005
 
@@ -468,7 +480,8 @@ def solve_saf_mssp_config_a_2024(
     full (unmodified) NREL wastewater treatment train, NO pellet scenario, NO Kubis WWT
     splice; Tier A (except the gas-boiler-only Task 5) and Tier B applied.
 
-    Order: build -> Tier A -> Tier B -> solve MSSP. The Tier A/B helpers only read the
+    Order: build -> Tier A -> Tier B -> H2 make-up fix -> stripper fix + turbine exhaust heat
+    recovery (2026-11-09, re-simulates) -> T102 re-cost -> catalyst pricing -> solve MSSP. The Tier A/B helpers only read the
     'F', 'sys' and 'tea' entries of the result dict (checked in their source), so the
     build's own result dict is passed to them directly.
 
@@ -492,6 +505,10 @@ def solve_saf_mssp_config_a_2024(
         cornstover_price=CORNSTOVER_PRICE_2024_USD_PER_KG,
         build_etj=True,
     )
+    # ADDED 2026-10-20 (approved by Kay Glass): biosteam 2.44.3 CoolingTower flow-decay fix, as in
+    # the 2019 fork and saf_config_b. Without it the tower is costed at $0 / 0 kW (splice
+    # accounting CT_FLOW_RATE FAIL in the 2026-10-20 run). Takes effect on the next simulate().
+    apply_corrected_cooling_tower(plant['F'])
     MSSP_before_gal = plant['MSSP_gal']
     saf_kg_hr_before = plant['SAF_stream'].F_mass
     _check_basis(plant['tea'], "straight after the build")
@@ -523,6 +540,57 @@ def solve_saf_mssp_config_a_2024(
         raise RuntimeError(
             f"FE.BT class changed during Tier B ({BT_class_before.__name__} -> "
             f"{type(FE.BT).__name__}).")
+    # ADDED 2026-10-23 (approved by Kay Glass): Tier B rebuilt the system with
+    # System.from_units, which puts the ETJ fresh-H2 tank T102 (h2_flow spec) outside
+    # the H2 recycle loop, so every later simulate() depends on the starting recycle
+    # (see etj_h2_makeup_fix_2026_10_23.py). Takes effect on the next simulate(), which
+    # (since 2026-11-09) is the re-simulation in the stripper fix below.
+    apply_etj_h2_makeup_fix(FE, plant['tea'].system)
+    # ADDED 2026-11-09 (decided by Kay Glass): (1) beer stripper fed at stage 1 instead of
+    # 20, with its reboiler duty from the whole-column energy balance
+    # (beer_stripper_energy_balance_2026_11_09.py); (2) turbine exhaust heat recovered as
+    # real steam that heats the stripper reboiler in a closed condensate loop, as Kubis &
+    # Lynd 2023 p. 3845 (turbine_exhaust_heat_recovery_2026_11_09.py). SAF A included on
+    # Kay's decision 2026-11-09; this solids boiler has no 'Heat recovery HX' line, so the
+    # new unit carries Kubis's line (CAPEX!A157) itself. (2) re-simulates the plant after
+    # the H2 make-up fix is in place, so the MSSP below includes both fixes and the H2 fix
+    # taking effect (config B does the same). In this solids-boiler build the saved steam
+    # shows up as more turbogenerator electricity, not less fuel (see the module).
+    # Both need the live units in the TEA system:
+    # if Tier B did not apply / did not re-simulate (stripper missing) or the gas turbine
+    # is not in the system (Tier A re-simulation off or failed), the affected fix is
+    # skipped with a printed warning, the result is a fallback, and the UA runner
+    # refuses to sample it.
+    _units_now = set(plant['tea'].system.units)
+    _stripper = getattr(plant['F'].unit, 'T6_LiveStripper', None)
+    _expander = getattr(plant['F'].unit, 'BiogasTurbine_Expander', None)
+    if _stripper is not None and _stripper in _units_now:
+        _loop = _expander is not None and _expander in _units_now
+        report['beer_stripper_energy_balance'] = apply_beer_stripper_feed_stage_and_energy_balance(
+            plant, resimulate=not _loop,
+            require_pasteurization_condenser=not use_two_feed_column)
+        if _loop:
+            report['turbine_exhaust_heat_recovery'] = apply_turbine_exhaust_heat_recovery(
+                plant, require_pasteurization_condenser=not use_two_feed_column)
+        else:
+            print("  *** turbine exhaust heat recovery NOT applied: the gas turbine is not in "
+                  "the TEA system (Tier A re-simulation off or failed). Fallback result.")
+    else:
+        print("  *** stripper fix and turbine exhaust heat recovery NOT applied: Tier B's "
+              "stripper is not in the TEA system (Tier B did not apply or did not "
+              "re-simulate). Fallback result, not the 2026-11-09 basis.")
+    # ADDED 2026-10-28, CHANGED 2026-10-30 (Kay Glass): cost the ETJ H2 storage tank
+    # T102 with Amos (1998) NREL/TP-570-25106 compressed-gas storage (Table 10 p.28,
+    # App. A.1 p.A-4; see etj_h2_tank_amos_cost_2026_10_30.py): one item,
+    # 600 USD/lb x 500 lb x (storage/500 lb)^0.75 at 20 MPa, x CEPCI/381.1;
+    # 0.5-day storage, 20 MPa, no compressor, F_BM 1 = ENGINEERING JUDGEMENT calls EJ-1..EJ-5
+    # (kept as is, Kay 2026-11-02). Re-costed in place, so the MSSP solved below includes it.
+    report['etj_h2_tank_recost'] = apply_etj_h2_tank_amos_cost(FE)
+    # ADDED 2026-11-05 (approved by Kay Glass): the ETJ catalyst replacement streams were
+    # never priced, so replacement catalyst entered the TEA at 0 USD (only the initial
+    # charge was costed). Price them at the reactor catalyst prices, as Hafi's own TEA
+    # does (etj_catalyst_replacement_price_2026_11_05.py). The MSSP solved below includes it.
+    report['etj_catalyst_replacement_price'] = apply_etj_catalyst_replacement_price(FE)
 
     tea = plant['tea']
     SAF_stream = FE.stream.SAF
@@ -534,7 +602,13 @@ def solve_saf_mssp_config_a_2024(
     print("RESULT -- configuration A, 2024$")
     print("=" * 70)
     print(f"  MSSP BEFORE Tier A / Tier B: ${MSSP_before_gal:.3f}/gal SAF")
-    print(f"  MSSP AFTER  Tier A + Tier B: ${MSSP_gal:.3f}/gal SAF")
+    _fix_label = ((' + H2 make-up fix + stripper fix' if report.get('beer_stripper_energy_balance') else '')
+                  + (' + turbine exhaust heat recovery' if report.get('turbine_exhaust_heat_recovery') else ''))
+    print(f"  MSSP AFTER  Tier A + Tier B{_fix_label} + T102 re-cost (Amos 1998) + catalyst replacement priced: ${MSSP_gal:.3f}/gal SAF")
+    if report.get('beer_stripper_energy_balance'):
+        print("  (The Tier B y_top/x_bot, condenser and pasteurization figures below are from "
+              "Tier B, BEFORE the 2026-11-09 stripper fix; the post-fix rectifier condenser is "
+              "in the [pasteurization steam] lines above.)")
     tb = report.get('tier_b_live_splice', {})
     if tb.get('achieved_y_top') is not None:
         print(f"  Tier B y_top={tb['achieved_y_top']:.4f} (target {_KUBIS_TARGET_Y_TOP_MASS}), "
@@ -542,7 +616,7 @@ def solve_saf_mssp_config_a_2024(
     if tb.get('condenser_Q_kJ_per_hr') is not None:
         _Q = abs(tb['condenser_Q_kJ_per_hr'])
         print(f"  Tier B condenser duty: {_Q:,.0f} kJ/hr "
-              f"({_Q / _KUBIS_REFERENCE_CONDENSER_DUTY_KJ_PER_HR:.2f}x Kubis reference)")
+              f"({_Q / _LYND2017_REFERENCE_CONDENSER_DUTY_KJ_PER_HR:.2f}x Lynd 2017 reference-case duty)")
     print("=" * 70)
 
     return {

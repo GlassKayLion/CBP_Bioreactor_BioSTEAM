@@ -1,0 +1,118 @@
+{
+ "config": "2024_ethanol",
+ "metric": "Ethanol MESP",
+ "price_usd_gal": 1.3743195526754959,
+ "reported_usd_gal": 1.3743195526754963,
+ "residual_usd_gal": 0.0,
+ "operating_hours": 8410.0,
+ "density_kg_per_gal": 2.98668849,
+ "AOC": 88069082.06215028,
+ "sales": 134570092.3452479,
+ "VOC": 71951090.65247701,
+ "FOC": 16117991.409673275,
+ "material_cost": 56910598.82223815,
+ "utility_cost": 15040491.83023887,
+ "electricity_usd_gal": 0.1599126349761566,
+ "other_utilities_usd_gal": 0.09240924533552418,
+ "coproduct_credits_usd_gal": {
+  "PLT_pellet_bagged": 0.8832514840643447
+ },
+ "flows": {
+  "product_kg_hr": 21169.034865814087,
+  "product_gal_yr": 59608353.471605755,
+  "net_power_kW": 13941.302921220144,
+  "power_consumption_kW": 32095.93353767519,
+  "power_production_kW": 18154.630616455048,
+  "inlet_utility_stream_flows_kg_hr": {
+   "Natural gas": 5420.630370505883,
+   "Reverse osmosis water": 74450.251294924,
+   "Process water": 64989.46834361236
+  },
+  "ethanol_product_kg_hr": 21169.034865814087,
+  "corn_stover_kg_hr": 104229.15999999997,
+  "pellet_kg_hr": 29061.789815723787
+ },
+ "capital": {
+  "TCI": 398854271.77393866,
+  "FCI": 379861211.2132749,
+  "installed_equipment_cost": 210422849.90974474,
+  "annual_depreciation": 11870662.85041484,
+  "top_units_installed_cost": [
+   [
+    "R337",
+    "Consolidated_Bioprocessing_Units",
+    73040359.19480559
+   ],
+   [
+    "WWTC",
+    "WastewaterSystemCost",
+    42104477.16798041
+   ],
+   [
+    "S401",
+    "PressureFilter",
+    12987590.38596839
+   ],
+   [
+    "U_PLT6",
+    "KubisPerTrainBagging",
+    11741397.288842544
+   ],
+   [
+    "BiogasTurbine_Expander",
+    "KubisPackageExpander",
+    9828821.345236355
+   ],
+   [
+    "D_PLT1",
+    "KubisPerTrainDrumDryer",
+    8967674.66110532
+   ],
+   [
+    "U_PLT3",
+    "KubisPerTrainPelletMill",
+    8231491.136600626
+   ],
+   [
+    "U401",
+    "MolecularSieve",
+    6914389.935974483
+   ],
+   [
+    "BT",
+    "SteamOnlyDutyScaledCorrectedGasFiredBoilerTurbogenerator",
+    6861380.548925685
+   ],
+   [
+    "U_PLT4",
+    "KubisPerTrainPelletCooler",
+    3545359.749739312
+   ],
+   [
+    "T6_LiveRectification",
+    "BinaryDistillation",
+    3425971.348515354
+   ],
+   [
+    "CT",
+    "CorrectedCoolingTower",
+    3009654.774019409
+   ],
+   [
+    "T6_LiveStripper",
+    "BeerStripperColumn",
+    2626388.302433242
+   ],
+   [
+    "T703",
+    "StorageTank",
+    2591221.2178989206
+   ],
+   [
+    "FWT",
+    "FireWaterTank",
+    2253367.8694244255
+   ]
+  ]
+ }
+}

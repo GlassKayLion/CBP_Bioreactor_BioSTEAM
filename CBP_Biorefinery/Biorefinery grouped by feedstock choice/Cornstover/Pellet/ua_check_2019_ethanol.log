@@ -1,0 +1,568 @@
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/thermosteam/equilibrium/bubble_point.py:103: RuntimeWarning: NH3 has no defined Dortmund groups; functional group interactions are ignored
+  self.gamma = thermo.Gamma(chemicals)
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/thermosteam/equilibrium/dew_point.py:112: RuntimeWarning: NH3 has no defined Dortmund groups; functional group interactions are ignored
+  self.gamma = thermo.Gamma(chemicals)
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/units/design_tools/pressure_vessel.py:82: CostWarning: [38;2;229;63;229m<RefluxDrum: reflux_drum>[0m Vertical vessel length (9 ft) is out of bounds (12 to 40 ft) for cost correlation
+  return method(pressure, diameter, length)
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/CBP_Modified_Biorefinery.py:115: RuntimeWarning: <Stream: DAP1> has been replaced in registry
+  DAP1 = bst.Stream('DAP1', DAP=600000, units='kg/hr')   # [2]
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/CBP_Modified_Biorefinery.py:116: RuntimeWarning: <Stream: CSL1> has been replaced in registry
+  CSL1 = bst.Stream('CSL1', CSL=800000, units='kg/hr')   # [2]
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/thermosteam/network.py:328: RuntimeWarning: <Stream: DAP1> has been replaced in registry
+  s = Stream(i, thermo=thermo)
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/thermosteam/network.py:328: RuntimeWarning: <Stream: CSL1> has been replaced in registry
+  s = Stream(i, thermo=thermo)
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/CBP_Modified_Biorefinery.py:181: RuntimeWarning: undocked inlet s1 from M203; s1 is now docked at M_slurry
+  FE.M_slurry.ins[0] = FE.U101.outs[0]   # feedstock handling -> mixer
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/CBP_Modified_Biorefinery.py:183: RuntimeWarning: undocked inlet s19 from S302; s19 is now docked at R337
+  FE.R337.ins[1]     = FE.CSL_storage.outs[0]
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/CBP_Modified_Biorefinery.py:184: RuntimeWarning: undocked inlet s18 from S301; s18 is now docked at R337
+  FE.R337.ins[2]     = FE.DAP_storage.outs[0]
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/units/design_tools/pressure_vessel.py:82: CostWarning: [38;2;229;63;229m<RefluxDrum: reflux_drum>[0m Vertical vessel length (9 ft) is out of bounds (12 to 40 ft) for cost correlation
+  return method(pressure, diameter, length)
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/units/design_tools/pressure_vessel.py:82: CostWarning: [38;2;229;63;229m<RefluxDrum: reflux_drum>[0m Vertical vessel length (9 ft) is out of bounds (12 to 40 ft) for cost correlation
+  return method(pressure, diameter, length)
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/cbp_etj_biorefinery_cornstover_kubis.py:1100: RuntimeWarning: undocked inlet slurry_mixed from R337; slurry_mixed is now docked at PastPump
+  cbp_sys = _insert_pasteurization_unit(FE, cbp_sys)
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/_system.py:907: RuntimeWarning: <System: flowsheet_sys> has been replaced in registry
+  return cls(ID, path, network.recycle, facilities, facility_recycle, None,
+/Users/kmg6685/.conda/envs/py39/lib/python3.9/site-packages/biosteam/units/design_tools/tank_design.py:107: CostWarning: volume (0 gal) is below the lower bound (30000 gal) for purchase cost estimation
+  warn(f"volume ({V_total:.5g} {V_units}) is below "
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/ethanol_only_mesp_cornstover_kubis_wwt_fork.py:289: RuntimeWarning: undocked inlet s47 from slurry_mixer; s47 is now docked at M_PLT_FEED
+  pellet_result = apply_pellet_scenario(
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/ethanol_only_mesp_cornstover_kubis_wwt_fork.py:289: RuntimeWarning: undocked inlet sludge from slurry_mixer; sludge is now docked at M_PLT_FEED
+  pellet_result = apply_pellet_scenario(
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/scenario_ii_integration_driver_cornstover.py:295: RuntimeWarning: undocked inlet s67 from BT; s67 is now docked at BiogasSplit
+  splitter = build_biogas_boiler_turbine_split(combined_gas, ID='BiogasSplit')
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/ua_runner_2026_10_21.py:109: RuntimeWarning: undocked inlet s33 from D402; s33 is now docked at T6_LiveStripper
+  r = solve()
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/tier_b_live_splice_cornstover.py:1019: RuntimeWarning: undocked inlet s38 from M402; s38 is now docked at T6_LiveRectification_mixer
+  rect = RectificationColumnBD(
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/tier_b_live_splice_cornstover.py:1087: RuntimeWarning: undocked inlet slurry_mixed from PastPump; slurry_mixed is now docked at T6_LivePastFeedPump
+  feed_pump = build_pasteurization_feed_pump(slurry_live, ID='T6_LivePastFeedPump')
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/tier_b_live_splice_cornstover.py:1156: RuntimeWarning: undocked inlet vapor from condenser; vapor is now docked at T6_LiveRectification_condenser
+  _sgc = install_steam_generating_condenser(rect._D, _fw_pump.outs[0])
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/tier_b_live_splice_cornstover.py:1156: RuntimeWarning: undocked outlet - from condenser; - is now docked at T6_LiveRectification_condenser
+  _sgc = install_steam_generating_condenser(rect._D, _fw_pump.outs[0])
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/tier_b_live_splice_cornstover.py:699: RuntimeWarning: undocked inlet T6_LivePastSteamHX_pasteurized_slurry from T6_LiveFeedwaterPreheater_Split; T6_LivePastSteamHX_pasteurized_slurry is now docked at PastTank1
+  sink.ins[idx] = new_stream
+  [parameters.py] Hafi Parameters.xlsx not found in ancestor directories.
+--- Path bootstrap ---
+  CBP_Biorefinery : /Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery
+  ATJ root        : /Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/ATJ
+  Output dir      : /Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Output/corn_stover_kubis_2019
+----------------------
+  [DIAGNOSTIC] RectificationColumnBD loaded (direct file load, bypassing sys.modules cache) from: /Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/rectification_column_binarydistillation_adapter.py
+  [DIAGNOSTIC] has _mixer in source: True
+  [DIAGNOSTIC] RectificationColumn (two-feed) loaded (direct file load, bypassing sys.modules cache) from: /Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/rectification_column.py
+  [DIAGNOSTIC] BeerStripperColumn loaded (direct file load, bypassing sys.modules cache) from: /Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/beer_stripper_column.py
+  [DIAGNOSTIC] boilup_bounds default in source: (20, 0.0005, 25, 324240.0, (0.05, 20.0), 1.0, ('Ethanol', 'Water'), 200, 'fixed-point')
+  [DIAGNOSTIC] co2_scrubber_flash_train.py loaded (direct file load, bypassing sys.modules cache) from: /Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/co2_scrubber_flash_train.py
+  [DIAGNOSTIC] clean_steam_generator.py loaded (direct file load, bypassing sys.modules cache) from: /Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Poplar/scenario_ii_implementation/clean_steam_generator.py
+  [DIAGNOSTIC] pasteurization_feed_pump.py loaded (direct file load, bypassing sys.modules cache) from: /Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Poplar/scenario_ii_implementation/pasteurization_feed_pump.py
+  [DIAGNOSTIC] pasteurization_steam_heater.py loaded (direct file load, bypassing sys.modules cache) from: /Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Poplar/scenario_ii_implementation/pasteurization_steam_heater.py
+  [DIAGNOSTIC] feedwater_preheater.py loaded (direct file load, bypassing sys.modules cache) from: /Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Poplar/scenario_ii_implementation/feedwater_preheater.py
+======================================================================
+Ethanol-only MESP -- CORN STOVER, Kubis ANAEROBIC-ONLY WWT fork (+ Tier A + LIVE Tier B splice)
+(Kubis economic basis: CEPCI=607.5, feedstock=$81.37/dry short ton, pellets=$166/Mg)
+======================================================================
+
+Corn Stover -- Kubis ASPEN composition (Fermentors sheet):
+  Component      dry wt %
+  ------------------------
+  Glucan          35.0459
+  Xylan           19.5277
+  Galactan         1.4298
+  Arabinan         2.3797
+  Mannan           0.5999
+  Lignin          15.7581
+  Acetate          1.8098
+  Protein          3.0996
+  Ash              4.9294
+  Extract         14.6500
+  Sucrose          0.7700
+  ------------------------
+  Sum            100.0000  (ASPEN basis -- no closure-gap normalization needed)
+
+  Moisture (as-delivered) : 20.0%  [design basis]
+  Total flow              : 104,229.2 kg/hr
+  Dry flow                : 83,383.3 kg/hr
+  Water flow              : 20,845.8 kg/hr
+  Price                   : $70.00/dry short ton
+Stream: corn_stover to <FeedStockHandling: U101>
+phase: 'l', T: 298.15 K, P: 101325 Pa
+flow (kmol/hr): Water    1.16e+03
+                Sucrose  1.88
+                Extract  67.8
+                Acetate  25.1
+                Ash      4.11e+03
+                Lignin   86.4
+                Protein  113
+                ...      329
+bst.CE after load_process_settings: 525.4
+bst.CE after reset: 800
+
+  Solids loading water (target 20% insoluble solids):
+    Dry mass              :     83,383.3 kg/hr
+    Total slurry required :    416,916.6 kg/hr
+    As-received feed      :    104,229.2 kg/hr
+    Additional water      :    312,687.5 kg/hr
+  [PWC] dropped process-water demands of removed units (kg/hr): warm_process_water_1 23,451, ammonia_process_water 89,212, pretreatment_steam 32,611, warm_process_water_2 153,578, saccharification_water 39,202
+
+
+Ethanol F_mass: 22006.532906351036 kg/hr
+Annual ethanol MM gal: 61.96656211657354
+R337 design results: {'Flow rate': 389.0874957920037, 'Reactor volume': 3599.059336076035, 'Batch time': 155.4, 'Loading time': 7.400000000000001, 'Number of reactors': 21, 'Recirculation flow rate': 18.527975990095417, 'Reactor duty': 387038.8864507675, 'Disc mill insoluble solids': 70525.64477737017, 'Disc mill power': 9795.228449137594}
+R337 baseline_purchase_costs: {'Heat exchangers': 47105.511565766195, 'Reactors': 26492686.050493248, 'Agitators': 1647945.5185437151, 'Cleaning in place': 626121.5615562933, 'Recirculation pumps': 484897.11990880047, 'Disc mill': 15501413.97924508}
+Glucan in feed: 29222.410293169327 kg/hr
+Xylan in feed: 16282.847951902828 kg/hr
+Dry feed mass: 83383.32799999998 kg/hr
+
+
+
+Ethanol price: 0.5944782059718082
+  [DIAGNOSTIC] voc_table returned columns: ['Price [$/kg]', 'flowsheet_sys [MM$/yr]']
+  [DIAGNOSTIC] _fill_depreciation_array got out-of-bounds start=2024 for len(D)=0; using self._start=3 instead.
+  [DIAGNOSTIC] _fill_depreciation_array: D has length 0, padding 33 zeros in place to reach 33 (start=3 + years=30) before delegating.
+523053436.4919898 62644656.09248866 8.349530017688227
+  [pasteurization] R337 inlet flows (kg/hr): ['416,917', '2,668', '156']
+  [pasteurization] inserting upstream of R337.ins[0] = slurry_mixed (F_mass = 416,917 kg/hr)
+  [pasteurization] units added: PastPump (P=1.20 atm), PastHX (T=105 C), PastTank1 (tau=15 min), PastTank2 (tau=15 min)
+  [pasteurization] cbp_sys rebuilt; now contains 51 units
+  [corn_stover] (build_etj=False) Gas stream connected: biogas -> gas_mixer -> BT.ins[1] (no ETJ waste gas component)
+
+============================================================
+CBP Ethanol-Only Biorefinery — Cornstover (no ETJ) (cost_year=2019)
+============================================================
+  Ethanol MESP:          $1.800/gal
+  CEPCI basis:           607.5
+  Electricity price:     $6.81 ¢/kWh
+============================================================
+
+  [denaturant] M701.denaturant_fraction set to 0 (ethanol-only Kubis comparison; undenatured gallons, as Kubis)
+  [cooling tower] CT.__class__ swapped CoolingTower -> CorrectedCoolingTower (biosteam 2.44.3 recursive-flow fix)
+  [cooling tower] pre-swap design Flow rate was 4.009048e-38 kmol/hr, which is about 7.0 decay pass(es) of the 2.44.3 defect; it is recomputed from the mixed cooling utility on the next simulate()
+  [cooling tower] expect a real installed cost, pump/fan power and cooling_tower_chemicals flow to appear, which will RAISE MESP/MSSP
+  [denaturant] NOTE: the 'before' MESP below was solved during the build, before the denaturant was removed, so it still includes the denaturant cost.
+
+  Ethanol MESP before WWT splice / pellet scenario / Tier A / Tier B: $1.800/gal (NOT the final answer)
+
+============================================================
+Applying Kubis anaerobic-only WWT splice
+============================================================
+  [kubis_wwt] R601 reactions rebuilt: organics_to_biogas=0.921, organics_to_biomass=0.029 (total conversion X=0.9500000000000001), biogas_CH4_fraction=0.4892 (was BioSTEAM default: 0.86/0.05/0.51, Humbird et al. basis)
+  [kubis_wwt] Disconnected S604 RO-treated-water from M2.ins[0] (was feeding the process water balance -- ProcessWaterCenter will now correctly draw more fresh RO-grade makeup water)
+  [kubis_wwt] Removed units: ['S604', 'S602', 'S601', 'R602', 'M604', 'M602']
+  [kubis_wwt] WWTC cost basis swapped: $50,280,080 -> $35,128,901.32 (same S=393,100 kg/hr base scale, CE=551.0, n=0.6 -- Kubis's own itemized anaerobic-only CAPEX total; NOTE this total mixes 2019$ and 2014$/CE=550.8 sub-totals as Kubis states it, preserved as-is rather than re-normalized to one cost year -- see module docstring)
+  [kubis_wwt] NOTE: WWTC's power draw (kW=7139/1.05) was NOT independently re-derived for the anaerobic-only system and is left unchanged -- Kubis's workbook does not give a separately validated electricity figure for this sub-system.
+  [kubis_wwt] System rebuilt via FE.create_system(): 47 units
+  [kubis_wwt] Resimulate OK (pre-TEA)
+  [kubis_wwt] TEA rebuilt via create_cellulosic_ethanol_tea_kubis (operating_days=350.42, matching original)
+  [kubis_wwt] Confirmation resimulate (post-TEA) OK
+  [kubis_wwt] S603 AD cake (anaerobic-only) mass: 3,504.1 kg/hr (compare to the 6,523.8 kg/hr combined anaerobic+aerobic figure from before this splice)
+  [kubis_wwt] AD_wastewater_discharge mass: 321,475.9 kg/hr
+  [kubis_wwt] WWTC installed cost: $35,793,205
+============================================================
+
+============================================================
+Applying Lynd 2017 Case 4 pellet scenario
+============================================================
+  [pellet] Press cake (S401.outs[0]): s47 — 40,456 kg/hr
+  [pellet] AD cake stream identified: sludge (S603.outs[1], 3,504.1 kg/hr)
+  [pellet] Pellet feed mixer (2 inlets): 43,960 kg/hr total
+  [pellet] S401 press cake not directly on BT; replaced BT.ins[0] with empty stream
+  [pellet] BT natural_gas_price set to $0.1272/kg
+  [pellet] BT.satisfy_system_electricity_demand = False (gas boiler sized for process heat; grid covers power shortfall)
+  [pellet] BT.__class__ swapped to GasFiredBoilerTurbogenerator (Kubis Scenario II basis)
+  [pellet] Gas boiler baseline (2004$):    $0.81M
+  [pellet] Gas turbine baseline (2004$):   $2.28M
+  [pellet] Heat recovery HX (2004$):       $0.12M
+  [pellet] BT installed cost (post-swap): $15.0 MM (expected ~$19–20 MM at bst.CE=800; was ~$124 MM NREL BT)
+  [pellet] Kubis pellet alignment: per-train capital (6,000 kg/hr trains, installation factor 3.0), pellet moisture 0.1177
+  [pellet] Pellet price set to $0.166/kg ($166.0/Mg)
+  [pellet] Extended integrated_sys path in-place (now 43 path elements)
+  [pellet] TEA link intact on original system: True
+  [pellet] Simulating pellet train units individually...
+  [pellet] All pellet units simulated successfully (2 passes)
+  [pellet] System caches invalidated — will recompute from updated _path
+  [pellet] pellet_bagged in system.products (fresh): True
+  [pellet] TEA verification — TCI = $303.9 MM
+  [pellet] NG makeup HEURISTIC (diverted-lignin heat-value estimate, NOT the real simulated draw): 10875.1 kg/hr -> $17.99M/yr
+  [pellet] NG makeup at PELLET STAGE (simulated BT.ins natural_gas, BEFORE Tier A/B -- NOT the final value): 0.0 kg/hr -> $0.00M/yr
+  [pellet] Pellet production: 29,079 kg/hr = 244,552 Mg/yr
+  [pellet] Pellet revenue:    $40.60M/yr at $0.166/kg
+
+======================================================================
+TIER A -- live splices into the converged Scenario II system
+======================================================================
+  [Tier A / Task5] BT.installed_cost: $15,002,262 -> $26,736,164 after 1.8x second-stage fix
+  [Tier A / boiler duty scaling] BT class -> DutyScaledCorrectedGasFiredBoilerTurbogenerator; Boiler cost will scale on live steam duty from the next simulate
+  [Tier A / Task1] FE.BT.agent steam T: 256.1 C -> 147.9 C (P=4.44 atm); BT.other_agents now ['medium_pressure_steam', 'high_pressure_steam', 'low_pressure_steam']
+  [Tier A / Task4] Combined gas 19,691 kg/hr split -> boiler 12,012 kg/hr (61%), turbine 7,680 kg/hr (39%); turbine net power -10,094 kW
+  [Tier A / single GT costing] BT class -> SteamOnlyDutyScaledCorrectedGasFiredBoilerTurbogenerator (steam-only, no 'Gas turbine' line); gas-turbine package costed on the train only
+  [Tier A] Full system re-simulation after splices: SUCCESS
+  [Tier A / BT steam check] steam utilities seen by BT: 5 (80,828 kW); BT Work 0 kW
+
+======================================================================
+TIER B LIVE SPLICE -- replacing D402/M402/D403 before TEA solve
+======================================================================
+  Verifying assumed topology against the real live system...
+  [OK] D402.outs[0] (overhead) -> M402: D402.outs[0].sink = M402
+  [OK] D402.outs[1] (stillage) -> P402 (bottoms product pump): D402.outs[1].sink = P402
+  [MISMATCH (informational)] P402.outs[0] -> S401 (downstream of the pump): P402.outs[0].sink = H401
+  [OK] M402.outs[0] -> D403: M402.outs[0].sink = D403
+  [OK] D403.outs[0] (overhead) -> H402: D403.outs[0].sink = H402
+  [OK] D403.outs[1] (bottoms) -> P403 (bottoms product pump): D403.outs[1].sink = P403
+  [MISMATCH (informational)] P403.outs[0] -> PWC (downstream of the pump): P403.outs[0].sink = M1
+  [OK] U401 has an outlet feeding back into M402 (reject/recycle): U401.outs sinks = [<Mixer: M402>, <HXutility: H403>]
+  [OK] D402.ins[0] (raw beer) has an upstream source unit: D402.ins[0].source = H401
+  [OK] D402.ins[0] is fed by the H401 beer/stillage economizer: D402.ins[0].source = H401 (expected H401; if this is not H401 the beer may not be preheated)
+  [OK] H401 is downstream of the P401 beer pump: H401.ins sources = ['P401', 'P402']
+  [state] raw beer: T = 107.2 C, P = 6.00 atm; bubble point at 3.2 atm = 129.6 C (subcooled by 22.4 C)
+  [OK] raw beer is preheated to within 40 C of its bubble point at stripper pressure: subcooling = 22.4 C -- if this is large the beer is NOT preheated and the stripper reboiler will absorb the difference; re-examine the H401 path before trusting duties
+  [OK] PastPump.outs[0] -> PastHX: PastPump.outs[0].sink = PastHX
+  [OK] PastHX.outs[0] -> PastTank1: PastHX.outs[0].sink = PastTank1
+  Topology verified -- proceeding with splice.
+  Real live beer feed: s33, 427,972 kg/hr, T=107.2 C
+  CO2 scrubber loop SKIPPED on the raw beer (enable_co2_scrubber_loop=False) -- see module docstring.
+  Beer already at 6.00 atm >= stripper 3.20 atm -- no pump inserted (a pump here would be a backwards machine). If a real letdown device is wanted, add a valve.
+  Live stripper simulated: overhead vapor 101,989 kg/hr, stillage 325,983 kg/hr
+  [ethanol] Beer stripper: in 21,367 kg/hr, out 21,367 kg/hr, net +0
+  [ethanol] Beer stripper recovery to overhead: 99.24% (expected >99%; compare vs your pre-splice D402)
+  Rewired stillage (D402 -> P402 -> S401): P402.ins[0] s31 -> T6_live_stillage
+  Rewired rectification overhead (D403 -> H402): H402.ins[0] s35 -> T6_live_rect_overhead
+  Rewired rectification bottoms (D403 -> P403 -> PWC): P403.ins[0] s36 -> T6_live_rect_bottoms
+  [OK] H401 is a two-stream process exchanger (i.e. has a hot side at all -- a utility-heated exchanger has no stillage loop to close): H401 has 2 inlet(s)
+  [OK] H401's hot side traces back to the new stripper's bottoms: H401.ins[1] (s32) <- P402 <- T6_LiveStripper
+  [OK] new stripper bottoms is consumed by a downstream unit: T6_live_stillage.sink = P402
+
+  Pasteurization: real live slurry feed slurry_mixed, 416,917 kg/hr
+  [ethanol] Rectification column (single-feed): in 25,337 kg/hr, out 25,337 kg/hr, net +0
+  [ethanol] Rectification column (single-feed) recovery to overhead: 99.84% (expected >99%; compare vs your pre-splice D402)
+  Tier B condenser duty available for recovery: 221,638,268 kJ/hr
+  [recovered steam] pasteurization demand = 33,182.2 kg/hr (supply-sized would have been 92,349 kg/hr order-of-magnitude)
+  [recovered steam] T6_live_process_water (33,182 kg/hr) registered with PWC at 0.000271215 USD/kg
+  [steam condenser] T6_LiveRectification.condenser replaced: HXutility -> SteamGeneratingCondenser (ID='T6_LiveRectification_condenser'); feedwater 33,182.2 kg/hr (from T6_live_process_water_pumped), steam at 1.00 atm, minimum approach 5.0 K
+  [steam condenser] the water-side train MUST be simulated after T6_LiveRectification; then assert_water_side_current().
+  [recovered steam] condenser duty -221.638 GJ/hr; to water 84.189; residual to cooling -137.450; shortfall 0.000; approach +10.13 K
+  [recovered steam] compressor 122.57 C, 493.2 kW (was ~1,282 kW supply-sized)
+  [recovered steam] pasteurization heater heat_utilities = [] (empty = no utility steam bought)
+  Live pasteurization steam heater: required steam flow = 33,182 kg/hr; slurry out T = 105.0 C
+  Feedwater preheater (diagnostic only, not in slurry path): required feedwater flow = 241,329 kg/hr, feedwater out T = 50.0 C
+  Rewired pasteurized slurry (PastHX -> PastTank1): PastTank1.ins[0] past_heated -> T6_LivePastSteamHX_pasteurized_slurry
+  [Tier B live splice] Full system re-simulation: SUCCESS
+
+  [DIAGNOSTIC] Pre-solve_price TEA state:
+    tea.system.ID = Integrated_system_kubis_anaerobic_wwt_resim_tierb_resim, operating_hours = 8410.0
+    len(tea.system.units) = 64, duplicate IDs = {}
+    tea.TCI = 302,879,963
+    tea.FCI = 288,457,107
+    top 15 units by installed_cost:
+                              R337: $55,465,023
+                              WWTC: $31,973,087
+                              S401: $9,862,451
+                            U_PLT6: $8,916,124
+            BiogasTurbine_Expander: $7,463,761
+                            D_PLT1: $6,809,828
+                            U_PLT3: $6,250,789
+                              U401: $5,250,615
+                                BT: $5,210,361
+                            U_PLT4: $2,692,258
+              T6_LiveRectification: $2,601,597
+                                CT: $2,285,457
+                   T6_LiveStripper: $1,994,414
+                              T703: $1,967,709
+                               FWT: $1,711,151
+    ethanol_product.F_mass = 21,169.0 kg/hr
+    tea.VOC = 79,627,487, tea.FOC(tea.FCI) = 11,327,556, tea.sales = 147,855,219
+  [denaturant] check: denaturant purchase = 0 kg/hr
+
+======================================================================
+RESULT
+======================================================================
+  Ethanol MESP BEFORE WWT splice / Scenario II: $1.800/gal
+  Ethanol MESP AFTER  Kubis WWT fork + Tier A + Tier B (live): $1.440/gal  <-- this is the answer, IF the WWT splice and Tier B both applied and resimulated OK (see above)
+
+  Kubis WWT splice: AD cake (anaerobic-only) = 3,504.1 kg/hr (vs. 6,523.8 kg/hr combined anaerobic+aerobic before this fork)
+  Kubis WWT splice: WWTC installed cost = $35,793,205
+  Kubis WWT splice: disconnected RO-water recycle from ['M2'] -- expect higher 'Reverse osmosis water' utility spend
+
+  Tier B rectification: achieved y_top=0.9250 (target mass frac 0.925), x_bot=0.000495 (target 0.0005)
+  Tier B condenser duty: 221,638,268 kJ/hr (2.61x Lynd 2017 reference-case duty 84,900,000 kJ/hr)
+  Tier B pasteurization: slurry out T = 105.0 C (target ~105 C), steam flow = 33,182 kg/hr
+======================================================================
+
+======================================================================
+UA parameters -- 2019_ethanol
+======================================================================
+  [UA purge] equipment scaling exponents (held fixed, Kay 2026-10-21): 59 removed
+  [UA purge] cost-item parameters the current costing never uses, or base costs with a zero line: 12 removed
+  [UA purge] auto price parameters of solved / re-registered streams: 2 removed
+  [UA purge] price parameters of streams with zero flow: 2 removed
+  [UA purge] heat-utility agent prices with no duty in the plant: 5 removed
+  [UA purge] auto 'Electricity' price parameter: 1 removed
+  [UA purge] auto 'natural_gas' agent price parameter: 0 removed
+  [UA purge] water-feed price parameters tied to the one water price: 2 removed
+  [UA] one water price for: ['water_for_solids_loading', 'makeup_water', 'Process water', 'Reverse osmosis water']
+  [UA] added: disc mill (2), pellet (yes), gas boiler lines (yes), gas-turbine packages (['BiogasTurbine_Expander']), columns (['T6_LiveStripper', 'T6_LiveRectification']), utility prices (['Ash disposal']), labor/FOC (4)
+  [UA] R337 conversions: 40
+
+=== parameter table (2019_ethanol): 151 parameters ===
+  Feed stock handling                      | System electricity rate                    | kW / kg/hr     | base=0.008268477354087247   | Triangle lo=0.00702821 mode=0.008268477354087247 hi=0.010749 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  CSLStorage tank                          | Agitator base cost                         | USD            | base=21200.0                | Triangle lo=18020 mode=21200.0 hi=27560 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  CSLStorage tank                          | Agitator electricity rate                  | kW / kg/hr     | base=0.005353194544149318   | Triangle lo=0.00455022 mode=0.005353194544149318 hi=0.00695915 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  CSLStorage tank                          | Pump base cost                             | USD            | base=3000.0                 | Triangle lo=2550 mode=3000.0 hi=3900 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  CSLStorage tank                          | Pump electricity rate                      | kW / kg/hr     | base=0.0002676597272074659  | Triangle lo=0.000227511 mode=0.0002676597272074659 hi=0.000347958 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  CSLStorage tank                          | Tank base cost                             | USD            | base=70000.0                | Triangle lo=59500 mode=70000.0 hi=91000 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  DAPStorage tank                          | Bag unloader base cost                     | USD            | base=30000.0                | Triangle lo=25500 mode=30000.0 hi=39000 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  DAPStorage tank                          | Agitator base cost                         | USD            | base=9800.0                 | Triangle lo=8330 mode=9800.0 hi=12740 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  DAPStorage tank                          | Agitator electricity rate                  | kW / kg/hr     | base=0.025161656441717792   | Triangle lo=0.0213874 mode=0.025161656441717792 hi=0.0327102 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  DAPStorage tank                          | Pump base cost                             | USD            | base=3000.0                 | Triangle lo=2550 mode=3000.0 hi=3900 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  DAPStorage tank                          | Pump electricity rate                      | kW / kg/hr     | base=0.0023150306748466257  | Triangle lo=0.00196778 mode=0.0023150306748466257 hi=0.00300954 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  DAPStorage tank                          | Tank base cost                             | USD            | base=102000.0               | Triangle lo=86700 mode=102000.0 hi=132600 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Consolidated bioprocessing units         | Heat exchangers base cost                  | USD            | base=23900.0                | Triangle lo=20315 mode=23900.0 hi=31070 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Consolidated bioprocessing units         | Reactors base cost                         | USD            | base=844000.0               | Triangle lo=717400 mode=844000.0 hi=1.0972e+06 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Consolidated bioprocessing units         | Agitators base cost                        | USD            | base=52500.0                | Triangle lo=44625 mode=52500.0 hi=68250 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Consolidated bioprocessing units         | Agitators electricity rate                 | kW / m3        | base=0.005910435931307793   | Triangle lo=0.00502387 mode=0.005910435931307793 hi=0.00768357 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Consolidated bioprocessing units         | Cleaning in place base cost                | USD            | base=421000.0               | Triangle lo=357850 mode=421000.0 hi=547300 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Consolidated bioprocessing units         | Recirculation pumps base cost              | USD            | base=47200.0                | Triangle lo=40120 mode=47200.0 hi=61360 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Consolidated bioprocessing units         | Recirculation pumps electricity rate       | kW / m3/hr     | base=0.3884895216606218     | Triangle lo=0.330216 mode=0.3884895216606218 hi=0.505036 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Vent scrubber                            | Base cost                                  | USD            | base=215000.0               | Triangle lo=182750 mode=215000.0 hi=279500 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Beer tank                                | Agitator base cost                         | USD            | base=68300.0                | Triangle lo=58055 mode=68300.0 hi=88790 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Beer tank                                | Agitator electricity rate                  | kW / kg/hr     | base=3.5019418706765783e-05 | Triangle lo=2.97665e-05 mode=3.5019418706765783e-05 hi=4.55252e-05 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Beer tank                                | Pump base cost                             | USD            | base=26800.0                | Triangle lo=22780 mode=26800.0 hi=34840 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Beer tank                                | Pump electricity rate                      | kW / kg/hr     | base=0.00021887136691728617 | Triangle lo=0.000186041 mode=0.00021887136691728617 hi=0.000284533 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Beer tank                                | Tank base cost                             | USD            | base=636000.0               | Triangle lo=540600 mode=636000.0 hi=826800 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Pressure filter                          | Dry air pressure filter (2) base cost      | USD            | base=405000.0               | Triangle lo=344250 mode=405000.0 hi=526500 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Pressure filter                          | Dry air pressure filter (2) electricity ra | kW / kg/hr     | base=0.03281471004243282    | Triangle lo=0.0278925 mode=0.03281471004243282 hi=0.0426591 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Pressure filter                          | Pressing air pressure filter base cost     | USD            | base=75200.0                | Triangle lo=63920 mode=75200.0 hi=97760 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Pressure filter                          | Pressing air pressure filter electricity r | kW / kg/hr     | base=0.0035203520352035203  | Triangle lo=0.0029923 mode=0.0035203520352035203 hi=0.00457646 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Pressure filter                          | Dry air compressor receiver tank base cost | USD            | base=17000.0                | Triangle lo=14450 mode=17000.0 hi=22100 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Pressure filter                          | Cloth wash pump base cost                  | USD            | base=29154.0                | Triangle lo=24780.9 mode=29154.0 hi=37900.2 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Pressure filter                          | Cloth wash pump electricity rate           | kW / kg/hr     | base=0.003515794436586516   | Triangle lo=0.00298843 mode=0.003515794436586516 hi=0.00457053 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Pressure filter                          | Pressing air compressor receiver tank base | USD            | base=8000.0                 | Triangle lo=6800 mode=8000.0 hi=10400 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Pressure filter                          | Base cost                                  | USD            | base=3294700.0              | Triangle lo=2.8005e+06 mode=3294700.0 hi=4.28311e+06 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Pressure filter                          | Wet cake conveyor base cost                | USD            | base=70000.0                | Triangle lo=59500 mode=70000.0 hi=91000 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Pressure filter                          | Wet cake conveyor electricity rate         | kW / kg/hr     | base=0.00026046105483758296 | Triangle lo=0.000221392 mode=0.00026046105483758296 hi=0.000338599 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Pressure filter                          | Wet cake screw base cost                   | USD            | base=20000.0                | Triangle lo=17000 mode=20000.0 hi=26000 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Pressure filter                          | Wet cake screw electricity rate            | kW / kg/hr     | base=0.0003906915822563745  | Triangle lo=0.000332088 mode=0.0003906915822563745 hi=0.000507899 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Pressure filter                          | Recycled water tank base cost              | USD            | base=1520.0                 | Triangle lo=1292 mode=1520.0 hi=1976 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Pressure filter                          | Mafifold flush pump base cost              | USD            | base=17057.0                | Triangle lo=14498.4 mode=17057.0 hi=22174.1 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Pressure filter                          | Mafifold flush pump electricity rate       | kW / kg/hr     | base=0.002343862957724344   | Triangle lo=0.00199228 mode=0.002343862957724344 hi=0.00304702 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Pressure filter                          | Stillage tank 531 base cost                | USD            | base=174800.0               | Triangle lo=148580 mode=174800.0 hi=227240 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Pressure filter                          | Feed pump base cost                        | USD            | base=18173.0                | Triangle lo=15447 mode=18173.0 hi=23624.9 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Pressure filter                          | Feed pump electricity rate                 | kW / kg/hr     | base=0.002343862957724344   | Triangle lo=0.00199228 mode=0.002343862957724344 hi=0.00304702 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Pressure filter                          | Filtrate tank base cost                    | USD            | base=103000.0               | Triangle lo=87550 mode=103000.0 hi=133900 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Pressure filter                          | Discharge pump base cost                   | USD            | base=13040.0                | Triangle lo=11084 mode=13040.0 hi=16952 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Pressure filter                          | Flitrate tank agitator base cost           | USD            | base=26000.0                | Triangle lo=22100 mode=26000.0 hi=33800 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Pressure filter                          | Flitrate tank agitator electricity rate    | kW / kg/hr     | base=0.0001757897218293258  | Triangle lo=0.000149421 mode=0.0001757897218293258 hi=0.000228527 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Wastewater system cost                   | Wastewater system base cost                | USD            | base=35128901.32            | Triangle lo=2.98596e+07 mode=35128901.32 hi=4.56676e+07 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Wastewater system cost                   | Wastewater system electricity rate         | kW / kg/hr     | base=0.017295974609635254   | Triangle lo=0.0147016 mode=0.017295974609635254 hi=0.0224848 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Grinder                                  | Electricity rate                           | kW / kg/hr     | base=0.018666666666666668   | Triangle lo=0.0158667 mode=0.018666666666666668 hi=0.0242667 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Hammer mill                              | Electricity rate                           | kW / kg/hr     | base=0.0125                 | Triangle lo=0.010625 mode=0.0125 hi=0.01625 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Pellet mill                              | Electricity rate                           | kW / kg/hr     | base=0.05                   | Triangle lo=0.0425 mode=0.05 hi=0.065 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Pellet cooler                            | Electricity rate                           | kW / kg/hr     | base=0.0008333333333333334  | Triangle lo=0.000708333 mode=0.0008333333333333334 hi=0.00108333 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Bagging                                  | Electricity rate                           | kW / kg/hr     | base=0.006666666666666667   | Triangle lo=0.00566667 mode=0.006666666666666667 hi=0.00866667 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Molecular sieve                          | Column base cost                           | USD            | base=2601000.0              | Triangle lo=2.21085e+06 mode=2601000.0 hi=3.3813e+06 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Molecular sieve                          | Column electricity rate                    | kW / kg/hr     | base=0.006655794067086878   | Triangle lo=0.00565742 mode=0.006655794067086878 hi=0.00865253 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Air distribution package                 | Plant air compressor base cost             | USD            | base=28000.0                | Triangle lo=23800 mode=28000.0 hi=36400 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Air distribution package                 | Plant air compressor electricity rate      | kW / kg/hr     | base=0.0013422653690614763  | Triangle lo=0.00114093 mode=0.0013422653690614763 hi=0.00174494 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Air distribution package                 | Instrument air dryer base cost             | USD            | base=15000.0                | Triangle lo=12750 mode=15000.0 hi=19500 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Air distribution package                 | Plant air reciever base cost               | USD            | base=16000.0                | Triangle lo=13600 mode=16000.0 hi=20800 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Fire water tank                          | Pump base cost                             | USD            | base=15000.0                | Triangle lo=12750 mode=15000.0 hi=19500 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Fire water tank                          | Pump electricity rate                      | kW / kg/hr     | base=0.011307383435215151   | Triangle lo=0.00961128 mode=0.011307383435215151 hi=0.0146996 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Fire water tank                          | Tank base cost                             | USD            | base=803000.0               | Triangle lo=682550 mode=803000.0 hi=1.0439e+06 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  CIP package                              | Base cost                                  | USD            | base=421000.0               | Triangle lo=357850 mode=421000.0 hi=547300 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Cooling tower                            | Base cost                                  | USD            | base=1375000.0              | Triangle lo=1.16875e+06 mode=1375000.0 hi=1.7875e+06 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Cooling tower                            | Electricity rate                           | kW / kmol/hr   | base=0.0028679984852373456  | Triangle lo=0.0024378 mode=0.0028679984852373456 hi=0.0037284 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Cooling tower                            | Cooling water pump base cost               | USD            | base=283671.0               | Triangle lo=241120 mode=283671.0 hi=368772 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Cooling tower                            | Cooling water pump electricity rate        | kW / kmol/hr   | base=0.0016748028292849363  | Triangle lo=0.00142358 mode=0.0016748028292849363 hi=0.00217724 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Process water center                     | Tank base cost                             | USD            | base=250000.0               | Triangle lo=212500 mode=250000.0 hi=325000 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Process water center                     | Process water pump base cost               | USD            | base=15292.0                | Triangle lo=12998.2 mode=15292.0 hi=19879.6 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Process water center                     | Process water pump electricity rate        | kW / kg/hr     | base=0.00010777589781933386 | Triangle lo=9.16095e-05 mode=0.00010777589781933386 hi=0.000140109 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Process water center                     | Makeup water pump base cost                | USD            | base=6864.0                 | Triangle lo=5834.4 mode=6864.0 hi=8923.2 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Process water center                     | Makeup water pump electricity rate         | kW / kg/hr     | base=9.587050988660616e-05  | Triangle lo=8.14899e-05 mode=9.587050988660616e-05 hi=0.000124632 | GENERIC -> -15%/+30% (Kay 2026-10-20) | CostItemSetter
+  Stream-Corn stover                       | Price                                      | USD/kg         | base=0.07175605709593395    | Triangle lo=0.0609926 mode=0.07175605709593395 hi=0.0932829 | GENERIC -> -15%/+30% (Kay 2026-10-20) | Setter
+  Stream-CSL                               | Price                                      | USD/kg         | base=0.06833440152          | Triangle lo=0.0580842 mode=0.06833440152 hi=0.0888347 | GENERIC -> -15%/+30% (Kay 2026-10-20) | Setter
+  Stream-Urea purchased                    | Price                                      | USD/kg         | base=0.245281667            | Triangle lo=0.208489 mode=0.245281667 hi=0.318866 | GENERIC -> -15%/+30% (Kay 2026-10-20) | Setter
+  Stream-Boiler chemicals                  | Price                                      | USD/kg         | base=7.510031540669169      | Triangle lo=6.38353 mode=7.510031540669169 hi=9.76304 | GENERIC -> -15%/+30% (Kay 2026-10-20) | Setter
+  Stream-Cooling tower chemicals           | Price                                      | USD/kg         | base=1.67034                | Triangle lo=1.41979 mode=1.67034 hi=2.17144 | GENERIC -> -15%/+30% (Kay 2026-10-20) | Setter
+  Stream-Corn stover                       | Flow rate                                  | kg/hr          | base=104229.15999999997     | Triangle lo=88594.8 mode=104229.15999999997 hi=135498 | GENERIC -> -15%/+30% (Kay 2026-10-20) | FeedstockSetter
+  TEA                                      | Income tax                                 |                | base=0.21                   | Triangle lo=0.1785 mode=0.21 hi=0.273 | GENERIC -> -15%/+30% (Kay 2026-10-20) | Setter
+  TEA                                      | Startup months                             |                | base=3.0                    | Triangle lo=2.55 mode=3.0 hi=3.9 | GENERIC -> -15%/+30% (Kay 2026-10-20) | Setter
+  -                                        | Electricity price                          | USD/kWh        | base=0.0681                 | Triangle lo=0.0551 mode=0.0681 hi=0.1292 | SOURCED (EIA) | function
+  Stream-PLT pellet bagged                 | Pellet price                               | USD/kg         | base=0.166                  | Triangle lo=0.156325 mode=0.166 hi=0.173475 | SOURCED (EIA 2024 monthly spread) | function
+  Steam only duty scaled corrected gas fir | Natural gas price                          | USD/kg         | base=0.127214388            | Triangle lo=0.0864207 mode=0.127214388 hi=0.184442 | SOURCED (Henry Hub 2024 monthly spread) | function
+  -                                        | CEPCI                                      | -              | base=607.5                  | Triangle lo=516.375 mode=607.5 hi=789.75 | GENERIC -> -15%/+30% (Kay 2026-10-20) | function
+  Utilities                                | Water price                                | USD/kg         | base=0.000271215            | Triangle lo=0.000230533 mode=0.000271215 hi=0.00035258 | GENERIC -> -15%/+30% (Kay 2026-10-20); one draw for every water purchase at this price | function
+  Utilities                                | Ash disposal price                         | USD/kg         | base=-0.0318                | Triangle lo=-0.04134 mode=-0.0318 hi=-0.02703 | GENERIC -> -15%/+30% (Kay 2026-10-20) | function
+  Consolidated bioprocessing units-R337    | Disc mill purchase cost multiplier         | x baseline     | base=1.0                    | Triangle lo=0.85 mode=1.0 hi=1.3 | ADDED (Kay 2026-10-21): purchase-cost multiplier | function
+  Consolidated bioprocessing units-R337    | Disc mill specific energy                  | MJ/kg insoluble solids | base=0.5                    | Triangle lo=0.425 mode=0.5 hi=0.65 | ADDED (Kay 2026-10-21) | function
+  Drum dryer-D PLT1                        | Dryer purchase cost multiplier             | x baseline     | base=1.0                    | Triangle lo=0.85 mode=1.0 hi=1.3 | ADDED (Kay 2026-10-21): purchase-cost multiplier | function
+  Pellet mill-U PLT3                       | Pellet mill purchase cost multiplier       | x baseline     | base=1.0                    | Triangle lo=0.85 mode=1.0 hi=1.3 | ADDED (Kay 2026-10-21): purchase-cost multiplier | function
+  Pellet mill-U PLT3                       | Feeder purchase cost multiplier            | x baseline     | base=1.0                    | Triangle lo=0.85 mode=1.0 hi=1.3 | ADDED (Kay 2026-10-21): purchase-cost multiplier | function
+  Pellet cooler-U PLT4                     | Pellet cooler purchase cost multiplier     | x baseline     | base=1.0                    | Triangle lo=0.85 mode=1.0 hi=1.3 | ADDED (Kay 2026-10-21): purchase-cost multiplier | function
+  Pellet screen-U PLT5                     | Screener/shaker purchase cost multiplier   | x baseline     | base=1.0                    | Triangle lo=0.85 mode=1.0 hi=1.3 | ADDED (Kay 2026-10-21): purchase-cost multiplier | function
+  Bagging-U PLT6                           | Bagging system purchase cost multiplier    | x baseline     | base=1.0                    | Triangle lo=0.85 mode=1.0 hi=1.3 | ADDED (Kay 2026-10-21): purchase-cost multiplier | function
+  Bagging-U PLT6                           | Conveyor, tanks, etc. purchase cost multip | x baseline     | base=1.0                    | Triangle lo=0.85 mode=1.0 hi=1.3 | ADDED (Kay 2026-10-21): purchase-cost multiplier | function
+  Drum dryer-D PLT1                        | Kubis pellet install factor                | -              | base=3.0                    | Triangle lo=2.55 mode=3.0 hi=3.9 | ADDED (Kay 2026-10-21) | function
+  Drum dryer-D PLT1                        | Dryer power per train                      | kW             | base=120.0                  | Triangle lo=102 mode=120.0 hi=156 | ADDED (Kay 2026-10-21) | function
+  Drum dryer-D PLT1                        | Pellet moisture                            | mass fraction  | base=0.117650521985904      | Triangle lo=0.100003 mode=0.117650521985904 hi=0.152946 | ADDED (Kay 2026-10-21) | function
+  Steam only duty scaled corrected gas fir | Gas boiler purchase cost multiplier        | x baseline     | base=1.0                    | Triangle lo=0.85 mode=1.0 hi=1.3 | ADDED (Kay 2026-10-21): purchase-cost multiplier | function
+  Steam only duty scaled corrected gas fir | Heat recovery HX purchase cost multiplier  | x baseline     | base=1.0                    | Triangle lo=0.85 mode=1.0 hi=1.3 | ADDED (Kay 2026-10-21): purchase-cost multiplier | function
+  Kubis package expander-Biogas turbine ex | Gas turbine package purchase cost multipli | x baseline     | base=1.0                    | Triangle lo=0.85 mode=1.0 hi=1.3 | ADDED (Kay 2026-10-21): purchase-cost multiplier | function
+  Kubis package expander-Biogas turbine ex | Generator efficiency                       | -              | base=0.985                  | Triangle lo=0.83725 mode=0.985 hi=1 | ADDED (Kay 2026-10-21) | function
+  Kubis package expander-Biogas turbine ex | Compressor mechanical efficiency           | -              | base=0.99                   | Triangle lo=0.8415 mode=0.99 hi=1 | ADDED (Kay 2026-10-21) | function
+  Beer stripper column-T6 live stripper    | T6 live stripper column purchase cost mult | x baseline     | base=1.0                    | Triangle lo=0.85 mode=1.0 hi=1.3 | ADDED (Kay 2026-10-21): purchase-cost multiplier | function
+  Divided Distillation Column-T6 live rect | T6 live rectification column purchase cost | x baseline     | base=1.0                    | Triangle lo=0.85 mode=1.0 hi=1.3 | ADDED (Kay 2026-10-21): purchase-cost multiplier | function
+  TEA                                      | Labor cost                                 | USD/yr         | base=3049885.86             | Triangle lo=2.5924e+06 mode=3049885.86 hi=3.96485e+06 | ADDED (Kay 2026-10-21) | function
+  TEA                                      | Labor burden                               | fraction       | base=0.9                    | Triangle lo=0.765 mode=0.9 hi=1.17 | ADDED (Kay 2026-10-21) | function
+  TEA                                      | Property insurance                         | fraction       | base=0.007                  | Triangle lo=0.00595 mode=0.007 hi=0.0091 | ADDED (Kay 2026-10-21) | function
+  TEA                                      | Maintenance                                | fraction       | base=0.03                   | Triangle lo=0.0255 mode=0.03 hi=0.039 | ADDED (Kay 2026-10-21) | function
+  Glucose -> 2 Ethanol + 2 CO2             | Conversion                                 | -              | base=0.882                  | Triangle lo=0.7497 mode=0.882 hi=0.999 | GENERIC -> -15%/+30%, capped 0.999 (Kay 2026-10-20) | function
+  0.018 urea + glucose + 0.047 CSL -> 2.4  | Conversion                                 | -              | base=0.04897                | Triangle lo=0.0416245 mode=0.04897 hi=0.063661 | GENERIC -> -15%/+30%, capped 0.999 (Kay 2026-10-20) | function
+  2 Water + Glucose -> 2 Glycerol + O2     | Conversion                                 | -              | base=0.004                  | Triangle lo=0.0034 mode=0.004 hi=0.0052 | GENERIC -> -15%/+30%, capped 0.999 (Kay 2026-10-20) | function
+  2 CO2 + Glucose -> 2 Succinic Acid + O2  | Conversion                                 | -              | base=0.006                  | Triangle lo=0.0051 mode=0.006 hi=0.0078 | GENERIC -> -15%/+30%, capped 0.999 (Kay 2026-10-20) | function
+  Xylose -> 1.67 Ethanol + 1.67 CO2        | Conversion                                 | -              | base=0.882                  | Triangle lo=0.7497 mode=0.882 hi=0.999 | GENERIC -> -15%/+30%, capped 0.999 (Kay 2026-10-20) | function
+  0.015 urea + xylose + 0.039 CSL -> 2 wat | Conversion                                 | -              | base=0.04897                | Triangle lo=0.0416245 mode=0.04897 hi=0.063661 | GENERIC -> -15%/+30%, capped 0.999 (Kay 2026-10-20) | function
+  1.67 Water + Xylose -> 1.67 Glycerol + 0 | Conversion                                 | -              | base=0.003                  | Triangle lo=0.00255 mode=0.003 hi=0.0039 | GENERIC -> -15%/+30%, capped 0.999 (Kay 2026-10-20) | function
+  Water + xylose -> 0.5 o2 + xylitol       | Conversion                                 | -              | base=0.046                  | Triangle lo=0.0391 mode=0.046 hi=0.0598 | GENERIC -> -15%/+30%, capped 0.999 (Kay 2026-10-20) | function
+  1.67 CO2 + Xylose -> 1.67 Succinic Acid  | Conversion                                 | -              | base=0.009                  | Triangle lo=0.00765 mode=0.009 hi=0.0117 | GENERIC -> -15%/+30%, capped 0.999 (Kay 2026-10-20) | function
+  Galactose -> 2 Ethanol + 2 CO2           | Conversion                                 | -              | base=0.882                  | Triangle lo=0.7497 mode=0.882 hi=0.999 | GENERIC -> -15%/+30%, capped 0.999 (Kay 2026-10-20) | function
+  0.018 urea + galactose + 0.047 CSL -> 2. | Conversion                                 | -              | base=0.04897                | Triangle lo=0.0416245 mode=0.04897 hi=0.063661 | GENERIC -> -15%/+30%, capped 0.999 (Kay 2026-10-20) | function
+  2 Water + Galactose -> 2 Glycerol + O2   | Conversion                                 | -              | base=0.004                  | Triangle lo=0.0034 mode=0.004 hi=0.0052 | GENERIC -> -15%/+30%, capped 0.999 (Kay 2026-10-20) | function
+  2 CO2 + Galactose -> 2 Succinic Acid + O | Conversion                                 | -              | base=0.006                  | Triangle lo=0.0051 mode=0.006 hi=0.0078 | GENERIC -> -15%/+30%, capped 0.999 (Kay 2026-10-20) | function
+  Mannose -> 2 Ethanol + 2 CO2             | Conversion                                 | -              | base=0.882                  | Triangle lo=0.7497 mode=0.882 hi=0.999 | GENERIC -> -15%/+30%, capped 0.999 (Kay 2026-10-20) | function
+  0.018 urea + mannose + 0.047 CSL -> 2.4  | Conversion                                 | -              | base=0.04897                | Triangle lo=0.0416245 mode=0.04897 hi=0.063661 | GENERIC -> -15%/+30%, capped 0.999 (Kay 2026-10-20) | function
+  2 Water + Mannose -> 2 Glycerol + O2     | Conversion                                 | -              | base=0.004                  | Triangle lo=0.0034 mode=0.004 hi=0.0052 | GENERIC -> -15%/+30%, capped 0.999 (Kay 2026-10-20) | function
+  2 CO2 + Mannose -> 2 Succinic Acid + O2  | Conversion                                 | -              | base=0.006                  | Triangle lo=0.0051 mode=0.006 hi=0.0078 | GENERIC -> -15%/+30%, capped 0.999 (Kay 2026-10-20) | function
+  Arabinose -> 1.67 Ethanol + 1.67 CO2     | Conversion                                 | -              | base=0.882                  | Triangle lo=0.7497 mode=0.882 hi=0.999 | GENERIC -> -15%/+30%, capped 0.999 (Kay 2026-10-20) | function
+  0.015 urea + arabinose + 0.039 CSL -> 2  | Conversion                                 | -              | base=0.04897                | Triangle lo=0.0416245 mode=0.04897 hi=0.063661 | GENERIC -> -15%/+30%, capped 0.999 (Kay 2026-10-20) | function
+  1.67 Water + Arabinose -> 1.67 Glycerol  | Conversion                                 | -              | base=0.003                  | Triangle lo=0.00255 mode=0.003 hi=0.0039 | GENERIC -> -15%/+30%, capped 0.999 (Kay 2026-10-20) | function
+  Water + arabinose -> 0.5 o2 + arabitol   | Conversion                                 | -              | base=0.046                  | Triangle lo=0.0391 mode=0.046 hi=0.0598 | GENERIC -> -15%/+30%, capped 0.999 (Kay 2026-10-20) | function
+  1.67 CO2 + Arabinose -> 1.67 Succinic Ac | Conversion                                 | -              | base=0.009                  | Triangle lo=0.00765 mode=0.009 hi=0.0117 | GENERIC -> -15%/+30%, capped 0.999 (Kay 2026-10-20) | function
+  Water + glucan -> glucose                | Conversion                                 | -              | base=0.88                   | Triangle lo=0.748 mode=0.88 hi=0.999 | GENERIC -> -15%/+30%, capped 0.999 (Kay 2026-10-20) | function
+  Water + glucan -> glucose oligomer       | Conversion                                 | -              | base=0.003                  | Triangle lo=0.00255 mode=0.003 hi=0.0039 | GENERIC -> -15%/+30%, capped 0.999 (Kay 2026-10-20) | function
+  Glucan -> 2 water + HMF                  | Conversion                                 | -              | base=0.003                  | Triangle lo=0.00255 mode=0.003 hi=0.0039 | GENERIC -> -15%/+30%, capped 0.999 (Kay 2026-10-20) | function
+  Water + galactan -> galactose            | Conversion                                 | -              | base=0.88                   | Triangle lo=0.748 mode=0.88 hi=0.999 | GENERIC -> -15%/+30%, capped 0.999 (Kay 2026-10-20) | function
+  Water + galactan -> galactose oligomer   | Conversion                                 | -              | base=0.024                  | Triangle lo=0.0204 mode=0.024 hi=0.0312 | GENERIC -> -15%/+30%, capped 0.999 (Kay 2026-10-20) | function
+  Galactan -> 2 water + HMF                | Conversion                                 | -              | base=0.003                  | Triangle lo=0.00255 mode=0.003 hi=0.0039 | GENERIC -> -15%/+30%, capped 0.999 (Kay 2026-10-20) | function
+  Water + mannan -> mannose                | Conversion                                 | -              | base=0.88                   | Triangle lo=0.748 mode=0.88 hi=0.999 | GENERIC -> -15%/+30%, capped 0.999 (Kay 2026-10-20) | function
+  Water + mannan -> mannose oligomer       | Conversion                                 | -              | base=0.003                  | Triangle lo=0.00255 mode=0.003 hi=0.0039 | GENERIC -> -15%/+30%, capped 0.999 (Kay 2026-10-20) | function
+  Mannan -> 2 water + HMF                  | Conversion                                 | -              | base=0.003                  | Triangle lo=0.00255 mode=0.003 hi=0.0039 | GENERIC -> -15%/+30%, capped 0.999 (Kay 2026-10-20) | function
+  Sucrose -> 2 water + HMF + glucose       | Conversion                                 | -              | base=1.0                    | Triangle lo=0.85 mode=1.0 hi=1 | GENERIC -> -15%/+30%, capped 0.999 (Kay 2026-10-20) | function
+  Water + xylan -> xylose                  | Conversion                                 | -              | base=0.88                   | Triangle lo=0.748 mode=0.88 hi=0.999 | GENERIC -> -15%/+30%, capped 0.999 (Kay 2026-10-20) | function
+  Water + xylan -> xylose oligomer         | Conversion                                 | -              | base=0.024                  | Triangle lo=0.0204 mode=0.024 hi=0.0312 | GENERIC -> -15%/+30%, capped 0.999 (Kay 2026-10-20) | function
+  Xylan -> 2 water + furfural              | Conversion                                 | -              | base=0.05                   | Triangle lo=0.0425 mode=0.05 hi=0.065 | GENERIC -> -15%/+30%, capped 0.999 (Kay 2026-10-20) | function
+  Water + arabinan -> arabinose            | Conversion                                 | -              | base=0.88                   | Triangle lo=0.748 mode=0.88 hi=0.999 | GENERIC -> -15%/+30%, capped 0.999 (Kay 2026-10-20) | function
+  Water + arabinan -> arabinose oligomer   | Conversion                                 | -              | base=0.024                  | Triangle lo=0.0204 mode=0.024 hi=0.0312 | GENERIC -> -15%/+30%, capped 0.999 (Kay 2026-10-20) | function
+  Arabinan -> 2 water + furfural           | Conversion                                 | -              | base=0.005                  | Triangle lo=0.00425 mode=0.005 hi=0.0065 | GENERIC -> -15%/+30%, capped 0.999 (Kay 2026-10-20) | function
+  Acetate -> acetic acid                   | Conversion                                 | -              | base=1.0                    | Triangle lo=0.85 mode=1.0 hi=1 | GENERIC -> -15%/+30%, capped 0.999 (Kay 2026-10-20) | function
+  Lignin -> soluble lignin                 | Conversion                                 | -              | base=0.05                   | Triangle lo=0.0425 mode=0.05 hi=0.065 | GENERIC -> -15%/+30%, capped 0.999 (Kay 2026-10-20) | function
+
+=== R2 exponents ===
+  PASS  exponent (CostItemSetter key 'n') parameters left: 0 []
+
+=== R1 rule bounds ===
+  PASS  148 rule parameters checked (failures listed above, if any)
+
+=== R5 sourced ranges / year basis ===
+  PASS  electricity baseline 0.0681 == 0.0681 for 2019_ethanol (the runner only checks lb < base < ub, the round-2 runner also asserts it exactly, runner build_model)
+  PASS  Electricity price Triangle(0.0551, 0.0681, 0.1292) vs (0.0551, 0.1292) mode 0.0681
+  PASS  Pellet price Triangle(0.15632473646504966, 0.166, 0.17347518166001435) base 0.166
+  WARN  Pellet price: 2024 monthly-spread multipliers applied to a 2019 baseline (disclosed: 2019 UA script :222-226 and the round-2 ua_rules docstring)
+  PASS  Natural gas price Triangle(0.08642071646808511, 0.127214388, 0.18444152910638298) base 0.127214388
+  PASS  NG baseline equals stream_utility_prices["Natural gas"]
+  WARN  Natural gas price: 2024 monthly-spread multipliers applied to a 2019 baseline (disclosed: 2019 UA script :222-226 and the round-2 ua_rules docstring)
+
+=== R3/R4 purged parameters absent ===
+  PASS  dead cost-item parameters left: []
+  PASS  gas-fired BT cost-item parameters registered: []
+  PASS  gas-fired BT 'Boiler' line has a purchase multiplier
+  PASS  gas-fired BT 'Heat recovery HX' line has a purchase multiplier
+
+=== inert parameters (zero flow / zero duty / zero-cost unit) ===
+  PASS  one 'Water price' parameter (found 1)
+  PASS  'Water price' drives utilities ['Process water', 'Reverse osmosis water'], expected ['Process water', 'Reverse osmosis water']
+  PASS  water feeds at the process-water price not tied to Water price: []
+  PASS  tied water feeds are at the water price
+  PASS  utility price 'Natural gas' (price 0.127214388, flow 5421 kg/hr): 1 parameter(s), expected 1
+  PASS  utility price 'Ash disposal' (price -0.0318, flow 0.3517 kg/hr): 1 parameter(s), expected 1
+  PASS  utility price 'Reverse osmosis water' (price 0.000271215, flow 7.445e+04 kg/hr): 0 parameter(s), expected 0
+  PASS  utility price 'Process water' (price 0.000271215, flow 6.499e+04 kg/hr): 0 parameter(s), expected 0
+
+=== duplicates / index uniqueness ===
+  PASS  ua_rules._check: no exponent, no duplicate target
+  PASS  duplicate write targets (incl. biosteam set_price): []
+  PASS  (element_name, name) unique over parameters + metrics
+
+=== purchase-cost multipliers ===
+  PASS  R337: _cost wrapped on the instance
+  PASS  R337: all factors 1.0 at baseline {'Disc mill': 1.0}
+  PASS  R337: line 'Disc mill' exists
+  PASS  T6_LiveStripper: _cost wrapped on the instance
+  PASS  T6_LiveStripper: all factors 1.0 at baseline {<object object at 0x7fe2c3387c60>: 1.0}
+  PASS  D_PLT1: _cost wrapped on the instance
+  PASS  D_PLT1: all factors 1.0 at baseline {'Dryer': 1.0}
+  PASS  D_PLT1: line 'Dryer' exists
+  PASS  U_PLT3: _cost wrapped on the instance
+  PASS  U_PLT3: all factors 1.0 at baseline {'Pellet mill': 1.0, 'Feeder': 1.0}
+  PASS  U_PLT3: line 'Pellet mill' exists
+  PASS  U_PLT3: line 'Feeder' exists
+  PASS  U_PLT4: _cost wrapped on the instance
+  PASS  U_PLT4: all factors 1.0 at baseline {'Pellet cooler': 1.0}
+  PASS  U_PLT4: line 'Pellet cooler' exists
+  PASS  U_PLT5: _cost wrapped on the instance
+  PASS  U_PLT5: all factors 1.0 at baseline {'Screener/shaker': 1.0}
+  PASS  U_PLT5: line 'Screener/shaker' exists
+  PASS  U_PLT6: _cost wrapped on the instance
+  PASS  U_PLT6: all factors 1.0 at baseline {'Bagging system': 1.0, 'Conveyor, tanks, etc.': 1.0}
+  PASS  U_PLT6: line 'Bagging system' exists
+  PASS  U_PLT6: line 'Conveyor, tanks, etc.' exists
+  PASS  T6_LiveRectification: _cost wrapped on the instance
+  PASS  T6_LiveRectification: all factors 1.0 at baseline {<object object at 0x7fe2c3387c60>: 1.0}
+  PASS  BiogasTurbine_Expander: _cost wrapped on the instance
+  PASS  BiogasTurbine_Expander: all factors 1.0 at baseline {'Gas turbine package': 1.0}
+  PASS  BiogasTurbine_Expander: line 'Gas turbine package' exists
+  PASS  BT: _cost wrapped on the instance
+  PASS  BT: all factors 1.0 at baseline {'Boiler': 1.0, 'Heat recovery HX': 1.0}
+  PASS  BT: line 'Boiler' exists
+  PASS  BT: line 'Heat recovery HX' exists
+  PASS  13 multiplier parameters vs 13 factors
+
+=== module globals ===
+  PASS  DISC_MILL_SPECIFIC_ENERGY_MJ_PER_KG: setter writes cbp_reactor; read by ['Consolidated_Bioprocessing._cost'] in the same module dict
+  PASS  KUBIS_PELLET_INSTALL_FACTOR: setter writes pellet_train; read by ['_KubisPerTrainCostMixin._cost'] in the same module dict
+  PASS  _DRYER_KW: setter writes pellet_train; read by ['_KubisPerTrainCostMixin._cost'] in the same module dict
+
+=== gas-turbine efficiency coupling ===
+  PASS  BiogasTurbine_Expander.efficiency is a property read in _set_power (turbine.py:103-109, :142-144)
+  PASS  BiogasTurbine_FuelComp.driver_efficiency 1.0050761421319796 == eta_mech/eta_gen 1.0050761421319796
+  PASS  BiogasTurbine_AirComp.driver_efficiency 1.0050761421319796 == eta_mech/eta_gen 1.0050761421319796
+
+=== reactor specifications ===
+  PASS  R337: specs ['_dose_R337_nutrients', '_ua_renormalize'], run_after_specifications=True (ok; 1 _ua_renormalize)
+  WARN  R337: other specifications ['_dose_R337_nutrients', '_ua_renormalize'] now run with run_after_specifications=True; confirm none calls _run itself (it would run twice)
+
+=== basis ===
+  PASS  tea.system.TEA is the build tea (_tea.py:457)
+  PASS  CEPCI 607.5 == 607.5
+  PASS  labor_cost 3049885.86 == 3049885.86
+
+=== --simulate checks ===
+  PASS  R337: multipliers at 1.0 reproduce baseline purchase/installed costs
+  PASS  T6_LiveStripper: multipliers at 1.0 reproduce baseline purchase/installed costs
+  PASS  D_PLT1: multipliers at 1.0 reproduce baseline purchase/installed costs
+  PASS  U_PLT3: multipliers at 1.0 reproduce baseline purchase/installed costs
+  PASS  U_PLT4: multipliers at 1.0 reproduce baseline purchase/installed costs
+  PASS  U_PLT5: multipliers at 1.0 reproduce baseline purchase/installed costs
+  PASS  U_PLT6: multipliers at 1.0 reproduce baseline purchase/installed costs
+  FAIL  T6_LiveRectification: multipliers at 1.0 reproduce baseline purchase/installed costs
+  PASS  BiogasTurbine_Expander: multipliers at 1.0 reproduce baseline purchase/installed costs
+  FAIL  BT: multipliers at 1.0 reproduce baseline purchase/installed costs
+  PASS  price metric 1.440486935469748 vs build 1.4401714086699196 (0.022%)
+  PASS  R337 multiplier 1.3 scales only 'Disc mill' (expected exact if R337 is frozen; within 1e-4 otherwise)
+  PASS  R337 effluent ethanol responds to a -10% conversion change (20471.03584850265 -> 19300.89809889707)
+  FAIL  BT cost_items['Heat recovery HX'].cost x1.3 changes the line (122499.86282578875 -> 122499.86282578875)
+
+3 FAIL, 3 WARN

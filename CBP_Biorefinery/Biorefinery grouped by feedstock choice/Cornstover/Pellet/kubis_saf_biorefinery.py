@@ -57,7 +57,13 @@ from parameters import SAF_DENSITY_KGGAL  # noqa: E402
 
 # Same Kubis et al. (2023) Tier B rectification targets that
 # print_full_scenario_ii_report() checks the ethanol-only build against.
-_KUBIS_REFERENCE_CONDENSER_DUTY_KJ_PER_HR = 84.9e6
+# NOTE: this 84.9e6 kJ/hr (-20.3 MMkcal/hr) figure is from LYND 2017's
+# reference-case rectification column (2 atm, 35 stages), NOT from Kubis.
+# Kubis does not disclose a condenser duty for the revised Scenario I column
+# (3.1 atm, 24 stages, feeds at 16/10) that this model implements, so any
+# ratio against it is a comparison with Lynd 2017 across a different column
+# geometry -- not an open Kubis validation gap.
+_LYND2017_REFERENCE_CONDENSER_DUTY_KJ_PER_HR = 84.9e6
 
 
 def build_kubis_saf_biorefinery(
@@ -111,8 +117,8 @@ def build_kubis_saf_biorefinery(
     if tier_b_result.get('condenser_Q_kJ_per_hr') is not None:
         _Q = abs(tier_b_result['condenser_Q_kJ_per_hr'])
         print(f"  Tier B condenser Q: {_Q:,.0f} kJ/hr "
-              f"({_Q / _KUBIS_REFERENCE_CONDENSER_DUTY_KJ_PER_HR:.2f}x Kubis ref, "
-              f"{_KUBIS_REFERENCE_CONDENSER_DUTY_KJ_PER_HR:,.0f} kJ/hr)")
+              f"({_Q / _LYND2017_REFERENCE_CONDENSER_DUTY_KJ_PER_HR:.2f}x Kubis ref, "
+              f"{_LYND2017_REFERENCE_CONDENSER_DUTY_KJ_PER_HR:,.0f} kJ/hr)")
 
     tea = pellet_result['tea']
     FE = pellet_result['F']

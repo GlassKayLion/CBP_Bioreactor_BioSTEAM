@@ -1,0 +1,719 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+ua_rules_2026_10_21.py
+======================
+Uncertainty-parameter rules for the corn stover Kubis-basis UA, as decided by
+Kay Glass on 2026-10-20/21 (parameters_provenance.csv, row "UA default range
+for parameters without a sourced range"; ua_parameter_inventory_2026-10-20.csv).
+
+The rule (Kay's decision)
+-------------------------
+* Every parameter WITHOUT a sourced range gets Triangle(0.85 x base, base,
+  1.30 x base). This replaces the generic +/-10% (BioSTEAM
+  load_default_parameters' default and parameters.py UNCERTAINTY_LB/UB_MULT).
+  Cited (Kay, 2026-10-22) to both: Loh, Lyons & White, "Process Equipment Cost
+  Estimation: Final Report", DOE/NETL, 2002, p. 3 ("+30%/-15%" for budget
+  estimates; the band the 2019 UA script already cites for equipment costs),
+  and the DOE cost-estimate classification (DOE G 413.3-21, Cost Estimating
+  Guide, 2011, Tables 4-2/4-3, AACE classes; Class 3 framing). For NON-cost parameters
+  (conversions, specific energy, moisture, efficiencies, prices, labor/FOC
+  factors, income tax, ...) the band is Kay's decision, not a sourced range.
+* A negative baseline gets the band on its magnitude (more negative = +30%).
+* Fractions are capped: reaction conversions at 0.999 (or the baseline, if the
+  baseline is higher), efficiencies and pellet moisture at 1.0.
+* Sourced ranges are kept: electricity price, pellet price, natural-gas price
+  and, in the SAF configurations, the RN / RD / H2 price ranges from
+  parameters.py (Uniform).
+* HELD FIXED: every equipment scaling exponent; the Kubis AD conversions and
+  CH4 fraction; the ethanol-to-SAF split; the pellet train size.
+* ADDED (not reachable by load_default_parameters): disc-mill purchase cost and
+  specific energy; Kubis per-train pellet purchase costs, install factor, dryer
+  power per train and pellet moisture; gas-fired boiler 'Boiler' and 'Heat
+  recovery HX' purchase costs; gas-turbine package purchase cost; generator and
+  compressor mechanical efficiencies; distillation column purchase costs;
+  labor cost, labor burden, property insurance, maintenance; and every
+  stream-utility price the plant actually uses (process water, RO water, ash
+  disposal, ...; natural gas is the sourced parameter above).
+
+Removed as having no effect (checked against the source and the live build)
+--------------------------------------------------------------------------
+* cost-item parameters of the Kubis per-train pellet units (their _cost clears
+  those lines, pellet_train.py:513-523) and the dryer's kW (overwritten, :522);
+* every cost-item parameter of a gas-fired boiler (GasFiredBoilerTurbogenerator
+  writes its lines from class constants, pellet_scenario_poplar.py:179-224;
+  the Corrected subclass only reads cost_items[k].CE);
+* auto price parameters of streams with zero flow, heat-utility agent prices
+  with no duty in the plant, and cost-item BASE-COST parameters whose purchase
+  line is zero in the baseline build, and electricity-rate parameters of cost
+  items that draw no power (zero design basis or false condition). A zero cost
+  line alone does not remove the electricity rate: a @cost item books its power
+  even when its cost line is zero (biosteam/units/decorators/_cost.py:126-161).
+
+One water price: every purchase of plain water priced at the process-water
+price in the build (the 'Process water' utility, water feeds such as
+water_for_solids_loading and makeup_water at that same price, and the
+'Reverse osmosis water' utility when it has that same price, as on the 2019
+Kubis basis) is driven by ONE parameter, so the same commodity is not drawn
+several times independently.
+
+Mean shifts (disclosed): Triangle(0.85, 1, 1.30) has mean 1.05 x baseline, so
+UA means sit about +5% above the deterministic value for every rule parameter.
+Sourced triangles: electricity 2019 +23.5% (mean 0.0841 vs 0.0681); electricity
+2024 see ELECTRICITY_BOUNDS_2024; natural gas +4.3%; pellet -0.4%. Capped
+efficiencies have mean about 0.955 x baseline.
+
+The pellet and natural-gas spreads come from 2024 monthly data. In the 2019
+configuration they are applied to the 2019 baselines (pellet 0.166 USD/kg,
+NG 0.1272 USD/kg): the 2024 relative spread stands in for 2019's (as disclosed
+in the 2019 UA script).
+
+How the added cost parameters work
+----------------------------------
+Several capital lines are computed from constants inside a unit's own
+``_cost``. They are varied with a purchase-cost MULTIPLIER (baseline 1.0,
+Triangle(0.85, 1, 1.30)): the unit's ``_cost`` is wrapped on the instance (the
+mechanism BioSTEAM's own System debug/profile modes use, biosteam/_system.py:
+3453) and the named ``baseline_purchase_costs`` lines are scaled right after
+the original ``_cost`` assigns them. Each such line is linear in its reference
+cost, so the multiplier equals varying the reference cost. Only lines created
+by that ``_cost`` call are scaled (Unit._setup clears the dict before every
+run, _unit.py:805-819), so a line is never scaled twice. Auxiliary-unit lines
+(column condensers, reboilers, pumps) are added later by ``_load_costs`` and are
+NOT scaled. Installation (bare-module) factors are not varied, except the Kubis
+pellet install factor.
+
+Not varied (no parameter exists for them): capital of non-@cost units other
+than distillation columns (heat exchangers, pumps, compressors, flashes, ETJ
+reactor vessels, storage tanks without cost items).
+
+Random seeds: none are set anywhere in this module.
+"""
+from __future__ import annotations
+
+import sys
+
+import biosteam as bst
+from chaospy import distributions as shape
+from collections import defaultdict
+from biosteam.evaluation.evaluation_tools.parameter import Setter, CostItemSetter
+
+__all__ = ('LB_FRAC', 'UB_FRAC', 'rule_triangle', 'apply_ua_rules',
+           'add_r337_reaction_parameters', 'add_etj_reaction_parameters',
+           'dump_parameters')
+
+LB_FRAC = 0.15
+UB_FRAC = 0.30
+CONVERSION_CAP = 0.999
+EFFICIENCY_CAP = 1.0
+
+# Sourced price ranges -------------------------------------------------------
+# Electricity, 2019 basis (copied from ethanol_only_uncertainty_cornstover_kubis_
+# wwt_fork.py:187-188): EIA Electric Power Monthly, Dec 2019 edition, Table 5.6.B,
+# industrial, YTD Jan-Oct 2019 (preliminary): West South Central 5.51, New England
+# 12.92 c/kWh. Mode = live baseline 0.0681 (Kubis 2019 annual US average).
+ELECTRICITY_BOUNDS_2019 = (0.0551, 0.1292)
+# Electricity, 2024 basis: EIA Electric Power Annual, Table 2.10 "Average Price of
+# Electricity to Ultimate Customers by End-Use Sector, by State, 2024 and 2023",
+# industrial, 2024 (final): West South Central 6.05, New England 16.28 c/kWh;
+# U.S. Total 8.13 = the model's 0.0813 baseline (parameters.py ELECTRICITY_PRICE).
+# Same method as the 2019 bounds and Hafi's (low WSC, high New England).
+# Triangle(0.0605, 0.0813, 0.1628) has mean 0.1015 (+24.9%).
+# PENDING KAY'S CONFIRMATION: replaces the March-2025 single-month bounds
+# (0.0641, 0.1798) of kubis_saf_price_params.py:46.
+ELECTRICITY_BOUNDS_2024 = (0.0605, 0.1628)
+# Pellet price: EIA Monthly Densified Biomass Fuel Report, export sales, 12 months
+# of 2024, min/mean and max/mean (2019 UA script :227-228).
+PELLET_PRICE_MULT = (0.9417152799099376, 1.0450312148193635)
+# Natural gas: Henry Hub monthly spot 2024 (MHHNGSP), min/mean and max/mean
+# (2019 UA script :248-249).
+NG_PRICE_MULT = (0.6793313069908814, 1.4498480243161094)
+
+_ALL_NEW_LINES = object()   # sentinel: scale every line the wrapped _cost creates
+
+
+# ----------------------------------------------------------------------------
+# The rule
+# ----------------------------------------------------------------------------
+def rule_triangle(base, cap=None):
+    """Triangle(0.85 x base, base, 1.30 x base); bounds on the magnitude for a
+    negative base; upper bound capped at ``cap`` (never below the base)."""
+    base = float(base)
+    if base == 0.:
+        raise ValueError('rule_triangle needs a non-zero baseline')
+    lo, hi = (1. - LB_FRAC) * base, (1. + UB_FRAC) * base
+    if base < 0.:
+        lo, hi = hi, lo
+    if cap is not None and hi > cap:
+        hi = max(cap, base)
+    return shape.Triangle(lo, base, hi)
+
+
+def _rule_shape(mid):
+    return rule_triangle(mid)
+
+
+# ----------------------------------------------------------------------------
+# Bookkeeping
+# ----------------------------------------------------------------------------
+class _Registry:
+    def __init__(self):
+        self.category = {}          # id(Parameter) -> category text
+
+    def tag(self, p, category):
+        self.category[id(p)] = category
+        return p
+
+
+def _target(p):
+    """What a parameter writes to, for duplicate detection (None if unknown)."""
+    s = p.setter
+    if isinstance(s, Setter):
+        return ('attr', id(s.obj), s.attr)
+    if isinstance(s, CostItemSetter):
+        return ('cost_item', id(s.item), s.key)
+    return getattr(s, '_ua_target', None)
+
+
+def _purge(model, predicate, label):
+    before = len(model._parameters)
+    model._parameters = [p for p in model._parameters if not predicate(p)]
+    n = before - len(model._parameters)
+    print(f"  [UA purge] {label}: {n} removed")
+    return n
+
+
+def _mro_names(obj):
+    return {c.__name__ for c in type(obj).__mro__}
+
+
+def _add(model, reg, category, setter, *, name, element, units, baseline,
+         distribution, target, kind='coupled'):
+    setter._ua_target = target
+    p = model.parameter(setter, element=element, kind=kind, name=name,
+                        units=units, distribution=distribution, baseline=baseline)
+    return reg.tag(p, category)
+
+
+# ----------------------------------------------------------------------------
+# Purchase-cost multipliers (instance-level _cost wrapper)
+# ----------------------------------------------------------------------------
+def _cost_factors(unit):
+    """Wrap ``unit._cost`` once and return its {line: factor} dict."""
+    factors = getattr(unit, '_ua_cost_factors', None)
+    if factors is not None:
+        return factors
+    factors = {}
+    original = unit._cost
+
+    def _cost_with_ua_factors(*args, **kwargs):
+        bpc = unit.baseline_purchase_costs
+        before = set(bpc)
+        out = original(*args, **kwargs)
+        default = factors.get(_ALL_NEW_LINES, 1.)
+        for line in list(bpc):
+            if line in before:
+                continue            # not created by this call: never scale twice
+            f = factors.get(line, default)
+            if f != 1.:
+                bpc[line] *= f
+        return out
+
+    unit._cost = _cost_with_ua_factors
+    unit._ua_cost_factors = factors
+    return factors
+
+
+def _add_cost_multiplier(model, reg, unit, line, label):
+    """Purchase-cost multiplier on one line of ``unit`` (or every line its own
+    _cost creates, when line is _ALL_NEW_LINES)."""
+    bpc = unit.baseline_purchase_costs
+    if line is _ALL_NEW_LINES:
+        if not bpc:
+            raise RuntimeError(f'{unit.ID}: no purchase-cost lines to scale')
+    elif not bpc.get(line):
+        raise KeyError(f"{unit.ID}: purchase-cost line {line!r} missing or zero "
+                       f"(lines: {list(bpc)})")
+    factors = _cost_factors(unit)
+    factors[line] = 1.
+
+    def set_factor(f, _factors=factors, _line=line):
+        _factors[_line] = f
+
+    key = 'all column lines' if line is _ALL_NEW_LINES else line
+    return _add(model, reg, 'ADDED (Kay 2026-10-21): purchase-cost multiplier',
+                set_factor, name=f'{label} purchase cost multiplier', element=unit,
+                units='x baseline', baseline=1., distribution=rule_triangle(1.),
+                target=('cost_factor', id(unit), key))
+
+
+def _add_attribute(model, reg, obj, attr, *, name, element, units, category,
+                   cap=None, on_set=None):
+    base = getattr(obj, attr)
+
+    def set_value(v, _obj=obj, _attr=attr, _on_set=on_set):
+        setattr(_obj, _attr, v)
+        if _on_set is not None:
+            _on_set()
+
+    return _add(model, reg, category, set_value, name=name, element=element,
+                units=units, baseline=base, distribution=rule_triangle(base, cap),
+                target=('attr', id(obj), attr))
+
+
+def _module_defining(unit, attr, method='_cost'):
+    """Module that owns the class (in unit's MRO) defining ``method`` and a
+    module-level ``attr``; checks that ``method`` really reads that module's
+    globals (it would not if the module were loaded twice under two names)."""
+    for cls in type(unit).__mro__:
+        mod = sys.modules.get(cls.__module__)
+        if mod is not None and method in cls.__dict__ and hasattr(mod, attr):
+            fn = cls.__dict__[method]
+            if getattr(fn, '__globals__', None) is not vars(mod):
+                raise RuntimeError(f'{cls.__name__}.{method} does not read the globals of '
+                                   f'{mod.__name__}; a runtime change to {attr} would not reach it')
+            return mod
+    raise RuntimeError(f'{unit.ID}: no class in the MRO defines {method} in a '
+                       f'module with {attr}')
+
+
+def _item_draws_power(unit, item):
+    if not item.kW:
+        return False
+    if item.condition is not None and not item.condition():
+        return False
+    S = unit.design_results.get(item.basis, 0.)
+    if item.magnitude:
+        S = abs(S)
+    if item.lb is not None and S < item.lb:
+        S = item.lb
+    return bool(S)
+
+
+def _used_agent_ids(units):
+    used = set()
+    for u in units:
+        for hu in u.heat_utilities:
+            if hu.agent is not None and (hu.duty or hu.flow):
+                used.add(hu.agent.ID)
+    return used
+
+
+def _utility_flows(units):
+    """{utility name: total kg/hr} over units, for utilities priced through
+    bst.stream_utility_prices (inlet/outlet streams with zero stream price, the
+    same condition Unit uses when costing them, _unit.py:974-975)."""
+    flows = defaultdict(float)
+    for u in units:
+        ins, outs = u._ins._streams, u._outs._streams
+        for name, i in u._inlet_utility_indices.items():
+            if ins[i].price == 0.:
+                flows[name] += ins[i].F_mass
+        for name, i in u._outlet_utility_indices.items():
+            if outs[i].price == 0.:
+                flows[name] += outs[i].F_mass
+    return flows
+
+
+# ----------------------------------------------------------------------------
+# Main entry point
+# ----------------------------------------------------------------------------
+def apply_ua_rules(model, *, FE, tea, feedstock, priced_product,
+                   electricity_bounds, pellet_units=None, pellet_stream=None,
+                   restated_streams=(), saf_price_ranges=None):
+    """
+    Register every UA parameter on ``model`` under the 2026-10-20/21 rules.
+
+    priced_product : the stream whose price is the solved metric (purged).
+    restated_streams : other streams whose auto price parameter must go
+        (e.g. a zero-flow ethanol_product in the SAF configurations).
+    saf_price_ranges : {stream: (lb, ub)} Uniform ranges for RN / RD / H2
+        (sourced, parameters.py), SAF configurations only.
+    Returns the registry used by dump_parameters().
+    """
+    reg = _Registry()
+    units = tea.system.units
+    BT = getattr(FE, 'BT', None)
+    if BT is None:
+        raise RuntimeError('FE.BT not found; every configuration here has a boiler')
+
+    # 1. BioSTEAM defaults, built directly with the rule.
+    model.load_default_parameters(feedstock, shape=_rule_shape,
+                                  bounded_shape=_rule_shape, operating_days=False)
+    for p in model._parameters:
+        reg.tag(p, 'GENERIC -> -15%/+30% (Kay 2026-10-20)')
+
+    # 2. Purges.
+    if not _purge(model, lambda p: isinstance(p.setter, CostItemSetter) and p.setter.key == 'n',
+                  'equipment scaling exponents (held fixed, Kay 2026-10-21)'):
+        raise RuntimeError('no exponent parameters found to remove; load_default_parameters changed?')
+
+    dead = set()
+    per_train = {}
+    dryer = None
+    if pellet_units:
+        dryer = pellet_units['dryer']
+        if '_KubisPerTrainCostMixin' not in _mro_names(dryer):
+            raise RuntimeError(f'{dryer.ID} is not on the Kubis per-train basis; '
+                               'apply_kubis_pellet_alignment was not applied')
+        pellet_mod = _module_defining(dryer, 'KUBIS_PELLET_PER_TRAIN_COST')
+        for key in pellet_mod.KUBIS_PELLET_PER_TRAIN_COST:
+            u = pellet_units[key]
+            if '_KubisPerTrainCostMixin' not in _mro_names(u):
+                raise RuntimeError(f'{u.ID} ({key}) is not on the Kubis per-train basis')
+            per_train[key] = u
+    for u in per_train.values():
+        for item in getattr(u, 'cost_items', {}).values():
+            dead.add(('cost_item', id(item), 'cost'))
+            if u is dryer:
+                dead.add(('cost_item', id(item), 'kW'))
+    gas_fired = 'GasFiredBoilerTurbogenerator' in _mro_names(BT)
+    if gas_fired:
+        for item in BT.cost_items.values():
+            for key in ('cost', 'kW'):
+                dead.add(('cost_item', id(item), key))
+    # Base costs of cost items whose purchase line is zero in every unit that
+    # carries them. Only 'cost': the item's kW still books power (see docstring).
+    live_items = set()
+    for u in units:
+        for line, item in getattr(u, 'cost_items', {}).items():
+            if u.baseline_purchase_costs.get(line):
+                live_items.add(id(item))
+    for u in units:
+        for line, item in getattr(u, 'cost_items', {}).items():
+            if id(item) not in live_items:
+                dead.add(('cost_item', id(item), 'cost'))
+    # Electricity rates of cost items that draw no power: the @cost decorator
+    # books kW x S / item.S, with S the item's design basis (clamped up to lb),
+    # and skips items whose condition is false (decorators/_cost.py:126-161).
+    powered = set()
+    for u in units:
+        for line, item in getattr(u, 'cost_items', {}).items():
+            if _item_draws_power(u, item):
+                powered.add(id(item))
+    for u in units:
+        for line, item in getattr(u, 'cost_items', {}).items():
+            if id(item) not in powered:
+                dead.add(('cost_item', id(item), 'kW'))
+    _purge(model, lambda p: _target(p) in dead,
+           'cost-item parameters the current costing never uses, or base costs with a zero line')
+
+    restated = [priced_product, *restated_streams]
+    if pellet_stream is not None:
+        restated.append(pellet_stream)
+    if saf_price_ranges:
+        restated.extend(saf_price_ranges)
+    restated_ids = {id(s) for s in restated}
+    if not _purge(model, lambda p: isinstance(p.setter, Setter) and p.setter.attr == 'price'
+                  and id(p.setter.obj) in restated_ids,
+                  'auto price parameters of solved / re-registered streams'):
+        raise RuntimeError('the solved product had no auto price parameter to remove')
+    _purge(model, lambda p: isinstance(p.setter, Setter) and p.setter.attr == 'price'
+           and isinstance(p.setter.obj, bst.Stream) and p.setter.obj.F_mass <= 0.,
+           'price parameters of streams with zero flow')
+    used_agents = _used_agent_ids(units)
+    _purge(model, lambda p: isinstance(p.setter, Setter)
+           and isinstance(p.setter.obj, bst.UtilityAgent)
+           and p.setter.obj.ID not in used_agents,
+           'heat-utility agent prices with no duty in the plant')
+    if _purge(model, lambda p: isinstance(p.element, str) and p.element == 'Electricity',
+              "auto 'Electricity' price parameter") != 1:
+        raise RuntimeError("expected exactly one auto 'Electricity' parameter")
+    _purge(model, lambda p: isinstance(p.element, str) and p.element == 'natural_gas',
+           "auto 'natural_gas' agent price parameter")
+
+    # 3. Sourced ranges.
+    base_e = bst.settings.electricity_price
+    lb, ub = electricity_bounds
+    if not lb < base_e < ub:
+        raise ValueError(f'electricity baseline {base_e} outside sourced bounds {electricity_bounds}')
+
+    def set_electricity_price(price):
+        bst.settings.electricity_price = price
+    _add(model, reg, 'SOURCED (EIA)', set_electricity_price, name='Electricity price',
+         element=None, units='USD/kWh', baseline=base_e,
+         distribution=shape.Triangle(lb, base_e, ub), target=('electricity_price',))
+
+    if pellet_stream is not None:
+        base_p = pellet_stream.price
+
+        def set_pellet_price(price, _s=pellet_stream):
+            _s.price = price
+        _add(model, reg, 'SOURCED (EIA 2024 monthly spread)', set_pellet_price,
+             name='Pellet price', element=pellet_stream, units='USD/kg', baseline=base_p,
+             distribution=shape.Triangle(base_p * PELLET_PRICE_MULT[0], base_p,
+                                         base_p * PELLET_PRICE_MULT[1]),
+             target=('attr', id(pellet_stream), 'price'))
+
+    # BoilerTurbogenerator.natural_gas_price is a property over
+    # bst.stream_utility_prices['Natural gas'] (_boiler_turbogenerator.py:238-245).
+    base_ng = BT.natural_gas_price
+    if not base_ng:
+        raise RuntimeError('BT.natural_gas_price is zero; no natural-gas parameter registered')
+
+    def set_ng_price(price, _bt=BT):
+        _bt.natural_gas_price = price
+    _add(model, reg, 'SOURCED (Henry Hub 2024 monthly spread)', set_ng_price,
+         name='Natural gas price', element=BT, units='USD/kg', baseline=base_ng,
+         distribution=shape.Triangle(base_ng * NG_PRICE_MULT[0], base_ng,
+                                     base_ng * NG_PRICE_MULT[1]),
+         target=('utility_price', 'Natural gas'))
+
+    for stream, (slb, sub) in (saf_price_ranges or {}).items():
+        if not slb <= stream.price <= sub:
+            raise ValueError(f'{stream.ID} price {stream.price} outside its sourced range ({slb}, {sub})')
+
+        def set_stream_price(price, _s=stream):
+            _s.price = price
+        _add(model, reg, 'SOURCED (parameters.py, Uniform)', set_stream_price,
+             name='Price', element=stream, units='USD/kg', baseline=stream.price,
+             distribution=shape.Uniform(slb, sub), target=('attr', id(stream), 'price'),
+             kind='isolated')
+
+    # 4. CEPCI and stream-utility prices (not covered by load_default_parameters).
+    def set_cepci(value):
+        bst.settings.CEPCI = value
+    _add(model, reg, 'GENERIC -> -15%/+30% (Kay 2026-10-20)', set_cepci, name='CEPCI',
+         element=None, units='-', baseline=bst.settings.CEPCI,
+         distribution=rule_triangle(bst.settings.CEPCI), target=('CEPCI',))
+
+    flows = _utility_flows(units)
+    tied = set()
+    pw = bst.stream_utility_prices.get('Process water')
+    if pw and flows.get('Process water', 0.) > 0.:
+        def _is_water_feed(st):
+            return (st.F_mass > 0. and st.price == pw
+                    and st.imass['Water'] / st.F_mass >= 0.99)
+        water_streams = [p.setter.obj for p in model._parameters
+                         if isinstance(p.setter, Setter) and p.setter.attr == 'price'
+                         and isinstance(p.setter.obj, bst.Stream) and _is_water_feed(p.setter.obj)]
+        water_ids = {id(st) for st in water_streams}
+        _purge(model, lambda p: isinstance(p.setter, Setter) and p.setter.attr == 'price'
+               and id(p.setter.obj) in water_ids,
+               'water-feed price parameters tied to the one water price')
+        tied = {k for k in ('Process water', 'Reverse osmosis water')
+                if bst.stream_utility_prices.get(k) == pw and flows.get(k, 0.) > 0.}
+
+        def set_water_price(v, _streams=tuple(water_streams), _keys=tuple(sorted(tied))):
+            for st in _streams:
+                st.price = v
+            for k in _keys:
+                bst.stream_utility_prices[k] = v
+        _add(model, reg, 'GENERIC -> -15%/+30% (Kay 2026-10-20); one draw for every water purchase at this price',
+             set_water_price, name='Water price', element='Utilities', units='USD/kg', baseline=pw,
+             distribution=rule_triangle(pw), target=('water_price',))
+        print(f"  [UA] one water price for: {[st.ID for st in water_streams] + sorted(tied)}")
+    utility_params = []
+    for name, price in bst.stream_utility_prices.items():
+        if name == 'Natural gas' or name in tied or not price or flows.get(name, 0.) <= 0.:
+            continue
+
+        def set_utility_price(v, _name=name):
+            bst.stream_utility_prices[_name] = v
+        _add(model, reg, 'GENERIC -> -15%/+30% (Kay 2026-10-20)', set_utility_price,
+             name=f'{name} price', element='Utilities', units='USD/kg', baseline=price,
+             distribution=rule_triangle(price), target=('utility_price', name))
+        utility_params.append(name)
+
+    # 5. Added parameters (Kay 2026-10-21).
+    R337 = FE.R337
+    _add_cost_multiplier(model, reg, R337, 'Disc mill', 'Disc mill')
+    disc_mod = _module_defining(R337, 'DISC_MILL_SPECIFIC_ENERGY_MJ_PER_KG')
+    _add_attribute(model, reg, disc_mod, 'DISC_MILL_SPECIFIC_ENERGY_MJ_PER_KG',
+                   name='Disc mill specific energy', element=R337, units='MJ/kg insoluble solids',
+                   category='ADDED (Kay 2026-10-21)')
+
+    if per_train:
+        for key, u in per_train.items():
+            for item, _cost_per_train in type(u)._kubis_items:
+                _add_cost_multiplier(model, reg, u, item, item)
+        _add_attribute(model, reg, pellet_mod, 'KUBIS_PELLET_INSTALL_FACTOR',
+                       name='Kubis pellet install factor', element=dryer, units='-',
+                       category='ADDED (Kay 2026-10-21)')
+        _add_attribute(model, reg, pellet_mod, '_DRYER_KW', name='Dryer power per train',
+                       element=dryer, units='kW', category='ADDED (Kay 2026-10-21)')
+        _add_attribute(model, reg, dryer, 'moisture_content', name='Pellet moisture',
+                       element=dryer, units='mass fraction', cap=EFFICIENCY_CAP,
+                       category='ADDED (Kay 2026-10-21)')
+
+    if gas_fired:
+        for line, label in (('Boiler', 'Gas boiler'), ('Heat recovery HX', 'Heat recovery HX')):
+            if BT.baseline_purchase_costs.get(line):
+                _add_cost_multiplier(model, reg, BT, line, label)
+        if not BT.baseline_purchase_costs.get('Boiler'):
+            raise RuntimeError("gas-fired boiler has no 'Boiler' purchase line")
+
+    expanders = [u for u in units if 'KubisPackageExpander' in _mro_names(u)]
+    if not expanders:
+        raise RuntimeError('no KubisPackageExpander (biogas turbine package) in tea.system')
+    for exp in expanders:
+        _add_cost_multiplier(model, reg, exp, 'Gas turbine package', 'Gas turbine package')
+        comps = tuple(exp.package_compressors)
+        for c in comps:
+            expected = exp.compressor_mechanical_efficiency / exp.efficiency
+            if abs(float(c.driver_efficiency) - expected) > 1e-9 * expected:
+                raise RuntimeError(
+                    f'{c.ID}.driver_efficiency {c.driver_efficiency} != eta_mech/eta_gen '
+                    f'{expected}; the efficiency coupling assumed here does not hold')
+
+        def _recouple(_exp=exp, _comps=comps):
+            for c in _comps:
+                c.driver_efficiency = _exp.compressor_mechanical_efficiency / _exp.efficiency
+        _add_attribute(model, reg, exp, 'efficiency', name='Generator efficiency',
+                       element=exp, units='-', cap=EFFICIENCY_CAP, on_set=_recouple,
+                       category='ADDED (Kay 2026-10-21)')
+        _add_attribute(model, reg, exp, 'compressor_mechanical_efficiency',
+                       name='Compressor mechanical efficiency', element=exp, units='-',
+                       cap=EFFICIENCY_CAP, on_set=_recouple,
+                       category='ADDED (Kay 2026-10-21)')
+
+    column_types = (bst.units.distillation.Distillation, bst.MESHDistillation)
+    columns = [u for u in units if isinstance(u, column_types)]
+    if len(columns) < 2:
+        raise RuntimeError(f'expected at least the beer stripper and rectification column; '
+                           f'found {[c.ID for c in columns]}')
+    for col in columns:
+        _add_cost_multiplier(model, reg, col, _ALL_NEW_LINES, f'{col.ID} column')
+
+    for attr, label in (('labor_cost', 'Labor cost'), ('labor_burden', 'Labor burden'),
+                        ('property_insurance', 'Property insurance'),
+                        ('maintenance', 'Maintenance')):
+        _add_attribute(model, reg, tea, attr, name=label, element='TEA',
+                       units='USD/yr' if attr == 'labor_cost' else 'fraction',
+                       category='ADDED (Kay 2026-10-21)')
+
+    print(f"  [UA] added: disc mill (2), pellet ({'yes' if per_train else 'none'}), "
+          f"gas boiler lines ({'yes' if gas_fired else 'no'}), gas-turbine packages "
+          f"({[e.ID for e in expanders]}), columns ({[c.ID for c in columns]}), "
+          f"utility prices ({utility_params}), labor/FOC (4)")
+    return reg
+
+
+def _check(model):
+    """No exponents left, no two parameters writing to the same target."""
+    seen = defaultdict(list)
+    for p in model._parameters:
+        if isinstance(p.setter, CostItemSetter) and p.setter.key == 'n':
+            raise RuntimeError(f'exponent parameter left in the model: {p.name}')
+        t = _target(p)
+        if t is not None:
+            seen[t].append(p.name)
+    dupes = {k: v for k, v in seen.items() if len(v) > 1}
+    if dupes:
+        raise RuntimeError(f'parameters writing to the same target: {list(dupes.values())}')
+
+
+# ----------------------------------------------------------------------------
+# Reaction conversions
+# ----------------------------------------------------------------------------
+def _normalize_conversions(parallel_rxn, caps):
+    """Rescale each group of reactions sharing a reactant so its total does not
+    exceed that group's cap (max(0.999, baseline total), so a group already at
+    1.0 in the build is left at its baseline)."""
+    by_reactant = defaultdict(list)
+    for r in parallel_rxn:
+        by_reactant[r.reactant].append(r)
+    for reactant, rxns in by_reactant.items():
+        total = sum(r.X for r in rxns)
+        cap = caps[reactant]
+        if total > cap:
+            scale = cap / total
+            for r in rxns:
+                r.X *= scale
+
+
+def _group_caps(parallel_rxn):
+    totals = defaultdict(float)
+    for r in parallel_rxn:
+        totals[r.reactant] += r.X
+    return {k: max(CONVERSION_CAP, v) for k, v in totals.items()}
+
+
+def _add_renormalization(reactor, groups):
+    """Specification that renormalizes the sampled conversions; the reactor's
+    own _run then runs after it (run_after_specifications = True, which
+    thermosteam needs to call _run at all when a unit has specifications,
+    thermosteam/network.py:1446-1457). Any existing specification (e.g. R337's
+    nutrient dosing, added with run=True) is kept and runs first."""
+    caps = [_group_caps(g) for g in groups]
+    reactor.specifications = [s for s in reactor.specifications
+                              if getattr(getattr(s, 'f', None), '__name__', '') != '_ua_renormalize']
+
+    def _ua_renormalize(_groups=groups, _caps=caps):
+        for g, c in zip(_groups, _caps):
+            _normalize_conversions(g, c)
+    reactor.add_specification(_ua_renormalize, run=True)
+
+
+def _add_conversion(model, reg, rxn, element):
+    base = float(rxn.X)
+    if base <= 0.:
+        return None
+
+    def set_conversion(X, _rxn=rxn):
+        _rxn.X = X
+    return _add(model, reg, 'GENERIC -> -15%/+30%, capped 0.999 (Kay 2026-10-20)',
+                set_conversion, name='Conversion', element=element, units='-',
+                baseline=base, distribution=rule_triangle(base, CONVERSION_CAP),
+                target=('rxn', id(rxn)))
+
+
+def add_r337_reaction_parameters(model, reg, R337):
+    n = 0
+    for group in (R337.fermentation, R337.solubilization):
+        for k in group:
+            if _add_conversion(model, reg, k, k.to_df()["Stoichiometry (by mol)"][0]) is not None:
+                n += 1
+    _add_renormalization(R337, (R337.fermentation, R337.solubilization))
+    print(f"  [UA] R337 conversions: {n}")
+
+
+def add_etj_reaction_parameters(model, reg, FE):
+    r201 = FE.R201.reaction
+    _add_conversion(model, reg, r201, 'Dehydration (R201)')
+    n = 1
+    for rxn in FE.R202.reaction:
+        product = str(rxn).split('->')[1].strip().split(',')[0].strip()
+        _add_conversion(model, reg, rxn, f'Oligomerization {product} (R202)')
+        n += 1
+    _add_renormalization(FE.R202, (FE.R202.reaction,))
+    # catalyst_price is a plain attribute read in _cost (ATJ atj_bst_units.py:72, :124).
+    for reactor, label in ((FE.R201, 'Dehydration catalyst'),
+                           (FE.R202, 'Oligomerization catalyst'),
+                           (FE.R203, 'Hydrogenation catalyst')):
+        _add_attribute(model, reg, reactor, 'catalyst_price', name='Catalyst price',
+                       element=label, units='USD/kg',
+                       category='GENERIC -> -15%/+30% (Kay 2026-10-20)')
+    print(f"  [UA] ETJ conversions: {n}; catalyst prices: 3")
+
+
+# ----------------------------------------------------------------------------
+# Output
+# ----------------------------------------------------------------------------
+def dump_parameters(model, reg, path):
+    import pandas as pd
+    _check(model)
+    rows = []
+    for p in model._parameters:
+        d = p.distribution
+        lo, hi = float(d.lower[0]), float(d.upper[0])
+        if isinstance(d, shape.Triangle):
+            mean = (lo + p.baseline + hi) / 3.
+        else:
+            mean = (lo + hi) / 2.
+        rows.append({
+            'element': getattr(p.element, 'ID', str(p.element)),
+            'parameter': p.name,
+            'units': p.units or '',
+            'baseline': p.baseline,
+            'lower': lo,
+            'upper': hi,
+            'distribution': type(d).__name__,
+            'mean_over_baseline': mean / p.baseline if p.baseline else float('nan'),
+            'category': reg.category.get(id(p), 'UNTAGGED'),
+        })
+    df = pd.DataFrame(rows)
+    df.to_csv(str(path), index=False)
+    print(f"  [UA] {len(rows)} parameters -> {path}")
+    print(df['category'].value_counts().to_string())
+    return df

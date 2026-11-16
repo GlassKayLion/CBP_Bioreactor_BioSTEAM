@@ -171,10 +171,31 @@ from feedwater_preheater import build_feedwater_preheater  # noqa: E402
 
 # --- Task 4 -----------------------------------------------------------------
 from biogas_boiler_turbine_split import build_biogas_boiler_turbine_split  # noqa: E402
-from biogas_gas_turbine import build_biogas_gas_turbine  # noqa: E402
+# 2026-10-19: Cornstover-local single-shaft electrical accounting for the
+# gas turbine (HANDOFF_biogas_turbine_2026-10-19.md). Replaces the shared
+# builder's silent BioSTEAM defaults (expander 0.65 generator, compressors
+# on 0.80 electric motors) with Kubis ESI Table 3 generator 98.5% /
+# compressor mechanical 99%. Aliased so the call at Task 4 is unchanged.
+# The shared Poplar biogas_gas_turbine.py is NOT modified. To revert, go back
+# to: from biogas_gas_turbine import build_biogas_gas_turbine
+# 2026-10-19, approved by Kay Glass: apply_single_gas_turbine_costing makes
+# the gas-fired boiler steam-only and removes its duplicate 'Gas turbine'
+# cost line (the train now carries Kubis's package cost). Used after Task 4.
+from biogas_gas_turbine_cornstover import (  # noqa: E402
+    build_biogas_gas_turbine_cornstover as build_biogas_gas_turbine,
+    apply_single_gas_turbine_costing,
+    KubisPackageExpander,
+)
 
 # --- Task 5 -----------------------------------------------------------------
 from capex_installation_factor_fix import apply_fix as apply_capex_fix  # noqa: E402
+# 2026-10-19, approved by Kay Glass: scale the gas boiler's capital cost on its
+# live steam duty (Seider Table 16.32 steam-boiler exponent 0.77). Fixes the
+# fallback in GasFiredBoilerTurbogenerator._cost that always costed the
+# boiler at the reference duty. Cornstover-local; no shared module edited.
+from gas_boiler_duty_scaling_cornstover import (  # noqa: E402
+    apply_gas_boiler_duty_scaling,
+)
 
 
 __all__ = ('build_scenario_ii_biorefinery',)
@@ -210,19 +231,47 @@ def _apply_tier_a_task1_elevated_steam(FE, report):
     RectificationColumn) can auto-select it.
     """
     BT = FE.BT
+    # Fail loudly, BEFORE mutating BT, if BT has no other_agents attribute
+    # rather than silently skipping the re-add below.
+    if not hasattr(BT, 'other_agents'):
+        raise AttributeError(
+            "FE.BT has no 'other_agents' attribute; cannot keep the "
+            "process steam demand visible to the boiler-turbogenerator "
+            "after the Task 1 agent reassignment."
+        )
     agent = register_elevated_pressure_steam_agent()
     T_before = BT.agent.T - 273.15
+    previous_agent = BT.agent
     BT.agent = agent
     BT.steam_demand = agent.to_stream()
     T_after = BT.agent.T - 273.15
+    # BoilerTurbogenerator._load_utility_agents (biosteam) deducts only the
+    # duties of unit heat utilities whose agent.ID is in
+    # (*BT.other_agents, BT.agent). Reassigning BT.agent above therefore
+    # drops the previous agent (process low-pressure steam) from the BT's
+    # steam-demand accounting unless it is re-added to BT.other_agents;
+    # with no steam users seen, the BT books all of its heat as
+    # electricity. The process units keep drawing the previous agent, so
+    # re-add it here. Entries matching the NEW agent's ID are removed from
+    # other_agents first: BT.agent is always scanned, so a duplicate would
+    # make biosteam 2.52+ (steam_utilities is a list) count that agent's
+    # duty twice.
+    other_agents = [a for a in BT.other_agents if a.ID != agent.ID]
+    if (previous_agent.ID != agent.ID
+            and previous_agent.ID not in {a.ID for a in other_agents}):
+        other_agents.append(previous_agent)
+    BT.other_agents = other_agents
     report['task1_elevated_steam'] = {
         'agent_ID': agent.ID,
         'T_before_C': T_before,
         'T_after_C': T_after,
         'P_atm': agent.P / 101325.0,
+        'previous_agent_ID': previous_agent.ID,
+        'BT_other_agent_IDs': [a.ID for a in BT.other_agents],
     }
     print(f"  [Tier A / Task1] FE.BT.agent steam T: {T_before:.1f} C "
-          f"-> {T_after:.1f} C (P={agent.P/101325.0:.2f} atm)")
+          f"-> {T_after:.1f} C (P={agent.P/101325.0:.2f} atm); "
+          f"BT.other_agents now {[a.ID for a in BT.other_agents]}")
 
 
 def _apply_tier_a_task4_biogas_split_turbine(FE, report):
@@ -331,6 +380,17 @@ def apply_tier_a_live_splices(pellet_result, run_resimulate=True):
     print("=" * 70)
 
     _apply_tier_a_task5_capex_fix(FE, report)
+    # Boiler cost scaled on live steam duty (gas-fired boiler only; a solids
+    # boiler, e.g. saf_config_a's, is left unchanged by the function itself).
+    _gbs = apply_gas_boiler_duty_scaling(FE.BT)
+    report['gas_boiler_duty_scaling'] = _gbs
+    if _gbs.get('applied'):
+        print(f"  [Tier A / boiler duty scaling] BT class -> {type(FE.BT).__name__}; "
+              f"Boiler cost will scale on live steam duty from the next simulate"
+              f"{' (already applied)' if _gbs.get('already_applied') else ''}")
+    else:
+        print(f"  [Tier A / boiler duty scaling] boiler left unchanged: "
+              f"{_gbs.get('reason')}")
     _apply_tier_a_task1_elevated_steam(FE, report)
     # Task 4 returns the newly-BUILT splitter/turbine-train units (or None if
     # skipped/failed) -- these are captured (TaskB fix, see
@@ -355,6 +415,32 @@ def apply_tier_a_live_splices(pellet_result, run_resimulate=True):
             'skipped': True, 'reason': f'unexpected failure: {e!r}',
         }
         print(f"  [Tier A / Task4] FAILED (reported honestly): {e!r}")
+
+    # 2026-10-19, approved by Kay Glass: cost the ONE gas turbine once (on the
+    # train's KubisPackageExpander) and make the boiler steam-only with no
+    # 'Gas turbine' cost line (Kubis & Lynd 2023 p. 4). Applied only when the
+    # train was built WITH Kubis package costing (a KubisPackageExpander) and
+    # will be re-simulated into the system; otherwise the boiler keeps Kubis's
+    # 'Gas turbine' line so the package is not dropped from CAPEX. A
+    # non-gas-fired boiler (e.g. saf_config_a's solids BT) is left unchanged
+    # by apply_single_gas_turbine_costing itself.
+    if run_resimulate and any(isinstance(u, KubisPackageExpander)
+                              for u in task4_new_units):
+        _sgt = apply_single_gas_turbine_costing(FE.BT)
+        report['single_gas_turbine_costing'] = _sgt
+        if _sgt.get('applied'):
+            print(f"  [Tier A / single GT costing] BT class -> "
+                  f"{type(FE.BT).__name__} (steam-only, no 'Gas turbine' line); "
+                  f"gas-turbine package costed on the train only")
+        else:
+            print(f"  [Tier A / single GT costing] boiler left unchanged: "
+                  f"{_sgt.get('reason')}; gas-turbine package costed on the train")
+    else:
+        report['single_gas_turbine_costing'] = {
+            'applied': False,
+            'reason': ('no KubisPackageExpander built, or run_resimulate=False; '
+                       "boiler keeps its 'Gas turbine' cost line"),
+        }
 
     if run_resimulate:
         # NOTE: a plain ``sys_obj.simulate()`` here reproduces the exact same
@@ -397,6 +483,43 @@ def apply_tier_a_live_splices(pellet_result, run_resimulate=True):
     else:
         report['resimulate_ok'] = None
         report['resimulate_error'] = 'run_resimulate=False; not attempted.'
+
+    # Diagnostic only (no behavior change): record how much process steam
+    # demand the BT actually sees after the splices/resimulation.
+    # (kJ/hr -> kW is /3600; side_steam enthalpy, if any, is not included.)
+    if report.get('resimulate_ok'):
+        try:
+            _bt = FE.BT
+            _hs_kW = sum(hu.duty for hu in _bt.steam_utilities) / 3600.0
+            report['bt_steam_visibility'] = {
+                'BT_agent_ID': _bt.agent.ID,
+                'BT_other_agent_IDs': [a.ID for a in _bt.other_agents],
+                'n_steam_utilities': len(_bt.steam_utilities),
+                'H_steam_kW': _hs_kW,
+                'Work_kW': _bt.design_results['Work'],
+                # Steam-only boiler (2026-10-19): surplus heat that BioSTEAM
+                # would have sent to a steam turbine is rejected to cooling.
+                'steam_only_surplus_heat_rejected_kW': getattr(
+                    _bt, 'steam_only_surplus_heat_rejected_kJ_hr', 0.) / 3600.0,
+                # Boiler duty scaling (2026-10-19): cost basis and the
+                # resulting 2004$ 'Boiler' line after re-simulation.
+                'boiler_steam_duty_cost_basis_kJ_s': _bt.design_results.get(
+                    'Boiler steam duty (cost basis)'),
+                'boiler_purchase_2004_usd': _bt.baseline_purchase_costs.get('Boiler'),
+            }
+            print(f"  [Tier A / BT steam check] steam utilities seen by BT: "
+                  f"{len(_bt.steam_utilities)} ({_hs_kW:,.0f} kW); "
+                  f"BT Work {_bt.design_results['Work']:,.0f} kW")
+            if not _bt.steam_utilities:
+                print("  [Tier A / BT steam check] WARNING: BT sees NO "
+                      "process steam demand after Tier A; if units draw "
+                      "steam, its fuel heat will be booked as surplus "
+                      "(rejected to cooling if the boiler is steam-only, "
+                      "otherwise as uncredited steam-turbine work).")
+        except Exception as e:
+            report['bt_steam_visibility'] = {'error': repr(e)}
+            print(f"  [Tier A / BT steam check] diagnostic failed "
+                  f"(reported, run continues): {e!r}")
 
     return report
 

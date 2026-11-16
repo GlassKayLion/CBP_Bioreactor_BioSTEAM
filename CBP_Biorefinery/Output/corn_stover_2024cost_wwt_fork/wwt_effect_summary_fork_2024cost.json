@@ -1,11 +1,11 @@
 {
-  "pellet_credit_usd_gal": 0.8663168980278706,
+  "pellet_credit_usd_gal": 0.8832514840643447,
   "caustic_usd_gal": 0.0,
   "makeup_water_usd_gal": 0.0,
-  "electricity_usd_gal": 0.1311249633225377,
-  "other_utility_usd_gal": 0.03746196633497743,
-  "tci_usd": 387401715.12225264,
-  "mesp_usd_gal": 1.3392954077319648,
+  "electricity_usd_gal": 0.1599126349761566,
+  "other_utility_usd_gal": 0.09240924533552415,
+  "tci_usd": 398854271.7739386,
+  "mesp_usd_gal": 1.3743195526754963,
   "gal_per_yr": 59608353.471605755,
   "scenario_tag": "fork_2024cost",
   "apply_wwt_splice": true

@@ -273,6 +273,7 @@ from scenario_ii_integration_driver_cornstover import (  # noqa: E402
                                      # actual default used by this script.
 )
 from tier_b_live_splice_cornstover import apply_tier_b_live_splice  # noqa: E402
+from corrected_cooling_tower import apply_corrected_cooling_tower  # noqa: E402
 
 # 2024$-basis cost-year constants. cepci and electricity_price are read
 # directly from Cornstover/parameters.py -- the same file already used as
@@ -320,7 +321,13 @@ PELLET_PRICE_2024_USD_PER_KG = (
     / _SHORT_TON_TO_KG
 )  # USD/kg, 2024$ -- 195.42 $/short ton mean -> evaluates to ~$0.21541/kg.
 
-_KUBIS_REFERENCE_CONDENSER_DUTY_KJ_PER_HR = 84.9e6
+# NOTE: this 84.9e6 kJ/hr (-20.3 MMkcal/hr) figure is from LYND 2017's
+# reference-case rectification column (2 atm, 35 stages), NOT from Kubis.
+# Kubis does not disclose a condenser duty for the revised Scenario I column
+# (3.1 atm, 24 stages, feeds at 16/10) that this model implements, so any
+# ratio against it is a comparison with Lynd 2017 across a different column
+# geometry -- not an open Kubis validation gap.
+_LYND2017_REFERENCE_CONDENSER_DUTY_KJ_PER_HR = 84.9e6
 _KUBIS_TARGET_Y_TOP_MASS = 0.925
 _KUBIS_TARGET_X_BOT_MASS = 0.0005
 
@@ -334,6 +341,36 @@ _KUBIS_TARGET_X_BOT_MASS = 0.0005
 KUBIS_SCENARIO_II_REPORTED_MESP_USD_PER_GAL = 1.34
 
 
+def _axe_denaturant(FE):
+    """
+    ADDED 2026-10-20 (approved by Kay Glass): drop the denaturant for the
+    ethanol-only Kubis comparison runs. Kubis & Lynd 2023 sell undenatured
+    gallons and have no denaturant line (TEA_Economics_6.22.23.xlsm OPEX VOC
+    rows 34-64). In these runs the denaturant was bought (~$2.46M/yr on the 2019 basis) and then
+    lost: Splitter_ETJ's split names only 'Ethanol', so the denaturant (and the
+    product water) went to the unconnected etj_feed stream
+    (cbp_etj_biorefinery_cornstover_kubis.py, Splitter_ETJ). The joined
+    ethanol-to-jet refinery is NOT changed -- only these ethanol-only drivers
+    call this. The dose is set each simulate by the ethanol-purification
+    specification on M701 from M701.denaturant_fraction (0.022), so setting
+    the fraction to 0 removes the purchase; the denaturant tank and pump then
+    size to zero.
+    """
+    M701 = FE.unit.M701
+    if not hasattr(M701, 'denaturant_fraction'):
+        raise RuntimeError("M701 has no 'denaturant_fraction'; cannot remove the denaturant")
+    M701.denaturant_fraction = 0.
+    print("  [denaturant] M701.denaturant_fraction set to 0 (ethanol-only Kubis comparison; "
+          "undenatured gallons, as Kubis)")
+
+
+def _check_denaturant_axed(FE):
+    flow = FE.stream.denaturant.F_mass
+    if flow > 1e-6:
+        raise RuntimeError(f"denaturant was to be removed but still flows at {flow:.3f} kg/hr")
+    print(f"  [denaturant] check: denaturant purchase = {flow:.3g} kg/hr")
+
+
 def solve_ethanol_only_mesp_with_kubis_wwt_fork_2024cost(
     pellet_price: float = PELLET_PRICE_2024_USD_PER_KG,
     run_tier_a_resimulate: bool = True,
@@ -341,6 +378,7 @@ def solve_ethanol_only_mesp_with_kubis_wwt_fork_2024cost(
     use_two_feed_column: bool = False,
     apply_wwt_splice: bool = True,
     wwt_splice_kwargs: dict = None,
+    include_denaturant: bool = False,
 ):
     """
     Same as solve_ethanol_only_mesp_with_kubis_wwt_fork() (the 2019$-basis
@@ -372,7 +410,16 @@ def solve_ethanol_only_mesp_with_kubis_wwt_fork_2024cost(
         cornstover_price=CORNSTOVER_PRICE_2024_USD_PER_KG,
         build_etj=False,
     )
+    if not include_denaturant:
+        _axe_denaturant(baseline_result['F'])
+    # ADDED 2026-10-20 (approved by Kay Glass): biosteam 2.44.3 CoolingTower flow-decay fix, as in
+    # the 2019 fork and saf_config_b. Without it the tower is costed at $0 / 0 kW (splice
+    # accounting CT_FLOW_RATE FAIL in the 2026-10-20 run). Takes effect on the next simulate().
+    apply_corrected_cooling_tower(baseline_result['F'])
     ethanol_MESP_gal_before_tier_a = baseline_result['MESP_gal']
+    if not include_denaturant:
+        print("  [denaturant] NOTE: the 'before' MESP below was solved during the build, "
+              "before the denaturant was removed, so it still includes the denaturant cost.")
     print(f"\n  Ethanol MESP before WWT splice / pellet scenario / Tier A / "
           f"Tier B: ${ethanol_MESP_gal_before_tier_a:.3f}/gal (NOT the "
           f"final answer)")
@@ -429,6 +476,39 @@ def solve_ethanol_only_mesp_with_kubis_wwt_fork_2024cost(
               "the MESP number as unreliable until this is fixed.")
         print("=" * 70)
 
+    # ADDED 2026-11-09 (decided by Kay Glass): (1) beer stripper fed at stage 1 instead of
+    # 20, with its reboiler duty from the whole-column energy balance
+    # (beer_stripper_energy_balance_2026_11_09.py); (2) turbine exhaust heat recovered as
+    # real steam that heats the stripper reboiler in a closed condensate loop, as Kubis &
+    # Lynd 2023 p. 3845 (exhaust cooled to 10 K above the 148 C process condensate;
+    # turbine_exhaust_heat_recovery_2026_11_09.py). (2) re-simulates the plant, so both
+    # take effect before the price solve. Both need the live units in the TEA system:
+    # if Tier B did not apply / did not re-simulate (stripper missing) or the gas turbine
+    # is not in the system (Tier A re-simulation off or failed), the affected fix is
+    # skipped with a printed warning, the result is a fallback, and the UA runner
+    # refuses to sample it.
+    from beer_stripper_energy_balance_2026_11_09 import (
+        apply_beer_stripper_feed_stage_and_energy_balance)
+    from turbine_exhaust_heat_recovery_2026_11_09 import apply_turbine_exhaust_heat_recovery
+    _units_now = set(pellet_result['tea'].system.units)
+    _stripper = getattr(pellet_result['F'].unit, 'T6_LiveStripper', None)
+    _expander = getattr(pellet_result['F'].unit, 'BiogasTurbine_Expander', None)
+    if _stripper is not None and _stripper in _units_now:
+        _loop = _expander is not None and _expander in _units_now
+        report['beer_stripper_energy_balance'] = apply_beer_stripper_feed_stage_and_energy_balance(
+            pellet_result, resimulate=not _loop,
+            require_pasteurization_condenser=not use_two_feed_column)
+        if _loop:
+            report['turbine_exhaust_heat_recovery'] = apply_turbine_exhaust_heat_recovery(
+                pellet_result, require_pasteurization_condenser=not use_two_feed_column)
+        else:
+            print("  *** turbine exhaust heat recovery NOT applied: the gas turbine is not in "
+                  "the TEA system (Tier A re-simulation off or failed). Fallback result.")
+    else:
+        print("  *** stripper fix and turbine exhaust heat recovery NOT applied: Tier B's "
+              "stripper is not in the TEA system (Tier B did not apply or did not "
+              "re-simulate). Fallback result, not the 2026-11-09 basis.")
+
     tea = pellet_result['tea']
     ethanol_product = pellet_result['F'].stream.ethanol_product
     from parameters import ETHANOL_DENSITY_KGL, LITER_PER_GALLON
@@ -453,6 +533,8 @@ def solve_ethanol_only_mesp_with_kubis_wwt_fork_2024cost(
     print(f"    tea.VOC = {tea.VOC:,.0f}, tea.FOC(tea.FCI) = "
           f"{tea._FOC(tea.FCI):,.0f}, tea.sales = {tea.sales:,.0f}")
 
+    if not include_denaturant:
+        _check_denaturant_axed(pellet_result['F'])
     MESP_kg_after = tea.solve_price(ethanol_product)
     ethanol_product.price = MESP_kg_after
     ethanol_MESP_gal_after = MESP_kg_after * ethanol_density_kggal
@@ -462,7 +544,9 @@ def solve_ethanol_only_mesp_with_kubis_wwt_fork_2024cost(
     print("=" * 70)
     print(f"  Ethanol MESP BEFORE WWT splice / Scenario II: "
           f"${ethanol_MESP_gal_before_tier_a:.3f}/gal")
-    print(f"  Ethanol MESP AFTER  Kubis WWT fork + Tier A + Tier B (live): "
+    _fix_label = ((' + stripper fix' if report.get('beer_stripper_energy_balance') else '')
+                  + (' + turbine exhaust heat recovery' if report.get('turbine_exhaust_heat_recovery') else ''))
+    print(f"  Ethanol MESP AFTER  Kubis WWT fork + Tier A + Tier B (live){_fix_label}: "
           f"${ethanol_MESP_gal_after:.3f}/gal  <-- this is the answer, IF "
           f"the WWT splice and Tier B both applied and resimulated OK "
           f"(see above)")
@@ -476,6 +560,10 @@ def solve_ethanol_only_mesp_with_kubis_wwt_fork_2024cost(
                   f"{wwt_splice_report['disconnected_ro_water_consumers']} "
                   f"-- expect higher 'Reverse osmosis water' utility spend")
 
+    if report.get('beer_stripper_energy_balance'):
+        print("  (The Tier B y_top/x_bot, condenser and pasteurization figures below are from "
+              "Tier B, BEFORE the 2026-11-09 stripper fix; the post-fix rectifier condenser is "
+              "in the [pasteurization steam] lines above.)")
     tb = report.get('tier_b_live_splice', {})
     if tb.get('achieved_y_top') is not None:
         print(f"\n  Tier B rectification: achieved y_top={tb['achieved_y_top']:.4f} "
@@ -484,10 +572,10 @@ def solve_ethanol_only_mesp_with_kubis_wwt_fork_2024cost(
               f"(target {_KUBIS_TARGET_X_BOT_MASS})")
     if tb.get('condenser_Q_kJ_per_hr') is not None:
         Q = abs(tb['condenser_Q_kJ_per_hr'])
-        ratio = Q / _KUBIS_REFERENCE_CONDENSER_DUTY_KJ_PER_HR
+        ratio = Q / _LYND2017_REFERENCE_CONDENSER_DUTY_KJ_PER_HR
         print(f"  Tier B condenser duty: {Q:,.0f} kJ/hr "
-              f"({ratio:.2f}x Kubis reference "
-              f"{_KUBIS_REFERENCE_CONDENSER_DUTY_KJ_PER_HR:,.0f} kJ/hr)")
+              f"({ratio:.2f}x Lynd 2017 reference-case duty "
+              f"{_LYND2017_REFERENCE_CONDENSER_DUTY_KJ_PER_HR:,.0f} kJ/hr)")
     past = tb.get('pasteurization') or {}
     if past.get('pasteurized_slurry_T_C') is not None:
         print(f"  Tier B pasteurization: slurry out T = "

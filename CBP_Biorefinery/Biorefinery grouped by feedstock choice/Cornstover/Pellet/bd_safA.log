@@ -1,0 +1,60 @@
+  self._cost(**cost_kwargs) if cost_kwargs else self._cost()
+  [Tier B live splice] Full system re-simulation: SUCCESS
+  [H2 make-up fix] H2 loop subsystem: SYS25; T102 inside it: False
+  [H2 make-up fix] M203 now re-runs T102 (h2_flow) before mixing, so the fresh-H2 make-up is recomputed on every pass of the H2 recycle loop
+  SAF flow: 8,342.4 kg/hr after the build, 8,288.7 kg/hr after the splices
+
+======================================================================
+RESULT -- configuration A, 2024$
+======================================================================
+  MSSP BEFORE Tier A / Tier B: $5.859/gal SAF
+  MSSP AFTER  Tier A + Tier B: $6.486/gal SAF
+  Tier B y_top=0.9250 (target 0.925), x_bot=0.000495 (target 0.0005)
+  Tier B condenser duty: 221,638,268 kJ/hr (2.61x Lynd 2017 reference-case duty)
+======================================================================
+
+  [breakdown] saf_A: Minimum SAF selling price = 6.4857 USD/gal (build reported 6.4857)
+
+======================================================================
+MESP CONTRIBUTION BREAKDOWN -- Corn Stover Scenario II
+======================================================================
+  Feedstock                                        $ 2.2186/gal   ($    54,112,071/yr)
+  water_for_solids_loading                         $ 0.0291/gal   ($       710,019/yr)
+  CSL                                              $ 0.0630/gal   ($     1,535,969/yr)
+  Urea_purchased                                   $ 0.0187/gal   ($       455,833/yr)
+  denaturant                                       $ 0.1306/gal   ($     3,184,985/yr)
+  Hydrogen_In                                      $ 1.0945/gal   ($    26,694,989/yr)
+  caustic                                          $ 0.1244/gal   ($     3,033,372/yr)
+  FGD_lime                                         $ 0.0227/gal   ($       554,088/yr)
+  boiler_chemicals                                 $ 0.0015/gal   ($        35,782/yr)
+  cooling_tower_chemicals                          $ 0.0045/gal   ($       110,754/yr)
+  Co-product credits / disposal costs (net)        $-0.9934/gal   ($   -24,229,114/yr)
+  Utilities                                        $-0.2319/gal   ($    -5,656,700/yr)
+  Fixed operating costs                            $ 0.7885/gal   ($    19,231,044/yr)
+  Capital depreciation                             $ 0.8229/gal   ($    20,070,890/yr)
+  Average income tax                               $ 0.3325/gal   ($     8,110,137/yr)
+  Average return on investment (residual)          $ 2.0597/gal   ($    50,236,429/yr)
+----------------------------------------------------------------------
+  SUM OF COMPONENTS                                $ 6.4857/gal
+  SOLVED MESP (tea.solve_price result)             $ 6.4857/gal
+  Residual (should be ~0; NOT hidden if large)     $ 0.0000/gal
+  Co-products credited: RD, RN
+  Annual ethanol production used for /gal figures: 24,390,596 gal/yr
+  NOTE ON METHOD: this is the same average-annual presentation convention
+  Humbird et al. 2011 (NREL) and Kubis & Lynd 2023 use for their own MESP
+  contribution figures -- NOT a full NPV-discounted attribution across the
+  30-yr cash flow. "Average return on investment" is a residual by
+  construction, so the residual check above only catches arithmetic/unit
+  bugs in this function -- it does NOT validate the underlying convention.
+======================================================================
+
+======================================================================
+UTILITY COST DECOMPOSITION (electricity vs. everything else)
+======================================================================
+  Electricity (net, all cost_units incl. BT import/export): $   -13,030,636/yr
+  Other utilities (steam/cooling/chilled water, usually ~$0
+    in this codebase's models, PLUS natural-gas utility-
+    stream cost -- residual, exact by construction):     $     7,373,935/yr
+  TOTAL (== tea.utility_cost, unchanged):                      $    -5,656,700/yr
+======================================================================
+  [breakdown] wrote /Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Output/UA_2026-10-21/breakdown/breakdown_saf_A.csv and .json

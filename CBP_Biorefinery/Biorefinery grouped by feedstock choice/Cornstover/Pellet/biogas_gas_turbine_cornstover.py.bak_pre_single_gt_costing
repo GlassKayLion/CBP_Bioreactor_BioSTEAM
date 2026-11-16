@@ -1,0 +1,370 @@
+"""
+biogas_gas_turbine_cornstover.py
+================================
+
+Cornstover-local replacement for the SHARED
+``Poplar/scenario_ii_implementation/biogas_gas_turbine.py`` builder. The
+shared module is NOT edited (project convention: shared modules are left
+untouched; feedstock-local fixes live beside the feedstock driver, like
+``steam_generating_condenser_cornstover.py`` and
+``recovered_steam_train_cornstover.py``).
+
+What this fixes (handoff HANDOFF_biogas_turbine_2026-10-19.md)
+--------------------------------------------------------------
+The thermodynamics of the shared three-unit Brayton train are correct.
+Its *electrical accounting* is not, because two BioSTEAM 2.44.3 library
+defaults are applied silently (verified by reading the installed source):
+
+* ``biosteam/units/turbine.py:87`` -- ``Turbine._init`` sets
+  ``self.efficiency = 0.65`` when no ``efficiency=`` is passed, and
+  ``turbine.py:142-144`` (``Turbine._set_power``) books
+  ``power_utility = shaft_work * efficiency``.
+* ``biosteam/units/compressor.py:88-100`` -- the auto-selected ``'Screw'``
+  cost algorithm gives an ``'Electric motor'`` driver (chosen in
+  ``_design``, compressor.py:260) at a heuristic 0.80 (resolved at
+  ``compressor.py:226-229``), and ``compressor.py:231-232``
+  (``Compressor._set_power``) books
+  ``power_utility = shaft_work / driver_efficiency``.
+
+The library labels the 0.80 "heuristic efficiencies at 1,000 hp"
+(compressor.py:54) and cites Seider et al. 2017, Ch. 16 for its design
+and costing heuristics generally (compressor.py:19-21, :63), but gives no
+page for the 0.80 itself -- check Seider before calling it unsourced. The
+0.65 (turbine.py:87) has no traceable source (turbine.py:47-48 cites
+"[1]_" but the file has no reference list). Neither describes a gas
+turbine: the compressors and the
+expander sit on ONE shaft, the compressors are not driven by electric
+motors, and one generator converts the NET shaft work. The shared builder
+therefore reports ``W_t*0.65 + W_c/0.80`` (about 7% of LHV) instead of
+``eta_gen*(W_t + W_c/eta_mech)`` (about 38%).
+
+Correct single-shaft accounting used here
+-----------------------------------------
+Sign convention throughout (BioSTEAM's): ``W_t < 0`` is expander shaft
+work produced, ``W_c > 0`` is work delivered into each compressor's fluid,
+both from the unit's own stream enthalpies, ``(out.H - in.H)/3600`` kW.
+
+    net_shaft      = W_t + sum(W_c) / eta_mech        (negative = export)
+    net_electrical = eta_gen * net_shaft
+
+BioSTEAM's TEA sums each unit's ``power_utility`` separately, so the
+per-unit factors are chosen so that their SUM equals the line above:
+
+    expander   : power_utility = W_t * eta_gen
+                 -> pass ``efficiency=eta_gen`` (turbine.py:142-144 multiplies)
+    compressor : power_utility = W_c * eta_gen / eta_mech
+                 -> pass ``driver_efficiency=eta_mech/eta_gen``
+                    (compressor.py:231-232 divides)
+
+``driver_efficiency = eta_mech/eta_gen = 0.99/0.985 = 1.0051`` is above
+1.0 on purpose. It is a shaft-coupling device that moves the generator
+loss onto the compressor's share of the net shaft work; it is NOT a claim
+about a motor (there is no motor). ``driver='Electric motor'`` is passed
+explicitly only because it is the one branch of ``Compressor._set_power``
+that books straight into ``power_utility``: ``'Steam turbine'`` would add
+a high-pressure-steam heat utility (compressor.py:238-243) and
+``'Gas turbine'`` raises ``RuntimeError`` in 2.44.3 (compressor.py:247).
+Because of this device, the unit design tables read "Motor efficiency
+0.985" (expander) and "Driver efficiency 1.005" (compressors); those
+labels are BioSTEAM's and are misleading here.
+
+Side effect on CAPEX, stated explicitly: ``Compressor._cost``
+(compressor.py:267) sizes the compressor from
+``power_utility.get_property('consumption', 'hp')``. With this module that
+is ``W_c * 0.985/0.99 = W_c * 0.9949`` -- about 0.5% BELOW the work into
+the fluid and about 1.5% below the true compressor shaft power
+``W_c/eta_mech = W_c * 1.0101``. Today it is ``W_c/0.80 = W_c * 1.25``.
+The costed horsepower therefore falls about 20%, and the compressor
+purchase cost (correlation exponent 0.7243) falls with it; relative to
+costing on true shaft power it is about 1.1% low. Costing on
+``W_c/eta_mech`` exactly would need a ``_cost`` override. See Open items.
+
+Parameter provenance
+--------------------
+New in this module -- Kubis, M. R. & Lynd, L. R. (2023), *Sustainable
+Energy & Fuels* 7, 3842-3852 (volume/pages as cited in the shared
+module's docstring), Electronic Supplementary Information, Appendix A.3,
+Table 3 "Gas Turbine Performance Parameters", column "Biogas Turbine"
+(Scenarios II & III):
+
+* ``GENERATOR_EFFICIENCY = 0.985``  -- row "Generator Efficiency (%)" = 98.5
+* ``COMPRESSOR_MECHANICAL_EFFICIENCY = 0.99`` -- row "Compressor Mechanical
+  Efficiency (%)" = 99
+
+Transcription check: read from Kay's own extraction in
+``Cornstover/KUBIS_AUDIT_HANDOFF.md`` sec. 7 AND, independently, from the
+text layer of the RSC-hosted ESI PDF
+(rsc.org/suppdata/d3/se/d3se00353a/d3se00353a1.pdf) on 2026-10-19. Both
+give 98.5 and 99. The PDF text layer interleaves Kubis's literature
+comparison columns (refs 23-26), so a visual check of the table image is
+still recommended before the dissertation cites it.
+
+Imported unchanged from the shared module (single-sourced there):
+``PRESSURE_RATIO`` 15.4, ``ISENTROPIC_EFFICIENCY_TURBINE`` 0.90,
+``ISENTROPIC_EFFICIENCY_COMPRESSOR`` 0.88 (same Kubis table);
+``EXCESS_AIR_RATIO`` 2.0 (Lefebvre & Ballal, *Gas Turbine Combustion*,
+3rd ed., sec. 1.3 p. 8); 21/79 dry-air composition (Lefebvre & Ballal
+sec. 2.14 p. 70, "23% by mass (21% by volume) of oxygen in the air", as
+quoted in parameters_provenance.csv; 0.79 is the balance); ambient
+298.15 K / 101325 Pa (standard condition; same
+as Kubis Table 3 "Ambient" 25 C / 1.013 bar). See parameters_provenance.csv.
+
+Still at BioSTEAM library defaults, NOT sourced (carried over unchanged
+from the shared builder; listed so nothing is silent):
+
+* compressor type -- auto-selected ``'Screw'`` from discharge psig
+  (compressor.py:205-212). The Screw correlation's 10-750 hp range is per
+  machine (compressor.py:51, :91; evaluated per machine at :269-274): each
+  of the 2 parallel air machines (~5,200 hp of ~10,400 hp costed) is ~7x
+  above it, and the fuel compressor (~1,035 hp, 1 machine) is ~1.4x above.
+  (BioSTEAM's own out-of-bounds warning at :270 compares the TOTAL hp,
+  ~1.04e4, which taken at face value implies ~14x.)
+  Cost ``exp(8.2496 + 0.7243 ln hp)`` at CE 567
+  (compressor.py:92, :99); ``F_BM`` 2.15 (compressor.py:84); ``F_D`` 1.0
+  for the 'Electric motor' entry (compressor.py:74).
+* expander cost -- turbine type 'Default' whose cost function returns 0
+  (turbine.py:68-74), so the expander purchase cost is $0. (Its defined
+  ``F_BM`` key 'Turbine(s)' at turbine.py:64 also does not match the cost
+  key 'Turbines(s)' at turbine.py:169, so F_BM falls back to 1 -- moot
+  while the cost is 0.)
+* ``vle=False`` and material 'Carbon steel' on all three machines.
+
+Not modelled (disclosed):
+
+* Kubis Table 3 "Combustor Efficiency (%)" = 99.5. Representing it means
+  choosing what it maps to (unburned CH4 via ``BiogasCombustor(X=0.995)``,
+  or a heat loss) -- an interpretation, not a transcription. Left for Kay.
+* Combustor pressure drop: the expander inlet is at the full compressor
+  discharge pressure (real combustors lose a few %).
+* Kubis's fuel inlet state (28 C / 1.2 bar) is not imposed; the fuel
+  enters at whatever T/P the driver's split stream carries.
+* Combustion air is sized once, at build time, from the fuel's CH4 (same
+  as the shared builder). The returned ``*_kW`` floats are build-time
+  snapshots and are NOT refreshed by a system re-simulation; read live
+  values from each unit's ``power_utility.rate`` (and shaft work from
+  ``(outs[0].H - ins[0].H)/3600``). ``shaft_accounting_check`` re-verifies
+  the live accounting identity but returns ratios, not kW.
+
+Open items for Kay
+------------------
+1. CAPEX double-count risk: ``GasFiredBoilerTurbogenerator``
+   (pellet_scenario_poplar.py) already carries Kubis's own 'Gas turbine'
+   cost item ($700k ref @ 8,830 kW, F_BM 3.5 in that class; the second
+   x1.8 installation stage is applied afterwards by the driver's Task 5
+   ``capex_installation_factor_fix.apply_fix`` -- per that module's
+   docstring, not executed here). This train ALSO
+   books its own Screw-compressor CAPEX. Whether this train's own cost
+   items should be zeroed is a modelling decision, not made here.
+2. Whether compressor CAPEX should be sized on ``W_c/eta_mech`` (needs a
+   ``_cost`` override) rather than the ~1.1%-low basis above.
+3. Combustor efficiency 99.5% -- how to represent it, if at all.
+4. ``BoilerTurbogenerator`` sums only ``power_utility.consumption`` when
+   computing plant electricity demand (_boiler_turbogenerator.py:270), so
+   the compressors' consumption counts as demand while the expander's
+   production is not netted. Inert while
+   ``BT.satisfy_system_electricity_demand = False``
+   (pellet_scenario_poplar.py:425); it would matter if that is reverted.
+   TEA electricity cost uses the net rate and is unaffected.
+
+Interface
+---------
+``build_biogas_gas_turbine_cornstover(fuel_gas, ID='BiogasTurbine', ...)``
+returns the same keys as the shared ``build_biogas_gas_turbine``
+(``air_compressor``, ``fuel_compressor``, ``combustor``, ``turbine``,
+``net_power_kW`` with NEGATIVE = net export), so the driver can swap the
+import with no other change. Extra float keys carry the shaft-basis
+breakdown and the efficiencies used; the driver's ``hasattr(u, 'ID')``
+filter ignores them.
+"""
+
+import sys
+from pathlib import Path
+
+import biosteam as bst
+
+try:
+    from biogas_gas_turbine import BiogasCombustor  # noqa: F401
+except ImportError:  # standalone use: add the shared Poplar directory
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent
+                           / 'Poplar' / 'scenario_ii_implementation'))
+
+from biogas_gas_turbine import (  # noqa: E402
+    BiogasCombustor,
+    PRESSURE_RATIO,
+    EXCESS_AIR_RATIO,
+    ISENTROPIC_EFFICIENCY_TURBINE,
+    ISENTROPIC_EFFICIENCY_COMPRESSOR,
+    AMBIENT_P_PA,
+    AMBIENT_T_K,
+    AIR_O2_MOL_FRAC,
+    AIR_N2_MOL_FRAC,
+)
+
+__all__ = (
+    'build_biogas_gas_turbine_cornstover',
+    'shaft_accounting_check',
+    'GENERATOR_EFFICIENCY',
+    'COMPRESSOR_MECHANICAL_EFFICIENCY',
+)
+
+# Kubis & Lynd 2023, ESI Appendix A.3, Table 3, "Biogas Turbine" column.
+GENERATOR_EFFICIENCY = 0.985              # "Generator Efficiency (%)" 98.5
+COMPRESSOR_MECHANICAL_EFFICIENCY = 0.99   # "Compressor Mechanical Efficiency (%)" 99
+
+
+def _shaft_kW(unit):
+    """Enthalpy change the unit imposes on its own stream, kW (from _run)."""
+    return (unit.outs[0].H - unit.ins[0].H) / 3600.
+
+
+def build_biogas_gas_turbine_cornstover(
+    fuel_gas, ID='BiogasTurbine',
+    pressure_ratio=PRESSURE_RATIO,
+    excess_air_ratio=EXCESS_AIR_RATIO,
+    eta_turbine=ISENTROPIC_EFFICIENCY_TURBINE,
+    eta_compressor=ISENTROPIC_EFFICIENCY_COMPRESSOR,
+    generator_efficiency=GENERATOR_EFFICIENCY,
+    compressor_mechanical_efficiency=COMPRESSOR_MECHANICAL_EFFICIENCY,
+):
+    """
+    Same three-unit Brayton train as the shared ``build_biogas_gas_turbine``
+    (identical streams, identical thermodynamics), with single-shaft
+    electrical accounting. See the module docstring for the algebra.
+
+    Parameters
+    ----------
+    fuel_gas : thermosteam.Stream
+        Turbine-bound biogas (CH4/CO2) at near-ambient pressure.
+    ID : str
+        Base ID for the four sub-units (same naming as the shared builder).
+    pressure_ratio, excess_air_ratio, eta_turbine, eta_compressor : float
+        As in the shared builder; defaults imported from it.
+    generator_efficiency : float
+        Generator efficiency applied once, to the net shaft work (0-1].
+    compressor_mechanical_efficiency : float
+        Compressor shaft input = fluid work / this value (0-1].
+
+    Returns
+    -------
+    dict with the shared builder's keys plus (build-time snapshots):
+        'turbine_shaft_kW'     : expander shaft work W_t, kW (negative)
+        'compressor_shaft_kW'  : sum of compressor work into the fluid, kW
+        'net_shaft_kW'         : W_t + sum(W_c)/eta_mech, kW (negative = export)
+        'net_power_kW'         : sum of the three units' power_utility.rate,
+                                 kW (negative = export); equals
+                                 generator_efficiency * net_shaft_kW
+        'generator_efficiency', 'compressor_mechanical_efficiency' : floats used
+    """
+    eta_gen = float(generator_efficiency)
+    eta_mech = float(compressor_mechanical_efficiency)
+    if not (0. < eta_gen <= 1. and 0. < eta_mech <= 1.):
+        raise ValueError('generator and mechanical efficiencies must be in (0, 1]')
+
+    P_hi = AMBIENT_P_PA * pressure_ratio
+
+    # Air sizing -- identical to biogas_gas_turbine.py:273-281.
+    CH4_mol = fuel_gas.imol['CH4']
+    O2_supplied = 2.0 * CH4_mol * excess_air_ratio
+    N2_supplied = O2_supplied * (AIR_N2_MOL_FRAC / AIR_O2_MOL_FRAC)
+    combustion_air = bst.Stream(
+        f'{ID}_combustion_air', O2=O2_supplied, N2=N2_supplied,
+        phase='g', T=AMBIENT_T_K, P=AMBIENT_P_PA, thermo=fuel_gas.thermo,
+    )
+
+    # Overrides the library default driver/efficiency (Screw -> 'Electric
+    # motor' at 0.80, compressor.py:88-100 resolved at :226-229) that
+    # compressor.py:231-232 divides by:
+    # reported = W_c / (eta_mech/eta_gen) = W_c * eta_gen / eta_mech.
+    # driver_efficiency > 1 is a shaft-coupling device, not a motor claim.
+    compressor_kwargs = dict(
+        P=P_hi, eta=eta_compressor,
+        driver='Electric motor',
+        driver_efficiency=eta_mech / eta_gen,
+    )
+    fuel_compressor = bst.IsentropicCompressor(
+        f'{ID}_FuelComp', ins=fuel_gas, outs=f'{ID}_fuel_hp', **compressor_kwargs,
+    )
+    air_compressor = bst.IsentropicCompressor(
+        f'{ID}_AirComp', ins=combustion_air, outs=f'{ID}_air_hp', **compressor_kwargs,
+    )
+    fuel_compressor.simulate()
+    air_compressor.simulate()
+
+    combustor = BiogasCombustor(
+        f'{ID}_Combustor',
+        ins=(fuel_compressor.outs[0], air_compressor.outs[0]),
+        outs=f'{ID}_flue_gas',
+    )
+    combustor.simulate()
+
+    # Overrides turbine.py:87 default (0.65) used at turbine.py:142-144:
+    # reported = W_t * eta_gen.
+    turbine = bst.IsentropicTurbine(
+        f'{ID}_Expander', ins=combustor.outs[0], outs=f'{ID}_exhaust',
+        P=AMBIENT_P_PA, eta=eta_turbine, efficiency=eta_gen,
+    )
+    turbine.simulate()
+
+    W_t = _shaft_kW(turbine)
+    W_c = _shaft_kW(fuel_compressor) + _shaft_kW(air_compressor)
+    net_shaft_kW = W_t + W_c / eta_mech
+    net_power_kW = (
+        turbine.power_utility.rate
+        + air_compressor.power_utility.rate
+        + fuel_compressor.power_utility.rate
+    )
+
+    return {
+        'air_compressor': air_compressor,
+        'fuel_compressor': fuel_compressor,
+        'combustor': combustor,
+        'turbine': turbine,
+        'net_power_kW': net_power_kW,
+        'turbine_shaft_kW': W_t,
+        'compressor_shaft_kW': W_c,
+        'net_shaft_kW': net_shaft_kW,
+        'generator_efficiency': eta_gen,
+        'compressor_mechanical_efficiency': eta_mech,
+    }
+
+
+def shaft_accounting_check(result, generator_efficiency=None,
+                           compressor_mechanical_efficiency=None, rtol=1e-9):
+    """
+    The test that matters: recompute every unit's shaft work from its own
+    stream enthalpies NOW (so it also works after a system re-simulation)
+    and confirm that
+
+        sum(power_utility.rate) == eta_gen * (W_t + sum(W_c)/eta_mech)
+
+    and that each unit's reported/shaft ratio is the intended factor
+    (eta_gen for the expander, eta_gen/eta_mech for each compressor).
+    Efficiencies default to those stored in ``result`` by this module's
+    builder; a dict from the shared builder (which stores none) raises
+    KeyError unless both efficiencies are passed explicitly.
+    Returns a dict of the ratios; raises AssertionError on a mismatch.
+    """
+    eta_gen = (result['generator_efficiency'] if generator_efficiency is None
+               else generator_efficiency)
+    eta_mech = (result['compressor_mechanical_efficiency']
+                if compressor_mechanical_efficiency is None
+                else compressor_mechanical_efficiency)
+    expected = {
+        'turbine': eta_gen,
+        'fuel_compressor': eta_gen / eta_mech,
+        'air_compressor': eta_gen / eta_mech,
+    }
+    ratios = {}
+    for key, factor in expected.items():
+        unit = result[key]
+        ratio = unit.power_utility.rate / _shaft_kW(unit)
+        ratios[key] = ratio
+        assert abs(ratio / factor - 1.) < rtol, (key, ratio, factor)
+    W_t = _shaft_kW(result['turbine'])
+    W_c = _shaft_kW(result['fuel_compressor']) + _shaft_kW(result['air_compressor'])
+    net_elec_expected = eta_gen * (W_t + W_c / eta_mech)
+    net_elec_reported = sum(result[k].power_utility.rate for k in expected)
+    assert abs(net_elec_reported / net_elec_expected - 1.) < rtol, (
+        net_elec_reported, net_elec_expected)
+    ratios['net_reported_over_expected'] = net_elec_reported / net_elec_expected
+    return ratios

@@ -85,7 +85,13 @@ from scenario_ii_integration_driver_cornstover import (  # noqa: E402
 )
 from tier_b_live_splice_cornstover import apply_tier_b_live_splice  # noqa: E402
 
-_KUBIS_REFERENCE_CONDENSER_DUTY_KJ_PER_HR = 84.9e6
+# NOTE: this 84.9e6 kJ/hr (-20.3 MMkcal/hr) figure is from LYND 2017's
+# reference-case rectification column (2 atm, 35 stages), NOT from Kubis.
+# Kubis does not disclose a condenser duty for the revised Scenario I column
+# (3.1 atm, 24 stages, feeds at 16/10) that this model implements, so any
+# ratio against it is a comparison with Lynd 2017 across a different column
+# geometry -- not an open Kubis validation gap.
+_LYND2017_REFERENCE_CONDENSER_DUTY_KJ_PER_HR = 84.9e6
 _KUBIS_TARGET_Y_TOP_MASS = 0.925
 _KUBIS_TARGET_X_BOT_MASS = 0.0005
 
@@ -190,10 +196,10 @@ def solve_ethanol_only_mesp_with_full_scenario_ii(
               f"(target {_KUBIS_TARGET_X_BOT_MASS})")
     if tb.get('condenser_Q_kJ_per_hr') is not None:
         Q = abs(tb['condenser_Q_kJ_per_hr'])
-        ratio = Q / _KUBIS_REFERENCE_CONDENSER_DUTY_KJ_PER_HR
+        ratio = Q / _LYND2017_REFERENCE_CONDENSER_DUTY_KJ_PER_HR
         print(f"  Tier B condenser duty: {Q:,.0f} kJ/hr "
-              f"({ratio:.2f}x Kubis reference "
-              f"{_KUBIS_REFERENCE_CONDENSER_DUTY_KJ_PER_HR:,.0f} kJ/hr)")
+              f"({ratio:.2f}x Lynd 2017 reference-case duty "
+              f"{_LYND2017_REFERENCE_CONDENSER_DUTY_KJ_PER_HR:,.0f} kJ/hr)")
     past = tb.get('pasteurization') or {}
     if past.get('pasteurized_slurry_T_C') is not None:
         print(f"  Tier B pasteurization: slurry out T = "
@@ -280,7 +286,7 @@ def print_full_scenario_ii_report(pellet_price: float = None,
     if tb.get('condenser_Q_kJ_per_hr') is not None:
         Q = abs(tb['condenser_Q_kJ_per_hr'])
         print(f"  Tier B condenser Q: {Q:,.0f} kJ/hr "
-              f"({Q/_KUBIS_REFERENCE_CONDENSER_DUTY_KJ_PER_HR:.2f}x Kubis ref)")
+              f"({Q/_LYND2017_REFERENCE_CONDENSER_DUTY_KJ_PER_HR:.2f}x Kubis ref)")
     print("=" * 70)
 
     # --- MESP contribution breakdown + brine diagnostic (added on request) ---
