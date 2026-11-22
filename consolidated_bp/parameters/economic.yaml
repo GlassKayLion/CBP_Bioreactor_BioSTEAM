@@ -38,7 +38,7 @@ fresh_makeup_water:
     reference_year: 2024
     source: "Humbird et al 2011 - https://doi.org/10.2172/1013269"
     original_value: 0.0001
-    original_units = 'USD/lb'
+    original_units: "USD/lb"
     original_year: 2011
     adjustment_index: >-
       FRED ST. Louis 
