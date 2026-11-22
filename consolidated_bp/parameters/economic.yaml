@@ -1,0 +1,50 @@
+# Economic parameters
+# Use colons for key/value pairs and spaces (not tabs) for indentation.
+# Replace null with your metadata when available; quote text such as "USD/kWh".
+
+electricity_price:
+  value: 0.0813
+  metadata:
+    description: "Electricity purchase price"
+    units: "USD/kWh"
+    source: null # Example: a report title, DOI, or URL
+    reference_year: null # Example: 2025
+    notes: null
+
+cepci:
+  value: 800
+  metadata:
+    description: "Chemical Engineering Plant Cost Index"
+    units: "dimensionless"
+    source: "Chemical Engineering Magazine"
+    reference_year: 2024
+    notes: "Value from August 2024. Was the lastest value I could find as they stopped publishing the index beyond Aug 2024 directly in the magazine"
+
+cornstover_price:
+  value: 70
+  metadata:
+    description: "Corn stover purchase price"
+    units: "USD/dry U.S. ton"
+    source: null
+    reference_year: null
+    notes: "Converted to USD/kg using 907.15 kg/short ton."
+
+
+fresh_makeup_water:
+  value: 0.00038
+  metadata:
+    description: "Fresh makeup water price"
+    units: "USD/kg"
+    reference_year: 2024
+    source: "Humbird et al 2011 - https://doi.org/10.2172/1013269"
+    original_value: 0.0001
+    original_units = 'USD/lb'
+    original_year: 2011
+    adjustment_index: >-
+      FRED ST. Louis 
+      Sectoral Output Price Deflator for Utilities: Water, Sewage and Other Systems (NAICS 2213) in the United States
+      IPUCN2213T050000000
+      https://fred.stlouisfed.org/series/IPUCN2213T050000000
+    adjustment_factor: 1.72    #  130.191 in 2024, 75.607 in 2011
+    notes: >-
+      final_value = original_value($/lb) * 2.2 (lb/kg) * adjustment_factor 

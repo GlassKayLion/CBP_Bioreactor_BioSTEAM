@@ -1,0 +1,40 @@
+
+
+dry_composition:
+  value:
+    Glucan: 35.04
+    Xylan: 19.53
+    Galactan: 1.43
+    Arabinan: 2.38
+    Mannan: 0.60
+    Lignin: 15.76
+    Acetate: 1.81
+    Protein: 3.10
+    Ash: 4.93
+    Extract: 14.65
+    Sucrose: 0.77
+  metadata:
+    description: "Corn stover component composition on a dry mass basis"
+    units: "dry wt%"
+    source: "Kubis et al 2023 Aspen flow stream summary"
+    reference_year: null
+    notes: >-
+      Evaluated on a dry basis and do not include moistue. 
+
+as_delivered_moisture:
+  value: 0.20
+  metadata:
+    description: "Water mass fraction in the delivered wet feed"
+    units: "kg water/kg wet feed"
+    source: "Kubis et al 2023"
+    reference_year: null
+    notes: "Design assumption"
+
+total_flow_dry:
+  value: 2000
+  metadata:
+    description: "Total as-delivered dry feed mass flow"
+    units: "DMT/day"
+    source: "Kubis et al 2023"
+    reference_year: null
+    notes: "Dry feed flow."
