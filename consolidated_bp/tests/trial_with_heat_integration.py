@@ -459,7 +459,9 @@ cbp_sys = bst.System(
         ethanol_purification,
         steam_compressor
     ),
+    recycle = pressurized_recovered_steam
 )
 
 cbp_sys.simulate()
+
 
