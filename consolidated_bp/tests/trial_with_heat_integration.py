@@ -61,8 +61,8 @@ water_for_solids_loading = bst.Stream(
 )
 
 
-#pressurized_recovered_steam = bst.MultiStream('pressurized_recovered_steam', phases = ('g','l'))        
-
+# Recycle stream which is the basically the saturated and pressurized steam generated from the heat recovery
+# Loop of the rectification colmmn
 pressurized_recovered_steam = bst.Stream(
     'pressurized_recovered_steam',
     Water=0,
@@ -82,6 +82,7 @@ process_water_heater = bst.units.HXutility(
     outs='heated_process_water',
     T=50 + 273.15,
 )
+
 @process_water_heater.add_specification(run=True)
 def update_makeup_water():
     makeup_water = (
@@ -95,6 +96,7 @@ def update_makeup_water():
     water_for_solids_loading.imass['Water'] = makeup_water
 
 
+
 # Mix handled corn stover (from feedstck handling) with process water
 CBP_MIX_SLURRY = bst.Mixer(
     'CBP_MIX_SLURRY',
@@ -102,39 +104,14 @@ CBP_MIX_SLURRY = bst.Mixer(
     outs='slurry_mixed',
 )
 
-
-
-# The following code is to determine the temperature of the water for solids loading required to make sure that
-
-
 handled_feed = CBP_FEED_HANDLER.outs[0]
 hot_water = process_water_heater.outs[0]
 
 
-
-
-
 slurry = CBP_MIX_SLURRY.outs[0]
-
-
 UREA_IN = bst.Stream('UREA_IN', Urea = 158.92, units='kg/hr')
-# Urea flow rate calculation
-# 0.387 is urea dosing concentration per incoming slurry volume
-# Value from Kubis et al 2023 SI Appendix A.2 Table 2
-#UREA_FLOW = 0.387 * slurry.F_vol     # [kg/hr]
-
-
-
 CSL_IN = bst.Stream(ID = 'CSL_IN', CSL = 2666.67, units='kg/hr')   
 
-# CSL flow rate calculation
-# 0.0064 is 0.64% or 6.4 kg of CSl for every 1000 kg of slurry
-# Value from Kubis et al 2023 SI Appendix A.2 Table 2
-#CSL_FLOW = 0.0064 *  slurry.F_mass  # [kg/hr]
-
-
-#UREA_IN = bst.Stream('UREA_IN', DAP = UREA_FLOW, units='kg/hr')  
-#CSL_IN = bst.Stream(ID = 'CSL_IN', CSL = CSL_FLOW, units='kg/hr')   
 
 
 CBP_RXR = Consolidated_Bioprocessing_Units(     # CBP reactor
@@ -146,6 +123,7 @@ CBP_RXR = Consolidated_Bioprocessing_Units(     # CBP reactor
 def update_nutrient_flows():
     CSL_IN.imass['CSL'] = 0.0064 * CBP_RXR.ins[0].F_mass
     UREA_IN.imass['Urea'] = 0.387 * CBP_RXR.ins[0].F_vol
+
 
 
 vent = CBP_RXR.outs[0]   # Gaseous stream
@@ -194,10 +172,6 @@ CBP_BEERTANK = bst.units.BeerTank(
     outs='beer',
 )
 
-
-
-#CBP_VENT_SCRUB.outs[0].show()  # Gas leaving the scrubber
-# CBP_BEERTANK.outs[0].show()  # Beer sent to downstream recovery
 
 
 
@@ -298,14 +272,14 @@ recovery_water = bst.Stream(
 
 
 
-
-
-
-
 D403 = HeatIntegratedBinaryDistillation(
-        'D403',
-    ins=M402.outs[0],
-    outs=['rectifier_overhead', 'rectifier_bottoms'],
+    'D403',
+    ins=[M402.outs[0], recovery_water],
+    outs=[
+        'rectifier_overhead',
+        'rectifier_bottoms',
+        'recovered_steam',
+    ],
     x_bot=3.9106e-06,
     y_top=0.80805,
     k=1.4,
@@ -315,12 +289,9 @@ D403 = HeatIntegratedBinaryDistillation(
     vessel_material='Stainless steel 304',
     P=3.2 * 101325,
     is_divided=True,
-    recovery_water = recovery_water,
-    recovery_dT = 10
+    recovery_dT=10,
 )
 D403.reboiler.U = 1.85
-
-
 
 
 
@@ -426,15 +397,14 @@ ethanol_product = T703.outs[0]
 recycle_process_water = P403.outs[0]
 
 # Group the units so BioSTEAM converges the sieve recycle
-ethanol_purification = bst.System.from_units(
+ethanol_purification = bst.System(
     'ethanol_purification',
-    units=[
+    path=(
         M402, D403, P403, H402, U401,
         H403, T701, P701, T702, P702, M701, T703,
-    ],
+    ),
+    recycle=U401.outs[0],
 )
-
-
 
 steam_compressor = bst.IsentropicCompressor(
     'steam_compressor',
