@@ -469,11 +469,36 @@ def _apply_tier_a_without_gas_boiler_capex_fix(plant_result, run_resimulate):
     return tier_a_report
 
 
+def _axe_denaturant(FE):
+    """ADDED 2026-11-17 (Kay Glass: the denaturant should not be in the SAF systems).
+    Copied from ethanol_config_a_2024_solids_bt_full_wwt.py / the 2024 ethanol script
+    (added there 2026-10-20). In the SAF builds the denaturant was bought and then sent
+    to the ETJ section: Splitter_ETJ's split names only 'Ethanol', so every other
+    chemical, the denaturant included, goes to etj_feed. The dose is set each simulate
+    by the specification on M701 from M701.denaturant_fraction, so setting it to 0
+    removes the purchase; the denaturant tank and pump then size to zero, and the UA
+    drops the zero-flow denaturant price parameter (ua_rules: zero-flow price purge)."""
+    M701 = FE.unit.M701
+    if not hasattr(M701, 'denaturant_fraction'):
+        raise RuntimeError("M701 has no 'denaturant_fraction'; cannot remove the denaturant")
+    M701.denaturant_fraction = 0.
+    print("  [denaturant] M701.denaturant_fraction set to 0 (no denaturant in the SAF system)")
+
+
+def _check_denaturant_axed(FE):
+    """ADDED 2026-11-17; copied from the same 2024 ethanol script."""
+    flow = FE.stream.denaturant.F_mass
+    if flow > 1e-6:
+        raise RuntimeError(f"denaturant was to be removed but still flows at {flow:.3f} kg/hr")
+    print(f"  [denaturant] check: denaturant purchase = {flow:.3g} kg/hr")
+
+
 def solve_saf_mssp_config_a_2024(
     run_tier_a_resimulate: bool = True,
     run_tier_b_resimulate: bool = True,
     use_two_feed_column: bool = False,
     strict: bool = True,
+    include_denaturant: bool = False,
 ):
     """
     Configuration A, SAF product, 2024$ basis: NREL solids-fired boiler-turbogenerator,
@@ -509,6 +534,12 @@ def solve_saf_mssp_config_a_2024(
     # the 2019 fork and saf_config_b. Without it the tower is costed at $0 / 0 kW (splice
     # accounting CT_FLOW_RATE FAIL in the 2026-10-20 run). Takes effect on the next simulate().
     apply_corrected_cooling_tower(plant['F'])
+    # ADDED 2026-11-17 (Kay Glass): no denaturant in the SAF system. Set before Tier A, so
+    # every later re-simulation (and the MSSP solved below) runs without it; checked
+    # before the price solve. The 'before' MSSP just below was solved during the build,
+    # with the denaturant.
+    if not include_denaturant:
+        _axe_denaturant(plant['F'])
     MSSP_before_gal = plant['MSSP_gal']
     saf_kg_hr_before = plant['SAF_stream'].F_mass
     _check_basis(plant['tea'], "straight after the build")
@@ -596,6 +627,8 @@ def solve_saf_mssp_config_a_2024(
     SAF_stream = FE.stream.SAF
     _check_etj_intact(plant, SAF_stream, saf_kg_hr_before, strict)
     _check_basis(tea, "after all splices, before the price solve")
+    if not include_denaturant:
+        _check_denaturant_axed(FE)
     SAF_stream, MSSP_kg, MSSP_gal = _solve_mssp(tea, FE)
 
     print("\n" + "=" * 70)
@@ -628,6 +661,7 @@ def solve_saf_mssp_config_a_2024(
         'BT_class': BT_class_before.__name__,
         'MSSP_before_gal': MSSP_before_gal,
         'MSSP_gal': MSSP_gal,
+        'denaturant_removed': not include_denaturant,
     }
 
 

@@ -33,6 +33,9 @@ References
 [6]  U.S. Bureau of Labor Statistics. WPU0613: PPI Basic Inorganic Chemicals.
 [7]  U.S. Bureau of Labor Statistics. PCU325193325193: PPI Ethyl Alcohol Mfg.
 [8]  U.S. Bureau of Labor Statistics. WPU012202: PPI Farm Products Corn.
+     Not seasonally adjusted, Index 1982=100. Annual averages below are the
+     mean of the 12 monthly values, retrieved via FRED,
+     https://fred.stlouisfed.org/data/WPU012202 (verified 2026-11-17).
 [9]  EIA Electric Power Monthly, Table 5.3 Average Price to Ultimate Customers.
 [10] EIA Henry Hub Natural Gas Spot Price.
 [12] Langholtz, M. 2023 Billion-Ton Report. ORNL (2024).
@@ -98,8 +101,8 @@ NATURAL_GAS_PRICE = 0.1099               # USD/kg; MHHNGSP 2024 avg $2.1933/MMBt
 
 CORNSTOVER_PRICE_BTR_DRY_TON = 70        # USD/dry short ton, 2022$; BTR [12]
 CORNSTOVER_BTR_TONS_PER_KG   = 907.15    # kg/short ton (1 US short ton = 907.185 kg)
-WPU012202_2024 = 170.3730                # PPI Farm Products Corn, 2024 annual avg [8]
-WPU012202_2022 = 289.6091                # PPI Farm Products Corn, 2022 annual avg [8]
+WPU012202_2024 = 170.3730                # PPI Farm Products Corn, 2024 annual avg (mean of 12 NSA monthly values; verified 2026-11-17) [8]
+WPU012202_2022 = 289.6091                # PPI Farm Products Corn, 2022 annual avg (mean of 12 NSA monthly values; verified 2026-11-17) [8]
 
 POPLAR_PRICE_BTR_DRY_TON = 70        # USD/dry short ton, 2022$; BTR [12]
 POPLAR_BTR_TONS_PER_KG   = 907.15    # kg/short ton (1 US short ton = 907.185 kg)
@@ -267,6 +270,7 @@ DAP_COEFF_XYL = 0.015                   # mol DAP per mol Xylose for biomass gro
 
 DAP_INFL        = 1.0011  # PCU325312325312 Phosphatic Fertilizer Mfg; (479.0415/257.4250)/1.8589
 CSL_INFL        = 0.6480  # WPU012202 Farm Products Corn; (170.3730/141.4417)/1.8589
+                          # 170.3730 = 2024 avg, 141.4417 = 2007 avg; both verified against FRED 2026-11-17 [8]
 NAOH_INFL       = 0.8632  # PCU3251803251804 Sodium Hydroxide; (432.2050/269.3667)/1.8589
 DENATURANT_INFL = 0.5745  # WPU0571 Gasoline; (237.0268/221.9333)/1.8589
 

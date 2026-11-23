@@ -51,7 +51,6 @@ Pressure filter,Flitrate tank agitator base cost,USD,26000.0,22100.0,33800.0,Tri
 Pressure filter,Flitrate tank agitator electricity rate,kW / kg/hr,0.0001757897218293258,0.00014063177746346066,0.00021094766619519096,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
 Wastewater system cost,Wastewater system base cost,USD,50280080.0,42738068.0,65364104.0,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
 Wastewater system cost,Wastewater system electricity rate,kW / kg/hr,0.017295974609635254,0.013836779687708203,0.020755169531562305,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
-CIP Package,Base cost,USD,421000.0,357850.0,547300.0,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
 Boiler turbogenerator,Baghouse bags base cost,USD,106.84918633967453,90.82180838872335,138.90394224157689,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
 Boiler turbogenerator,Boiler base cost,USD,28550000.0,24267500.0,37115000.0,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
 Boiler turbogenerator,Boiler electricity rate,kW / kg/hr,0.005743948115934742,0.004595158492747794,0.00689273773912169,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
@@ -61,13 +60,14 @@ Boiler turbogenerator,Hot process water softener system base cost,USD,78000.0,66
 Boiler turbogenerator,Turbogenerator base cost,USD,9500000.0,8075000.0,12350000.0,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
 Chilled water package,Base cost,USD,1375000.0,1168750.0,1787500.0,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
 Chilled water package,Electricity rate,kW / kJ/hr,-4.328359737776564e-05,-5.194031685331877e-05,-3.462687790221251e-05,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+Fire water tank,Pump base cost,USD,15000.0,12750.0,19500.0,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
+Fire water tank,Pump electricity rate,kW / kg/hr,0.011307383435215151,0.009045906748172121,0.013568860122258181,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+Fire water tank,Tank base cost,USD,803000.0,682550.0,1043900.0,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
+CIP Package,Base cost,USD,421000.0,357850.0,547300.0,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
 Air distribution package,Plant air compressor base cost,USD,28000.0,23800.0,36400.0,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
 Air distribution package,Plant air compressor electricity rate,kW / kg/hr,0.0013422653690614763,0.0010738122952491812,0.0016107184428737714,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
 Air distribution package,Instrument air dryer base cost,USD,15000.0,12750.0,19500.0,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
 Air distribution package,Plant air reciever base cost,USD,16000.0,13600.0,20800.0,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
-Fire water tank,Pump base cost,USD,15000.0,12750.0,19500.0,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
-Fire water tank,Pump electricity rate,kW / kg/hr,0.011307383435215151,0.009045906748172121,0.013568860122258181,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
-Fire water tank,Tank base cost,USD,803000.0,682550.0,1043900.0,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
 Cooling tower,Base cost,USD,1375000.0,1168750.0,1787500.0,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
 Cooling tower,Electricity rate,kW / kmol/hr,0.0028679984852373456,0.0022943987881898767,0.0034415981822848146,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
 Cooling tower,Cooling water pump base cost,USD,283671.0,241120.35,368772.3,Triangle,1.05,CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)
@@ -80,7 +80,6 @@ Process water center,Makeup water pump electricity rate,kW / kg/hr,9.58705098866
 corn_stover,Price,USD/kg,0.061731797387422155,0.04409414099101583,0.11464476657664113,Uniform,1.2857142857142856,"SOURCED (2023 Billion-Ton Report Ch. 5 Table 5.4: $50-$130/dry t, x 0.80 / 907.15; Uniform, 2026-11-05)"
 CSL,Price,USD/kg,0.06844743404073378,0.05475794723258702,0.08213692084888054,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
 Urea_purchased,Price,USD/kg,0.33826916666666673,0.2706153333333334,0.4059230000000001,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
-denaturant,Price,USD/kg,0.807348534336243,0.6458788274689944,0.9688182412034916,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
 caustic,Price,USD/kg,0.11995820458500144,0.09596656366800116,0.1439498455020017,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
 FGD_lime,Price,USD/kg,0.370612476049488,0.2964899808395904,0.4447349712593856,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
 boiler_chemicals,Price,USD/kg,9.286663048472429,7.429330438777944,11.143995658166913,Uniform,1.0,NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
@@ -113,6 +112,11 @@ TEA,Labor cost,USD/yr,4648440.0,3718752.0,5578128.0,Uniform,1.0,ADDED (Kay 2026-
 TEA,Labor burden,fraction,0.9,0.7200000000000002,1.08,Uniform,1.0000000000000002,ADDED (Kay 2026-10-21); NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
 TEA,Property insurance,fraction,0.007,0.005600000000000001,0.0084,Uniform,1.0,ADDED (Kay 2026-10-21); NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
 TEA,Maintenance,fraction,0.03,0.024,0.036,Uniform,1.0,ADDED (Kay 2026-10-21); NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)
+Glucose -> 2 LacticAcid,Conversion,-,0.03,0.024,0.036,Uniform,1.0,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
+Xylose -> 1.67 LacticAcid,Conversion,-,0.03,0.024,0.036,Uniform,1.0,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
+Arabinose -> 1.67 LacticAcid,Conversion,-,0.03,0.024,0.036,Uniform,1.0,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
+Galactose -> 2 LacticAcid,Conversion,-,0.03,0.024,0.036,Uniform,1.0,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
+Mannose -> 2 LacticAcid,Conversion,-,0.03,0.024,0.036,Uniform,1.0,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
 Glucose -> 2 Ethanol + 2 CO2,Conversion,-,0.882,0.7056,0.9990000000000001,Uniform,0.9663265306122449,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
 0.018 Urea + Glucose + 0.047 CSL -> 2.4 Water + 6 C_thermocellum,Conversion,-,0.04897,0.039176,0.058764,Uniform,1.0,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
 2 Water + Glucose -> 2 Glycerol + O2,Conversion,-,0.004,0.0032000000000000006,0.0048,Uniform,1.0,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
@@ -135,24 +139,28 @@ Arabinose -> 1.67 Ethanol + 1.67 CO2,Conversion,-,0.882,0.7056,0.999000000000000
 1.67 Water + Arabinose -> 1.67 Glycerol + 0.833 O2,Conversion,-,0.003,0.0024000000000000002,0.0036,Uniform,1.0,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
 Water + Arabinose -> 0.5 O2 + Arabitol,Conversion,-,0.046,0.0368,0.0552,Uniform,1.0,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
 1.67 CO2 + Arabinose -> 1.67 SuccinicAcid + 0.833 O2,Conversion,-,0.009,0.0072,0.010799999999999999,Uniform,1.0,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
-Water + Glucan -> Glucose,Conversion,-,0.88,0.7040000000000001,0.999,Uniform,0.9676136363636364,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
+Water + Glucan -> Glucose,Conversion,-,0.88,0.66,0.88,Uniform,0.875,"ADDED (Kay 2026-11-17); literature range, Uniform(lower, upper); Balch et al. 2020 (lower), Lynd et al. 2017 Table S.2 baseline (upper)"
 Water + Glucan -> GlucoseOligomer,Conversion,-,0.003,0.0024000000000000002,0.0036,Uniform,1.0,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
 Glucan -> 2 Water + HMF,Conversion,-,0.003,0.0024000000000000002,0.0036,Uniform,1.0,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
-Water + Galactan -> Galactose,Conversion,-,0.88,0.7040000000000001,0.999,Uniform,0.9676136363636364,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
+Water + Galactan -> Galactose,Conversion,-,0.88,0.66,0.88,Uniform,0.875,"ADDED (Kay 2026-11-17); literature range, Uniform(lower, upper); Balch et al. 2020 (lower), Lynd et al. 2017 Table S.2 baseline (upper)"
 Water + Galactan -> GalactoseOligomer,Conversion,-,0.024,0.019200000000000002,0.0288,Uniform,1.0,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
 Galactan -> 2 Water + HMF,Conversion,-,0.003,0.0024000000000000002,0.0036,Uniform,1.0,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
-Water + Mannan -> Mannose,Conversion,-,0.88,0.7040000000000001,0.999,Uniform,0.9676136363636364,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
+Water + Mannan -> Mannose,Conversion,-,0.88,0.66,0.88,Uniform,0.875,"ADDED (Kay 2026-11-17); literature range, Uniform(lower, upper); Balch et al. 2020 (lower), Lynd et al. 2017 Table S.2 baseline (upper)"
 Water + Mannan -> MannoseOligomer,Conversion,-,0.003,0.0024000000000000002,0.0036,Uniform,1.0,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
 Mannan -> 2 Water + HMF,Conversion,-,0.003,0.0024000000000000002,0.0036,Uniform,1.0,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
 Sucrose -> 2 Water + HMF + Glucose,Conversion,-,1.0,0.8,1.0,Uniform,0.9,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
-Water + Xylan -> Xylose,Conversion,-,0.88,0.7040000000000001,0.999,Uniform,0.9676136363636364,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
+Water + Xylan -> Xylose,Conversion,-,0.88,0.66,0.88,Uniform,0.875,"ADDED (Kay 2026-11-17); literature range, Uniform(lower, upper); Balch et al. 2020 (lower), Lynd et al. 2017 Table S.2 baseline (upper)"
 Water + Xylan -> XyloseOligomer,Conversion,-,0.024,0.019200000000000002,0.0288,Uniform,1.0,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
 Xylan -> 2 Water + Furfural,Conversion,-,0.05,0.04000000000000001,0.06,Uniform,1.0,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
-Water + Arabinan -> Arabinose,Conversion,-,0.88,0.7040000000000001,0.999,Uniform,0.9676136363636364,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
+Water + Arabinan -> Arabinose,Conversion,-,0.88,0.66,0.88,Uniform,0.875,"ADDED (Kay 2026-11-17); literature range, Uniform(lower, upper); Balch et al. 2020 (lower), Lynd et al. 2017 Table S.2 baseline (upper)"
 Water + Arabinan -> ArabinoseOligomer,Conversion,-,0.024,0.019200000000000002,0.0288,Uniform,1.0,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
 Arabinan -> 2 Water + Furfural,Conversion,-,0.005,0.004,0.006,Uniform,1.0,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
 Acetate -> AceticAcid,Conversion,-,1.0,0.8,1.0,Uniform,0.9,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
 Lignin -> SolubleLignin,Conversion,-,0.05,0.04000000000000001,0.06,Uniform,1.0,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
+R337,CSL loading,kg CSL/kg broth,0.0064,0.0024999999999999996,0.0064,Uniform,0.6953125,"ADDED (Kay 2026-11-17); literature range, Uniform(lower, upper); Humbird et al. 2011 Table 13 (lower), Kubis & Lynd 2023 SI Table 2 Revised (baseline, upper)"
+R337,Urea loading,g/L broth,0.387,0.15000000000000002,0.387,Uniform,0.6937984496124031,"ADDED (Kay 2026-11-17); literature range, Uniform(lower, upper); Humbird et al. 2011 Table 13 DAP as equal-N urea (lower), Kubis & Lynd 2023 SI Table 2 Revised (baseline, upper)"
+M_slurry,Solids loading,kg dry solids/kg slurry,0.2,0.12,0.2,Uniform,0.7999999999999999,"ADDED (Kay 2026-11-17); literature range, Uniform(lower, upper); Neelamegam et al. 2026 (lower), Lynd et al. 2017 Table S.2 (baseline, upper)"
+TEA,Operating hours,hr/yr,8410.0,7008.0,8410.0,Uniform,0.9166468489892985,"ADDED (Kay 2026-11-17); Uniform(80% on-stream, baseline); lower bound H. Wadgama & Robin (ORNL) personal communication, upper Kubis & Lynd 2023 / Lynd et al. 2017 Table S.1"
 Dehydration (R201),Conversion,-,0.995,0.796,0.9989999999999999,Uniform,0.9020100502512562,"NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999"
 Oligomerization (R202),Oligomerization total conversion,-,0.993,0.8,0.993,Triangle,0.9352131587781134,"Hafi Wadgama ATJ UA ranges -- ASSUMED, no literature source (atj_parameters_ranges.txt, 2026-11-05; Wadgama & Shi 2026 SI Table S9: ""variation assumed"" or no reference; doi:10.1088/2977-3504/ae7801)"
 Dehydration (R201),Dehydration pressure,Pa,1063000.0,980665.0,1569064.0,Triangle,1.1328720602069615,"Hafi Wadgama ATJ UA ranges -- range from patent WO2007134415A2 (Barrocas & Lacerda 2007), per Wadgama & Shi 2026 SI Table S9"

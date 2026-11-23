@@ -34,7 +34,9 @@ mechanism already verified working in the 2024$ file).
 
 NOTE — cross-check discrepancies (all >1%, computed values used per protocol):
   DAP mult   : computed 1.0011 vs cross-check 0.9459 (diff 5.8%)
-  CSL mult   : computed 0.6480 vs cross-check 0.7698 (diff 15.8%)
+  CSL mult   : 0.6480 -- RESOLVED 2026-11-17: verified against FRED/BLS
+               WPU012202 monthly data (see WPU012202 line below); the
+               0.7698 cross-check value was wrong.
   NaOH mult  : computed 0.8632 vs cross-check 0.9116 (diff 5.3%)
   Denaturant : computed 0.5745 vs cross-check 0.6406 (diff 10.3%)
   R201       : computed $31.40 vs cross-check $32.97 (diff 4.8%)
@@ -43,7 +45,12 @@ NOTE — cross-check discrepancies (all >1%, computed values used per protocol):
   Hydrogen_In: computed $9.55 vs cross-check $9.846 (diff 3.0%)
   RN         : computed $0.6049 vs cross-check $0.639 (diff 5.3%)
   RD         : computed $1.2725 vs cross-check $1.451 (diff 12.3%)
-  WPU012202 2024 avg: computed 170.373 vs cross-check 209.691 (diff 18.8%)
+  WPU012202 2024 avg: 170.373 -- RESOLVED 2026-11-17: equals the mean of the
+               12 not-seasonally-adjusted 2024 monthly values on FRED
+               (https://fred.stlouisfed.org/data/WPU012202); 2007 avg
+               141.4417 and 2022 avg 289.6091 also match exactly. The
+               209.691 cross-check matches no annual average (2023 avg is
+               235.2246) and was wrong.
 
 Price basis (2024$)
 -------------------

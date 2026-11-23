@@ -157,6 +157,22 @@ def Build_Flowsheet():
         ins=[feed, water_for_solids_loading],
         outs='slurry_mixed',
     )
+    # Solids loading as a live specification (ADDED 2026-11-17, Kay): the
+    # dilution water is recomputed from the current feed on every run, so
+    # sampling the feed flow (UA) no longer drifts the solids loading, and
+    # M_slurry.solids_loading can itself be sampled. Same formula as
+    # calc_solids_loading_water (feedstock_composition.py); baseline unchanged.
+    M_slurry.solids_loading = SOLIDS_LOADING
+    def _set_solids_loading_water():
+        feed_, water = M_slurry.ins
+        dry_mass = feed_.F_mass - feed_.imass['Water']
+        water_to_add = dry_mass / M_slurry.solids_loading - feed_.F_mass
+        if water_to_add < 0:
+            raise ValueError(
+                f'M_slurry: feed moisture exceeds the target solids loading '
+                f'({M_slurry.solids_loading:.1%})')
+        water.imass['Water'] = water_to_add
+    M_slurry.add_specification(_set_solids_loading_water, run=True)
     M_slurry.simulate()
 
     # R337 takes mixed slurry as ins[0]; nutrients as ins[1] and ins[2].
@@ -276,6 +292,10 @@ def Build_Flowsheet():
     # ------------------------------------------------------------------
     KUBIS_CSL_LOADING_WT_FRAC = 0.0064        # SI Table 2, Revised case
     KUBIS_UREA_LOADING_G_PER_L = 0.387        # SI Table 2, Revised case (g/L = kg/m3)
+    # Exposed as R337 attributes so the UA can sample them (ADDED 2026-11-17, Kay);
+    # _dose_R337_nutrients reads the attributes, so the baseline is unchanged.
+    FE.R337.csl_loading_wt_frac = KUBIS_CSL_LOADING_WT_FRAC
+    FE.R337.urea_loading_g_per_L = KUBIS_UREA_LOADING_G_PER_L
 
     FE.DAP_storage.outs[0].ID = 'Urea'
     FE.DAP_storage.ins[0].ID = 'Urea_purchased'
@@ -286,9 +306,9 @@ def Build_Flowsheet():
         csl_stream = FE.R337.ins[1]         # == FE.CSL_storage.outs[0]
         urea_stream = FE.R337.ins[2]        # == FE.Urea_storage.outs[0] (was DAP_storage)
         csl_stream.empty()
-        csl_stream.imass['CSL'] = KUBIS_CSL_LOADING_WT_FRAC * broth.F_mass
+        csl_stream.imass['CSL'] = FE.R337.csl_loading_wt_frac * broth.F_mass
         urea_stream.empty()
-        urea_stream.imass['Urea'] = KUBIS_UREA_LOADING_G_PER_L * broth.F_vol  # kg/m3 == g/L
+        urea_stream.imass['Urea'] = FE.R337.urea_loading_g_per_L * broth.F_vol  # kg/m3 == g/L
         # Close the mass balance for TEA purchase-quantity tracking -- same
         # pattern the removed R303 spec used (storage "purchases" exactly
         # what it dispenses).
