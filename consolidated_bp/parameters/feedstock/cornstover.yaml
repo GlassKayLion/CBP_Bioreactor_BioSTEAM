@@ -1,5 +1,3 @@
-
-
 dry_composition:
   value:
     Glucan: 35.04
@@ -16,7 +14,7 @@ dry_composition:
   metadata:
     description: "Corn stover component composition on a dry mass basis"
     units: "dry wt%"
-    source: "Kubis et al 2023 Aspen flow stream summary"
+    source: "Kubis et al 2023 Aspen Plus model flow stream summary"
     reference_year: null
     notes: >-
       Evaluated on a dry basis and do not include moistue. 
@@ -26,15 +24,27 @@ as_delivered_moisture:
   metadata:
     description: "Water mass fraction in the delivered wet feed"
     units: "kg water/kg wet feed"
-    source: "Kubis et al 2023"
-    reference_year: null
-    notes: "Design assumption"
+    source: >-
+      Humbird et al 2011 (https://doi.org/10.2172/1013269)
+      Herbaceous Feedstock 2022 - State of technology report
+      (https://inldigitallibrary.inl.gov/content/uploads/50/2026/04/Sort_63810.pdf)
+
+    reference_year: 
+    notes: >-
+      Moisture content value of 20wt% used in Humbird et al, based on feedstock logisitics 
+      specifications developed by Idaho National Lab
+      This value has been used consistently in biorefinery models 
+      The 2022 state of technology document also reports 20 wt% bulk moisture content
 
 total_flow_dry:
   value: 2000
   metadata:
     description: "Total as-delivered dry feed mass flow"
     units: "DMT/day"
-    source: "Kubis et al 2023"
+    source: Aden et al 2002
     reference_year: null
-    notes: "Dry feed flow."
+    notes: >- 
+      Minimum plant size that balances tradeoff between increasing feedstock costs at higher flows,
+      which requires longer transportation distances, and lower conversion costs at higher flows, 
+      due to biorefinery economies of scale. Calculations and assumptions can be found in section I.3
+      of the design report

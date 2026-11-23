@@ -57,3 +57,40 @@ def create_cornstover_stream(
     )
 
     return stream
+
+
+
+def calc_solids_loading_water(feed_stream, solids_loading):
+    """
+    Calculate additional process water to achieve target insoluble solids
+    loading at CBP inlet. Accounts for moisture already in feedstock.
+
+    Parameters
+    ----------
+    feed_stream    : bst.Stream   as-received feedstock stream
+    solids_loading : float        target insoluble solids wt fraction
+                                  default 0.20 per Lynd et al. 2017 Table S.2
+
+    Returns
+    -------
+    float : additional water flow, kg/hr
+    """
+    dry_mass              = feed_stream.F_mass - feed_stream.imass['Water']
+    total_slurry_required = dry_mass / solids_loading
+    water_to_add          = total_slurry_required - feed_stream.F_mass
+
+    if water_to_add < 0:
+        raise ValueError(
+            f"Feedstock moisture already exceeds target solids loading.\n"
+            f"  Feedstock moisture : {feed_stream.imass['Water']/feed_stream.F_mass:.1%}\n"
+            f"  Target solids      : {solids_loading:.1%}\n"
+            f"  Reduce SOLIDS_LOADING or check moisture assumption."
+        )
+
+    print(f"\n  Solids loading water (target {solids_loading:.0%} insoluble solids):")
+    print(f"    Dry mass              : {dry_mass:>12,.1f} kg/hr")
+    print(f"    Total slurry required : {total_slurry_required:>12,.1f} kg/hr")
+    print(f"    As-received feed      : {feed_stream.F_mass:>12,.1f} kg/hr")
+    print(f"    Additional water      : {water_to_add:>12,.1f} kg/hr")
+
+    return water_to_add

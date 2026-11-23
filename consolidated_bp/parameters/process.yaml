@@ -1,0 +1,33 @@
+
+
+
+fresh_makeup_water_temperature:
+  value: 33
+  metadata:
+    description: "Fresh process makeup water inlet temperature"
+    units: "degC"
+    source: >-
+      Kubis et al 2023 (https://doi.org/10.1039/d3se00353a)
+      Seider, W. D., Lewin, D. R., Seader, J. D., Widagdo, S., Gani, R., & Ng, K. M. (2016). 
+      Product and process design principles: synthesis, analysis and evaluation. John Wiley & Sons.
+    notes: >-
+      Temperature of make up water from the cooling tower used for the process
+      This is the value Kubis et al used
+      Seider design book specifies process water inlet temp of 90 F (32.2 C) from a cooling tower
+
+
+solids_loading:
+  value: 0.20
+  metadata:
+    description: "Target dry solids mass fraction at the CBP inlet"
+    units: "kg dry solids/kg total slurry"
+    source: >-
+      Kubis et al 2023 (https://doi.org/10.1039/d3se00353a)
+      Lynd et al 2017 (http://dx.doi.org/10.1016/j.copbio.2017.03.008)
+    notes: >-
+      Additional water is calculated from the feed's dry mass,
+      accounting for water already present in the feedstock.   
+      Kubis et al assumed 19.5 wt%, Lynd et al 2017 assumed 19.5 wt%, but forecasted
+      20.1 wt% in two of their scenarios. 
+      To convert to wt% multiply value by 100
+      
