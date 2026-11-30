@@ -137,7 +137,9 @@ apply_dortmund_gamma_guard()
 
 from ua_rules_2026_10_21 import (  # noqa: E402
     ELECTRICITY_BOUNDS_2019, ELECTRICITY_BOUNDS_2024, apply_ua_rules,
-    add_r337_reaction_parameters, add_etj_reaction_parameters, dump_parameters,
+    add_r337_reaction_parameters, add_process_parameters, add_operating_hours,
+    add_etj_reaction_parameters,
+    dump_parameters,
     add_etj_equipment_cost_multipliers,
 )
 
@@ -245,6 +247,11 @@ def _build(config):
     if not all(s in feeds for s in replacement):
         raise RuntimeError(f'{config}: a catalyst replacement stream is not a TEA system feed, '
                            'so its price would not be counted')
+    # No denaturant in the SAF systems (Kay 2026-11-17; both SAF drivers set
+    # M701.denaturant_fraction = 0 after the build).
+    if FE.stream.denaturant.F_mass > 1e-6:
+        raise RuntimeError(f'{config}: the SAF build still buys denaturant '
+                           f'({FE.stream.denaturant.F_mass:.3f} kg/hr); refusing to sample')
     # The ethanol-to-SAF split is held fixed (Kay 2026-10-21). At the configs'
     # split of 1.0 the ethanol_product stream carries no flow, so its price is
     # inert; its auto parameter is removed rather than varied.
@@ -278,6 +285,8 @@ def build_model(config):
                          pellet_units=b['pellet_units'], pellet_stream=b['pellet_stream'],
                          restated_streams=b['restated'], saf_price_ranges=b['saf_ranges'])
     add_r337_reaction_parameters(model, reg, FE.R337)
+    add_process_parameters(model, reg, FE)   # ADDED 2026-11-17: CSL, urea, solids loading
+    add_operating_hours(model, reg, tea)     # ADDED 2026-11-17: Uniform(7,008, 8,410) hr/yr
     if b['saf']:
         add_etj_reaction_parameters(model, reg, FE)
         add_etj_equipment_cost_multipliers(model, reg, FE, tea)

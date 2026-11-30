@@ -147,9 +147,19 @@ Design parameters:
     }
 
     def _init(self, tau=days*24, N=None, V=Vol, T=Temp, P=101325,
-              Nmin=2, Nmax=36, loss=None):
+              Nmin=2, Nmax=36, loss=None, match_kubis_solubilization=True):
         super()._init(tau, N, V, T, P, Nmin, Nmax)
         self.P = P
+        # ADDED 2026-11-19 (Kay Glass: "Please match kubis"). True (default):
+        # solubilization as in Kubis & Lynd 2023 Scenario II (see the
+        # solubilization block below). False: the earlier Humbird-pretreatment
+        # side reactions. Read once here, so pass it at construction; the
+        # attribute is read-only (see the property below) so a later
+        # assignment cannot silently do nothing.
+        if not isinstance(match_kubis_solubilization, bool):
+            raise TypeError('match_kubis_solubilization must be True or False, '
+                            f'not {match_kubis_solubilization!r}')
+        self._match_kubis_solubilization = match_kubis_solubilization
         chemicals = self.chemicals
 
         # Disc mill registered as auxiliary unit so BioSTEAM includes its
@@ -196,26 +206,90 @@ Design parameters:
         #
         # Minor degradation products: Humbird et al[2], Table 20
         #   (oligomers, HMF, furfural, acetate, soluble lignin)
-        self.solubilization = ParallelRxn([
-            Rxn('Glucan + H2O -> Glucose',             'Glucan',   0.88,   chemicals),  # ref[1], Table S.2 #originally set to 0.88, 0.6 represents a near term "base case" scenario
-            Rxn('Glucan + H2O -> GlucoseOligomer',     'Glucan',   0.0030, chemicals),  # ref[2], Table 6; ref[3]
-            Rxn('Glucan -> HMF + 2 H2O',               'Glucan',   0.0030, chemicals),  # ref[2], Table 6; ref[3]
-            Rxn('Galactan + H2O -> Galactose',         'Galactan', 0.88,   chemicals),  # NEW -- mirrors Glucan->Glucose primary conversion rate
-            Rxn('Galactan + H2O -> GalactoseOligomer', 'Galactan', 0.0240, chemicals),  # ref[2], Table 6; ref[3]
-            Rxn('Galactan -> HMF + 2 H2O',             'Galactan', 0.0030, chemicals),  # ref[2], Table 6; ref[3]
-            Rxn('Mannan + H2O -> Mannose',             'Mannan',   0.88,   chemicals),  # NEW -- mirrors Glucan->Glucose primary conversion rate
-            Rxn('Mannan + H2O -> MannoseOligomer',     'Mannan',   0.0030, chemicals),  # ref[2], Table 6; ref[3]
-            Rxn('Mannan -> HMF + 2 H2O',               'Mannan',   0.0030, chemicals),  # ref[2], Table 6; ref[3]
-            Rxn('Sucrose -> HMF + Glucose + 2H2O',     'Sucrose',  1.0000, chemicals),  # ref[2], Table 6; ref[3]
-            Rxn('Xylan + H2O -> Xylose',               'Xylan',    0.8800, chemicals),  # ref[1], Table S.2 #originally set to 0.88, 0.6 represents a near term "base case" scenario
-            Rxn('Xylan + H2O -> XyloseOligomer',       'Xylan',    0.0240, chemicals),  # ref[2], Table 6; ref[3]
-            Rxn('Xylan -> Furfural + 2 H2O',           'Xylan',    0.0500, chemicals),  # ref[2], Table 6; ref[3]
-            Rxn('Arabinan + H2O -> Arabinose',         'Arabinan', 0.8800, chemicals),  # ref[1], Table S.2
-            Rxn('Arabinan + H2O -> ArabinoseOligomer', 'Arabinan', 0.0240, chemicals),  # ref[2], Table 6; ref[3]
-            Rxn('Arabinan -> Furfural + 2 H2O',        'Arabinan', 0.0050, chemicals),  # ref[2], Table 6; ref[3]
-            Rxn('Acetate -> AceticAcid',               'Acetate',  1.0000, chemicals),  # ref[2], Table 6; ref[3]
-            Rxn('Lignin -> SolubleLignin',             'Lignin',   0.0500, chemicals),  # ref[2], Table 6; ref[3]
-        ])
+        #   -- used only when match_kubis_solubilization=False (else branch).
+        #
+        # KUBIS MATCH (ADDED 2026-11-19, Kay Glass: "Please match kubis").
+        # Why: the side reactions below (oligomers, HMF, furfural, soluble
+        # lignin, Sucrose -> HMF) are the default reaction list of BioSTEAM's
+        # PretreatmentReactorSystem (biorefineries 2.35.1, cellulosic/units.py:
+        # 133-151; used for dilute-acid and hot-water pretreatment), i.e.
+        # thermochemical-pretreatment chemistry; the CBP has no such step. They
+        # stacked on top of the 0.88 primaries, so the 2026-11-09 run converted
+        # 0.886 glucan, 0.954 xylan, 0.909 arabinan, 0.907 galactan, 0.886
+        # mannan, and solubilized 5% of the lignin.
+        # Kubis & Lynd 2023 states one rule, "Carbohydrate Solubilization (%)
+        # = 88" (TEA_Mastersheet_6.22.23.xlsx, 'Fermentation Table'!E12, the
+        # Reference Case column; the Revised Case cell F12 is blank). His
+        # Scenario II Aspen file (Kubis et al stream summary from Aspen -
+        # scenario 2.xlsx, 'Material') confirms it: across his solubilization
+        # block Q914 (STR4 -> 105) CELLULOS, GALACTAN, MANNAN, XYLAN, ARABINAN
+        # and ACETATE convert 0.880000; LIGNIN and EXTRACT pass unchanged; HMF,
+        # FURFURAL, the five oligomers and LGNSOL are zero in every stream.
+        # Sucrose is not touched in Q914; his fermentation block FERMCSL
+        # converts it directly at 0.980000, the same 0.98 it applies to every
+        # sugar (STR4 641.67 -> 106A 12.83 kg/hr).
+        # So with match_kubis_solubilization=True: primaries unchanged (0.88),
+        # all side reactions X = 0, Acetate -> AceticAcid X = 0.88 (was 1.0),
+        # Lignin -> SolubleLignin X = 0. This model has no sucrose fermentation
+        # reaction, so index 9 hydrolyses sucrose to glucose with no HMF, at
+        # Kubis's 0.98 (leaving his 2% unreacted); that glucose then follows
+        # this model's glucose reactions (loss + fermentation, ~94% consumed),
+        # leaving ~38 kg/hr more unfermented sugar than Kubis (accepted; small).
+        # Every reaction keeps its index (demo/wrapper.py, mc_wrapper.py,
+        # ua_rules_2026_10_21.py and the GSA scripts index or loop over this
+        # list), so index 9 changes stoichiometry, not position. (Pre-existing
+        # bug, not fixed here: demo/wrapper.py and mc_wrapper.py write index [8]
+        # as if it were xylan; [8] is Mannan -> HMF, xylan is [10].) The UA
+        # (ua_rules _add_conversion) skips reactions with X <= 0, so the zeroed
+        # ones are not sampled.
+        # Sucrose stoichiometry 'Sucrose + H2O -> 2 Glucose': BioSTEAM's own
+        # sucrose hydrolysis (biosteam 2.44.3 units/nrel_bioreactor.py:372,
+        # NRELFermentation; BioSTEAM = ref[3]). Glucose + fructose are lumped
+        # as glucose (C6H12O6 isomers, mass-exact; Kubis's component list has
+        # no fructose either). FLAG: this is a code convention, not a textbook
+        # or journal source.
+        if self.match_kubis_solubilization:
+            self.solubilization = ParallelRxn([
+                Rxn('Glucan + H2O -> Glucose',             'Glucan',   0.88,   chemicals),  # [0]  ref[1], Table S.2; Kubis 0.880
+                Rxn('Glucan + H2O -> GlucoseOligomer',     'Glucan',   0.,     chemicals),  # [1]  Kubis: none
+                Rxn('Glucan -> HMF + 2 H2O',               'Glucan',   0.,     chemicals),  # [2]  Kubis: none
+                Rxn('Galactan + H2O -> Galactose',         'Galactan', 0.88,   chemicals),  # [3]  Kubis 0.880
+                Rxn('Galactan + H2O -> GalactoseOligomer', 'Galactan', 0.,     chemicals),  # [4]  Kubis: none
+                Rxn('Galactan -> HMF + 2 H2O',             'Galactan', 0.,     chemicals),  # [5]  Kubis: none
+                Rxn('Mannan + H2O -> Mannose',             'Mannan',   0.88,   chemicals),  # [6]  Kubis 0.880
+                Rxn('Mannan + H2O -> MannoseOligomer',     'Mannan',   0.,     chemicals),  # [7]  Kubis: none
+                Rxn('Mannan -> HMF + 2 H2O',               'Mannan',   0.,     chemicals),  # [8]  Kubis: none
+                Rxn('Sucrose + H2O -> 2 Glucose',          'Sucrose',  0.98,   chemicals),  # [9]  Kubis FERMCSL 0.980; stoich. BioSTEAM ref[3]
+                Rxn('Xylan + H2O -> Xylose',               'Xylan',    0.88,   chemicals),  # [10] ref[1], Table S.2; Kubis 0.880
+                Rxn('Xylan + H2O -> XyloseOligomer',       'Xylan',    0.,     chemicals),  # [11] Kubis: none
+                Rxn('Xylan -> Furfural + 2 H2O',           'Xylan',    0.,     chemicals),  # [12] Kubis: none
+                Rxn('Arabinan + H2O -> Arabinose',         'Arabinan', 0.88,   chemicals),  # [13] ref[1], Table S.2; Kubis 0.880
+                Rxn('Arabinan + H2O -> ArabinoseOligomer', 'Arabinan', 0.,     chemicals),  # [14] Kubis: none
+                Rxn('Arabinan -> Furfural + 2 H2O',        'Arabinan', 0.,     chemicals),  # [15] Kubis: none
+                Rxn('Acetate -> AceticAcid',               'Acetate',  0.88,   chemicals),  # [16] Kubis 0.880 (was 1.0)
+                Rxn('Lignin -> SolubleLignin',             'Lignin',   0.,     chemicals),  # [17] Kubis: lignin unchanged
+            ])
+        else:
+            self.solubilization = ParallelRxn([
+                Rxn('Glucan + H2O -> Glucose',             'Glucan',   0.88,   chemicals),  # ref[1], Table S.2 #originally set to 0.88, 0.6 represents a near term "base case" scenario
+                Rxn('Glucan + H2O -> GlucoseOligomer',     'Glucan',   0.0030, chemicals),  # ref[2], Table 6; ref[3]
+                Rxn('Glucan -> HMF + 2 H2O',               'Glucan',   0.0030, chemicals),  # ref[2], Table 6; ref[3]
+                Rxn('Galactan + H2O -> Galactose',         'Galactan', 0.88,   chemicals),  # NEW -- mirrors Glucan->Glucose primary conversion rate
+                Rxn('Galactan + H2O -> GalactoseOligomer', 'Galactan', 0.0240, chemicals),  # ref[2], Table 6; ref[3]
+                Rxn('Galactan -> HMF + 2 H2O',             'Galactan', 0.0030, chemicals),  # ref[2], Table 6; ref[3]
+                Rxn('Mannan + H2O -> Mannose',             'Mannan',   0.88,   chemicals),  # NEW -- mirrors Glucan->Glucose primary conversion rate
+                Rxn('Mannan + H2O -> MannoseOligomer',     'Mannan',   0.0030, chemicals),  # ref[2], Table 6; ref[3]
+                Rxn('Mannan -> HMF + 2 H2O',               'Mannan',   0.0030, chemicals),  # ref[2], Table 6; ref[3]
+                Rxn('Sucrose -> HMF + Glucose + 2H2O',     'Sucrose',  1.0000, chemicals),  # ref[2], Table 6; ref[3]
+                Rxn('Xylan + H2O -> Xylose',               'Xylan',    0.8800, chemicals),  # ref[1], Table S.2 #originally set to 0.88, 0.6 represents a near term "base case" scenario
+                Rxn('Xylan + H2O -> XyloseOligomer',       'Xylan',    0.0240, chemicals),  # ref[2], Table 6; ref[3]
+                Rxn('Xylan -> Furfural + 2 H2O',           'Xylan',    0.0500, chemicals),  # ref[2], Table 6; ref[3]
+                Rxn('Arabinan + H2O -> Arabinose',         'Arabinan', 0.8800, chemicals),  # ref[1], Table S.2
+                Rxn('Arabinan + H2O -> ArabinoseOligomer', 'Arabinan', 0.0240, chemicals),  # ref[2], Table 6; ref[3]
+                Rxn('Arabinan -> Furfural + 2 H2O',        'Arabinan', 0.0050, chemicals),  # ref[2], Table 6; ref[3]
+                Rxn('Acetate -> AceticAcid',               'Acetate',  1.0000, chemicals),  # ref[2], Table 6; ref[3]
+                Rxn('Lignin -> SolubleLignin',             'Lignin',   0.0500, chemicals),  # ref[2], Table 6; ref[3]
+            ])
 
         # ── Fermentation reactions ────────────────────────────────────────────
         # NOTE: Biomass growth stoichiometry (reactant-side chemistry: CSL/Urea
@@ -355,6 +429,12 @@ Design parameters:
             self.CSL_to_constituents.basis = 'mol'
         else:
             self.CSL_to_constituents = None
+
+    @property
+    def match_kubis_solubilization(self):
+        """[bool] Kubis-matched solubilization (set at construction only;
+        read-only). ADDED 2026-11-19."""
+        return self._match_kubis_solubilization
 
     def _run(self):
         self.disc_mill._run()

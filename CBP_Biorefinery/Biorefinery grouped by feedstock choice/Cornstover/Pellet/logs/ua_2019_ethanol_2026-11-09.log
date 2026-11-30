@@ -658,3 +658,239 @@ dot: graph is too large for cairo-renderer bitmaps. Scaling by 0.30729 to fit
   warn(f'{self.ID}: steam-only boiler has {H_el/3600.:,.0f} kW of '
 /Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/biogas_gas_turbine_cornstover.py:423: RuntimeWarning: BT: steam-only boiler has 633 kW of heat beyond the steam demand; rejected to cooling (no steam turbine, Kubis & Lynd 2023 p. 4)
   warn(f'{self.ID}: steam-only boiler has {H_el/3600.:,.0f} kW of '
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/biogas_gas_turbine_cornstover.py:423: RuntimeWarning: BT: steam-only boiler has 853 kW of heat beyond the steam demand; rejected to cooling (no steam turbine, Kubis & Lynd 2023 p. 4)
+  warn(f'{self.ID}: steam-only boiler has {H_el/3600.:,.0f} kW of '
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/biogas_gas_turbine_cornstover.py:423: RuntimeWarning: BT: steam-only boiler has 1,358 kW of heat beyond the steam demand; rejected to cooling (no steam turbine, Kubis & Lynd 2023 p. 4)
+  warn(f'{self.ID}: steam-only boiler has {H_el/3600.:,.0f} kW of '
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/biogas_gas_turbine_cornstover.py:423: RuntimeWarning: BT: steam-only boiler has 2,174 kW of heat beyond the steam demand; rejected to cooling (no steam turbine, Kubis & Lynd 2023 p. 4)
+  warn(f'{self.ID}: steam-only boiler has {H_el/3600.:,.0f} kW of '
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/biogas_gas_turbine_cornstover.py:423: RuntimeWarning: BT: steam-only boiler has 4,451 kW of heat beyond the steam demand; rejected to cooling (no steam turbine, Kubis & Lynd 2023 p. 4)
+  warn(f'{self.ID}: steam-only boiler has {H_el/3600.:,.0f} kW of '
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/biogas_gas_turbine_cornstover.py:423: RuntimeWarning: BT: steam-only boiler has 1,274 kW of heat beyond the steam demand; rejected to cooling (no steam turbine, Kubis & Lynd 2023 p. 4)
+  warn(f'{self.ID}: steam-only boiler has {H_el/3600.:,.0f} kW of '
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/biogas_gas_turbine_cornstover.py:423: RuntimeWarning: BT: steam-only boiler has 2,497 kW of heat beyond the steam demand; rejected to cooling (no steam turbine, Kubis & Lynd 2023 p. 4)
+  warn(f'{self.ID}: steam-only boiler has {H_el/3600.:,.0f} kW of '
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/biogas_gas_turbine_cornstover.py:423: RuntimeWarning: BT: steam-only boiler has 4,808 kW of heat beyond the steam demand; rejected to cooling (no steam turbine, Kubis & Lynd 2023 p. 4)
+  warn(f'{self.ID}: steam-only boiler has {H_el/3600.:,.0f} kW of '
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/biogas_gas_turbine_cornstover.py:423: RuntimeWarning: BT: steam-only boiler has 1,131 kW of heat beyond the steam demand; rejected to cooling (no steam turbine, Kubis & Lynd 2023 p. 4)
+  warn(f'{self.ID}: steam-only boiler has {H_el/3600.:,.0f} kW of '
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/biogas_gas_turbine_cornstover.py:423: RuntimeWarning: BT: steam-only boiler has 622 kW of heat beyond the steam demand; rejected to cooling (no steam turbine, Kubis & Lynd 2023 p. 4)
+  warn(f'{self.ID}: steam-only boiler has {H_el/3600.:,.0f} kW of '
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/biogas_gas_turbine_cornstover.py:423: RuntimeWarning: BT: steam-only boiler has 672 kW of heat beyond the steam demand; rejected to cooling (no steam turbine, Kubis & Lynd 2023 p. 4)
+  warn(f'{self.ID}: steam-only boiler has {H_el/3600.:,.0f} kW of '
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/biogas_gas_turbine_cornstover.py:423: RuntimeWarning: BT: steam-only boiler has 2,090 kW of heat beyond the steam demand; rejected to cooling (no steam turbine, Kubis & Lynd 2023 p. 4)
+  warn(f'{self.ID}: steam-only boiler has {H_el/3600.:,.0f} kW of '
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/biogas_gas_turbine_cornstover.py:423: RuntimeWarning: BT: steam-only boiler has 3,248 kW of heat beyond the steam demand; rejected to cooling (no steam turbine, Kubis & Lynd 2023 p. 4)
+  warn(f'{self.ID}: steam-only boiler has {H_el/3600.:,.0f} kW of '
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/biogas_gas_turbine_cornstover.py:423: RuntimeWarning: BT: steam-only boiler has 634 kW of heat beyond the steam demand; rejected to cooling (no steam turbine, Kubis & Lynd 2023 p. 4)
+  warn(f'{self.ID}: steam-only boiler has {H_el/3600.:,.0f} kW of '
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/biogas_gas_turbine_cornstover.py:423: RuntimeWarning: BT: steam-only boiler has 2,793 kW of heat beyond the steam demand; rejected to cooling (no steam turbine, Kubis & Lynd 2023 p. 4)
+  warn(f'{self.ID}: steam-only boiler has {H_el/3600.:,.0f} kW of '
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/biogas_gas_turbine_cornstover.py:423: RuntimeWarning: BT: steam-only boiler has 2,185 kW of heat beyond the steam demand; rejected to cooling (no steam turbine, Kubis & Lynd 2023 p. 4)
+  warn(f'{self.ID}: steam-only boiler has {H_el/3600.:,.0f} kW of '
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/biogas_gas_turbine_cornstover.py:423: RuntimeWarning: BT: steam-only boiler has 484 kW of heat beyond the steam demand; rejected to cooling (no steam turbine, Kubis & Lynd 2023 p. 4)
+  warn(f'{self.ID}: steam-only boiler has {H_el/3600.:,.0f} kW of '
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/biogas_gas_turbine_cornstover.py:423: RuntimeWarning: BT: steam-only boiler has 272 kW of heat beyond the steam demand; rejected to cooling (no steam turbine, Kubis & Lynd 2023 p. 4)
+  warn(f'{self.ID}: steam-only boiler has {H_el/3600.:,.0f} kW of '
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/biogas_gas_turbine_cornstover.py:423: RuntimeWarning: BT: steam-only boiler has 2,334 kW of heat beyond the steam demand; rejected to cooling (no steam turbine, Kubis & Lynd 2023 p. 4)
+  warn(f'{self.ID}: steam-only boiler has {H_el/3600.:,.0f} kW of '
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/biogas_gas_turbine_cornstover.py:423: RuntimeWarning: BT: steam-only boiler has 1,386 kW of heat beyond the steam demand; rejected to cooling (no steam turbine, Kubis & Lynd 2023 p. 4)
+  warn(f'{self.ID}: steam-only boiler has {H_el/3600.:,.0f} kW of '
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/biogas_gas_turbine_cornstover.py:423: RuntimeWarning: BT: steam-only boiler has 1,103 kW of heat beyond the steam demand; rejected to cooling (no steam turbine, Kubis & Lynd 2023 p. 4)
+  warn(f'{self.ID}: steam-only boiler has {H_el/3600.:,.0f} kW of '
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/biogas_gas_turbine_cornstover.py:423: RuntimeWarning: BT: steam-only boiler has 464 kW of heat beyond the steam demand; rejected to cooling (no steam turbine, Kubis & Lynd 2023 p. 4)
+  warn(f'{self.ID}: steam-only boiler has {H_el/3600.:,.0f} kW of '
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/biogas_gas_turbine_cornstover.py:423: RuntimeWarning: BT: steam-only boiler has 3,028 kW of heat beyond the steam demand; rejected to cooling (no steam turbine, Kubis & Lynd 2023 p. 4)
+  warn(f'{self.ID}: steam-only boiler has {H_el/3600.:,.0f} kW of '
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/biogas_gas_turbine_cornstover.py:423: RuntimeWarning: BT: steam-only boiler has 361 kW of heat beyond the steam demand; rejected to cooling (no steam turbine, Kubis & Lynd 2023 p. 4)
+  warn(f'{self.ID}: steam-only boiler has {H_el/3600.:,.0f} kW of '
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/biogas_gas_turbine_cornstover.py:423: RuntimeWarning: BT: steam-only boiler has 1,054 kW of heat beyond the steam demand; rejected to cooling (no steam turbine, Kubis & Lynd 2023 p. 4)
+  warn(f'{self.ID}: steam-only boiler has {H_el/3600.:,.0f} kW of '
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/biogas_gas_turbine_cornstover.py:423: RuntimeWarning: BT: steam-only boiler has 1,152 kW of heat beyond the steam demand; rejected to cooling (no steam turbine, Kubis & Lynd 2023 p. 4)
+  warn(f'{self.ID}: steam-only boiler has {H_el/3600.:,.0f} kW of '
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/biogas_gas_turbine_cornstover.py:423: RuntimeWarning: BT: steam-only boiler has 917 kW of heat beyond the steam demand; rejected to cooling (no steam turbine, Kubis & Lynd 2023 p. 4)
+  warn(f'{self.ID}: steam-only boiler has {H_el/3600.:,.0f} kW of '
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/biogas_gas_turbine_cornstover.py:423: RuntimeWarning: BT: steam-only boiler has 5,918 kW of heat beyond the steam demand; rejected to cooling (no steam turbine, Kubis & Lynd 2023 p. 4)
+  warn(f'{self.ID}: steam-only boiler has {H_el/3600.:,.0f} kW of '
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/biogas_gas_turbine_cornstover.py:423: RuntimeWarning: BT: steam-only boiler has 2,529 kW of heat beyond the steam demand; rejected to cooling (no steam turbine, Kubis & Lynd 2023 p. 4)
+  warn(f'{self.ID}: steam-only boiler has {H_el/3600.:,.0f} kW of '
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/biogas_gas_turbine_cornstover.py:423: RuntimeWarning: BT: steam-only boiler has 1,524 kW of heat beyond the steam demand; rejected to cooling (no steam turbine, Kubis & Lynd 2023 p. 4)
+  warn(f'{self.ID}: steam-only boiler has {H_el/3600.:,.0f} kW of '
+/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/ua_visualization_2026_10_21.py:112: UserWarning: Tight layout not applied. The left and right margins cannot be made large enough to accommodate all axes decorations.
+  plt.tight_layout()
+  [OK] H401 is a two-stream process exchanger (i.e. has a hot side at all -- a utility-heated exchanger has no stillage loop to close): H401 has 2 inlet(s)
+  [OK] H401's hot side traces back to the new stripper's bottoms: H401.ins[1] (s32) <- P402 <- T6_LiveStripper
+  [OK] new stripper bottoms is consumed by a downstream unit: T6_live_stillage.sink = P402
+
+  Pasteurization: real live slurry feed slurry_mixed, 416,917 kg/hr
+  [ethanol] Rectification column (single-feed): in 25,337 kg/hr, out 25,337 kg/hr, net +0
+  [ethanol] Rectification column (single-feed) recovery to overhead: 99.84% (expected >99%; compare vs your pre-splice D402)
+  Tier B condenser duty available for recovery: 221,638,268 kJ/hr
+  [recovered steam] pasteurization demand = 33,182.2 kg/hr (supply-sized would have been 92,349 kg/hr order-of-magnitude)
+  [recovered steam] T6_live_process_water (33,182 kg/hr) registered with PWC at 0.000271215 USD/kg
+  [steam condenser] T6_LiveRectification.condenser replaced: HXutility -> SteamGeneratingCondenser (ID='T6_LiveRectification_condenser'); feedwater 33,182.2 kg/hr (from T6_live_process_water_pumped), steam at 1.00 atm, minimum approach 5.0 K
+  [steam condenser] the water-side train MUST be simulated after T6_LiveRectification; then assert_water_side_current().
+  [recovered steam] condenser duty -221.638 GJ/hr; to water 84.189; residual to cooling -137.450; shortfall 0.000; approach +10.13 K
+  [recovered steam] compressor 122.57 C, 493.2 kW (was ~1,282 kW supply-sized)
+  [recovered steam] pasteurization heater heat_utilities = [] (empty = no utility steam bought)
+  Live pasteurization steam heater: required steam flow = 33,182 kg/hr; slurry out T = 105.0 C
+  Feedwater preheater (diagnostic only, not in slurry path): required feedwater flow = 241,329 kg/hr, feedwater out T = 50.0 C
+  Rewired pasteurized slurry (PastHX -> PastTank1): PastTank1.ins[0] past_heated -> T6_LivePastSteamHX_pasteurized_slurry
+  [Tier B live splice] Full system re-simulation: SUCCESS
+  [stripper] T6_LiveStripper: feed stage 20 -> 1; reboiler duty from the whole-column energy balance (takes effect on the next simulate)
+  [exhaust HRX] turbine exhaust -> steam -> beer stripper reboiler (closed loop; Kubis & Lynd 2023 p. 3845):
+    exhaust 73,399 kg/hr, 733.8 C -> 157.9 C (water dew point 45.0 C)
+    recovered 13,594 kW = 22,829 kg/hr steam at 4.44 atm, 147.9 C; reboiler approach 11.8 K
+    stripper reboiler: energy balance 36,854 kW (process side); supplied at efficiency 0.9 by recovered steam 13,594 kW + utility steam 27,355 kW; MESH bottom stage alone 24,240 kW
+    [pasteurization steam] T6_LiveRectification_condenser: condensing -109.8 GJ/hr, to steam 84.2, to cooling -25.6, shortfall 0.000 (guard passed)
+    'Heat recovery HX' capital (Kubis CAPEX!A157) on BT: 334,884 USD installed
+    boiler net steam duty 84,104 -> 46,048 kW; natural gas 4,670.7 -> 1,186.1 kg/hr; boiler power production 0 -> 0 kW (both include the stripper changes if they were not yet simulated)
+
+  [DIAGNOSTIC] Pre-solve_price TEA state:
+    tea.system.ID = Integrated_system_kubis_anaerobic_wwt_resim_tierb_resim_resim, operating_hours = 8410.0
+    len(tea.system.units) = 66, duplicate IDs = {}
+    tea.TCI = 301,780,196
+    tea.FCI = 287,409,711
+    top 15 units by installed_cost:
+                              R337: $55,465,023
+                              WWTC: $34,677,871
+                              S401: $9,867,302
+                            U_PLT6: $8,916,124
+            BiogasTurbine_Expander: $7,463,761
+                            D_PLT1: $6,809,828
+                            U_PLT3: $6,250,789
+                              U401: $5,249,933
+                                BT: $3,400,959
+                            U_PLT4: $2,692,258
+                   T6_LiveStripper: $2,241,462
+                              T703: $1,967,493
+              T6_LiveRectification: $1,722,960
+                               FWT: $1,711,151
+                T6_LivePastSteamHX: $1,707,845
+    ethanol_product.F_mass = 21,164.5 kg/hr
+    tea.VOC = 75,799,810, tea.FOC(tea.FCI) = 11,302,885, tea.sales = 147,867,590
+  [denaturant] check: denaturant purchase = 0 kg/hr
+
+======================================================================
+RESULT
+======================================================================
+  Ethanol MESP BEFORE WWT splice / Scenario II: $1.800/gal
+  Ethanol MESP AFTER  Kubis WWT fork + Tier A + Tier B (live) + stripper fix + turbine exhaust heat recovery: $1.373/gal  <-- this is the answer, IF the WWT splice and Tier B both applied and resimulated OK (see above)
+
+  Kubis WWT splice: AD cake (anaerobic-only) = 3,504.1 kg/hr (vs. 6,523.8 kg/hr combined anaerobic+aerobic before this fork)
+  Kubis WWT splice: WWTC installed cost = $35,793,205
+  Kubis WWT splice: disconnected RO-water recycle from ['M2'] -- expect higher 'Reverse osmosis water' utility spend
+  (The Tier B y_top/x_bot, condenser and pasteurization figures below are from Tier B, BEFORE the 2026-11-09 stripper fix; the post-fix rectifier condenser is in the [pasteurization steam] lines above.)
+
+  Tier B rectification: achieved y_top=0.9250 (target mass frac 0.925), x_bot=0.000495 (target 0.0005)
+  Tier B condenser duty: 221,638,268 kJ/hr (2.61x Lynd 2017 reference-case duty 84,900,000 kJ/hr)
+  Tier B pasteurization: slurry out T = 105.0 C (target ~105 C), steam flow = 33,182 kg/hr
+======================================================================
+
+======================================================================
+UA parameters -- 2019_ethanol
+======================================================================
+  [UA purge] equipment scaling exponents (held fixed, Kay 2026-10-21): 59 removed
+  [UA purge] cost-item parameters the current costing never uses, or base costs with a zero line: 12 removed
+  [UA purge] auto price parameters of solved / re-registered streams: 2 removed
+  [UA purge] price parameters of streams with zero flow: 2 removed
+  [UA purge] heat-utility agent prices with no duty in the plant: 5 removed
+  [UA purge] auto 'Electricity' price parameter: 1 removed
+  [UA purge] auto 'natural_gas' agent price parameter: 0 removed
+  [UA purge] water-feed price parameters tied to the one water price: 2 removed
+  [UA] one water price for: ['water_for_solids_loading', 'makeup_water', 'Process water', 'Reverse osmosis water']
+  [UA] added: disc mill (2), pellet (yes), gas boiler lines (yes), gas-turbine packages (['BiogasTurbine_Expander']), columns (['T6_LiveStripper', 'T6_LiveRectification']), utility prices (['Ash disposal']), labor/FOC (4)
+  [UA] R337 conversions: 40
+  [gamma guard] activity models used by the system's units: ['DortmundActivityCoefficients']
+  [UA] 150 parameters -> /Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Output/UA_2026-11-09/2019_ethanol/ua_parameters_2019_ethanol.csv
+category
+CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)                                                            44
+NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05), capped 0.999                                        40
+NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)                                                      38
+CAPITAL -> -15%/+30% Triangle (Loh et al. 2002); ADDED (Kay 2026-10-21): purchase-cost multiplier          13
+ADDED (Kay 2026-10-21); NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05)                               9
+SOURCED (2023 Billion-Ton Report Ch. 5 Table 5.4: $50-$130/dry t, x 0.80 / 907.15; Uniform, 2026-11-05)     1
+SOURCED (EIA)                                                                                               1
+SOURCED (EIA 2024 monthly spread)                                                                           1
+SOURCED (Henry Hub 2024 monthly spread)                                                                     1
+NON-CAPITAL -> +/-20% Uniform (Kay & Hafi 2026-11-05); one draw for every water purchase at this price      1
+ADDED (Kay 2026-10-21); CAPITAL -> -15%/+30% Triangle (Loh et al. 2002)                                     1
+  [UA] baseline re-simulation: Ethanol MESP 1.3727 USD/gal vs build 1.3727 (0.002%)
+  [gamma guard] gamma = 1 fallbacks during build + baseline: 0
+Sampling N=5000 (Latin hypercube, no fixed seed) ...
+[100] Elapsed time: 241 sec
+[200] Elapsed time: 509 sec
+[300] Elapsed time: 760 sec
+[400] Elapsed time: 998 sec
+[500] Elapsed time: 1240 sec
+[600] Elapsed time: 1479 sec
+[700] Elapsed time: 1728 sec
+[800] Elapsed time: 1962 sec
+[900] Elapsed time: 2208 sec
+[1000] Elapsed time: 2442 sec
+[1100] Elapsed time: 2677 sec
+[1200] Elapsed time: 2912 sec
+[1300] Elapsed time: 3144 sec
+[1400] Elapsed time: 3375 sec
+[1500] Elapsed time: 3629 sec
+[1600] Elapsed time: 3865 sec
+[1700] Elapsed time: 4093 sec
+[1800] Elapsed time: 4316 sec
+[1900] Elapsed time: 4557 sec
+[2000] Elapsed time: 4801 sec
+[2100] Elapsed time: 5042 sec
+[2200] Elapsed time: 5285 sec
+[2300] Elapsed time: 5535 sec
+[2400] Elapsed time: 5776 sec
+[2500] Elapsed time: 6021 sec
+[2600] Elapsed time: 6268 sec
+[2700] Elapsed time: 6513 sec
+[2800] Elapsed time: 6753 sec
+[2900] Elapsed time: 6994 sec
+[3000] Elapsed time: 7230 sec
+[3100] Elapsed time: 7465 sec
+[3200] Elapsed time: 7695 sec
+[3300] Elapsed time: 7933 sec
+[3400] Elapsed time: 8173 sec
+[3500] Elapsed time: 8413 sec
+[3600] Elapsed time: 8652 sec
+[3700] Elapsed time: 8891 sec
+[3800] Elapsed time: 9140 sec
+[3900] Elapsed time: 9378 sec
+[4000] Elapsed time: 9621 sec
+[4100] Elapsed time: 9855 sec
+[4200] Elapsed time: 10094 sec
+[4300] Elapsed time: 10338 sec
+[4400] Elapsed time: 10573 sec
+[4500] Elapsed time: 10806 sec
+[4600] Elapsed time: 11043 sec
+[4700] Elapsed time: 11283 sec
+[4800] Elapsed time: 11519 sec
+[4900] Elapsed time: 11740 sec
+[5000] Elapsed time: 11966 sec
+  5000/5000 samples evaluated successfully
+  [gamma guard] gamma = 1 fallbacks during sampling: 0 (activity-coefficient calls, not samples)
+  [UA] parameters restored to baseline; Ethanol MESP = 1.3697 USD/gal (-0.223% vs the pre-sampling baseline 1.3727)
+
+Top drivers of Ethanol MESP (Spearman rho):
+  Stream-Corn stover | Price [USD/kg]                                rho = +0.922
+  Glucose -> 2 Ethanol + 2 CO2 | Conversion [-]                                rho = -0.205
+  Stream-Corn stover | Flow rate [kg/hr]                             rho = -0.197
+  - | Electricity price [USD/kWh]                   rho = +0.120
+  Xylose -> 1.67 Ethanol + 1.67 CO2 | Conversion [-]                                rho = -0.118
+  Water + glucan -> glucose | Conversion [-]                                rho = -0.107
+  Stream-PLT pellet bagged | Pellet price [USD/kg]                         rho = -0.062
+  Water + xylan -> xylose | Conversion [-]                                rho = -0.049
+  Pressure filter | Flitrate tank agitator base cost [USD]        rho = -0.045
+  Beer tank | Agitator electricity rate [kW / kg/hr]        rho = +0.044
+  TEA | Labor cost [USD/yr]                           rho = +0.041
+  Consolidated bioprocessing units-R337 | Disc mill specific energy [MJ/kg insoluble solids] rho = +0.037
+  Drum dryer-D PLT1 | Kubis pellet install factor [-]               rho = +0.037
+  Consolidated bioprocessing units-R337 | Disc mill purchase cost multiplier [x baseline] rho = +0.037
+  Bagging | Electricity rate [kW / kg/hr]                 rho = +0.036
+  Ethanol MESP CVaR (worst 5%): $2.415/gal
+  PBP CVaR (worst 5%): 8.66 yr
+  PBP best 5%:         8.41 yr
+
+  Model table shape:  (5000, 153)
+  Non-null values:    765000

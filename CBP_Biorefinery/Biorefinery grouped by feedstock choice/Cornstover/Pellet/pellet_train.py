@@ -45,6 +45,7 @@ References:
 """
 
 import math
+import warnings
 import biosteam as bst
 from biosteam.units.decorators import cost
 
@@ -231,6 +232,10 @@ _DRYER_N           = 0.6
 _DRYER_KW          = 120.0
 _DRYER_MOISTURE    = 0.10   # target outlet moisture content (wt fraction)
 _DRYER_SPLIT       = 0.05   # fine particulate split to hot air (loss fraction)
+# FLAG 2026-11-19: NO REFERENCE found for this 0.05 (only "notebook"); Sultana
+# et al. 2010 is not cited for it. It applies to EVERY component (water and
+# solids alike). Kubis-aligned runs replace it with KUBIS_DRYER_SPLIT_TO_VAPOR
+# (no solids lost); runs with kubis_pellet_alignment=False still use it.
 
 
 # ---------------------------------------------------------------------------
@@ -474,11 +479,53 @@ def gas_boiler_purchase_cost(steam_flow_kg_hr):
 # 2026-10-19 run; both give 5 trains, but the 30,000 kg/hr boundary can differ
 # by about the dissolved-organics flow).
 # Replaces Sultana's 0.10 (_DRYER_MOISTURE) for Kubis-aligned runs.
+# NOTE 2026-11-19: the urea / dissolved-organics figures above are from the
+# 2026-10-19 run, before the Kubis dryer split (KUBIS_DRYER_SPLIT_TO_VAPOR) sent
+# ~44% of the urea and most of the acetic acid to the dryer vapor; rerun to update.
 
 KUBIS_PELLET_TRAIN_BASIS_KG_HR = 6000.0     # CAPEX!C101:C107
 KUBIS_PELLET_INSTALL_FACTOR = 3.0           # CAPEX!K101:K107
 KUBIS_PELLET_CE_BASE = 575.4                # CAPEX!O101:O107 (2008$)
 KUBIS_PELLET_LIQUID_FRACTION = 0.117650521985904   # Mastersheet!E76 (Scenario II)
+# CHANGED 2026-11-19 (Kay Glass): the dryer now targets Kubis's pellet WATER mass
+# fraction, the quantity DrumDryer.moisture_content sets. Source: Kubis et al
+# stream summary from Aspen - scenario 2.xlsx, 'Material', stream PELLETS:
+# H2O 3,158.7239 / total 32,301.4476 kg/hr = 0.0977889. (Mastersheet!E76, his
+# 'mass liquid fraction', also counts dissolved organics; kept for reference.)
+KUBIS_PELLET_WATER_FRACTION = 0.09778892699672442   # Aspen PELLETS H2O / total
+
+# Dryer split to the vapor/hot-gas outlet (ADDED 2026-11-19, Kay Glass: "Please
+# match kubis"). Source: Kubis et al stream summary from Aspen - scenario 2.xlsx,
+# 'Material'. Kubis's superheated-steam dryer DRY sits in a steam recycle loop
+# (DRY -> 134 -> B1 -> STR2 -> ... -> B13 -> STR24 -> M3 -> 130 -> DRY), so its
+# block inlet 130 = fresh cake SOLIDS + sludge 623 + recycle steam STR24. The
+# fractions below are NET across that loop on the fresh feed (SOLIDS + 623 ->
+# PELLETS), which is the right basis for this once-through DrumDryer; per pass
+# across block DRY alone (1 - PELLETS/130) the values differ (0.998862,
+# 0.980455, 0.437290 for ethanol, AACID, LACID). Every non-volatile component
+# of the fresh feed leaves in PELLETS (cellulose, lignin, ash, protein, cells,
+# extractives, sugars: in = out to <0.01 kg/hr), so no solids are lost.
+# Fraction of the fresh feed to vapor = 1 - PELLETS / (SOLIDS + 623):
+#   ETHANOL 1 - 0.034022/6.488191  = 0.994756
+#   AACID   1 - 12.4789/147.8021   = 0.915570
+#   LACID   1 - 77.9775/91.0751    = 0.143811
+#   UREA    1 - 0.065663/0.117159  = 0.439544  (FLAG: defined on only 0.12 kg/hr
+#           of urea in Kubis; the model's pellets carried ~137 kg/hr urea)
+#   CO2, O2, N2, CH4: > 0.99998 of the feed leaves -> 1.0
+# Components not listed split 0 (stay in the pellets). Water is listed nowhere
+# here: the dryer's moisture_content sets it. Volatiles Kubis does not form
+# (furfural, HMF) are not listed: with cbp_reactor match_kubis_solubilization
+# =True none are formed; with it False they would stay in the pellets.
+KUBIS_DRYER_SPLIT_TO_VAPOR = {
+    'Ethanol':    0.994756,
+    'AceticAcid': 0.915570,
+    'LacticAcid': 0.143811,
+    'Urea':       0.439544,
+    'CO2':        1.0,
+    'O2':         1.0,
+    'N2':         1.0,
+    'CH4':        1.0,
+}
 #: Per-train purchase cost (2008$) by pellet-train unit key, CAPEX!I101:I107.
 KUBIS_PELLET_PER_TRAIN_COST = {
     'dryer':         (('Dryer', 430_000.),),                                # I101 = 430000*G101
@@ -526,10 +573,13 @@ class _KubisPerTrainCostMixin:
 _KUBIS_CLASSES = {}
 
 
-def apply_kubis_pellet_alignment(units, liquid_fraction=KUBIS_PELLET_LIQUID_FRACTION):
+def apply_kubis_pellet_alignment(units, liquid_fraction=KUBIS_PELLET_WATER_FRACTION):
     """
     Put the pellet train (the dict from create_pellet_train) on Kubis & Lynd
-    2023's per-train capital basis and pellet moisture (see the notes above).
+    2023's per-train capital basis, pellet moisture and dryer split (no solids
+    lost; see the notes above). ``liquid_fraction`` is the pellet water mass
+    fraction (default KUBIS_PELLET_WATER_FRACTION since 2026-11-19; the name is
+    kept so existing callers still work).
     Idempotent. Returns a small report dict.
     """
     missing = set(KUBIS_PELLET_PER_TRAIN_COST) - set(units)
@@ -550,9 +600,24 @@ def apply_kubis_pellet_alignment(units, liquid_fraction=KUBIS_PELLET_LIQUID_FRAC
             u.__class__ = new_cls
         u._kubis_dryer = dryer
     dryer.moisture_content = liquid_fraction
+    # Kubis dryer split (2026-11-19): replaces the scalar _DRYER_SPLIT set in
+    # create_pellet_train. Same call DrumDryer._init makes
+    # (biosteam 2.44.3 units/drying.py: self._isplit = self.chemicals.isplit(split));
+    # a dict gives 0 for every unlisted chemical (thermosteam 0.42.2
+    # _chemicals.py CompiledChemicals.isplit).
+    IDs = set(dryer.chemicals.IDs)
+    split = {i: x for i, x in KUBIS_DRYER_SPLIT_TO_VAPOR.items() if i in IDs}
+    missing_IDs = sorted(set(KUBIS_DRYER_SPLIT_TO_VAPOR) - IDs)
+    if missing_IDs:
+        warnings.warn(f'apply_kubis_pellet_alignment: chemicals {missing_IDs} not in '
+                      'the thermo; their Kubis dryer split is not applied (they '
+                      'cannot be in the cake either)', stacklevel=2)
+    dryer._isplit = dryer.chemicals.isplit(split if split else 0.)   # {} cannot be unpacked by isplit
     return {'applied': True, 'moisture_content': liquid_fraction,
             'install_factor': KUBIS_PELLET_INSTALL_FACTOR,
-            'train_basis_kg_hr': KUBIS_PELLET_TRAIN_BASIS_KG_HR}
+            'train_basis_kg_hr': KUBIS_PELLET_TRAIN_BASIS_KG_HR,
+            'dryer_split_to_vapor': split,
+            'dryer_split_missing_IDs': missing_IDs}
 
 
 # ---------------------------------------------------------------------------

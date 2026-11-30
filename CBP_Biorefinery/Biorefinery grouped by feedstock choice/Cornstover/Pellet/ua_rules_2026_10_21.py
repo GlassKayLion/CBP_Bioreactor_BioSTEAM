@@ -210,13 +210,39 @@ from biosteam.evaluation.evaluation_tools.parameter import Setter, CostItemSette
 
 __all__ = ('LB_FRAC', 'UB_FRAC', 'NONCAPITAL_FRAC', 'CATALYST_FRAC', 'rule_triangle',
            'rule_uniform', 'apply_ua_rules',
-           'add_r337_reaction_parameters', 'add_etj_reaction_parameters',
+           'add_r337_reaction_parameters', 'add_process_parameters', 'add_operating_hours',
+           'add_etj_reaction_parameters',
            'add_etj_equipment_cost_multipliers', 'dump_parameters')
 
 LB_FRAC = 0.15          # capital parameters (Triangle), Loh et al. 2002 p. 3
 UB_FRAC = 0.30
 CONVERSION_CAP = 0.999
 EFFICIENCY_CAP = 1.0
+
+# 2026-11-17 process parameters (Kay Glass; UA_parameter_tables_2026-11-17,
+# Tables 2-3). Literature ranges, so they replace the +/-20% project rule.
+# Monomer solubilization (glucan, xylan, arabinan, galactan, mannan -> monomer):
+# lower 0.66 = Balch et al. 2020, Biomass Bioenergy 134:105468 (corn stover total
+# carbohydrate solubilization without cotreatment, 66.0%; 88.3% with); upper
+# capped at the 0.88 baseline (Lynd et al. 2017 Table S.2).
+SOLUBILIZATION_RANGE = (0.66, 0.88)
+# CSL loading, kg CSL / kg broth: lower Humbird et al. 2011 Table 13 (0.25 wt%),
+# upper = baseline Kubis & Lynd 2023 SI Table 2, Revised (0.64 wt%).
+CSL_LOADING_RANGE = (0.0025, 0.0064)
+# Urea loading, g/L broth: lower Humbird 2011 Table 13, 0.33 g/L DAP as
+# equal-nitrogen urea (both 2 mol N/mol: 0.33 x 60.06 / 132.06 = 0.150), upper =
+# baseline Kubis & Lynd 2023 SI Table 2, Revised (0.387 g/L).
+UREA_LOADING_RANGE = (0.150, 0.387)
+# Solids loading at the CBP inlet, dry-mass fraction of the slurry (M_slurry):
+# lower Neelamegam et al. 2026, Bioresour. Technol. 439:133309 (120 g/L, taken as
+# 12 wt%), upper = baseline Lynd et al. 2017 Table S.2 (20 wt%).
+SOLIDS_LOADING_RANGE = (0.12, 0.20)
+PROCESS_CATEGORY = 'ADDED (Kay 2026-11-17); literature range, Uniform(lower, upper)'
+# Operating hours, hr/yr: baseline/upper 8,410 (Kubis & Lynd 2023 SI App. A.6;
+# Lynd et al. 2017 Table S.1); lower 80% on-stream, 0.80 x 8,760 = 7,008: an
+# estimate from H. Wadgama and Robin (ORNL), personal communication -- not a
+# literature source (Kay's provenance rule; she accepted it 2026-11-17).
+OPERATING_HOURS_RANGE = (0.80 * 8760., 8410.)
 
 # 2026-11-05 ranges (Kay Glass with Hafi Wadgama; see the module docstring) ----
 NONCAPITAL_FRAC = 0.20  # Uniform(0.8 x base, 1.2 x base), non-capital parameters
@@ -860,27 +886,113 @@ def _add_renormalization(reactor, groups):
     reactor.add_specification(_ua_renormalize, run=True)
 
 
-def _add_conversion(model, reg, rxn, element):
+def _add_conversion(model, reg, rxn, element, distribution=None, category=None):
     base = float(rxn.X)
     if base <= 0.:
         return None
+    if distribution is None:
+        distribution = rule_uniform(base, CONVERSION_CAP)
+        category = NONCAPITAL_CATEGORY + ', capped 0.999'
 
     def set_conversion(X, _rxn=rxn):
         _rxn.X = X
-    return _add(model, reg, NONCAPITAL_CATEGORY + ', capped 0.999',
+    return _add(model, reg, category,
                 set_conversion, name='Conversion', element=element, units='-',
-                baseline=base, distribution=rule_uniform(base, CONVERSION_CAP),
+                baseline=base, distribution=distribution,
                 target=('rxn', id(rxn)))
 
 
+_MONOMER_OF = {'Glucan': 'Glucose', 'Xylan': 'Xylose', 'Arabinan': 'Arabinose',
+               'Galactan': 'Galactose', 'Mannan': 'Mannose'}
+
+
+def _is_monomer_hydrolysis(rxn):
+    mono = _MONOMER_OF.get(rxn.reactant)
+    return mono is not None and float(rxn.istoichiometry[mono]) > 0.
+
+
 def add_r337_reaction_parameters(model, reg, R337):
+    # ADDED 2026-11-17 (Kay): R337.loss (contamination, sugar -> lactic acid,
+    # X = 0.03 per sugar) is now sampled too, same non-capital +/-20% rule.
+    # One loss reaction per sugar, so its group total never nears the 0.999
+    # cap; it is in the renormalization groups only as a guard.
+    # CHANGED 2026-11-17 (Kay): the five monomer solubilization reactions take
+    # the literature range SOLUBILIZATION_RANGE (Balch et al. 2020) instead.
+    groups = (R337.loss, R337.fermentation, R337.solubilization)
+    lo, hi = SOLUBILIZATION_RANGE
     n = 0
-    for group in (R337.fermentation, R337.solubilization):
+    n_loss = 0
+    monomers = []
+    for group in groups:
         for k in group:
-            if _add_conversion(model, reg, k, k.to_df()["Stoichiometry (by mol)"][0]) is not None:
+            dist = cat = None
+            if group is R337.solubilization and _is_monomer_hydrolysis(k):
+                if not lo <= float(k.X) <= hi:
+                    raise RuntimeError(f'R337 {k.reactant} solubilization baseline {k.X} '
+                                       f'outside {SOLUBILIZATION_RANGE}')
+                dist = shape.Uniform(lo, hi)
+                cat = (PROCESS_CATEGORY + '; Balch et al. 2020 (lower), Lynd et al. 2017 '
+                       'Table S.2 baseline (upper)')
+                monomers.append(k.reactant)
+            if _add_conversion(model, reg, k, k.to_df()["Stoichiometry (by mol)"][0],
+                               distribution=dist, category=cat) is not None:
                 n += 1
-    _add_renormalization(R337, (R337.fermentation, R337.solubilization))
-    print(f"  [UA] R337 conversions: {n}")
+                if group is R337.loss:
+                    n_loss += 1
+    if sorted(monomers) != sorted(_MONOMER_OF):
+        raise RuntimeError(f'expected one monomer solubilization reaction per polysaccharide, '
+                           f'found {monomers}')
+    _add_renormalization(R337, groups)
+    print(f"  [UA] R337 conversions: {n} (of which loss: {n_loss}; "
+          f"monomer solubilization at {lo}-{hi}: {len(monomers)})")
+
+
+def add_process_parameters(model, reg, FE):
+    """CSL and urea loading (R337) and solids loading (M_slurry), ADDED
+    2026-11-17. Needs the attributes CBP_Modified_Biorefinery.Build_Flowsheet
+    sets (R337.csl_loading_wt_frac, R337.urea_loading_g_per_L,
+    M_slurry.solids_loading, the last read by M_slurry's live specification)."""
+    items = (
+        (FE.R337, 'csl_loading_wt_frac', 'CSL loading', 'kg CSL/kg broth',
+         CSL_LOADING_RANGE, 'Humbird et al. 2011 Table 13 (lower), Kubis & Lynd 2023 '
+         'SI Table 2 Revised (baseline, upper)'),
+        (FE.R337, 'urea_loading_g_per_L', 'Urea loading', 'g/L broth',
+         UREA_LOADING_RANGE, 'Humbird et al. 2011 Table 13 DAP as equal-N urea (lower), '
+         'Kubis & Lynd 2023 SI Table 2 Revised (baseline, upper)'),
+        (FE.M_slurry, 'solids_loading', 'Solids loading', 'kg dry solids/kg slurry',
+         SOLIDS_LOADING_RANGE, 'Neelamegam et al. 2026 (lower), Lynd et al. 2017 '
+         'Table S.2 (baseline, upper)'),
+    )
+    for obj, attr, name, units, (lo, hi), source in items:
+        if not hasattr(obj, attr):
+            raise RuntimeError(f'{obj.ID}.{attr} not found: CBP_Modified_Biorefinery.py '
+                               f'needs the 2026-11-17 hooks')
+        base = float(getattr(obj, attr))
+        if not lo <= base <= hi:
+            raise RuntimeError(f'{obj.ID}.{attr} baseline {base} outside ({lo}, {hi})')
+        _add_attribute(model, reg, obj, attr, name=name, element=obj.ID, units=units,
+                       category=PROCESS_CATEGORY + '; ' + source,
+                       distribution=shape.Uniform(lo, hi))
+    print(f"  [UA] process parameters: {len(items)} (CSL loading, urea loading, solids loading)")
+
+
+def add_operating_hours(model, reg, tea):
+    """Plant operating hours per year, ADDED 2026-11-17. Sets tea.operating_hours,
+    which writes system.operating_hours (biosteam _tea.py operating_hours setter),
+    the basis every annualized cost and sale in solve_price / solve_IRR uses."""
+    lo, hi = OPERATING_HOURS_RANGE
+    base = float(tea.operating_hours)
+    if abs(base - hi) > 1e-6 * hi:
+        raise RuntimeError(f'TEA operating hours {base} differ from the expected baseline {hi}')
+
+    def set_hours(h, _tea=tea):
+        _tea.operating_hours = h
+    _add(model, reg, 'ADDED (Kay 2026-11-17); Uniform(80% on-stream, baseline); lower bound '
+         'H. Wadgama & Robin (ORNL) personal communication, upper Kubis & Lynd 2023 / '
+         'Lynd et al. 2017 Table S.1', set_hours, name='Operating hours', element='TEA',
+         units='hr/yr', baseline=base, distribution=shape.Uniform(lo, hi),
+         target=('attr', id(tea), 'operating_days'))
+    print(f"  [UA] operating hours: Uniform({lo:,.0f}, {hi:,.0f}) hr/yr")
 
 
 # SI Table S9 gives a source only for the dehydration pressure range (patent WO2007134415A2,
