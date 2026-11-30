@@ -319,6 +319,37 @@ def _apply_tier_a_task4_biogas_split_turbine(FE, report):
     # fraction (containing the trace species) still goes to the boiler
     # unchanged (a boiler's combustion energy balance does not hit this
     # same code path, so it is unaffected).
+    #
+    # ADDED 2026-11-30 (approved by Kay Glass): fill in SuccinicAcid's entropy of
+    # fusion, which thermosteam leaves as None. Only this one line was added; the
+    # cleaned-fuel workaround below is unchanged.
+    #   * Root cause (thermosteam 0.42.2, thermosteam/_chemical.py lines 1537-1538):
+    #     _Hfus is looked up from the databank, but _Sfus is computed from the
+    #     Hfus *argument* (None unless passed), so Sfus stays None.
+    #   * Only SuccinicAcid fails. It is the only trace species in this gas with a
+    #     solid reference phase (phase_ref='s'), so its gas entropy goes through
+    #     thermosteam/free_energy.py Gas_Entropy_Ref_Solid (lines 128-130), which
+    #     adds Sfus. AceticAcid, Furfural, Glycerol and LacticAcid are
+    #     liquid-referenced and return a gas entropy without Sfus (tested
+    #     2026-11-30, thermosteam 0.42.2). The comment above names all five; only
+    #     SuccinicAcid raises.
+    #   * Sfus = Hfus / Tm: entropy of a phase transition at its transition
+    #     temperature, dS_trs = dH_trs / T_trs. Atkins, P.; de Paula, J. Atkins'
+    #     Physical Chemistry, 8th ed.; Oxford University Press, 2006; Section 3.3,
+    #     "The entropy of phase transition at the transition temperature".
+    #   * Hfus = 32,400 J/mol (thermosteam databank via the `chemicals` 1.5.2
+    #     library, method 'CRC'): Haynes, W.M.; Bruno, T.J.; Lide, D.R. CRC Handbook
+    #     of Chemistry and Physics, 95th ed.; CRC Press, 2014.
+    #   * Tm = 458.15 K (185.0 C) for this Sfus: CRC organics table, as carried in
+    #     the `chemicals` 1.5.2 library, method 'CRC_ORG': Haynes, W.M.; Bruno, T.J.;
+    #     Lide, D.R. CRC Handbook of Chemistry and Physics, 95th ed.; CRC Press, 2014
+    #     (Physical Constants of Organic Compounds). Chosen over thermosteam's own
+    #     databank Tm (460.65 K, `chemicals` method 'OPEN_NTBKM': Bradley, J.-C.;
+    #     Williams, A.; Lang, A. Jean-Claude Bradley Open Melting Point Dataset;
+    #     Figshare, 2014), which is not a citable textbook or journal source.
+    #     Only Sfus uses 458.15 K; SuccinicAcid.Tm itself is left at 460.65 K, so
+    #     thermosteam still integrates solid and liquid Cp to 460.65 K.
+    splitter.outs[1].chemicals.SuccinicAcid.Sfus = splitter.outs[1].chemicals.SuccinicAcid.Hfus / 458.15
     turbine_fuel_gas = bst.Stream(
         'T6_BiogasTurbine_cleaned_fuel', thermo=splitter.outs[1].thermo,
         phase='g', T=splitter.outs[1].T, P=splitter.outs[1].P,
