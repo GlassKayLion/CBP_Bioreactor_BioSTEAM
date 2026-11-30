@@ -39,6 +39,13 @@ writeup and cross-checks. Full comparison against
     construction=0.20, contingency=0.10, other_indirect_costs=0.10.
     (The full CAPEX chain built from these reproduces Kubis's own
     Reference Case FCI, $271,806,600.10 (TCI!B42), exactly.)
+    duration=(2023, 2053): 30-year plant life, CONFIRMED (2026-11-16).
+      Kubis & Lynd (2023) state it in the paper text ("a 10% discount rate
+      over a 30-year project lifetime"); it is not stated in the TEA
+      workbook. Humbird et al. (2011) Table 33 also gives "Plant life
+      30 years". The 2023 start year only sets the cash-flow array length
+      in bst.TEA (not an escalation driver), so it does not need to match
+      Kubis's 2019 cost year.
 
   CORRECTED here (see each kwarg below for the citation):
     operating_days: 330 -> 350.4167 (8410 hr/yr / 24)
@@ -46,11 +53,6 @@ writeup and cross-checks. Full comparison against
 
   LEFT UNCHANGED, UNCONFIRMED (not verifiable from the workbook, not flagged
   as wrong -- do not "fix" these without new evidence):
-    duration=(2023, 2053): Kubis's workbook never states a total plant-life
-      window explicitly; 30 years is the standard NREL/BioSTEAM convention.
-      This mainly sets the cash-flow array length in bst.TEA, not an
-      escalation driver, so a start-year mismatch vs. Kubis's 2019 cost year
-      is low-priority even if imperfect.
     steam_power_depreciation='MACRS20': Kubis's DCFROI Ref. Case!B32
       ("Steam/Electricity System" depreciation period) is a BLANK cell in
       the source workbook -- cannot be verified either way.
@@ -104,7 +106,7 @@ def create_cellulosic_ethanol_tea_kubis(sys, OSBL_units=None, cls=None):
     tea = cls(
         system=sys,
         IRR=0.10,
-        duration=(2023, 2053),                 # unconfirmed vs. Kubis; see docstring
+        duration=(2023, 2053),                 # 30-yr plant life: Kubis & Lynd 2023 text; Humbird 2011 Table 33
         depreciation='MACRS7',                 # matches Kubis DCFROI Ref. Case!B31 (IRS Pub 946, 7yr)
         income_tax=0.21,                       # matches Kubis DCFROI Ref. Case!B42
         operating_days=KUBIS_OPERATING_DAYS,   # CORRECTED: was 330; see constant above
