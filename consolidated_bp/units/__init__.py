@@ -2,3 +2,4 @@
 
 from .wwt import create_conventional_wastewater_treatment_system
 from .rectification_heatx import HeatIntegratedBinaryDistillation
+from .pressure_filter import PressureFilter
