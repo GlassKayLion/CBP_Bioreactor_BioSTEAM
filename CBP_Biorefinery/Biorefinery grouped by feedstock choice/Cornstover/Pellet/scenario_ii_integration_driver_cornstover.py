@@ -321,8 +321,8 @@ def _apply_tier_a_task4_biogas_split_turbine(FE, report):
     # same code path, so it is unaffected).
     #
     # ADDED 2026-11-30 (approved by Kay Glass): fill in SuccinicAcid's entropy of
-    # fusion, which thermosteam leaves as None. Only this one line was added; the
-    # cleaned-fuel workaround below is unchanged.
+    # fusion, which thermosteam leaves as None. (The cleaned-fuel workaround the
+    # paragraph above describes was removed on 2026-11-30; see the note below.)
     #   * Root cause (thermosteam 0.42.2, thermosteam/_chemical.py lines 1537-1538):
     #     _Hfus is looked up from the databank, but _Sfus is computed from the
     #     Hfus *argument* (None unless passed), so Sfus stays None.
@@ -350,27 +350,33 @@ def _apply_tier_a_task4_biogas_split_turbine(FE, report):
     #     Only Sfus uses 458.15 K; SuccinicAcid.Tm itself is left at 460.65 K, so
     #     thermosteam still integrates solid and liquid Cp to 460.65 K.
     splitter.outs[1].chemicals.SuccinicAcid.Sfus = splitter.outs[1].chemicals.SuccinicAcid.Hfus / 458.15
-    turbine_fuel_gas = bst.Stream(
-        'T6_BiogasTurbine_cleaned_fuel', thermo=splitter.outs[1].thermo,
-        phase='g', T=splitter.outs[1].T, P=splitter.outs[1].P,
-    )
-    for _chem_id in ('CH4', 'CO2'):
-        turbine_fuel_gas.imol[_chem_id] = splitter.outs[1].imol[_chem_id]
 
+    # CHANGED 2026-11-30 (approved by Kay Glass): the turbine is now built on the
+    # real 39% split, splitter.outs[1] (BiogasSplit_to_turbine), instead of a
+    # separate, sourceless 'T6_BiogasTurbine_cleaned_fuel' feed that copied the
+    # split's CH4 and CO2 once, at build time. With SuccinicAcid's Sfus filled in
+    # (line above), the compressor runs on the full split, so the copy is no longer
+    # needed. Effects: the turbine fuel now follows the biogas on every
+    # re-simulation; it carries the split's water (~214 kg/h in the 2026-11-19 run)
+    # and trace organics (Kubis's turbine fuel is also wet: Aspen Scenario II
+    # stream SURPLUS, B12 -> B24, carries 123.7 kg/h H2O with 1,714.9 kg/h CH4 and
+    # 4,587.8 kg/h CO2; Kubis_et_al_stream_summary_from_Aspen_-_scenario_2.xlsx,
+    # Material sheet); BiogasSplit_to_turbine
+    # now has a sink, and the turbine train is connected to the rest of the plant.
     try:
-        turbine_train = build_biogas_gas_turbine(turbine_fuel_gas, ID='BiogasTurbine')
+        turbine_train = build_biogas_gas_turbine(splitter.outs[1], ID='BiogasTurbine')
     except Exception as e:
         report['task4_biogas_split_turbine'] = {
             'skipped': True,
             'reason': (
-                'build_biogas_gas_turbine failed even on the cleaned '
-                f'CH4/CO2-only fuel stream: {e!r}'
+                'build_biogas_gas_turbine failed on the turbine-bound biogas '
+                f'split (BiogasSplit.outs[1]): {e!r}'
             ),
             'combined_gas_F_mass_kg_hr': F_mass_before,
             'to_boiler_F_mass_kg_hr': splitter.outs[0].F_mass,
             'to_turbine_F_mass_kg_hr': splitter.outs[1].F_mass,
         }
-        print(f"  [Tier A / Task4] Turbine build FAILED even after cleanup: {e!r}")
+        print(f"  [Tier A / Task4] Turbine build FAILED: {e!r}")
         return splitter, None
 
     report['task4_biogas_split_turbine'] = {
