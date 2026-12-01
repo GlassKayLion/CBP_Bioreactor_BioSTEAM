@@ -205,8 +205,10 @@ Not modelled (disclosed):
   discharge pressure (real combustors lose a few %).
 * Kubis's fuel inlet state (28 C / 1.2 bar) is not imposed; the fuel
   enters at whatever T/P the driver's split stream carries.
-* Combustion air is sized once, at build time, from the fuel's CH4 (same
-  as the shared builder). The returned ``*_kW`` floats are build-time
+* Combustion air is sized at build time from the fuel's CH4 (same rule as
+  the shared builder) and, since 2026-11-30, re-sized on every combustor run
+  by the ``_resize_combustion_air`` specification (the shared builder does
+  not do this). The returned ``*_kW`` floats are build-time
   snapshots and are NOT refreshed by a system re-simulation; read live
   values from each unit's ``power_utility.rate`` (and shaft work from
   ``(outs[0].H - ins[0].H)/3600``). ``shaft_accounting_check`` re-verifies
@@ -482,12 +484,14 @@ def build_biogas_gas_turbine_cornstover(
     """
     Same three-unit Brayton train as the shared ``build_biogas_gas_turbine``
     (identical streams, identical thermodynamics), with single-shaft
-    electrical accounting. See the module docstring for the algebra.
+    electrical accounting and (since 2026-11-30) combustion air re-sized
+    from the fuel's CH4 on every combustor run. See the module docstring for the algebra.
 
     Parameters
     ----------
     fuel_gas : thermosteam.Stream
-        Turbine-bound biogas (CH4/CO2) at near-ambient pressure.
+        Turbine-bound biogas at near-ambient pressure: CH4/CO2 plus, since
+        2026-11-30, the split's water and trace species.
     ID : str
         Base ID for the four sub-units (same naming as the shared builder).
     pressure_ratio, excess_air_ratio, eta_turbine, eta_compressor : float
@@ -554,6 +558,24 @@ def build_biogas_gas_turbine_cornstover(
         ins=(fuel_compressor.outs[0], air_compressor.outs[0]),
         outs=f'{ID}_flue_gas',
     )
+
+    # ADDED 2026-11-30 (approved by Kay Glass): re-size the combustion air from the
+    # fuel's live CH4 on every run. The air sizing above runs once, at build time,
+    # so without this the air (and the air compressor's power) stayed at its
+    # build-time value when the fuel changed, e.g. in uncertainty runs. Same rule
+    # and same parameters as the sizing above (O2 = 2 x CH4 x excess_air_ratio, N2
+    # from the air composition; biogas_gas_turbine.py:273-281); nothing new. It is
+    # a specification on the combustor, the first unit downstream of both
+    # compressors, so the air is correct whatever position the system path gives
+    # the air compressor; the air compressor is re-run here so the combustor uses
+    # the re-sized air.
+    def _resize_combustion_air():
+        O2_now = 2.0 * fuel_compressor.ins[0].imol['CH4'] * excess_air_ratio
+        combustion_air.imol['O2'] = O2_now
+        combustion_air.imol['N2'] = O2_now * (AIR_N2_MOL_FRAC / AIR_O2_MOL_FRAC)
+        air_compressor.run()
+
+    combustor.add_specification(_resize_combustion_air, run=True)
     combustor.simulate()
 
     # Overrides turbine.py:87 default (0.65) used at turbine.py:142-144:

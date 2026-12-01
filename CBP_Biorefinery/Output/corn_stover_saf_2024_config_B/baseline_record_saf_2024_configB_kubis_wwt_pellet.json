@@ -1,7 +1,7 @@
 {
   "meta": {
     "label": "saf_2024_configB_kubis_wwt_pellet",
-    "recorded_at_local": "2026-11-30T14:59:34-05:00",
+    "recorded_at_local": "2026-12-01T13:37:46-05:00",
     "script": "/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet/saf_config_b_2024_kubis_wwt_pellet.py",
     "working_directory": "/Users/kmg6685/BioSteam_Testing/LCA_TEA_SAF/Biosteam-LCA-TEA-JF/Code_In_Development/Lee Lynd 2017 Validation Case Studies/CBP_Bioreactor_BioSTEAM/CBP_Biorefinery/Biorefinery grouped by feedstock choice/Cornstover/Pellet",
     "system_ID": "Integrated_system_kubis_anaerobic_wwt_resim_tierb_resim_resim",
@@ -33,13 +33,13 @@
     "strict": true
   },
   "kpis": {
-    "MSSP_USD_per_gal": 4.14681857681038,
+    "MSSP_USD_per_gal": 4.1468185768103805,
     "MSSP_before_splices_USD_per_gal": 5.798754838114973,
     "IRR": 0.1,
     "payback_yr": 8.553410079528351,
-    "TCI_USD": 469970753.6192815,
-    "AOC_USD_per_yr": 128641278.55818084,
-    "sales_USD_per_yr": 183586703.74527726,
+    "TCI_USD": 469970753.6192816,
+    "AOC_USD_per_yr": 128641278.55818085,
+    "sales_USD_per_yr": 183586703.7452773,
     "SAF_kg_per_hr": 8297.689883994219,
     "SAF_gal_per_yr": 24417057.09164571
   },
@@ -165,18 +165,18 @@
       "steam_power_depreciation": "MACRS20"
     },
     "results": {
-      "installed_equipment_cost": 247183422.5943854,
-      "DPI": 279744496.20195323,
-      "TDC": 419616744.3029299,
-      "FCI": 447591193.9231252,
-      "TCI": 469970753.6192815,
+      "installed_equipment_cost": 247183422.5943855,
+      "DPI": 279744496.20195335,
+      "TDC": 419616744.30293,
+      "FCI": 447591193.9231253,
+      "TCI": 469970753.6192816,
       "VOC": 111094205.86799306,
-      "FOC": 17547072.69018779,
-      "AOC": 128641278.55818084,
-      "sales": 183586703.74527726,
-      "utility_cost": 22275981.74067595,
+      "FOC": 17547072.690187797,
+      "AOC": 128641278.55818085,
+      "sales": 183586703.7452773,
+      "utility_cost": 22275981.74067596,
       "material_cost": 88818224.1273171,
-      "NPV": 2.9569491744041443e-07
+      "NPV": 3.832392394542694e-07
     },
     "operating_hours_per_year": 8410.0
   },
@@ -1466,16 +1466,27 @@
       "heat_utilities": []
     },
     {
-      "ID": "FWT",
-      "class": "FireWaterTank",
-      "line": "Fire water tank",
+      "ID": "CWP",
+      "class": "ChilledWaterPackage",
+      "line": "Chilled water package",
       "in_tea_cost_units": true,
-      "purchase_cost_USD": 1253147.6061845736,
-      "installed_cost_USD": 2253367.8694244255,
-      "utility_cost_USD_per_hr": 7.665348238436534,
-      "power_consumption_kW": 94.28472618003117,
+      "purchase_cost_USD": 1496227.054137471,
+      "installed_cost_USD": 2244340.581206206,
+      "utility_cost_USD_per_hr": 136.52563378015913,
+      "power_consumption_kW": 1679.2820883168404,
       "power_production_kW": 0.0,
-      "heat_utilities": []
+      "heat_utilities": [
+        {
+          "agent": "chilled_water",
+          "duty_kJ_per_hr": 38797193.164435804,
+          "cost_USD_per_hr": -0.0
+        },
+        {
+          "agent": "cooling_water",
+          "duty_kJ_per_hr": -38797193.164435804,
+          "cost_USD_per_hr": 0.0
+        }
+      ]
     },
     {
       "ID": "BT",
@@ -1506,27 +1517,16 @@
       ]
     },
     {
-      "ID": "CWP",
-      "class": "ChilledWaterPackage",
-      "line": "Chilled water package",
+      "ID": "FWT",
+      "class": "FireWaterTank",
+      "line": "Fire water tank",
       "in_tea_cost_units": true,
-      "purchase_cost_USD": 1496227.054137471,
-      "installed_cost_USD": 2244340.581206206,
-      "utility_cost_USD_per_hr": 136.52563378015913,
-      "power_consumption_kW": 1679.2820883168404,
+      "purchase_cost_USD": 1253147.6061845736,
+      "installed_cost_USD": 2253367.8694244255,
+      "utility_cost_USD_per_hr": 7.665348238436534,
+      "power_consumption_kW": 94.28472618003117,
       "power_production_kW": 0.0,
-      "heat_utilities": [
-        {
-          "agent": "chilled_water",
-          "duty_kJ_per_hr": 38797193.164435804,
-          "cost_USD_per_hr": -0.0
-        },
-        {
-          "agent": "cooling_water",
-          "duty_kJ_per_hr": -38797193.164435804,
-          "cost_USD_per_hr": 0.0
-        }
-      ]
+      "heat_utilities": []
     },
     {
       "ID": "ADP",
@@ -1565,7 +1565,7 @@
       "heat_utilities": [
         {
           "agent": "cooling_water",
-          "duty_kJ_per_hr": 222652848.64258176,
+          "duty_kJ_per_hr": 222652848.6425817,
           "cost_USD_per_hr": -0.0
         }
       ]
@@ -3185,9 +3185,9 @@
       "value": 3.0
     },
     {
-      "unit": "FWT",
-      "item": "Flow rate",
-      "value": 8338.3328
+      "unit": "CWP",
+      "item": "Duty",
+      "value": -38797193.164435804
     },
     {
       "unit": "BT",
@@ -3210,9 +3210,9 @@
       "value": 65712.02072048522
     },
     {
-      "unit": "CWP",
-      "item": "Duty",
-      "value": -38797193.164435804
+      "unit": "FWT",
+      "item": "Flow rate",
+      "value": 8338.3328
     },
     {
       "unit": "ADP",
@@ -3280,9 +3280,9 @@
     "TurbineExhaustSteamGenerator": 1,
     "StripperRecoveredSteamSide": 1,
     "CatalystMixer": 1,
-    "FireWaterTank": 1,
-    "SteamOnlyDutyScaledCorrectedGasFiredBoilerTurbogenerator": 1,
     "ChilledWaterPackage": 1,
+    "SteamOnlyDutyScaledCorrectedGasFiredBoilerTurbogenerator": 1,
+    "FireWaterTank": 1,
     "AirDistributionPackage": 1,
     "CIPpackage": 1,
     "CorrectedCoolingTower": 1,
@@ -3290,7 +3290,7 @@
   },
   "heat_utility_totals_by_agent": {
     "cooling_water": {
-      "duty_kJ_per_hr": 2.9802322387695312e-08,
+      "duty_kJ_per_hr": -2.9802322387695312e-08,
       "cost_USD_per_hr": 0.0
     },
     "low_pressure_steam": {
@@ -3330,9 +3330,9 @@
     "sum_utility_cost_USD_per_hr": 2648.749315181447
   },
   "system_electricity": {
-    "consumption_kWh_per_yr": 294490254.4243469,
+    "consumption_kWh_per_yr": 294490254.4243468,
     "production_kWh_per_yr": 139515408.9098334,
-    "net_consumption_kWh_per_yr": 154974845.51451352,
+    "net_consumption_kWh_per_yr": 154974845.5145134,
     "system_operating_hours_per_yr": 8410.0,
     "sum_unit_power_consumption_kW": 35016.67710158702,
     "sum_unit_power_production_kW": 16589.228170015864
@@ -4374,9 +4374,9 @@
       "F_mass_kg_per_hr": 8297.689883994219,
       "T_K": 288.15,
       "P_Pa": 101325.0,
-      "price_USD_per_kg": 1.4509590602266829,
-      "cost_or_sales_USD_per_hr": 12039.608316132704,
-      "annual_cost_or_sales_MM_USD": 101.25310593867604
+      "price_USD_per_kg": 1.4509590602266833,
+      "cost_or_sales_USD_per_hr": 12039.608316132708,
+      "annual_cost_or_sales_MM_USD": 101.25310593867607
     },
     {
       "index": 80,
@@ -5199,12 +5199,12 @@
     },
     {
       "index": 143,
-      "ID": "fire_water",
+      "ID": "recirculated_chilled_water",
       "source": null,
-      "sink": "FWT",
+      "sink": "CWP",
       "role": "feed",
-      "F_mass_kg_per_hr": 8338.3328,
-      "T_K": 298.15,
+      "F_mass_kg_per_hr": 463238.96520098584,
+      "T_K": 300.372,
       "P_Pa": 101325.0,
       "price_USD_per_kg": 0.0,
       "cost_or_sales_USD_per_hr": 0.0,
@@ -5212,12 +5212,12 @@
     },
     {
       "index": 144,
-      "ID": "s65",
-      "source": "FWT",
+      "ID": "",
+      "source": "CWP",
       "sink": null,
       "role": "product",
-      "F_mass_kg_per_hr": 8338.3328,
-      "T_K": 298.15,
+      "F_mass_kg_per_hr": 463238.96520098584,
+      "T_K": 300.372,
       "P_Pa": 101325.0,
       "price_USD_per_kg": 0.0,
       "cost_or_sales_USD_per_hr": 0.0,
@@ -5329,12 +5329,12 @@
     },
     {
       "index": 153,
-      "ID": "recirculated_chilled_water",
+      "ID": "fire_water",
       "source": null,
-      "sink": "CWP",
+      "sink": "FWT",
       "role": "feed",
-      "F_mass_kg_per_hr": 463238.9652009858,
-      "T_K": 300.372,
+      "F_mass_kg_per_hr": 8338.3328,
+      "T_K": 298.15,
       "P_Pa": 101325.0,
       "price_USD_per_kg": 0.0,
       "cost_or_sales_USD_per_hr": 0.0,
@@ -5342,12 +5342,12 @@
     },
     {
       "index": 154,
-      "ID": "",
-      "source": "CWP",
+      "ID": "s65",
+      "source": "FWT",
       "sink": null,
       "role": "product",
-      "F_mass_kg_per_hr": 463238.9652009858,
-      "T_K": 300.372,
+      "F_mass_kg_per_hr": 8338.3328,
+      "T_K": 298.15,
       "P_Pa": 101325.0,
       "price_USD_per_kg": 0.0,
       "cost_or_sales_USD_per_hr": 0.0,
@@ -12506,15 +12506,15 @@
     },
     {
       "stream_index": 143,
-      "stream": "fire_water",
+      "stream": "recirculated_chilled_water",
       "chemical": "Water",
-      "mass_kg_per_hr": 8338.3328
+      "mass_kg_per_hr": 463238.96520098584
     },
     {
       "stream_index": 144,
-      "stream": "s65",
+      "stream": "",
       "chemical": "Water",
-      "mass_kg_per_hr": 8338.3328
+      "mass_kg_per_hr": 463238.96520098584
     },
     {
       "stream_index": 146,
@@ -12566,15 +12566,15 @@
     },
     {
       "stream_index": 153,
-      "stream": "recirculated_chilled_water",
+      "stream": "fire_water",
       "chemical": "Water",
-      "mass_kg_per_hr": 463238.9652009858
+      "mass_kg_per_hr": 8338.3328
     },
     {
       "stream_index": 154,
-      "stream": "",
+      "stream": "s65",
       "chemical": "Water",
-      "mass_kg_per_hr": 463238.9652009858
+      "mass_kg_per_hr": 8338.3328
     },
     {
       "stream_index": 155,
@@ -12652,9 +12652,9 @@
   "stream_totals": {
     "n_streams": 170,
     "feed_cost_MM_USD_per_yr": 88.81822412731711,
-    "product_sales_MM_USD_per_yr": 183.58670374527725,
+    "product_sales_MM_USD_per_yr": 183.58670374527728,
     "tea_material_cost_MM_USD_per_yr": 88.8182241273171,
-    "tea_sales_MM_USD_per_yr": 183.58670374527725,
+    "tea_sales_MM_USD_per_yr": 183.58670374527728,
     "tea_material_cost_minus_stream_feed_sum_MM_USD_per_yr": -1.4210854715202004e-14,
     "tea_sales_minus_stream_product_sum_MM_USD_per_yr": 0.0,
     "note": "Streams priced through BioSTEAM utility prices (e.g. natural gas 'Fuel', 'Ash disposal', process / reverse-osmosis water) have stream.price = 0, so their cost is inside the units' utility costs, not in stream cost; BioSTEAM also adds unit-level inlet costs / outlet revenues to material_cost / sales. The two difference rows above are mainly those, plus any mismatch between system.feeds / system.products and the live isfeed() / isproduct() roles recorded here."
@@ -12679,7 +12679,7 @@
       {
         "check": "CT_CONSERVATION",
         "level": "PASS",
-        "message": "CT cooling: 'cooling_water' net duty over all units incl. facility = +0.000 MW vs one-sided 61.848 MW (relative 0.000%, tol 0.50%)."
+        "message": "CT cooling: 'cooling_water' net duty over all units incl. facility = -0.000 MW vs one-sided 61.848 MW (relative 0.000%, tol 0.50%)."
       },
       {
         "check": "CT_FLOW_RATE",
@@ -12722,7 +12722,7 @@
     "n_warn": 1,
     "ok": true,
     "net_duty_MW_by_agent": {
-      "cooling_water": 8.27842288547092e-15,
+      "cooling_water": -8.27842288547092e-15,
       "low_pressure_steam": 0.0,
       "cbp_etj_furnace": 15.826127962091038,
       "chilled_water": 0.0,
