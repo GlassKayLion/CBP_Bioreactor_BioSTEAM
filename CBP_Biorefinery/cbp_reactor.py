@@ -23,9 +23,7 @@ References:
      Energy Environ. Sci. 17, 1202–1215 (2024).
 """
 
-
-from CBP_Biorefinery import Cellulosic_Ethanol_BioSTEAM
-
+import Cellulosic_Ethanol_BioSTEAM  # Modified from Cortes-Peña et al[3]
 from biorefineries.tea import create_cellulosic_ethanol_tea
 from chaospy import distributions as shape
 import biosteam as bst

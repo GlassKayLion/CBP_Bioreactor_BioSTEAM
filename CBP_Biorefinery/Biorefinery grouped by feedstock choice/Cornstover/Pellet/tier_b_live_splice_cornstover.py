@@ -86,6 +86,13 @@ of extracted copies:
     slurry --[feed_pump]--> [steam_heater, injected with clean steam
         generated from rect.condenser.Q]--> PastTank1 --> PastTank2 --> R337
 
+(SUPERSEDED 2026-12-01: the paragraph below describes the old diagnostic.
+The recycled-water preheater is now wired into the plant, Kubis layout:
+PastTank2 -> T6_LiveFeedwaterPreheater -> R337 on the hot side and
+water_for_solids_loading (33 C) -> T6_LiveFeedwaterPreheater (50 C) ->
+M_slurry on the cold side. See 'RECYCLED-WATER PREHEATER' in
+apply_tier_b_live_splice.)
+
 `build_feedwater_preheater` is ALSO called (Kubis's design recovers a
 further fraction of the pasteurized slurry's heat into feedwater), but
 its output is NOT spliced back into the slurry path feeding PastTank1 --
@@ -1036,6 +1043,88 @@ def apply_tier_b_live_splice(pellet_result, report, run_resimulate=True,
     slurry_live = FE.PastPump.ins[0]
     old_past_hx_outlet = FE.PastHX.outs[0]  # currently feeds PastTank1
 
+    # --- RECYCLED-WATER PREHEATER (ADDED 2026-12-01, approved by Kay Glass) ---
+    # Wiring only, Kubis layout. Kubis et al. (2023) Fig. 1 and his Aspen
+    # Scenario II file: the WHOLE pasteurized slurry leaving the hold tanks
+    # heats the slurry-making water from 33 to 50 C, and that water goes to
+    # the slurry mixer. In the Aspen file the exchanger is a rating block, B65,
+    # fed by duplicates of the slurry (B66: 104, 105 C) and the water (B67:
+    # WATER1, 33 C); B65 gives slurry out 93.2 C (STR97) and water out 50 C
+    # (STR98). The process path itself uses separate heaters: PREWARM1
+    # (WATER1 -> STR42, 33 -> 50 C, to M1) and PREWARM2 (104 -> 104B, 105 -> 55 C,
+    # which also includes the cooling-water duty down to fermentation). Here: PastTank2 -> preheater (hot side) -> R337,
+    # and water_for_solids_loading -> preheater (cold side) -> M_slurry.
+    # Built with the same class and settings as recovered_steam_train_
+    # cornstover.build_recycled_water_preheater (bst.HXprocess, dT=DT_PINCH,
+    # T_lim1=T_RECYCLED_WATER_OUT) without its splitter (Fig. 1 shows none;
+    # that module's own note says split=1.0 reproduces the figure). Wired
+    # BEFORE the steam demand below, so the demand is computed for the slurry
+    # made with the 50 C water. Replaces the former unconnected diagnostic
+    # T6_LiveFeedwaterPreheater / _Split pair.
+    from recovered_steam_train_cornstover import (
+        T_RECYCLED_WATER_IN, T_RECYCLED_WATER_OUT, DT_PINCH as _PREHEAT_DT,
+    )
+    _M_slurry = FE.M_slurry
+    _slurry_water = _M_slurry.ins[1]          # the slurry-making water feed
+    if _slurry_water.ID != 'water_for_solids_loading' or _slurry_water.source is not None:
+        raise RuntimeError(
+            f"recycled-water preheater: expected M_slurry.ins[1] to be the "
+            f"'water_for_solids_loading' feed, found {_slurry_water.ID!r} "
+            f"(source {getattr(_slurry_water.source, 'ID', None)!r})")
+    _hot_slurry = FE.PastTank2.outs[0]        # 105 C, currently -> R337
+    _slurry_sink = _hot_slurry.sink
+    _slurry_sink_idx = list(_slurry_sink.ins).index(_hot_slurry)
+    # Kubis Fig. 1 / Aspen WATER1: 33 C (was 55 C, the CBP temperature, in
+    # CBP_Modified_Biorefinery.py; that file is not edited -- the feed's
+    # temperature is set here only where the preheater exists to heat it).
+    _slurry_water.T = T_RECYCLED_WATER_IN
+    # Cost basis (disclosed, not changed): the preheater is costed with
+    # BioSTEAM's default HXprocess correlation (floating head, carbon steel,
+    # heuristic U). Kubis costs a spiral plate exchanger instead
+    # (TEA_Economics CAPEX row 37: 110 m2, 122,500 USD purchase, 2004 basis,
+    # factor 1.8), which this model's other code assigns to the turbine-exhaust
+    # exchanger. Which item that Kubis line belongs to is still open.
+    fw_hx = bst.HXprocess(
+        'T6_LiveFeedwaterPreheater', ins=(None, None),
+        outs=('T6_LiveFeedwaterPreheater_slurry_out',
+              'T6_LiveFeedwaterPreheater_water_out'),
+        dT=_PREHEAT_DT, T_lim1=T_RECYCLED_WATER_OUT)
+    # Each downstream slot is replaced IN PLACE first, then the old stream is
+    # docked on the preheater. Docking first would undock it from a unit
+    # whose inlet list can shrink (a Mixer such as M_slurry), shifting the
+    # other inlets. This keeps M_slurry's (feed, water) order, which its
+    # specification unpacks, and every other inlet of the slurry's sink.
+    _slurry_sink.ins[_slurry_sink_idx] = fw_hx.outs[0]
+    fw_hx.ins[0] = _hot_slurry
+    _M_slurry.ins[1] = fw_hx.outs[1]
+    fw_hx.ins[1] = _slurry_water
+
+    # Keep the water FEED sized on every run. M_slurry's own specification
+    # (CBP_Modified_Biorefinery.py, _set_solids_loading_water) now writes the
+    # preheater's outlet, not the feed, so the feed (which carries the water
+    # price) would otherwise stay at its build-time flow. Same formula as
+    # that specification; no new parameter.
+    def _size_recycled_water():
+        _feed = _M_slurry.ins[0]
+        _dry = _feed.F_mass - _feed.imass['Water']
+        _slurry_water.imass['Water'] = _dry / _M_slurry.solids_loading - _feed.F_mass
+    fw_hx.add_specification(_size_recycled_water, run=True)
+    fw_hx.simulate()
+    _M_slurry.simulate()
+    print(f"  [recycled-water preheater] {_slurry_water.F_mass:,.0f} kg/hr water "
+          f"{_slurry_water.T - 273.15:.1f} -> {fw_hx.outs[1].T - 273.15:.1f} C; "
+          f"slurry {_hot_slurry.T - 273.15:.1f} -> {fw_hx.outs[0].T - 273.15:.1f} C "
+          f"-> {_slurry_sink.ID}; slurry to pasteurization now "
+          f"{slurry_live.T - 273.15:.1f} C")
+    feedwater_preheater_units = [fw_hx]
+    feedwater_preheater_report = {
+        'water_kg_hr': _slurry_water.F_mass,
+        'water_in_T_C': _slurry_water.T - 273.15,
+        'water_out_T_C': fw_hx.outs[1].T - 273.15,
+        'slurry_out_T_C': fw_hx.outs[0].T - 273.15,
+        'duty_kJ_per_hr': fw_hx.outs[1].H - fw_hx.ins[1].H,
+    }
+
     print(f"\n  Pasteurization: real live slurry feed "
           f"{slurry_live.ID}, {slurry_live.F_mass:,.0f} kg/hr")
 
@@ -1171,6 +1260,47 @@ def apply_tier_b_live_splice(pellet_result, report, run_resimulate=True,
         steam_hx = build_recovered_steam_heater(
             steam_compressor.outs[0], feed_pump.outs[0],
             ID='T6_LivePastSteamHX')
+
+        # ADDED 2026-12-01 (approved by Kay Glass): re-size the pasteurization
+        # steam on every run. The demand above is computed once, at build
+        # time, so in a re-simulation with a different slurry (e.g. an
+        # uncertainty sample changing the stover flow or the solids loading)
+        # the steam stayed fixed and the slurry left this heater below 105 C.
+        # Same calculation as at build (required_recovered_steam_flow on the
+        # same compressed-steam seed), now on the heater's live slurry inlet;
+        # no new parameter. It is a specification on this heater, the unit
+        # the slurry pump feeds directly, so the slurry is current whatever
+        # position the system path gives the steam train.
+        # The steam train is carried forward here as well, because the system
+        # does not do it: the steam-generating condenser is an AUXILIARY of
+        # rect._D, not a system unit, so the clean-water pump's outlet and the
+        # compressor's inlet both end at a unit outside the system graph; no
+        # recycle links the column to this heater, and the condenser only
+        # boils the water in rect._D's design step (after the heater has run).
+        # Without this, the heater received stale steam (the build-time flow
+        # before 2026-12-01; measured: stover +10% -> 99.7 C). So: the clean
+        # water is set to the demand and its pump re-run; the condenser's
+        # steam outlet is rebuilt from that water as saturated vapour at the
+        # condenser's steam pressure, exactly as
+        # SteamGeneratingCondenser._design does when its duty suffices
+        # (copy_like, P_steam, vle(V=1.0)); the condenser recomputes it, and
+        # records any shortfall, at the system's design step; the compressor
+        # is re-run. A shortfall is NOT caught here: the steam train and the
+        # heater then report the full demand (compressor power, 105 C) for
+        # that run. It is flagged by _sgc.shortfall and by the existing
+        # guard (assert_water_side_current), which runs at build and in the
+        # 2026-11-09 splices, not per uncertainty sample.
+        def _resize_pasteurization_steam():
+            _demand = required_recovered_steam_flow(_seed, steam_hx.ins[1])
+            _process_water.imass['Water'] = _demand
+            _fw_pump.run()
+            _steam_out = _sgc.outs[1]
+            _steam_out.copy_like(_fw_pump.outs[0])
+            _steam_out.P = _sgc.P_steam
+            _steam_out.vle(V=1.0, P=_sgc.P_steam)
+            steam_compressor.run()
+
+        steam_hx.add_specification(_resize_pasteurization_steam, run=True)
         steam_hx.simulate()
 
         # The water-side train MUST be simulated after the column; this
@@ -1221,28 +1351,9 @@ def apply_tier_b_live_splice(pellet_result, report, run_resimulate=True,
           f"{required_steam_flow:,.0f} kg/hr; slurry out T = "
           f"{steam_hx.outs[1].T-273.15:.1f} C")
 
-    # Feedwater preheater: built and run as a real, live diagnostic on the
-    # actual pasteurized slurry (not a copy) -- its exact split/recombine
-    # semantics were never directly inspected in this codebase (unlike
-    # everything else spliced here), so its output is NOT wired back into
-    # the slurry path feeding PastTank1. See module docstring.
-    try:
-        fw_splitter, fw_hx, required_feedwater_flow = build_feedwater_preheater(
-            steam_hx.outs[1], ID='T6_LiveFeedwaterPreheater',
-        )
-        print(f"  Feedwater preheater (diagnostic only, not in slurry path): "
-              f"required feedwater flow = {required_feedwater_flow:,.0f} kg/hr, "
-              f"feedwater out T = {fw_hx.outs[1].T-273.15:.1f} C")
-        feedwater_preheater_units = [fw_splitter, fw_hx]
-        feedwater_preheater_report = {
-            'required_feedwater_flow_kg_hr': required_feedwater_flow,
-            'feedwater_out_T_C': fw_hx.outs[1].T - 273.15,
-        }
-    except Exception as e:
-        print(f"  Feedwater preheater diagnostic FAILED (not fatal to the "
-              f"main splice, reported honestly): {e!r}")
-        feedwater_preheater_units = []
-        feedwater_preheater_report = {'error': repr(e)}
+    # Feedwater preheater: CHANGED 2026-12-01 -- no longer a diagnostic. It is
+    # wired into the plant above (Kubis layout), before the steam demand is
+    # computed; see 'RECYCLED-WATER PREHEATER' there.
 
     _rewire(old_past_hx_outlet, steam_hx.outs[1], 'pasteurized slurry (PastHX -> PastTank1)')
 

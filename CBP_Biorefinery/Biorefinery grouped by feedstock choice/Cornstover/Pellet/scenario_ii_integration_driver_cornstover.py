@@ -319,27 +319,64 @@ def _apply_tier_a_task4_biogas_split_turbine(FE, report):
     # fraction (containing the trace species) still goes to the boiler
     # unchanged (a boiler's combustion energy balance does not hit this
     # same code path, so it is unaffected).
-    turbine_fuel_gas = bst.Stream(
-        'T6_BiogasTurbine_cleaned_fuel', thermo=splitter.outs[1].thermo,
-        phase='g', T=splitter.outs[1].T, P=splitter.outs[1].P,
-    )
-    for _chem_id in ('CH4', 'CO2'):
-        turbine_fuel_gas.imol[_chem_id] = splitter.outs[1].imol[_chem_id]
+    #
+    # ADDED 2026-11-30 (approved by Kay Glass): fill in SuccinicAcid's entropy of
+    # fusion, which thermosteam leaves as None. (The cleaned-fuel workaround the
+    # paragraph above describes was removed on 2026-11-30; see the note below.)
+    #   * Root cause (thermosteam 0.42.2, thermosteam/_chemical.py lines 1537-1538):
+    #     _Hfus is looked up from the databank, but _Sfus is computed from the
+    #     Hfus *argument* (None unless passed), so Sfus stays None.
+    #   * Only SuccinicAcid fails. It is the only trace species in this gas with a
+    #     solid reference phase (phase_ref='s'), so its gas entropy goes through
+    #     thermosteam/free_energy.py Gas_Entropy_Ref_Solid (lines 128-130), which
+    #     adds Sfus. AceticAcid, Furfural, Glycerol and LacticAcid are
+    #     liquid-referenced and return a gas entropy without Sfus (tested
+    #     2026-11-30, thermosteam 0.42.2). The comment above names all five; only
+    #     SuccinicAcid raises.
+    #   * Sfus = Hfus / Tm: entropy of a phase transition at its transition
+    #     temperature, dS_trs = dH_trs / T_trs. Atkins, P.; de Paula, J. Atkins'
+    #     Physical Chemistry, 8th ed.; Oxford University Press, 2006; Section 3.3,
+    #     "The entropy of phase transition at the transition temperature".
+    #   * Hfus = 32,400 J/mol (thermosteam databank via the `chemicals` 1.5.2
+    #     library, method 'CRC'): Haynes, W.M.; Bruno, T.J.; Lide, D.R. CRC Handbook
+    #     of Chemistry and Physics, 95th ed.; CRC Press, 2014.
+    #   * Tm = 458.15 K (185.0 C) for this Sfus: CRC organics table, as carried in
+    #     the `chemicals` 1.5.2 library, method 'CRC_ORG': Haynes, W.M.; Bruno, T.J.;
+    #     Lide, D.R. CRC Handbook of Chemistry and Physics, 95th ed.; CRC Press, 2014
+    #     (Physical Constants of Organic Compounds). Chosen over thermosteam's own
+    #     databank Tm (460.65 K, `chemicals` method 'OPEN_NTBKM': Bradley, J.-C.;
+    #     Williams, A.; Lang, A. Jean-Claude Bradley Open Melting Point Dataset;
+    #     Figshare, 2014), which is not a citable textbook or journal source.
+    #     Only Sfus uses 458.15 K; SuccinicAcid.Tm itself is left at 460.65 K, so
+    #     thermosteam still integrates solid and liquid Cp to 460.65 K.
+    splitter.outs[1].chemicals.SuccinicAcid.Sfus = splitter.outs[1].chemicals.SuccinicAcid.Hfus / 458.15
 
+    # CHANGED 2026-11-30 (approved by Kay Glass): the turbine is now built on the
+    # real 39% split, splitter.outs[1] (BiogasSplit_to_turbine), instead of a
+    # separate, sourceless 'T6_BiogasTurbine_cleaned_fuel' feed that copied the
+    # split's CH4 and CO2 once, at build time. With SuccinicAcid's Sfus filled in
+    # (line above), the compressor runs on the full split, so the copy is no longer
+    # needed. Effects: the turbine fuel now follows the biogas on every
+    # re-simulation; it carries the split's water (~214 kg/h in the 2026-11-19 run)
+    # and trace organics (Kubis's turbine fuel is also wet: Aspen Scenario II
+    # stream SURPLUS, B12 -> B24, carries 123.7 kg/h H2O with 1,714.9 kg/h CH4 and
+    # 4,587.8 kg/h CO2; Kubis_et_al_stream_summary_from_Aspen_-_scenario_2.xlsx,
+    # Material sheet); BiogasSplit_to_turbine
+    # now has a sink, and the turbine train is connected to the rest of the plant.
     try:
-        turbine_train = build_biogas_gas_turbine(turbine_fuel_gas, ID='BiogasTurbine')
+        turbine_train = build_biogas_gas_turbine(splitter.outs[1], ID='BiogasTurbine')
     except Exception as e:
         report['task4_biogas_split_turbine'] = {
             'skipped': True,
             'reason': (
-                'build_biogas_gas_turbine failed even on the cleaned '
-                f'CH4/CO2-only fuel stream: {e!r}'
+                'build_biogas_gas_turbine failed on the turbine-bound biogas '
+                f'split (BiogasSplit.outs[1]): {e!r}'
             ),
             'combined_gas_F_mass_kg_hr': F_mass_before,
             'to_boiler_F_mass_kg_hr': splitter.outs[0].F_mass,
             'to_turbine_F_mass_kg_hr': splitter.outs[1].F_mass,
         }
-        print(f"  [Tier A / Task4] Turbine build FAILED even after cleanup: {e!r}")
+        print(f"  [Tier A / Task4] Turbine build FAILED: {e!r}")
         return splitter, None
 
     report['task4_biogas_split_turbine'] = {
