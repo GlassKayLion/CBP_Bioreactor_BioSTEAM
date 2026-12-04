@@ -350,6 +350,24 @@ def _apply_tier_a_task4_biogas_split_turbine(FE, report):
     #     Only Sfus uses 458.15 K; SuccinicAcid.Tm itself is left at 460.65 K, so
     #     thermosteam still integrates solid and liquid Cp to 460.65 K.
     splitter.outs[1].chemicals.SuccinicAcid.Sfus = splitter.outs[1].chemicals.SuccinicAcid.Hfus / 458.15
+    # ADDED 2026-12-03 (approved by Kay Glass): same thermosteam bug, same fix, for
+    # Octadecane. Since the ETJ waste gases are wired into gas_mixer (2026-12-03
+    # fix in cbp_etj_biorefinery_cornstover_kubis.py), a trace of Octadecane
+    # (phase_ref='s', Sfus None) reaches the turbine fuel compressor, whose
+    # entropy balance then raises TypeError in Gas_Entropy_Ref_Solid.
+    #   * Sfus = Hfus / Tm (Atkins & de Paula, 8th ed., Section 3.3, as above).
+    #   * Hfus = 61,700 J/mol (thermosteam databank via `chemicals` 1.5.2,
+    #     method 'CRC'): CRC Handbook of Chemistry and Physics, 95th ed. (2014).
+    #   * Tm = 301.32 K, `chemicals` 1.5.2 method 'CRC_ORG' (CRC Handbook, 95th
+    #     ed., organics table), as for SuccinicAcid. Octadecane.Tm itself stays at
+    #     thermosteam's 301.15 K.
+    #   * Eicosane and Icos-1-ene have the same missing Sfus but are in no gas
+    #     stream of this model (checked 2026-12-03), so they are left unchanged.
+    #     Icos-1-ene also has no handbook Hfus (only a Joback estimate).
+    #   * Guarded: a chemical set without Octadecane would otherwise raise here,
+    #     outside the try below, and drop the turbine train from the system.
+    if getattr(splitter.outs[1].chemicals, 'Octadecane', None) is not None:
+        splitter.outs[1].chemicals.Octadecane.Sfus = splitter.outs[1].chemicals.Octadecane.Hfus / 301.32
 
     # CHANGED 2026-11-30 (approved by Kay Glass): the turbine is now built on the
     # real 39% split, splitter.outs[1] (BiogasSplit_to_turbine), instead of a

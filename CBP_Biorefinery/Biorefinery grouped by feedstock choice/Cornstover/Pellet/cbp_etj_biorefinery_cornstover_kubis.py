@@ -1322,6 +1322,21 @@ def build_integrated_biorefinery(
             print(f"  [corn_stover] WARNING (build_etj=False): could not wire "
                   f"gas_mixer -> BT.ins[1] ({_e}). FE.BT.ins[1] left as-is.")
 
+    # ADDED 2026-12-03 (approved by Kay Glass): keep the ETJ wiring above.
+    # etj_sys was created (line ~1162) before the ETJ wastewater (H602 outlet
+    # s99 -> M_ETJ_WWT) and ETJ waste gases (S203 -> gas_mixer) were wired.
+    # A biosteam System records its streams' connections when it is created
+    # (System._save_configuration, biosteam/_system.py:1137-1138) and replays
+    # them at the start of every simulate (_load_configuration -> reconnect,
+    # _system.py:1141-1142; thermosteam/network.py:570-583), with docking
+    # warnings suppressed. So etj_sys.simulate() below silently put s99 and
+    # etj_waste_gases back to "no sink", leaving the ETJ wastewater untreated
+    # and the waste gases unburned (traced 2026-12-03: these two were the only
+    # connections any replay changed in the SAF B build). Re-recording the
+    # snapshot after the wiring keeps it.
+    if build_etj and etj_sys is not None:
+        etj_sys._save_configuration()
+
     # Step 6: add custom utility agents that survive load_process_settings resets.
     #
     # The NREL cellulosic template's load_process_settings() replaces the full

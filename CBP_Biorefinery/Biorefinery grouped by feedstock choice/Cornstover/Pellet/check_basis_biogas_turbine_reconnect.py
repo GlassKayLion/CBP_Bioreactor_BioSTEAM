@@ -1,7 +1,12 @@
 """
 check_basis_biogas_turbine_reconnect.py
 =======================================
-NOT EXECUTED ON THE USER'S FLOWSHEET. Written by the independent checker on
+UPDATED 2026-12-03 (writer): expected combustion air is now the stoichiometric
+O2 of every combustible in the fuel (atom balance), not 2*CH4, and the flue
+gas must carry no unburned C/H species; see _air_checks. The writer ran this
+version on a copy of Kay's SAF B build (2026-12-03); line references below to
+biogas_gas_turbine_cornstover.py predate that day's edits and may be off by ~30.
+ORIGINAL NOTE: NOT EXECUTED ON THE USER'S FLOWSHEET. Written by the independent checker on
 2026-11-30; smoke-run only against a stand-in BioSTEAM flowsheet (oilcane /
 cellulosic stand-in chemicals, 2026-11-19 s67 composition) in the checker's
 venv (biosteam 2.44.3 / thermosteam 0.42.2). Run it in your own environment
@@ -103,9 +108,42 @@ def check(system=None, perturb=False, ID='BiogasTurbine', split_ID='BiogasSplit'
         CH4 = fc.ins[0].imol['CH4']
         O2 = ac.ins[0].imol['O2']
         N2 = ac.ins[0].imol['N2']
-        O2_exp = 2.0 * CH4 * EXCESS_AIR_RATIO           # turbine module 569
+        # UPDATED 2026-12-03: the combustor burns every combustible species, so the
+        # expected air is re-derived INDEPENDENTLY of the code's reaction objects,
+        # from an atom balance for complete combustion to CO2 / H2O / SO2 / N2:
+        # O2 per kmol of a species = C + H/4 + S - O/2 (CO2 and H2O give 0).
+        # For CH4 alone this is the old 2*CH4 rule.
+        # Valid for species made only of C, H, O, N, S (N -> N2, S -> SO2); it equals
+        # thermosteam's own combustion O2 for NH3, glycine, H2S, urea and CH4 (checked
+        # 2026-12-03). Species with other elements (Cl, P, metals) or no atoms at all
+        # are not counted and are listed instead.
+        fuel = fc.ins[0]
+        O2_stoich = 0.0
+        not_counted = {}
+        for chem, n in zip(fuel.chemicals, fuel.mol):
+            a_ = chem.atoms
+            if n <= 0:
+                continue
+            if not a_ or set(a_) - {'C', 'H', 'O', 'N', 'S'}:
+                not_counted[chem.ID] = n
+                continue
+            if not (a_.get('C') or a_.get('H')):
+                continue
+            O2_stoich += n * (a_.get('C', 0) + a_.get('H', 0) / 4. + a_.get('S', 0) - a_.get('O', 0) / 2.)
+        if not_counted:
+            print(f'  INFO  [{tag}] fuel species outside the C/H/O/N/S atom balance (not counted): {not_counted}')
+        O2_exp = O2_stoich * EXCESS_AIR_RATIO
         expect(_rel(O2, O2_exp) < RTOL or (O2_exp == 0 and O2 == 0),
-               f'[{tag}] air O2 {O2:.6g} == 2*CH4*{EXCESS_AIR_RATIO} = {O2_exp:.6g} kmol/h')
+               f'[{tag}] air O2 {O2:.6g} == stoichiometric O2 (atom balance) x {EXCESS_AIR_RATIO} '
+               f'= {O2_exp:.6g} kmol/h (2*CH4*{EXCESS_AIR_RATIO} alone would be {2.0 * CH4 * EXCESS_AIR_RATIO:.6g})')
+        unburned = {c.ID: n for c, n in zip(cb.outs[0].chemicals, cb.outs[0].mol)
+                    if n > 1e-9 and c.atoms and (c.atoms.get('C') or c.atoms.get('H'))
+                    and not set(c.atoms) - {'C', 'H', 'O', 'N', 'S'}
+                    and c.ID not in ('CO2', 'H2O', 'Water')}
+        no_atoms = {c.ID: n for c, n in zip(cb.outs[0].chemicals, cb.outs[0].mol) if n > 1e-9 and not c.atoms}
+        if no_atoms:
+            print(f'  INFO  [{tag}] flue species with no atoms (invisible to the unburned test): {no_atoms}')
+        expect(not unburned, f'[{tag}] no unburned C/H species in the flue gas (got {unburned})')
         expect(_rel(N2, O2 * AIR_N2_MOL_FRAC / AIR_O2_MOL_FRAC) < RTOL or (O2 == 0 and N2 == 0),
                f'[{tag}] air N2 == O2*0.79/0.21')
         expect(_rel(cb.ins[1].F_mol, ac.ins[0].F_mol) < RTOL or ac.ins[0].F_mol == 0,

@@ -205,10 +205,13 @@ Not modelled (disclosed):
   discharge pressure (real combustors lose a few %).
 * Kubis's fuel inlet state (28 C / 1.2 bar) is not imposed; the fuel
   enters at whatever T/P the driver's split stream carries.
-* Combustion air is sized at build time from the fuel's CH4 (same rule as
-  the shared builder) and, since 2026-11-30, re-sized on every combustor run
+* Combustion air is sized at build time (until 2026-12-03 from the fuel's
+  CH4, the shared builder's rule; see the next sentence) and, since 2026-11-30, re-sized on every combustor run
   by the ``_resize_combustion_air`` specification (the shared builder does
-  not do this). The returned ``*_kW`` floats are build-time
+  not do this). Since 2026-12-03 the combustor burns every combustible
+  species (thermosteam's complete-combustion reactions), not only CH4, and
+  the air is sized from the stoichiometric O2 of all of them; for CH4 alone
+  this is the same 2 x CH4 rule. The returned ``*_kW`` floats are build-time
   snapshots and are NOT refreshed by a system re-simulation; read live
   values from each unit's ``power_utility.rate`` (and shaft work from
   ``(outs[0].H - ins[0].H)/3600``). ``shaft_accounting_check`` re-verifies
@@ -485,7 +488,9 @@ def build_biogas_gas_turbine_cornstover(
     Same three-unit Brayton train as the shared ``build_biogas_gas_turbine``
     (identical streams, identical thermodynamics), with single-shaft
     electrical accounting and (since 2026-11-30) combustion air re-sized
-    from the fuel's CH4 on every combustor run. See the module docstring for the algebra.
+    on every combustor run; since 2026-12-03 every combustible in the fuel is
+    burned and the air follows their total stoichiometric O2. See the module
+    docstring for the algebra.
 
     Parameters
     ----------
@@ -524,9 +529,24 @@ def build_biogas_gas_turbine_cornstover(
 
     P_hi = AMBIENT_P_PA * pressure_ratio
 
-    # Air sizing -- identical to biogas_gas_turbine.py:273-281.
-    CH4_mol = fuel_gas.imol['CH4']
-    O2_supplied = 2.0 * CH4_mol * excess_air_ratio
+    # CHANGED 2026-12-03 (approved by Kay Glass): the fuel now also carries the
+    # ETJ waste gases (butane, hydrogen, hexane, traces), so the combustor burns
+    # EVERY combustible species, not only CH4, and the air is sized from the
+    # stoichiometric O2 of all of them. The reactions are thermosteam's own
+    # complete-combustion reactions for this chemical set
+    # (Chemicals.get_combustion_reactions, thermosteam/_chemicals.py:505-521),
+    # the same set biosteam's boiler burns (BoilerTurbogenerator,
+    # facilities/_boiler_turbogenerator.py:300). Stoichiometric O2 per kmol of
+    # each fuel = -(its O2 coefficient). For CH4 alone this is exactly the old
+    # rule, O2 = 2 x CH4 (biogas_gas_turbine.py:273-281); excess_air_ratio is
+    # unchanged and still multiplies the stoichiometric O2.
+    combustion_reactions = fuel_gas.chemicals.get_combustion_reactions()
+
+    def _stoichiometric_O2(fuel):
+        return sum(-rxn.istoichiometry['O2'] * fuel.imol[rxn.reactant]
+                   for rxn in combustion_reactions)
+
+    O2_supplied = _stoichiometric_O2(fuel_gas) * excess_air_ratio
     N2_supplied = O2_supplied * (AIR_N2_MOL_FRAC / AIR_O2_MOL_FRAC)
     combustion_air = bst.Stream(
         f'{ID}_combustion_air', O2=O2_supplied, N2=N2_supplied,
@@ -558,19 +578,24 @@ def build_biogas_gas_turbine_cornstover(
         ins=(fuel_compressor.outs[0], air_compressor.outs[0]),
         outs=f'{ID}_flue_gas',
     )
+    # Same conversion as the CH4 reaction it replaces (BiogasCombustor default X).
+    combustion_reactions.X = combustor.reaction.X
+    combustor.reaction = combustion_reactions
 
     # ADDED 2026-11-30 (approved by Kay Glass): re-size the combustion air from the
-    # fuel's live CH4 on every run. The air sizing above runs once, at build time,
+    # fuel's live CH4 on every run (since 2026-12-03: from the live stoichiometric
+    # O2 of all its combustibles, _stoichiometric_O2 above). The air sizing above runs once, at build time,
     # so without this the air (and the air compressor's power) stayed at its
     # build-time value when the fuel changed, e.g. in uncertainty runs. Same rule
-    # and same parameters as the sizing above (O2 = 2 x CH4 x excess_air_ratio, N2
-    # from the air composition; biogas_gas_turbine.py:273-281); nothing new. It is
+    # and same parameters as the sizing above (stoichiometric O2 of the fuel x
+    # excess_air_ratio, N2 from the air composition; until 2026-12-03 the rule was
+    # O2 = 2 x CH4 x excess_air_ratio, biogas_gas_turbine.py:273-281); nothing new. It is
     # a specification on the combustor, the first unit downstream of both
     # compressors, so the air is correct whatever position the system path gives
     # the air compressor; the air compressor is re-run here so the combustor uses
     # the re-sized air.
     def _resize_combustion_air():
-        O2_now = 2.0 * fuel_compressor.ins[0].imol['CH4'] * excess_air_ratio
+        O2_now = _stoichiometric_O2(fuel_compressor.ins[0]) * excess_air_ratio
         combustion_air.imol['O2'] = O2_now
         combustion_air.imol['N2'] = O2_now * (AIR_N2_MOL_FRAC / AIR_O2_MOL_FRAC)
         air_compressor.run()
