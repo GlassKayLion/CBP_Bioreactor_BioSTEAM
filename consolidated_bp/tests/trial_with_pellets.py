@@ -474,8 +474,54 @@ cbp_sys.simulate()
 
 from biosteam import main_flowsheet as F
 
-ww_sludge = F.S603.outs[1].show(flow = 'kg/hr')
-concentrated_cake = S401.outs[0].show(flow = 'kg/hr')
-# Sum of component mass flow rates (Glucan, Galactan, Mannan, Xylan, Arabinan, Lignin, Acetate, 
-# Protein, Ash, C-thermocellum, WWTsludge) is used to scale pellet system
+ww_sludge = F.S603.outs[1]
+concentrated_cake = S401.outs[0]
 
+
+mixer = bst.Mixer(ins = (ww_sludge, concentrated_cake), rigorous = True)
+mixer.simulate()
+
+flash = bst.units.Flash(ins = mixer-0, T = 100.4+273.15, P = 101325)
+flash.simulate()
+
+from consolidated_bp.units.pellets import create_pellet_system
+
+# Get the actual streams; .show() only displays them and returns None.
+ww_sludge = F.S603.outs[1]
+concentrated_cake = S401.outs[0]
+
+pellet_sys = create_pellet_system(
+    concentrated_cake=concentrated_cake,
+    ww_sludge=ww_sludge,
+    
+)
+pellet_sys.simulate()
+
+pellets = pellet_sys.products[0]
+pellets.show(flow='kg/hr')
+
+print(f'Pellet equipment purchase cost: ${pellet_sys.purchase_cost:,.0f}')
+print(f'Pellet electricity demand: {pellet_sys.power_utility.rate:,.1f} kW')
+
+operating_hours = 8400  # hr/year
+
+power_kW = pellet_sys.power_utility.rate
+electricity_cost_per_hour = pellet_sys.power_utility.cost  # $/hr
+annual_opex = electricity_cost_per_hour * operating_hours
+
+print(f'Pellet electricity demand: {power_kW:,.1f} kW')
+print(f'Annual electricity use: {power_kW * operating_hours:,.0f} kWh/year')
+print(f'Annual pellet OPEX: ${annual_opex:,.2f}/year')
+
+
+# Combine ethanol production and pellet production.
+complete_sys = bst.System(
+    'complete_sys',
+    path=(cbp_sys, pellet_sys),
+)
+
+complete_sys.operating_hours = 8400
+complete_sys.simulate()
+
+print(f'Total equipment purchase cost: ${complete_sys.purchase_cost:,.0f}')
+print(f'Total electricity demand: {complete_sys.power_utility.rate:,.1f} kW')

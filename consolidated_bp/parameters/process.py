@@ -1,1 +1,0 @@
-# Temperature of rocess wtaer from a cooling  is 33 C according to Seider book

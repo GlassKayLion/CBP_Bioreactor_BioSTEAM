@@ -1,0 +1,1526 @@
+<!DOCTYPE html><html><head><style>
+        html, body {
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: transparent;
+        }
+
+        .biosteam-tooltip {
+            position: fixed;
+            z-index: 10000;
+            max-width: 400px;
+            padding: 6px 10px;
+            border-radius: 4px;
+            background: rgba(50, 50, 50, 0.95);
+            color: #ffffff;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 12px;
+            line-height: 1.4;
+            box-sizing: border-box;
+            pointer-events: none;
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity 0.1s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+        }
+
+        .biosteam-tooltip.visible {
+            visibility: visible;
+            opacity: 1;
+        }
+    </style><script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const svg = document.querySelector("svg");
+            if (!svg) return;
+
+            const tooltip = document.createElement("div");
+            tooltip.className = "biosteam-tooltip";
+            document.body.appendChild(tooltip);
+
+            let activeElement = null;
+
+            function getTooltipElement(target) {
+                if (!target || !target.closest) return null;
+
+                const element = target.closest(
+                    ".node[data-tippy-content], " +
+                    ".edge[data-tippy-content]"
+                );
+
+                return element && svg.contains(element) ? element : null;
+            }
+
+            function positionTooltip(element) {
+                const objectRect = element.getBoundingClientRect();
+                const tooltipRect = tooltip.getBoundingClientRect();
+                const gap = 8;
+
+                // Center tooltip horizontally underneath the object.
+                let x = (
+                    objectRect.left
+                    + objectRect.width / 2
+                    - tooltipRect.width / 2
+                );
+
+                let y = objectRect.bottom + gap;
+
+                // If there is not enough room below the object,
+                // place the tooltip above it.
+                if (y + tooltipRect.height > window.innerHeight) {
+                    y = objectRect.top - tooltipRect.height - gap;
+                }
+
+                // Keep tooltip within the viewport horizontally.
+                if (x + tooltipRect.width > window.innerWidth - gap) {
+                    x = window.innerWidth - tooltipRect.width - gap;
+                }
+
+                if (x < gap) {
+                    x = gap;
+                }
+
+                // Also protect against very small viewports.
+                if (y < gap) {
+                    y = gap;
+                }
+
+                tooltip.style.left = x + "px";
+                tooltip.style.top = y + "px";
+            }
+
+            function showTooltip(element) {
+                const content =
+                    element.getAttribute("data-tippy-content");
+
+                if (!content) return;
+
+                activeElement = element;
+
+                // Graphviz tooltip strings may contain HTML.
+                tooltip.innerHTML = content;
+                tooltip.classList.add("visible");
+
+                // The tooltip must be visible before its dimensions
+                // can be measured.
+                positionTooltip(element);
+            }
+
+            function hideTooltip() {
+                activeElement = null;
+                tooltip.classList.remove("visible");
+            }
+
+            svg.addEventListener("mouseover", function (event) {
+                const element = getTooltipElement(event.target);
+
+                if (element && element !== activeElement) {
+                    showTooltip(element);
+                }
+            });
+
+            svg.addEventListener("mousemove", function () {
+                if (activeElement) {
+                    positionTooltip(activeElement);
+                }
+            });
+
+            svg.addEventListener("mouseout", function (event) {
+                const element = getTooltipElement(event.target);
+
+                if (!element || element !== activeElement) return;
+
+                const related = event.relatedTarget;
+
+                if (!related || !element.contains(related)) {
+                    hideTooltip();
+                }
+            });
+
+            svg.addEventListener("mouseleave", hideTooltip);
+
+            window.addEventListener("blur", hideTooltip);
+
+            window.addEventListener("resize", function () {
+                if (activeElement) {
+                    positionTooltip(activeElement);
+                }
+            });
+
+            window.addEventListener("scroll", function () {
+                if (activeElement) {
+                    positionTooltip(activeElement);
+                }
+            });
+        });
+    </script></head><body><svg width="7537pt" height="1221pt" viewBox="0.00 0.00 7537.00 1221.00">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 1217.19)">
+<polygon fill="#000000" stroke="none" points="-4,4 -4,-1217.19 7533.39,-1217.19 7533.39,4 -4,4"></polygon>
+
+<g id="edge2" class="edge" data-tippy-content="Temperature: 298.15 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 5.89e+03 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="2.2" d="M241.49,-927.19C280.87,-927.19 329.08,-927.19 364.39,-927.19"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" stroke-width="2.2" points="364.39,-930.69 374.39,-927.19 364.39,-923.69 364.39,-930.69"></polygon>
+<g id="a_edge2-label"><a title=" Temperature: 298.15 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 5.89e+03 kmol/hr">
+<text text-anchor="middle" x="291.67" y="-931.39" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> handled feed</text>
+</a>
+</g>
+</g>
+
+<g id="edge3" class="edge" data-tippy-content="Temperature: 319.7 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 2.32e+04 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="2.2" d="M486.4,-927.19C521.25,-927.19 555.76,-947.13 580.22,-965.58"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" stroke-width="2.2" points="577.76,-968.09 587.78,-971.54 582.09,-962.59 577.76,-968.09"></polygon>
+<g id="a_edge3-label"><a title=" Temperature: 319.7 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 2.32e+04 kmol/hr">
+<text text-anchor="middle" x="534.08" y="-963.82" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> slurry mixed</text>
+</a>
+</g>
+</g>
+
+<g id="edge4" class="edge" data-tippy-content="Temperature: 323.15 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 2.32e+04 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="2.2" d="M649.92,-1001.22C674.98,-1005.04 709.5,-1010.29 735.85,-1014.3"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" stroke-width="2.2" points="735.09,-1017.73 745.5,-1015.77 736.14,-1010.81 735.09,-1017.73"></polygon>
+<g id="a_edge4-label"><a title=" Temperature: 323.15 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 2.32e+04 kmol/hr">
+<text text-anchor="middle" x="699.61" y="-1019.21" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> slurry at 50C</text>
+</a>
+</g>
+</g>
+
+<g id="edge5" class="edge" data-tippy-content="Temperature: 323.15 K<br&gt;Pressure: 121590 Pa<br&gt;Liquid flow: 2.32e+04 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="2.2" d="M801.97,-1020.86C831.36,-1021.64 880.36,-1022.94 917.02,-1023.91"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" stroke-width="2.2" points="916.49,-1027.4 926.58,-1024.17 916.67,-1020.4 916.49,-1027.4"></polygon>
+<g id="a_edge5-label"><a title=" Temperature: 323.15 K<br&gt;Pressure: 121590 Pa<br&gt;Liquid flow: 2.32e+04 kmol/hr">
+<text text-anchor="middle" x="847.94" y="-1043.99" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> pressurized</text>
+<text text-anchor="middle" x="847.94" y="-1027.19" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> slurry</text>
+</a>
+</g>
+</g>
+
+<g id="edge6" class="edge" data-tippy-content="Temperature: 325.21 K<br&gt;Pressure: 121590 Pa<br&gt;Liquid flow: 2.32e+04 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="2.2" d="M1038.37,-1025.19C1069.96,-1025.19 1104.77,-1017.81 1131.5,-1010.49"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" stroke-width="2.2" points="1132.46,-1013.86 1141.11,-1007.74 1130.53,-1007.13 1132.46,-1013.86"></polygon>
+<g id="a_edge6-label"><a title=" Temperature: 325.21 K<br&gt;Pressure: 121590 Pa<br&gt;Liquid flow: 2.32e+04 kmol/hr">
+<text text-anchor="middle" x="1090.73" y="-1045.89" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> steam heated</text>
+<text text-anchor="middle" x="1090.73" y="-1029.09" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> slurry</text>
+</a>
+</g>
+</g>
+
+<g id="edge7" class="edge" data-tippy-content="Temperature: 378.15 K<br&gt;Pressure: 121590 Pa<br&gt;Liquid flow: 2.32e+04 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="2.2" d="M1211.43,-992.66C1236.6,-989.98 1272.29,-986.18 1304.76,-982.72"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" stroke-width="2.2" points="1305.07,-986.21 1314.64,-981.67 1304.33,-979.25 1305.07,-986.21"></polygon>
+<g id="a_edge7-label"><a title=" Temperature: 378.15 K<br&gt;Pressure: 121590 Pa<br&gt;Liquid flow: 2.32e+04 kmol/hr">
+<text text-anchor="middle" x="1264.86" y="-995.64" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> slurry at 105C</text>
+</a>
+</g>
+</g>
+
+<g id="edge55" class="edge" data-tippy-content="Temperature: 378.15 K<br&gt;Pressure: 121590 Pa<br&gt;Gas flow: 0 kmol/hr<br&gt;Liquid flow: 2.32e+04 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="2.2" d="M1453.76,-963.74C1484.97,-958.86 1522.4,-953.01 1555.23,-947.88"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" stroke-width="2.2" points="1555.4,-951.39 1564.74,-946.39 1554.32,-944.48 1555.4,-951.39"></polygon>
+<g id="a_edge55-label"><a title=" Temperature: 378.15 K<br&gt;Pressure: 121590 Pa<br&gt;Gas flow: 0 kmol/hr<br&gt;Liquid flow: 2.32e+04 kmol/hr">
+<text text-anchor="middle" x="1510.46" y="-965.78" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> held slurry</text>
+</a>
+</g>
+</g>
+
+<g id="edge53" class="edge" data-tippy-content="Temperature: 323.15 K<br&gt;Pressure: 506625 Pa<br&gt;Liquid flow: 1.73e+04 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="2.2" d="M1569.03,-919.3C1519.07,-908.88 1449.12,-897.19 1386.91,-897.19 614.87,-897.19 614.87,-897.19 614.87,-897.19 568.84,-897.19 517.5,-905.09 478.41,-912.78"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" stroke-width="2.2" points="477.76,-909.34 468.65,-914.76 479.15,-916.2 477.76,-909.34"></polygon>
+<g id="a_edge53-label"><a title=" Temperature: 323.15 K<br&gt;Pressure: 506625 Pa<br&gt;Liquid flow: 1.73e+04 kmol/hr">
+<text text-anchor="middle" x="966.22" y="-918.19" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> heated process</text>
+<text text-anchor="middle" x="966.22" y="-901.39" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> water</text>
+</a>
+</g>
+</g>
+
+<g id="edge72" class="edge" data-tippy-content="Temperature: 363.68 K<br&gt;Pressure: 121590 Pa<br&gt;Liquid flow: 2.32e+04 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="2.2" d="M1706.7,-946.01C1732.81,-950.14 1763.44,-955 1793.11,-959.69"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" stroke-width="2.2" points="1792.48,-963.14 1802.9,-961.24 1793.57,-956.22 1792.48,-963.14"></polygon>
+<g id="a_edge72-label"><a title=" Temperature: 363.68 K<br&gt;Pressure: 121590 Pa<br&gt;Liquid flow: 2.32e+04 kmol/hr">
+<text text-anchor="middle" x="1756.89" y="-964.02" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> cooled slurry</text>
+</a>
+</g>
+</g>
+
+<g id="edge56" class="edge" data-tippy-content="Temperature: 333.15 K<br&gt;Pressure: 101325 Pa<br&gt;Gas flow: 559 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="1.6" d="M2028.23,-977.05C2060.23,-977.09 2095.47,-977.77 2134.1,-980.19"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" stroke-width="1.6" points="2133.56,-983.66 2143.78,-980.84 2134.03,-976.68 2133.56,-983.66"></polygon>
+<g id="a_edge56-label"><a title=" Temperature: 333.15 K<br&gt;Pressure: 101325 Pa<br&gt;Gas flow: 559 kmol/hr">
+<text text-anchor="middle" x="2087.33" y="-984.59" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> vent, broth</text>
+</a>
+</g>
+</g>
+
+<g id="edge73" class="edge" data-tippy-content="Temperature: 333.15 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 2.33e+04 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="2.2" d="M1987.49,-957.14C2042.83,-941.47 2122.7,-923.19 2194.19,-923.19"></path>
+<g id="a_edge73-label"><a title=" Temperature: 333.15 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 2.33e+04 kmol/hr">
+<text text-anchor="middle" x="2087.33" y="-948.73" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> </text>
+</a>
+</g>
+</g>
+
+<g id="edge83" class="edge" data-tippy-content="Temperature: 298.15 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 1.69e+03 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="2.2" d="M2243.58,-966.1C2283.94,-945.98 2343.35,-916.36 2384.62,-895.78"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" stroke-width="2.2" points="2386.17,-898.92 2393.56,-891.32 2383.05,-892.65 2386.17,-898.92"></polygon>
+<g id="a_edge83-label"><a title=" Temperature: 298.15 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 1.69e+03 kmol/hr">
+<text text-anchor="middle" x="2305.32" y="-961.28" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> scrubber liquid</text>
+</a>
+</g>
+</g>
+
+<g id="edge10" class="edge" data-tippy-content="Temperature: 333.15 K<br&gt;Pressure: 101325 Pa<br&gt;Gas flow: 468 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="1.6" d="M2250.33,-988.19C2296.86,-988.19 2367.48,-988.19 2428.86,-988.19"></path>
+<g id="a_edge10-label"><a title=" Temperature: 333.15 K<br&gt;Pressure: 101325 Pa<br&gt;Gas flow: 468 kmol/hr">
+<text text-anchor="middle" x="2305.32" y="-992.39" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> scrubbed vent</text>
+</a>
+</g>
+</g>
+
+<g id="edge12" class="edge" data-tippy-content="Temperature: 298.15 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 1.69e+03 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="2.2" d="M2505.09,-872.19C2542.18,-872.19 2584.06,-872.19 2615.82,-872.19"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" stroke-width="2.2" points="2615.45,-875.69 2625.45,-872.19 2615.45,-868.69 2615.45,-875.69"></polygon>
+<g id="a_edge12-label"><a title=" Temperature: 298.15 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 1.69e+03 kmol/hr">
+<text text-anchor="middle" x="2567.17" y="-876.39" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> combined broth</text>
+</a>
+</g>
+</g>
+
+<g id="edge13" class="edge" data-tippy-content="Temperature: 298.15 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 1.69e+03 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="2.2" d="M2705.51,-872.19C2716.6,-872.19 2728.77,-872.19 2739.94,-872.19"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" stroke-width="2.2" points="2739.59,-875.69 2749.59,-872.19 2739.59,-868.69 2739.59,-875.69"></polygon>
+<g id="a_edge13-label"><a title=" Temperature: 298.15 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 1.69e+03 kmol/hr">
+<text text-anchor="middle" x="2729.13" y="-876.39" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> beer</text>
+</a>
+</g>
+</g>
+
+<g id="edge14" class="edge" data-tippy-content="Temperature: 298.15 K<br&gt;Pressure: 607950 Pa<br&gt;Liquid flow: 1.69e+03 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="2.2" d="M2805.9,-872.19C2826.22,-872.19 2855.85,-872.19 2884.15,-872.19"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" stroke-width="2.2" points="2884.13,-875.69 2894.13,-872.19 2884.13,-868.69 2884.13,-875.69"></polygon>
+<g id="a_edge14-label"><a title=" Temperature: 298.15 K<br&gt;Pressure: 607950 Pa<br&gt;Liquid flow: 1.69e+03 kmol/hr">
+<text text-anchor="middle" x="2851.79" y="-893.19" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> pressurized</text>
+<text text-anchor="middle" x="2851.79" y="-876.39" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> beer</text>
+</a>
+</g>
+</g>
+
+<g id="edge15" class="edge" data-tippy-content="Temperature: 394.37 K<br&gt;Pressure: 607950 Pa<br&gt;Liquid flow: 1.69e+03 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="2.2" d="M3031.89,-900.85C3064.84,-915.82 3105.45,-934.28 3140.28,-950.1"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" stroke-width="2.2" points="3138.75,-953.25 3149.3,-954.2 3141.64,-946.87 3138.75,-953.25"></polygon>
+<g id="a_edge15-label"><a title=" Temperature: 394.37 K<br&gt;Pressure: 607950 Pa<br&gt;Liquid flow: 1.69e+03 kmol/hr">
+<text text-anchor="middle" x="3095.12" y="-956" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> preheated beer</text>
+</a>
+</g>
+</g>
+
+<g id="edge74" class="edge" data-tippy-content="Temperature: 308.15 K<br&gt;Pressure: 607950 Pa<br&gt;Liquid flow: 1.62e+03 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="2.2" d="M2995.19,-807.59C3047.66,-679.11 3163.5,-395.45 3203.56,-297.36"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" stroke-width="2.2" points="3206.79,-298.7 3207.33,-288.12 3200.31,-296.06 3206.79,-298.7"></polygon>
+<g id="a_edge74-label"><a title=" Temperature: 308.15 K<br&gt;Pressure: 607950 Pa<br&gt;Liquid flow: 1.62e+03 kmol/hr">
+<text text-anchor="middle" x="3095.12" y="-679.41" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> stillage</text>
+</a>
+</g>
+</g>
+
+<g id="edge75" class="edge" data-tippy-content="Temperature: 409.19 K<br&gt;Pressure: 324240 Pa<br&gt;Liquid flow: 1.62e+03 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="2.2" d="M3218.52,-940.99C3218.52,-922.94 3357.67,-902.34 3374.97,-897.19 3388.44,-893.18 3403.13,-888.6 3416.16,-884.46"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" stroke-width="2.2" points="3416.89,-887.9 3425.35,-881.52 3414.76,-881.23 3416.89,-887.9"></polygon>
+<g id="a_edge75-label"><a title=" Temperature: 409.19 K<br&gt;Pressure: 324240 Pa<br&gt;Liquid flow: 1.62e+03 kmol/hr">
+<text text-anchor="middle" x="3333.73" y="-934.29" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> beer column</text>
+<text text-anchor="middle" x="3333.73" y="-917.49" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> bottoms</text>
+</a>
+</g>
+</g>
+
+<g id="edge16" class="edge" data-tippy-content="Temperature: 399.85 K<br&gt;Pressure: 324240 Pa<br&gt;Gas flow: 70.8 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="1.6" d="M3218.52,-1029.39C3218.52,-1104.14 3338.49,-1075.16 3407.22,-1052.43"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" stroke-width="1.6" points="3407.96,-1055.87 3416.3,-1049.35 3405.71,-1049.24 3407.96,-1055.87"></polygon>
+<g id="a_edge16-label"><a title=" Temperature: 399.85 K<br&gt;Pressure: 324240 Pa<br&gt;Gas flow: 70.8 kmol/hr">
+<text text-anchor="middle" x="3333.73" y="-1081.37" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> distilled beer</text>
+</a>
+</g>
+</g>
+
+<g id="edge57" class="edge" data-tippy-content="Temperature: 409.19 K<br&gt;Pressure: 607950 Pa<br&gt;Liquid flow: 1.62e+03 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="2.2" d="M3428.53,-872.19C3358.91,-872.19 3163.76,-872.19 3051.36,-872.19"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" stroke-width="2.2" points="3051.41,-868.69 3041.41,-872.19 3051.41,-875.69 3051.41,-868.69"></polygon>
+<g id="a_edge57-label"><a title=" Temperature: 409.19 K<br&gt;Pressure: 607950 Pa<br&gt;Liquid flow: 1.62e+03 kmol/hr">
+<text text-anchor="middle" x="3218.52" y="-893.19" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> pressurized</text>
+<text text-anchor="middle" x="3218.52" y="-876.39" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> bottoms</text>
+</a>
+</g>
+</g>
+
+<g id="edge76" class="edge" data-tippy-content="Temperature: 308.15 K<br&gt;Pressure: 395168 Pa<br&gt;Liquid flow: 1.62e+03 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="1.6" d="M3270.13,-263.19C3310.61,-263.19 3366.95,-263.19 3406.59,-263.19"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" stroke-width="1.6" points="3406.41,-266.69 3416.41,-263.19 3406.41,-259.69 3406.41,-266.69"></polygon>
+<g id="a_edge76-label"><a title=" Temperature: 308.15 K<br&gt;Pressure: 395168 Pa<br&gt;Liquid flow: 1.62e+03 kmol/hr">
+<text text-anchor="middle" x="3333.73" y="-267.39" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> s5</text>
+</a>
+</g>
+</g>
+
+<g id="edge59" class="edge" data-tippy-content="Temperature: 308.15 K<br&gt;Pressure: 395168 Pa<br&gt;Liquid flow: 0.13 kmol/hr">
+<path fill="none" stroke="#98a2ad" d="M3228.79,-241.36C3254.95,-183.61 3335.26,-31.19 3454.12,-31.19 3454.12,-31.19 3454.12,-31.19 5797.55,-31.19 5869,-31.19 5950.94,-45.1 6000.71,-55.13"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" points="5999.76,-58.5 6010.26,-57.09 6001.16,-51.65 5999.76,-58.5"></polygon>
+<g id="a_edge59-label"><a title=" Temperature: 308.15 K<br&gt;Pressure: 395168 Pa<br&gt;Liquid flow: 0.13 kmol/hr">
+<text text-anchor="middle" x="4709.46" y="-35.39" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> s4</text>
+</a>
+</g>
+</g>
+
+<g id="edge17" class="edge" data-tippy-content="Temperature: 398.4 K<br&gt;Pressure: 324240 Pa<br&gt;Gas flow: 79.5 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="1.6" d="M3527.28,-1035.19C3540.99,-1035.19 3526,-1015.49 3535.28,-1005.39 3549.59,-989.81 3592,-973.66 3633.52,-960.78"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" stroke-width="1.6" points="3634.32,-964.2 3642.87,-957.94 3632.28,-957.5 3634.32,-964.2"></polygon>
+<g id="a_edge17-label"><a title=" Temperature: 398.4 K<br&gt;Pressure: 324240 Pa<br&gt;Gas flow: 79.5 kmol/hr">
+<text text-anchor="middle" x="3583.13" y="-1009.59" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> rectifier feed</text>
+</a>
+</g>
+</g>
+
+<g id="edge69" class="edge" data-tippy-content="Temperature: 409.34 K<br&gt;Pressure: 324240 Pa<br&gt;Liquid flow: 51.3 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="1.6" d="M3787.27,-913.16C3800.93,-908.41 3815.6,-903.79 3829.48,-900.39 3893,-884.84 3968.8,-876.25 4013.24,-872.19"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" stroke-width="1.6" points="4013.37,-875.69 4023.03,-871.33 4012.76,-868.72 4013.37,-875.69"></polygon>
+<g id="a_edge69-label"><a title=" Temperature: 409.34 K<br&gt;Pressure: 324240 Pa<br&gt;Liquid flow: 51.3 kmol/hr">
+<text text-anchor="middle" x="3885.51" y="-904.59" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> rectifier bottoms</text>
+</a>
+</g>
+</g>
+
+<g id="edge18" class="edge" data-tippy-content="Temperature: 384.33 K<br&gt;Pressure: 324240 Pa<br&gt;Gas flow: 28.2 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="1.6" d="M3821.91,-926.81C3859.13,-925.01 3902.56,-925.01 3941.54,-930.39 3963.73,-933.45 3987.75,-939.85 4007.62,-946.02"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" stroke-width="1.6" points="4006.51,-949.34 4017.1,-949.07 4008.65,-942.68 4006.51,-949.34"></polygon>
+<g id="a_edge18-label"><a title=" Temperature: 384.33 K<br&gt;Pressure: 324240 Pa<br&gt;Gas flow: 28.2 kmol/hr">
+<text text-anchor="middle" x="3885.51" y="-934.59" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> rectifier overhead</text>
+</a>
+</g>
+</g>
+
+<g id="edge85" class="edge" data-tippy-content="Temperature: 373.12 K<br&gt;Pressure: 101325 Pa<br&gt;Gas flow: 69.2 kmol/hr<br&gt;Liquid flow: 0 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="1.6" d="M3821.85,-953.85C3874.5,-965.43 3932.28,-979.71 3941.54,-988.39 3949.99,-996.31 3944.4,-1002.81 3949.54,-1013.19 3964.9,-1044.22 3986.28,-1076.09 4005.46,-1102.1"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" stroke-width="1.6" points="4002.44,-1103.91 4011.23,-1109.83 4008.05,-1099.72 4002.44,-1103.91"></polygon>
+<g id="a_edge85-label"><a title=" Temperature: 373.12 K<br&gt;Pressure: 101325 Pa<br&gt;Gas flow: 69.2 kmol/hr<br&gt;Liquid flow: 0 kmol/hr">
+<text text-anchor="middle" x="3885.51" y="-992.59" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> recovered steam</text>
+</a>
+</g>
+</g>
+
+<g id="edge19" class="edge" data-tippy-content="Temperature: 409.34 K<br&gt;Pressure: 324240 Pa<br&gt;Liquid flow: 51.3 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="1.6" d="M4078.58,-870.66C4136.56,-873.87 4282.45,-881.19 4404.6,-881.19"></path>
+<g id="a_edge19-label"><a title=" Temperature: 409.34 K<br&gt;Pressure: 324240 Pa<br&gt;Liquid flow: 51.3 kmol/hr">
+<text text-anchor="middle" x="4213.04" y="-899.6" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> recycle process</text>
+<text text-anchor="middle" x="4213.04" y="-882.8" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> water</text>
+</a>
+</g>
+</g>
+
+<g id="edge20" class="edge" data-tippy-content="Temperature: 388.15 K<br&gt;Pressure: 324240 Pa<br&gt;Gas flow: 28.2 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="1.6" d="M4086.28,-964.96C4127.85,-969.81 4201.15,-978.77 4263.61,-988.59 4288.43,-992.49 4315.55,-997.34 4339.5,-1001.83"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" stroke-width="1.6" points="4338.84,-1005.27 4349.32,-1003.69 4340.14,-998.39 4338.84,-1005.27"></polygon>
+<g id="a_edge20-label"><a title=" Temperature: 388.15 K<br&gt;Pressure: 324240 Pa<br&gt;Gas flow: 28.2 kmol/hr">
+<text text-anchor="middle" x="4213.04" y="-1009.59" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> superheated</text>
+<text text-anchor="middle" x="4213.04" y="-992.79" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> ethanol</text>
+</a>
+</g>
+</g>
+
+<g id="edge60" class="edge" data-tippy-content="Temperature: 388.15 K<br&gt;Pressure: 324240 Pa<br&gt;Gas flow: 8.71 kmol/hr">
+<path fill="none" stroke="#98a2ad" d="M4351.64,-1020.82C4325,-1023.25 4292.7,-1025.84 4263.61,-1027.19 3998.41,-1039.53 3683.7,-1037.99 3537.85,-1036.35"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" points="3537.93,-1032.86 3527.89,-1036.24 3537.85,-1039.86 3537.93,-1032.86"></polygon>
+<g id="a_edge60-label"><a title=" Temperature: 388.15 K<br&gt;Pressure: 324240 Pa<br&gt;Gas flow: 8.71 kmol/hr">
+<text text-anchor="middle" x="3885.51" y="-1041.37" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> sieve recycle</text>
+</a>
+</g>
+</g>
+
+<g id="edge77" class="edge" data-tippy-content="Temperature: 388.15 K<br&gt;Pressure: 324240 Pa<br&gt;Gas flow: 19.5 kmol/hr">
+<path fill="none" stroke="#98a2ad" d="M4465.53,-1015.19C4523,-1015.19 4611.38,-1015.19 4664.2,-1015.19"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" points="4664.03,-1018.69 4674.03,-1015.19 4664.03,-1011.69 4664.03,-1018.69"></polygon>
+<g id="a_edge77-label"><a title=" Temperature: 388.15 K<br&gt;Pressure: 324240 Pa<br&gt;Gas flow: 19.5 kmol/hr">
+<text text-anchor="middle" x="4590.73" y="-1036.19" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> dehydrated</text>
+<text text-anchor="middle" x="4590.73" y="-1019.39" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> ethanol</text>
+</a>
+</g>
+</g>
+
+<g id="edge21" class="edge" data-tippy-content="Temperature: 340 K<br&gt;Pressure: 324240 Pa<br&gt;Liquid flow: 19.5 kmol/hr">
+<path fill="none" stroke="#98a2ad" d="M4743.38,-1015.19C4790.62,-1015.19 4878.37,-1015.19 4936.73,-1015.19"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" points="4936.47,-1018.69 4946.47,-1015.19 4936.47,-1011.69 4936.47,-1018.69"></polygon>
+<g id="a_edge21-label"><a title=" Temperature: 340 K<br&gt;Pressure: 324240 Pa<br&gt;Liquid flow: 19.5 kmol/hr">
+<text text-anchor="middle" x="4852.33" y="-1019.39" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> condensed ethanol</text>
+</a>
+</g>
+</g>
+
+<g id="edge22" class="edge" data-tippy-content="Temperature: 340 K<br&gt;Pressure: 324240 Pa<br&gt;Liquid flow: 19.5 kmol/hr">
+<path fill="none" stroke="#98a2ad" d="M5043.94,-1015.19C5100.63,-1015.19 5194.75,-1015.19 5246.49,-1015.19"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" points="5246.26,-1018.69 5256.26,-1015.19 5246.26,-1011.69 5246.26,-1018.69"></polygon>
+<g id="a_edge22-label"><a title=" Temperature: 340 K<br&gt;Pressure: 324240 Pa<br&gt;Liquid flow: 19.5 kmol/hr">
+<text text-anchor="middle" x="5135.32" y="-1019.39" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> stored ethanol</text>
+</a>
+</g>
+</g>
+
+<g id="edge62" class="edge" data-tippy-content="Temperature: 340 K<br&gt;Pressure: 324240 Pa<br&gt;Liquid flow: 19.5 kmol/hr">
+<path fill="none" stroke="#98a2ad" d="M5310.9,-1010.99C5351.33,-1004.32 5430.73,-991.24 5481.52,-982.87"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" points="5482.05,-986.33 5491.34,-981.25 5480.91,-979.43 5482.05,-986.33"></polygon>
+<g id="a_edge62-label"><a title=" Temperature: 340 K<br&gt;Pressure: 324240 Pa<br&gt;Liquid flow: 19.5 kmol/hr">
+<text text-anchor="middle" x="5412.81" y="-1020.95" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> ethanol to</text>
+<text text-anchor="middle" x="5412.81" y="-1004.15" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> denaturing</text>
+</a>
+</g>
+</g>
+
+<g id="edge24" class="edge" data-tippy-content="Temperature: 298.15 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 0.171 kmol/hr">
+<path fill="none" stroke="#98a2ad" d="M5043.94,-936.19C5100.63,-936.19 5194.75,-936.19 5246.49,-936.19"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" points="5246.26,-939.69 5256.26,-936.19 5246.26,-932.69 5246.26,-939.69"></polygon>
+<g id="a_edge24-label"><a title=" Temperature: 298.15 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 0.171 kmol/hr">
+<text text-anchor="middle" x="5135.32" y="-940.39" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> stored denaturant</text>
+</a>
+</g>
+</g>
+
+<g id="edge25" class="edge" data-tippy-content="Temperature: 298.15 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 0.171 kmol/hr">
+<path fill="none" stroke="#98a2ad" d="M5311.02,-932.45C5343.6,-928.52 5401.31,-924.33 5448.99,-935.59 5460.44,-938.29 5472.12,-942.92 5482.86,-948.08"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" points="5480.99,-951.05 5491.49,-952.46 5484.16,-944.81 5480.99,-951.05"></polygon>
+<g id="a_edge25-label"><a title=" Temperature: 298.15 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 0.171 kmol/hr">
+<text text-anchor="middle" x="5412.81" y="-956.59" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> denaturant</text>
+<text text-anchor="middle" x="5412.81" y="-939.79" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> to mixer</text>
+</a>
+</g>
+</g>
+
+<g id="edge26" class="edge" data-tippy-content="Temperature: 339.26 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 19.7 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="1.6" d="M5601.3,-975.19C5646.54,-975.19 5697.71,-975.19 5736.17,-975.19"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" stroke-width="1.6" points="5736.02,-978.69 5746.02,-975.19 5736.02,-971.69 5736.02,-978.69"></polygon>
+<g id="a_edge26-label"><a title=" Temperature: 339.26 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 19.7 kmol/hr">
+<text text-anchor="middle" x="5667.68" y="-979.39" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> denatured ethanol</text>
+</a>
+</g>
+</g>
+
+<g id="edge27" class="edge" data-tippy-content="Temperature: 339.26 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 19.7 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="1.6" d="M5844.7,-975.19C5894.21,-975.19 5974.33,-975.19 6043.51,-975.19"></path>
+<g id="a_edge27-label"><a title=" Temperature: 339.26 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 19.7 kmol/hr">
+<text text-anchor="middle" x="5917.23" y="-979.39" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> ethanol product</text>
+</a>
+</g>
+</g>
+
+<g id="edge54" class="edge" data-tippy-content="Temperature: 395.72 K<br&gt;Pressure: 121590 Pa<br&gt;Gas flow: 69.2 kmol/hr<br&gt;Liquid flow: 0 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="1.6" d="M3949.11,-1159.19C3886.3,-1159.19 3804.09,-1159.19 3731.23,-1159.19 1176.22,-1159.19 1176.22,-1159.19 1176.22,-1159.19 1103.24,-1159.19 1035.38,-1100.58 997.78,-1060.88"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" stroke-width="1.6" points="1000.56,-1058.73 991.2,-1053.76 995.42,-1063.48 1000.56,-1058.73"></polygon>
+<g id="a_edge54-label"><a title=" Temperature: 395.72 K<br&gt;Pressure: 121590 Pa<br&gt;Gas flow: 69.2 kmol/hr<br&gt;Liquid flow: 0 kmol/hr">
+<text text-anchor="middle" x="2567.17" y="-1180.19" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> pressurized</text>
+<text text-anchor="middle" x="2567.17" y="-1163.39" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> recovered steam</text>
+</a>
+</g>
+</g>
+
+<g id="edge28" class="edge" data-tippy-content="Temperature: 308.15 K<br&gt;Pressure: 395168 Pa<br&gt;Liquid flow: 1.62e+03 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="1.6" d="M3527.28,-263.19C3562.1,-263.19 3600.29,-263.19 3634,-263.19"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" stroke-width="1.6" points="3633.78,-266.69 3643.78,-263.19 3633.78,-259.69 3633.78,-266.69"></polygon>
+<g id="a_edge28-label"><a title=" Temperature: 308.15 K<br&gt;Pressure: 395168 Pa<br&gt;Liquid flow: 1.62e+03 kmol/hr">
+<text text-anchor="middle" x="3583.13" y="-267.39" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> s11</text>
+</a>
+</g>
+</g>
+
+<g id="edge29" class="edge" data-tippy-content="Temperature: 308.15 K<br&gt;Pressure: 395168 Pa<br&gt;Liquid flow: 1.62e+03 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="1.6" d="M3814.41,-263.19C3862.42,-263.19 3922.52,-263.19 3970.13,-263.19"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" stroke-width="1.6" points="3969.84,-266.69 3979.84,-263.19 3969.84,-259.69 3969.84,-266.69"></polygon>
+<g id="a_edge29-label"><a title=" Temperature: 308.15 K<br&gt;Pressure: 395168 Pa<br&gt;Liquid flow: 1.62e+03 kmol/hr">
+<text text-anchor="middle" x="3885.51" y="-267.39" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> s12</text>
+</a>
+</g>
+</g>
+
+<g id="edge71" class="edge" data-tippy-content="Temperature: 308.14 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 1.5e+03 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="1.6" d="M4121.81,-263.19C4191.96,-263.19 4298.93,-263.19 4360.18,-263.19"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" stroke-width="1.6" points="4360.11,-266.69 4370.11,-263.19 4360.11,-259.69 4360.11,-266.69"></polygon>
+<g id="a_edge71-label"><a title=" Temperature: 308.14 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 1.5e+03 kmol/hr">
+<text text-anchor="middle" x="4213.04" y="-267.39" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> s13</text>
+</a>
+</g>
+</g>
+
+<g id="edge86" class="edge" data-tippy-content="Temperature: 308.15 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 115 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="1.6" d="M4092.58,-241.1C4156.69,-207.44 4288.15,-147.19 4407.69,-147.19 4407.69,-147.19 4407.69,-147.19 5285.38,-147.19 5353.09,-147.19 5431.42,-146.4 5480.37,-145.82"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" stroke-width="1.6" points="5480.39,-149.32 5490.35,-145.69 5480.3,-142.32 5480.39,-149.32"></polygon>
+<g id="a_edge86-label"><a title=" Temperature: 308.15 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 115 kmol/hr">
+<text text-anchor="middle" x="4852.33" y="-151.39" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> s14</text>
+</a>
+</g>
+</g>
+
+<g id="edge30" class="edge" data-tippy-content="Temperature: 308.14 K<br&gt;Pressure: 101325 Pa<br&gt;Gas flow: 1.13 kmol/hr">
+<path fill="none" stroke="#98a2ad" d="M4078.31,-285.02C4118.1,-318.86 4198.31,-385.18 4271.61,-434.19 4289.96,-446.46 4310.39,-458.7 4329.71,-469.7"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" points="4327.96,-472.73 4338.39,-474.59 4331.39,-466.63 4327.96,-472.73"></polygon>
+<g id="a_edge30-label"><a title=" Temperature: 308.14 K<br&gt;Pressure: 101325 Pa<br&gt;Gas flow: 1.13 kmol/hr">
+<text text-anchor="middle" x="4213.04" y="-430.01" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> biogas</text>
+</a>
+</g>
+</g>
+
+<g id="edge32" class="edge" data-tippy-content="Temperature: 308.14 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 1.04e+04 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="2.2" d="M4482.52,-263.19C4553.12,-263.19 4626.17,-304.8 4669.45,-334.61"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" stroke-width="2.2" points="4667.4,-337.45 4677.59,-340.35 4671.44,-331.73 4667.4,-337.45"></polygon>
+<g id="a_edge32-label"><a title=" Temperature: 308.14 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 1.04e+04 kmol/hr">
+<text text-anchor="middle" x="4590.73" y="-311.84" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> s16</text>
+</a>
+</g>
+</g>
+
+<g id="edge78" class="edge" data-tippy-content="Temperature: 308.14 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 1.03e+04 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="2.2" d="M4771.5,-363.33C4811.31,-362.77 4863.89,-362.03 4908.05,-361.41"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" stroke-width="2.2" points="4907.88,-364.92 4917.83,-361.27 4907.78,-357.92 4907.88,-364.92"></polygon>
+<g id="a_edge78-label"><a title=" Temperature: 308.14 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 1.03e+04 kmol/hr">
+<text text-anchor="middle" x="4852.33" y="-367.21" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> s17</text>
+</a>
+</g>
+</g>
+
+<g id="edge33" class="edge" data-tippy-content="Temperature: 298.15 K<br&gt;Pressure: 101325 Pa<br&gt;Gas flow: 119 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="1.6" d="M4771.4,-385.27C4827.85,-402.9 4914.52,-425.19 4991.89,-425.19"></path>
+<g id="a_edge33-label"><a title=" Temperature: 298.15 K<br&gt;Pressure: 101325 Pa<br&gt;Gas flow: 119 kmol/hr">
+<text text-anchor="middle" x="4852.33" y="-438.63" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> evaporated</text>
+<text text-anchor="middle" x="4852.33" y="-421.83" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> water</text>
+</a>
+</g>
+</g>
+
+<g id="edge79" class="edge" data-tippy-content="Temperature: 308.14 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 8.81e+03 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="2.2" d="M5070.79,-359.11C5105.42,-358.69 5147.63,-358.28 5186.93,-358.2"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" stroke-width="2.2" points="5186.81,-361.7 5196.8,-358.19 5186.8,-354.7 5186.81,-361.7"></polygon>
+<g id="a_edge79-label"><a title=" Temperature: 308.14 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 8.81e+03 kmol/hr">
+<text text-anchor="middle" x="5135.32" y="-363.21" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> s19</text>
+</a>
+</g>
+</g>
+
+<g id="edge34" class="edge" data-tippy-content="Temperature: 308.14 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 1.5e+03 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="1.6" d="M5052.19,-382.17C5099.24,-400.9 5166.98,-427.86 5216.98,-447.76"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" stroke-width="1.6" points="5215.49,-450.94 5226.08,-451.38 5218.08,-444.43 5215.49,-450.94"></polygon>
+<g id="a_edge34-label"><a title=" Temperature: 308.14 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 1.5e+03 kmol/hr">
+<text text-anchor="middle" x="5135.32" y="-441.52" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> s18</text>
+</a>
+</g>
+</g>
+
+<g id="edge84" class="edge" data-tippy-content="Temperature: 308.14 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 352 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="1.6" d="M5326.84,-321.82C5370.46,-283.55 5438.86,-223.53 5483.61,-184.27"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" stroke-width="1.6" points="5485.75,-187.04 5490.96,-177.82 5481.13,-181.78 5485.75,-187.04"></polygon>
+<g id="a_edge84-label"><a title=" Temperature: 308.14 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 352 kmol/hr">
+<text text-anchor="middle" x="5412.81" y="-281.23" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> s21</text>
+</a>
+</g>
+</g>
+
+<g id="edge35" class="edge" data-tippy-content="Temperature: 308.14 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 8.46e+03 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="2.2" d="M5326.67,-357.28C5433.77,-354.18 5728.78,-341.03 5967.44,-287.19 5977.73,-284.87 5988.54,-281.62 5998.74,-278.15"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" stroke-width="2.2" points="5999.87,-281.46 6008.12,-274.82 5997.53,-274.87 5999.87,-281.46"></polygon>
+<g id="a_edge35-label"><a title=" Temperature: 308.14 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 8.46e+03 kmol/hr">
+<text text-anchor="middle" x="5667.68" y="-344.12" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> s20</text>
+</a>
+</g>
+</g>
+
+<g id="edge36" class="edge" data-tippy-content="Temperature: 308.14 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 467 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="1.6" d="M5601.3,-145.19C5641.14,-145.19 5685.58,-145.19 5721.89,-145.19"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" stroke-width="1.6" points="5721.45,-148.69 5731.45,-145.19 5721.45,-141.69 5721.45,-148.69"></polygon>
+<g id="a_edge36-label"><a title=" Temperature: 308.14 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 467 kmol/hr">
+<text text-anchor="middle" x="5667.68" y="-149.39" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> s22</text>
+</a>
+</g>
+</g>
+
+<g id="edge64" class="edge" data-tippy-content="Temperature: 308.14 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 467 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="1.6" d="M5856.94,-167.22C5889.93,-180 5931.46,-196.97 5967.44,-214.39 5978.42,-219.71 5989.98,-225.89 6000.77,-231.94"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" stroke-width="1.6" points="5998.72,-234.81 6009.15,-236.71 6002.19,-228.72 5998.72,-234.81"></polygon>
+<g id="a_edge64-label"><a title=" Temperature: 308.14 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 467 kmol/hr">
+<text text-anchor="middle" x="5917.23" y="-218.59" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> s23</text>
+</a>
+</g>
+</g>
+
+<g id="edge80" class="edge" data-tippy-content="Temperature: 308.14 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 0.402 kmol/hr">
+<path fill="none" stroke="#98a2ad" d="M5859.43,-125.31C5903.32,-111.21 5961.24,-92.61 6000.96,-79.85"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" points="6002.01,-83.19 6010.46,-76.8 5999.87,-76.52 6002.01,-83.19"></polygon>
+<g id="a_edge80-label"><a title=" Temperature: 308.14 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 0.402 kmol/hr">
+<text text-anchor="middle" x="5917.23" y="-125.75" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> sludge</text>
+</a>
+</g>
+</g>
+
+<g id="edge31" class="edge" data-tippy-content="Temperature: 308.14 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 8.92e+03 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="2.2" d="M6121.42,-259.19C6123.05,-259.19 6121.59,-316.88 6120.42,-318.02 6074.47,-363.2 6025.72,-358.32 5975.44,-318.02 5962.7,-307.82 5979.95,-292.67 5967.44,-282.19 5896.57,-222.84 5228.75,-246.19 5136.32,-246.19 4708.46,-246.19 4708.46,-246.19 4708.46,-246.19 4632.15,-246.19 4545.04,-251.79 4484.65,-256.56"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" stroke-width="2.2" points="4484.43,-253.06 4474.75,-257.36 4484.99,-260.04 4484.43,-253.06"></polygon>
+<g id="a_edge31-label"><a title=" Temperature: 308.14 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 8.92e+03 kmol/hr">
+<text text-anchor="middle" x="5284.38" y="-249.34" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> s15</text>
+</a>
+</g>
+</g>
+
+<g id="edge37" class="edge" data-tippy-content="Temperature: 308.14 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 1.48e+03 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="1.6" d="M5337.14,-452.24C5349.83,-447.83 5363.53,-443.86 5376.63,-441.59 5441.65,-430.32 5459.07,-445.19 5525.06,-445.19"></path>
+<g id="a_edge37-label"><a title=" Temperature: 308.14 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 1.48e+03 kmol/hr">
+<text text-anchor="middle" x="5412.81" y="-462.59" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> RO treated</text>
+<text text-anchor="middle" x="5412.81" y="-445.79" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> water</text>
+</a>
+</g>
+</g>
+
+<g id="edge81" class="edge" data-tippy-content="Temperature: 308.14 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 19.5 kmol/hr">
+<path fill="none" stroke="#98a2ad" d="M5346.34,-492.5C5394.42,-505.33 5463.41,-520.19 5525.06,-520.19"></path>
+<g id="a_edge81-label"><a title=" Temperature: 308.14 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 19.5 kmol/hr">
+<text text-anchor="middle" x="5412.81" y="-517.71" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> brine</text>
+</a>
+</g>
+</g>
+
+<g id="edge38" class="edge" data-tippy-content="Temperature: 308.15 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 0.531 kmol/hr">
+<path fill="none" stroke="#98a2ad" d="M6119.74,-65.19C6129.8,-65.19 6140.7,-65.19 6150.72,-65.19"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" points="6150.46,-68.69 6160.46,-65.19 6150.46,-61.69 6150.46,-68.69"></polygon>
+<g id="a_edge38-label"><a title=" Temperature: 308.15 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 0.531 kmol/hr">
+<text text-anchor="middle" x="6140.98" y="-69.39" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> s24</text>
+</a>
+</g>
+</g>
+
+<g id="edge82" class="edge" data-tippy-content="Temperature: 373.65 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 0.068 kmol/hr">
+<path fill="none" stroke="#98a2ad" d="M6187.32,-24.59C6187.32,1.31 6214.37,2.82 6243.36,-2.99"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" points="6242.5,-6.39 6253.03,-5.21 6244.07,0.44 6242.5,-6.39"></polygon>
+<g id="a_edge82-label"><a title=" Temperature: 373.65 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 0.068 kmol/hr">
+<text text-anchor="middle" x="6233.67" y="-7.81" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> s26</text>
+</a>
+</g>
+</g>
+
+<g id="edge39" class="edge" data-tippy-content="Temperature: 373.65 K<br&gt;Pressure: 101325 Pa<br&gt;Gas flow: 0.463 kmol/hr">
+<path fill="none" stroke="#98a2ad" d="M6187.32,-105.79C6187.32,-160.22 6255.36,-104.19 6309.79,-104.19"></path>
+<g id="a_edge39-label"><a title=" Temperature: 373.65 K<br&gt;Pressure: 101325 Pa<br&gt;Gas flow: 0.463 kmol/hr">
+<text text-anchor="middle" x="6233.67" y="-131.19" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> s25</text>
+</a>
+</g>
+</g>
+
+<g id="edge40" class="edge" data-tippy-content="Temperature: 373.65 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 0.068 kmol/hr">
+<path fill="none" stroke="#98a2ad" d="M6373.01,-26.19C6382.92,-26.19 6393.33,-26.19 6403.58,-26.19"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" points="6403.54,-29.69 6413.54,-26.19 6403.54,-22.69 6403.54,-29.69"></polygon>
+<g id="a_edge40-label"><a title=" Temperature: 373.65 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 0.068 kmol/hr">
+<text text-anchor="middle" x="6394.07" y="-30.39" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> s27</text>
+</a>
+</g>
+</g>
+
+<g id="edge41" class="edge" data-tippy-content="Temperature: 373.65 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 0.068 kmol/hr">
+<path fill="none" stroke="#98a2ad" d="M6541.16,-26.19C6551.24,-26.19 6561.7,-26.19 6571.83,-26.19"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" points="6571.57,-29.69 6581.57,-26.19 6571.57,-22.69 6571.57,-29.69"></polygon>
+<g id="a_edge41-label"><a title=" Temperature: 373.65 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 0.068 kmol/hr">
+<text text-anchor="middle" x="6562.27" y="-30.39" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> s28</text>
+</a>
+</g>
+</g>
+
+<g id="edge42" class="edge" data-tippy-content="Temperature: 373.65 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 0.068 kmol/hr">
+<path fill="none" stroke="#98a2ad" d="M6690.85,-26.19C6700.62,-26.19 6710.98,-26.19 6721.21,-26.19"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" points="6721.17,-29.69 6731.17,-26.19 6721.17,-22.69 6721.17,-29.69"></polygon>
+<g id="a_edge42-label"><a title=" Temperature: 373.65 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 0.068 kmol/hr">
+<text text-anchor="middle" x="6711.77" y="-30.39" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> s29</text>
+</a>
+</g>
+</g>
+
+<g id="edge43" class="edge" data-tippy-content="Temperature: 373.65 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 0.068 kmol/hr">
+<path fill="none" stroke="#98a2ad" d="M6857.49,-26.19C6867.29,-26.19 6877.56,-26.19 6887.73,-26.19"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" points="6887.62,-29.69 6897.62,-26.19 6887.62,-22.69 6887.62,-29.69"></polygon>
+<g id="a_edge43-label"><a title=" Temperature: 373.65 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 0.068 kmol/hr">
+<text text-anchor="middle" x="6878.4" y="-30.39" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> s30</text>
+</a>
+</g>
+</g>
+
+<g id="edge44" class="edge" data-tippy-content="Temperature: 373.65 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 0.068 kmol/hr">
+<path fill="none" stroke="#98a2ad" d="M7040.47,-26.19C7050.43,-26.19 7060.75,-26.19 7070.87,-26.19"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" points="7070.68,-29.69 7080.68,-26.19 7070.68,-22.69 7070.68,-29.69"></polygon>
+<g id="a_edge44-label"><a title=" Temperature: 373.65 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 0.068 kmol/hr">
+<text text-anchor="middle" x="7061.37" y="-30.39" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> s31</text>
+</a>
+</g>
+</g>
+
+<g id="edge45" class="edge" data-tippy-content="Temperature: 373.65 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 0.068 kmol/hr">
+<path fill="none" stroke="#98a2ad" d="M7218.75,-26.19C7228.68,-26.19 7239.01,-26.19 7249.2,-26.19"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" points="7249.1,-29.69 7259.1,-26.19 7249.1,-22.69 7249.1,-29.69"></polygon>
+<g id="a_edge45-label"><a title=" Temperature: 373.65 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 0.068 kmol/hr">
+<text text-anchor="middle" x="7239.7" y="-30.39" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> s32</text>
+</a>
+</g>
+</g>
+
+<g id="edge46" class="edge" data-tippy-content="Temperature: 373.65 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 0.068 kmol/hr">
+<path fill="none" stroke="#98a2ad" d="M7404.22,-26.19C7439.07,-26.19 7481.69,-26.19 7519.91,-26.19"></path>
+<g id="a_edge46-label"><a title=" Temperature: 373.65 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 0.068 kmol/hr">
+<text text-anchor="middle" x="7461.18" y="-30.39" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> PELLETS OUT</text>
+</a>
+</g>
+</g>
+
+<g id="edge49" class="edge" data-tippy-content="Temperature: 308.14 K<br&gt;Pressure: 101325 Pa<br&gt;Gas flow: 1.13 kmol/hr">
+<path fill="none" stroke="#98a2ad" d="M4545.76,-511.19C4613.95,-511.19 4666.38,-583.17 4691.71,-626.39"></path>
+<polygon fill="#98a2ad" stroke="#98a2ad" points="4688.54,-627.9 4696.53,-634.87 4694.63,-624.44 4688.54,-627.9"></polygon>
+<g id="a_edge49-label"><a title=" Temperature: 308.14 K<br&gt;Pressure: 101325 Pa<br&gt;Gas flow: 1.13 kmol/hr">
+<text text-anchor="middle" x="4590.73" y="-547.14" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> s33</text>
+</a>
+</g>
+</g>
+
+<g id="edge48" class="edge" data-tippy-content="Temperature: 486.14 K<br&gt;Pressure: 101325 Pa<br&gt;Gas flow: 4.53e+03 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="2.2" d="M4783.53,-654.6C4786.13,-654.52 4788.7,-654.45 4791.22,-654.39 4845.53,-653.11 4859.14,-653.08 4913.44,-654.39 4948.33,-655.23 4956.98,-658.19 4991.89,-658.19"></path>
+<g id="a_edge48-label"><a title=" Temperature: 486.14 K<br&gt;Pressure: 101325 Pa<br&gt;Gas flow: 4.53e+03 kmol/hr">
+<text text-anchor="middle" x="4852.33" y="-658.59" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> emissions</text>
+</a>
+</g>
+</g>
+
+<g id="edge70" class="edge" data-tippy-content="Temperature: 298.15 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 78.9 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="1.6" d="M4741.26,-636.12C4755.76,-626.78 4773.7,-616.68 4791.22,-610.59 4876.26,-581.07 4901.87,-583.19 4991.89,-583.19"></path>
+<g id="a_edge70-label"><a title=" Temperature: 298.15 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 78.9 kmol/hr">
+<text text-anchor="middle" x="4852.33" y="-631.59" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> rejected water</text>
+<text text-anchor="middle" x="4852.33" y="-614.79" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> and blowdown</text>
+</a>
+</g>
+</g>
+
+<g id="edge87" class="edge" data-tippy-content="Temperature: 298.15 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 0.0932 kmol/hr">
+<path fill="none" stroke="#98a2ad" d="M4778.47,-680.28C4834.97,-696.67 4917.81,-716.19 4991.89,-716.19"></path>
+<g id="a_edge87-label"><a title=" Temperature: 298.15 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 0.0932 kmol/hr">
+<text text-anchor="middle" x="4852.33" y="-713.2" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> ash disposal</text>
+</a>
+</g>
+</g>
+
+<g id="edge1" class="edge" data-tippy-content="Temperature: 298.15 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 5.89e+03 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="2.2" d="M10.8,-927.19C39.88,-927.19 71.96,-927.19 99.63,-927.19"></path>
+<g id="a_edge1-label"><a title=" Temperature: 298.15 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 5.89e+03 kmol/hr">
+<text text-anchor="middle" x="55.37" y="-931.39" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> corn stover</text>
+</a>
+</g>
+</g>
+
+<g id="edge8" class="edge" data-tippy-content="Temperature: 306.15 K<br&gt;Pressure: 506625 Pa<br&gt;Liquid flow: 1.73e+04 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="2.2" d="M1392.81,-1037.19C1470.15,-1037.19 1489.61,-1020.34 1559.48,-987.19 1566.46,-983.87 1573.54,-979.97 1580.41,-975.82"></path>
+<g id="a_edge8-label"><a title=" Temperature: 306.15 K<br&gt;Pressure: 506625 Pa<br&gt;Liquid flow: 1.73e+04 kmol/hr">
+<text text-anchor="middle" x="1510.46" y="-1050.92" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> water for solids</text>
+<text text-anchor="middle" x="1510.46" y="-1034.12" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> loading</text>
+</a>
+</g>
+</g>
+
+<g id="edge9" class="edge" data-tippy-content="Temperature: 298.15 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 1.6e+03 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="1.6" d="M1924.15,-1042.19C2002.81,-1042.19 2091.84,-1020.37 2146.27,-1004.47"></path>
+<g id="a_edge9-label"><a title=" Temperature: 298.15 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 1.6e+03 kmol/hr">
+<text text-anchor="middle" x="2087.33" y="-1034.73" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> scrubbing water</text>
+</a>
+</g>
+</g>
+
+<g id="edge11" class="edge" data-tippy-content="(empty)">
+<path fill="none" stroke="#98a2ad" stroke-dasharray="5,2" d="M2205.17,-872.19C2228.64,-872.19 2234.39,-869.24 2257.85,-868.39 2300.02,-866.87 2310.6,-867.38 2352.79,-868.39 2367.09,-868.73 2382.84,-869.42 2396.49,-870.13"></path>
+<g id="a_edge11-label"><a title="(empty)">
+<text text-anchor="middle" x="2305.32" y="-872.59" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> s2</text>
+</a>
+</g>
+</g>
+
+<g id="edge23" class="edge" data-tippy-content="Temperature: 298.15 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 0.171 kmol/hr">
+<path fill="none" stroke="#98a2ad" d="M4716.36,-936.19C4797.87,-936.19 4892.78,-936.19 4948.14,-936.19"></path>
+<g id="a_edge23-label"><a title=" Temperature: 298.15 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 0.171 kmol/hr">
+<text text-anchor="middle" x="4852.33" y="-940.39" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> denaturant</text>
+</a>
+</g>
+</g>
+
+<g id="edge47" class="edge" data-tippy-content="(empty)">
+<path fill="none" stroke="#98a2ad" stroke-dasharray="5,2" d="M4415.59,-411.19C4515.61,-411.19 4561.63,-411.29 4627.7,-486.39 4667.86,-532.04 4692.08,-601.13 4702.48,-636.16"></path>
+<g id="a_edge47-label"><a title="(empty)">
+<text text-anchor="middle" x="4590.73" y="-490.59" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> </text>
+</a>
+</g>
+</g>
+
+<g id="edge50" class="edge" data-tippy-content="Temperature: 298.15 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 78.9 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="1.6" d="M4415.59,-832.19C4512.34,-832.19 4548.51,-838.78 4627.7,-783.19 4664.71,-757.21 4688.86,-708.34 4700.44,-680.01"></path>
+<g id="a_edge50-label"><a title=" Temperature: 298.15 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 78.9 kmol/hr">
+<text text-anchor="middle" x="4590.73" y="-826.46" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> </text>
+</a>
+</g>
+</g>
+
+<g id="edge51" class="edge" data-tippy-content="Temperature: 298.15 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 2.64 kmol/hr">
+<path fill="none" stroke="#98a2ad" d="M1644.27,-1098.19C1715.09,-1098.19 1749.74,-1109.54 1798.51,-1058.19 1810.7,-1045.36 1794.96,-1032.59 1806.51,-1019.19 1812.74,-1011.97 1820.38,-1006.06 1828.7,-1001.21"></path>
+<g id="a_edge51-label"><a title=" Temperature: 298.15 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 2.64 kmol/hr">
+<text text-anchor="middle" x="1756.89" y="-1102.91" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> urea for cbp</text>
+</a>
+</g>
+</g>
+
+<g id="edge52" class="edge" data-tippy-content="Temperature: 288.71 K<br&gt;Pressure: 101560 Pa<br&gt;Gas flow: 159 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="1.6" d="M4415.59,-774.19C4512.34,-774.19 4540.99,-768.13 4627.7,-725.19 4650.56,-713.87 4672.57,-694.9 4687.82,-680.02"></path>
+<g id="a_edge52-label"><a title=" Temperature: 288.71 K<br&gt;Pressure: 101560 Pa<br&gt;Gas flow: 159 kmol/hr">
+<text text-anchor="middle" x="4590.73" y="-761.61" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> </text>
+</a>
+</g>
+</g>
+
+<g id="edge58" class="edge" data-tippy-content="Temperature: 320.15 K<br&gt;Pressure: 395168 Pa<br&gt;Liquid flow: 0.0555 kmol/hr">
+<path fill="none" stroke="#98a2ad" d="M2974.71,-263.19C3041.31,-263.19 3118.19,-263.19 3167.29,-263.19"></path>
+<g id="a_edge58-label"><a title=" Temperature: 320.15 K<br&gt;Pressure: 395168 Pa<br&gt;Liquid flow: 0.0555 kmol/hr">
+<text text-anchor="middle" x="3095.12" y="-267.39" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> recycled water</text>
+</a>
+</g>
+</g>
+
+<g id="edge61" class="edge" data-tippy-content="Temperature: 306.15 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 69.2 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="1.6" d="M3462.03,-935.19C3520.82,-935.19 3586.9,-935.19 3638.64,-935.19"></path>
+<g id="a_edge61-label"><a title=" Temperature: 306.15 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 69.2 kmol/hr">
+<text text-anchor="middle" x="3583.13" y="-939.39" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> recovery water</text>
+</a>
+</g>
+</g>
+
+<g id="edge63" class="edge" data-tippy-content="Temperature: 298.15 K<br&gt;Pressure: 101325 Pa<br&gt;Gas flow: 0.884 kmol/hr">
+<path fill="none" stroke="#98a2ad" d="M4415.59,-364.19C4509.88,-364.19 4533.44,-358.17 4627.7,-360.39 4634.16,-360.54 4640.9,-360.76 4647.62,-361.02"></path>
+<g id="a_edge63-label"><a title=" Temperature: 298.15 K<br&gt;Pressure: 101325 Pa<br&gt;Gas flow: 0.884 kmol/hr">
+<text text-anchor="middle" x="4590.73" y="-364.59" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> air lagoon</text>
+</a>
+</g>
+</g>
+
+<g id="edge65" class="edge" data-tippy-content="(empty)">
+<path fill="none" stroke="#98a2ad" stroke-dasharray="5,2" d="M4415.59,-716.19C4492.56,-716.19 4578.78,-696.67 4637.62,-680.28"></path>
+<g id="a_edge65-label"><a title="(empty)">
+<text text-anchor="middle" x="4590.73" y="-703.25" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> </text>
+</a>
+</g>
+</g>
+
+<g id="edge66" class="edge" data-tippy-content="Temperature: 298.15 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 71.6 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="1.6" d="M1644.27,-1046.19C1682.63,-1046.19 1776.98,-1020.75 1843.76,-1001.22"></path>
+<g id="a_edge66-label"><a title=" Temperature: 298.15 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 71.6 kmol/hr">
+<text text-anchor="middle" x="1756.89" y="-1039.16" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> csl for cbp</text>
+</a>
+</g>
+</g>
+
+<g id="edge67" class="edge" data-tippy-content="Temperature: 298.15 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 0.0917 kmol/hr">
+<path fill="none" stroke="#98a2ad" d="M4415.59,-658.19C4509.88,-658.19 4533.44,-652.17 4627.7,-654.39 4630.23,-654.45 4632.8,-654.52 4635.39,-654.6"></path>
+<g id="a_edge67-label"><a title=" Temperature: 298.15 K<br&gt;Pressure: 101325 Pa<br&gt;Liquid flow: 0.0917 kmol/hr">
+<text text-anchor="middle" x="4590.73" y="-658.59" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> </text>
+</a>
+</g>
+</g>
+
+<g id="edge68" class="edge" data-tippy-content="Temperature: 298.15 K<br&gt;Pressure: 101325 Pa<br&gt;Gas flow: 4.37e+03 kmol/hr">
+<path fill="none" stroke="#98a2ad" stroke-width="2.2" d="M4415.59,-611.19C4510.17,-611.19 4535.34,-608.01 4627.7,-628.39 4636.75,-630.39 4646.15,-633.16 4655.21,-636.23"></path>
+<g id="a_edge68-label"><a title=" Temperature: 298.15 K<br&gt;Pressure: 101325 Pa<br&gt;Gas flow: 4.37e+03 kmol/hr">
+<text text-anchor="middle" x="4590.73" y="-632.59" font-family="Arial" font-size="14.00" fill="#e5e5e5" space="preserve"> </text>
+</a>
+</g>
+</g>
+
+<g id="node1" class="node" data-tippy-content="Electricity consumption: 861 kW<br&gt;Utility cost: 70 USD/hr<br&gt;Purchase cost: 21,630,923 USD<br&gt;Installed equipment cost: 36,772,569 USD">
+<g id="a_node1"><a title=" Electricity consumption: 861 kW<br&gt;Utility cost: 70 USD/hr<br&gt;Purchase cost: 21,630,923 USD<br&gt;Installed equipment cost: 36,772,569 USD">
+<polygon fill="#555f69" stroke="none" points="241.24,-948.79 99.94,-948.79 99.94,-905.59 241.24,-905.59 241.24,-948.79"></polygon>
+<text text-anchor="middle" x="170.59" y="-931.39" font-family="Arial" font-size="14.00" fill="white" space="preserve">U101</text>
+<text text-anchor="middle" x="170.59" y="-914.59" font-family="Arial" font-size="14.00" fill="white" space="preserve">Feed stock handling</text>
+</a>
+</g>
+</g>
+
+<g id="node2" class="node" data-tippy-content="No capital costs or utilities">
+<g id="a_node2"><a title=" No capital costs or utilities">
+<polygon fill="#555f69" stroke="none" points="486.4,-927.19 378.17,-986.02 378.17,-868.36 486.4,-927.19"></polygon>
+<text text-anchor="middle" x="414.25" y="-931.39" font-family="Arial" font-size="14.00" fill="white" space="preserve">M101</text>
+<text text-anchor="middle" x="414.25" y="-914.59" font-family="Arial" font-size="14.00" fill="white" space="preserve">Mixer</text>
+</a>
+</g>
+</g>
+
+<g id="node3" class="node" data-tippy-content="Heating duty: 5.48e+03 MJ/hr<br&gt;Utility cost: 33.7 USD/hr<br&gt;Purchase cost: 31,498 USD<br&gt;Installed equipment cost: 100,658 USD">
+<g id="a_node3"><a title=" Heating duty: 5.48e+03 MJ/hr<br&gt;Utility cost: 33.7 USD/hr<br&gt;Purchase cost: 31,498 USD<br&gt;Installed equipment cost: 100,658 USD">
+<ellipse fill="#ed5a6a" stroke="none" cx="615.87" cy="-996.19" rx="34.12" ry="34.12"></ellipse>
+<text text-anchor="middle" x="615.87" y="-1000.39" font-family="Arial" font-size="14.00" fill="white" space="preserve">H102</text>
+<text text-anchor="middle" x="615.87" y="-983.59" font-family="Arial" font-size="14.00" fill="white" space="preserve">Heating</text>
+</a>
+</g>
+</g>
+
+<g id="node4" class="node" data-tippy-content="Electricity consumption: 4.01 kW<br&gt;Utility cost: 0.326 USD/hr<br&gt;Purchase cost: 19,409 USD<br&gt;Installed equipment cost: 64,052 USD">
+<g id="a_node4"><a title=" Electricity consumption: 4.01 kW<br&gt;Utility cost: 0.326 USD/hr<br&gt;Purchase cost: 19,409 USD<br&gt;Installed equipment cost: 64,052 USD">
+<polygon fill="#555f69" stroke="none" points="801.81,-1041.79 749.24,-1041.79 749.24,-998.59 801.81,-998.59 801.81,-1041.79"></polygon>
+<text text-anchor="middle" x="775.52" y="-1024.39" font-family="Arial" font-size="14.00" fill="white" space="preserve">P101</text>
+<text text-anchor="middle" x="775.52" y="-1007.59" font-family="Arial" font-size="14.00" fill="white" space="preserve">Pump</text>
+</a>
+</g>
+</g>
+
+<g id="node5" class="node" data-tippy-content="No capital costs or utilities">
+<g id="a_node5"><a title=" No capital costs or utilities">
+<polygon fill="#555f69" stroke="none" points="1038.37,-1025.19 930.14,-1084.02 930.14,-966.36 1038.37,-1025.19"></polygon>
+<text text-anchor="middle" x="966.22" y="-1029.39" font-family="Arial" font-size="14.00" fill="white" space="preserve">M102</text>
+<text text-anchor="middle" x="966.22" y="-1012.59" font-family="Arial" font-size="14.00" fill="white" space="preserve">Mixer</text>
+</a>
+</g>
+</g>
+
+<g id="node6" class="node" data-tippy-content="Heating duty: 8.48e+04 MJ/hr<br&gt;Utility cost: 522 USD/hr<br&gt;Purchase cost: 147,007 USD<br&gt;Installed equipment cost: 469,783 USD">
+<g id="a_node6"><a title=" Heating duty: 8.48e+04 MJ/hr<br&gt;Utility cost: 522 USD/hr<br&gt;Purchase cost: 147,007 USD<br&gt;Installed equipment cost: 469,783 USD">
+<ellipse fill="#ed5a6a" stroke="none" cx="1177.22" cy="-996.19" rx="34.12" ry="34.12"></ellipse>
+<text text-anchor="middle" x="1177.22" y="-1000.39" font-family="Arial" font-size="14.00" fill="white" space="preserve">M102</text>
+<text text-anchor="middle" x="1177.22" y="-983.59" font-family="Arial" font-size="14.00" fill="white" space="preserve">Heating</text>
+</a>
+</g>
+</g>
+
+<g id="node7" class="node" data-tippy-content="Purchase cost: 231,385 USD<br&gt;Installed equipment cost: 416,494 USD">
+<g id="a_node7"><a title=" Purchase cost: 231,385 USD<br&gt;Installed equipment cost: 416,494 USD">
+<polygon fill="#555f69" stroke="none" points="1453.44,-995.79 1318.37,-995.79 1318.37,-952.59 1453.44,-952.59 1453.44,-995.79"></polygon>
+<text text-anchor="middle" x="1385.91" y="-978.39" font-family="Arial" font-size="14.00" fill="white" space="preserve">T101</text>
+<text text-anchor="middle" x="1385.91" y="-961.59" font-family="Arial" font-size="14.00" fill="white" space="preserve">Pasteurization tank</text>
+</a>
+</g>
+</g>
+
+<g id="node8" class="node" data-tippy-content="Purchase cost: 62,051 USD<br&gt;Installed equipment cost: 197,647 USD">
+<g id="a_node8"><a title=" Purchase cost: 62,051 USD<br&gt;Installed equipment cost: 197,647 USD">
+<defs>
+<linearGradient id="node8_l_0" gradientUnits="userSpaceOnUse" x1="1637.37" y1="-865.3" x2="1637.37" y2="-1005.08">
+<stop offset="0" style="stop-color:#60c1cf;stop-opacity:1.;"></stop>
+<stop offset="1" style="stop-color:#ed5a6a;stop-opacity:1.;"></stop>
+</linearGradient>
+</defs>
+<ellipse fill="url(#node8_l_0)" stroke="none" cx="1637.37" cy="-935.19" rx="69.89" ry="69.89"></ellipse>
+<text text-anchor="middle" x="1637.37" y="-939.39" font-family="Arial" font-size="14.00" fill="white" space="preserve">H101</text>
+<text text-anchor="middle" x="1637.37" y="-922.59" font-family="Arial" font-size="14.00" fill="white" space="preserve">Heat exchanger</text>
+</a>
+</g>
+</g>
+
+<g id="node9" class="node" data-tippy-content="Electricity consumption: 1.04e+04 kW<br&gt;Cooling duty: -6.11e+04 MJ/hr<br&gt;Utility cost: 865 USD/hr<br&gt;Purchase cost: 46,367,891 USD<br&gt;Installed equipment cost: 72,197,492 USD">
+<g id="a_node9"><a title=" Electricity consumption: 1.04e+04 kW<br&gt;Cooling duty: -6.11e+04 MJ/hr<br&gt;Utility cost: 865 USD/hr<br&gt;Purchase cost: 46,367,891 USD<br&gt;Installed equipment cost: 72,197,492 USD">
+<polygon fill="#555f69" stroke="none" points="2027.97,-1000.79 1806.51,-1000.79 1806.51,-957.59 2027.97,-957.59 2027.97,-1000.79"></polygon>
+<text text-anchor="middle" x="1917.24" y="-983.39" font-family="Arial" font-size="14.00" fill="white" space="preserve">R201</text>
+<text text-anchor="middle" x="1917.24" y="-966.59" font-family="Arial" font-size="14.00" fill="white" space="preserve">Consolidated bioprocessing units</text>
+</a>
+</g>
+</g>
+
+<g id="node10" class="node" data-tippy-content="Purchase cost: 330,682 USD<br&gt;Installed equipment cost: 793,638 USD">
+<g id="a_node10"><a title=" Purchase cost: 330,682 USD<br&gt;Installed equipment cost: 793,638 USD">
+<polygon fill="#555f69" stroke="none" points="2249.85,-1009.79 2146.69,-1009.79 2146.69,-966.59 2249.85,-966.59 2249.85,-1009.79"></polygon>
+<text text-anchor="middle" x="2198.27" y="-992.39" font-family="Arial" font-size="14.00" fill="white" space="preserve">S201</text>
+<text text-anchor="middle" x="2198.27" y="-975.59" font-family="Arial" font-size="14.00" fill="white" space="preserve">Vent scrubber</text>
+</a>
+</g>
+</g>
+
+<g id="node11" class="node" data-tippy-content="No capital costs or utilities">
+<g id="a_node11"><a title=" No capital costs or utilities">
+<polygon fill="#555f69" stroke="none" points="2505.09,-872.19 2396.86,-931.02 2396.86,-813.36 2505.09,-872.19"></polygon>
+<text text-anchor="middle" x="2432.94" y="-876.39" font-family="Arial" font-size="14.00" fill="white" space="preserve">M201</text>
+<text text-anchor="middle" x="2432.94" y="-859.59" font-family="Arial" font-size="14.00" fill="white" space="preserve">Mixer</text>
+</a>
+</g>
+</g>
+
+<g id="node12" class="node" data-tippy-content="Electricity consumption: 7.87 kW<br&gt;Utility cost: 0.64 USD/hr<br&gt;Purchase cost: 188,935 USD<br&gt;Installed equipment cost: 334,137 USD">
+<g id="a_node12"><a title=" Electricity consumption: 7.87 kW<br&gt;Utility cost: 0.64 USD/hr<br&gt;Purchase cost: 188,935 USD<br&gt;Installed equipment cost: 334,137 USD">
+<polygon fill="#555f69" stroke="none" points="2705.18,-893.79 2629.25,-893.79 2629.25,-850.59 2705.18,-850.59 2705.18,-893.79"></polygon>
+<text text-anchor="middle" x="2667.21" y="-876.39" font-family="Arial" font-size="14.00" fill="white" space="preserve">T201</text>
+<text text-anchor="middle" x="2667.21" y="-859.59" font-family="Arial" font-size="14.00" fill="white" space="preserve">Beer tank</text>
+</a>
+</g>
+</g>
+
+<g id="node13" class="node" data-tippy-content="Electricity consumption: 8.85 kW<br&gt;Utility cost: 0.72 USD/hr<br&gt;Purchase cost: 7,821 USD<br&gt;Installed equipment cost: 25,812 USD">
+<g id="a_node13"><a title=" Electricity consumption: 8.85 kW<br&gt;Utility cost: 0.72 USD/hr<br&gt;Purchase cost: 7,821 USD<br&gt;Installed equipment cost: 25,812 USD">
+<polygon fill="#555f69" stroke="none" points="2805.66,-893.79 2753.09,-893.79 2753.09,-850.59 2805.66,-850.59 2805.66,-893.79"></polygon>
+<text text-anchor="middle" x="2779.37" y="-876.39" font-family="Arial" font-size="14.00" fill="white" space="preserve">P301</text>
+<text text-anchor="middle" x="2779.37" y="-859.59" font-family="Arial" font-size="14.00" fill="white" space="preserve">Pump</text>
+</a>
+</g>
+</g>
+
+<g id="node14" class="node" data-tippy-content="Purchase cost: 62,327 USD<br&gt;Installed equipment cost: 198,110 USD">
+<g id="a_node14"><a title=" Purchase cost: 62,327 USD<br&gt;Installed equipment cost: 198,110 USD">
+<defs>
+<linearGradient id="node14_l_1" gradientUnits="userSpaceOnUse" x1="2967.8" y1="-802.3" x2="2967.8" y2="-942.08">
+<stop offset="0" style="stop-color:#60c1cf;stop-opacity:1.;"></stop>
+<stop offset="1" style="stop-color:#ed5a6a;stop-opacity:1.;"></stop>
+</linearGradient>
+</defs>
+<ellipse fill="url(#node14_l_1)" stroke="none" cx="2967.8" cy="-872.19" rx="69.89" ry="69.89"></ellipse>
+<text text-anchor="middle" x="2967.8" y="-876.39" font-family="Arial" font-size="14.00" fill="white" space="preserve">H301</text>
+<text text-anchor="middle" x="2967.8" y="-859.59" font-family="Arial" font-size="14.00" fill="white" space="preserve">Heat exchanger</text>
+</a>
+</g>
+</g>
+
+<g id="node15" class="node" data-tippy-content="Electricity consumption: 2 kW<br&gt;Cooling duty: -4.05e+03 MJ/hr<br&gt;Heating duty: 9.61e+03 MJ/hr<br&gt;Utility cost: 74.7 USD/hr<br&gt;Purchase cost: 229,932 USD<br&gt;Installed equipment cost: 664,911 USD">
+<g id="a_node15"><a title=" Electricity consumption: 2 kW<br&gt;Cooling duty: -4.05e+03 MJ/hr<br&gt;Heating duty: 9.61e+03 MJ/hr<br&gt;Utility cost: 74.7 USD/hr<br&gt;Purchase cost: 229,932 USD<br&gt;Installed equipment cost: 664,911 USD">
+<polygon fill="#555f69" stroke="none" points="3284.48,-1028.39 3152.55,-1028.39 3152.55,-941.99 3284.48,-941.99 3284.48,-1028.39"></polygon>
+<text text-anchor="middle" x="3218.52" y="-989.39" font-family="Arial" font-size="14.00" fill="white" space="preserve">D301</text>
+<text text-anchor="middle" x="3218.52" y="-972.59" font-family="Arial" font-size="14.00" fill="white" space="preserve">Distillation Column</text>
+</a>
+</g>
+</g>
+
+<g id="node16" class="node" data-tippy-content="Electricity consumption: 5.05 kW<br&gt;Utility cost: 0.41 USD/hr<br&gt;Purchase cost: 7,298 USD<br&gt;Installed equipment cost: 24,084 USD">
+<g id="a_node16"><a title=" Electricity consumption: 5.05 kW<br&gt;Utility cost: 0.41 USD/hr<br&gt;Purchase cost: 7,298 USD<br&gt;Installed equipment cost: 24,084 USD">
+<polygon fill="#555f69" stroke="none" points="3481.41,-893.79 3428.84,-893.79 3428.84,-850.59 3481.41,-850.59 3481.41,-893.79"></polygon>
+<text text-anchor="middle" x="3455.12" y="-876.39" font-family="Arial" font-size="14.00" fill="white" space="preserve">P302</text>
+<text text-anchor="middle" x="3455.12" y="-859.59" font-family="Arial" font-size="14.00" fill="white" space="preserve">Pump</text>
+</a>
+</g>
+</g>
+
+<g id="node17" class="node" data-tippy-content="Electricity consumption: 0.186 kW<br&gt;Utility cost: 0.0151 USD/hr<br&gt;Purchase cost: 8,587 USD<br&gt;Installed equipment cost: 14,555 USD">
+<g id="a_node17"><a title=" Electricity consumption: 0.186 kW<br&gt;Utility cost: 0.0151 USD/hr<br&gt;Purchase cost: 8,587 USD<br&gt;Installed equipment cost: 14,555 USD">
+<polygon fill="#555f69" stroke="none" points="3269.69,-284.79 3167.34,-284.79 3167.34,-241.59 3269.69,-241.59 3269.69,-284.79"></polygon>
+<text text-anchor="middle" x="3218.52" y="-267.39" font-family="Arial" font-size="14.00" fill="white" space="preserve">S301</text>
+<text text-anchor="middle" x="3218.52" y="-250.59" font-family="Arial" font-size="14.00" fill="white" space="preserve">Pressure filter</text>
+</a>
+</g>
+</g>
+
+<g id="node18" class="node" data-tippy-content="No capital costs or utilities">
+<g id="a_node18"><a title=" No capital costs or utilities">
+<polygon fill="#555f69" stroke="none" points="3527.28,-1035.19 3419.05,-1094.02 3419.05,-976.36 3527.28,-1035.19"></polygon>
+<text text-anchor="middle" x="3455.12" y="-1039.39" font-family="Arial" font-size="14.00" fill="white" space="preserve">M301</text>
+<text text-anchor="middle" x="3455.12" y="-1022.59" font-family="Arial" font-size="14.00" fill="white" space="preserve">Mixer</text>
+</a>
+</g>
+</g>
+
+<g id="node19" class="node" data-tippy-content="Electricity consumption: 0.133 kW<br&gt;Heating duty: 1.28e+03 MJ/hr<br&gt;Utility cost: 9.72 USD/hr<br&gt;Purchase cost: 325,428 USD<br&gt;Installed equipment cost: 911,201 USD">
+<g id="a_node19"><a title=" Electricity consumption: 0.133 kW<br&gt;Heating duty: 1.28e+03 MJ/hr<br&gt;Utility cost: 9.72 USD/hr<br&gt;Purchase cost: 325,428 USD<br&gt;Installed equipment cost: 911,201 USD">
+<polygon fill="#555f69" stroke="none" points="3821.48,-956.79 3638.97,-956.79 3638.97,-913.59 3821.48,-913.59 3821.48,-956.79"></polygon>
+<text text-anchor="middle" x="3730.23" y="-939.39" font-family="Arial" font-size="14.00" fill="white" space="preserve">D302</text>
+<text text-anchor="middle" x="3730.23" y="-922.59" font-family="Arial" font-size="14.00" fill="white" space="preserve">Divided Distillation Column</text>
+</a>
+</g>
+</g>
+
+<g id="node20" class="node" data-tippy-content="Electricity consumption: 0.0794 kW<br&gt;Utility cost: 0.00646 USD/hr<br&gt;Purchase cost: 6,224 USD<br&gt;Installed equipment cost: 20,541 USD">
+<g id="a_node20"><a title=" Electricity consumption: 0.0794 kW<br&gt;Utility cost: 0.00646 USD/hr<br&gt;Purchase cost: 6,224 USD<br&gt;Installed equipment cost: 20,541 USD">
+<polygon fill="#555f69" stroke="none" points="4078.29,-890.79 4025.72,-890.79 4025.72,-847.59 4078.29,-847.59 4078.29,-890.79"></polygon>
+<text text-anchor="middle" x="4052" y="-873.39" font-family="Arial" font-size="14.00" fill="white" space="preserve">P303</text>
+<text text-anchor="middle" x="4052" y="-856.59" font-family="Arial" font-size="14.00" fill="white" space="preserve">Pump</text>
+</a>
+</g>
+</g>
+
+<g id="node21" class="node" data-tippy-content="Heating duty: 8 MJ/hr<br&gt;Utility cost: 0.0492 USD/hr<br&gt;Purchase cost: 3,369 USD<br&gt;Installed equipment cost: 5,208 USD">
+<g id="a_node21"><a title=" Heating duty: 8 MJ/hr<br&gt;Utility cost: 0.0492 USD/hr<br&gt;Purchase cost: 3,369 USD<br&gt;Installed equipment cost: 5,208 USD">
+<ellipse fill="#ed5a6a" stroke="none" cx="4052" cy="-961.19" rx="34.12" ry="34.12"></ellipse>
+<text text-anchor="middle" x="4052" y="-965.39" font-family="Arial" font-size="14.00" fill="white" space="preserve">H302</text>
+<text text-anchor="middle" x="4052" y="-948.59" font-family="Arial" font-size="14.00" fill="white" space="preserve">Heating</text>
+</a>
+</g>
+</g>
+
+<g id="node22" class="node" data-tippy-content="Electricity consumption: 5.91 kW<br&gt;Cooling duty: -49.3 MJ/hr<br&gt;Heating duty: 1.34e+03 MJ/hr<br&gt;Utility cost: 8.71 USD/hr<br&gt;Purchase cost: 570,324 USD<br&gt;Installed equipment cost: 1,026,583 USD">
+<g id="a_node22"><a title=" Electricity consumption: 5.91 kW<br&gt;Cooling duty: -49.3 MJ/hr<br&gt;Heating duty: 1.34e+03 MJ/hr<br&gt;Utility cost: 8.71 USD/hr<br&gt;Purchase cost: 570,324 USD<br&gt;Installed equipment cost: 1,026,583 USD">
+<polygon fill="#555f69" stroke="none" points="4465.32,-1036.79 4352.05,-1036.79 4352.05,-993.59 4465.32,-993.59 4465.32,-1036.79"></polygon>
+<text text-anchor="middle" x="4408.69" y="-1019.39" font-family="Arial" font-size="14.00" fill="white" space="preserve">U301</text>
+<text text-anchor="middle" x="4408.69" y="-1002.59" font-family="Arial" font-size="14.00" fill="white" space="preserve">Molecular sieve</text>
+</a>
+</g>
+</g>
+
+<g id="node23" class="node" data-tippy-content="Cooling duty: -848 MJ/hr<br&gt;Utility cost: 0.283 USD/hr<br&gt;Purchase cost: 7,404 USD<br&gt;Installed equipment cost: 10,843 USD">
+<g id="a_node23"><a title=" Cooling duty: -848 MJ/hr<br&gt;Utility cost: 0.283 USD/hr<br&gt;Purchase cost: 7,404 USD<br&gt;Installed equipment cost: 10,843 USD">
+<ellipse fill="#60c1cf" stroke="none" cx="4709.46" cy="-1015.19" rx="33.57" ry="33.57"></ellipse>
+<text text-anchor="middle" x="4709.46" y="-1019.39" font-family="Arial" font-size="14.00" fill="white" space="preserve">H303</text>
+<text text-anchor="middle" x="4709.46" y="-1002.59" font-family="Arial" font-size="14.00" fill="white" space="preserve">Cooling</text>
+</a>
+</g>
+</g>
+
+<g id="node24" class="node" data-tippy-content="Purchase cost: 43,509 USD<br&gt;Installed equipment cost: 100,070 USD">
+<g id="a_node24"><a title=" Purchase cost: 43,509 USD<br&gt;Installed equipment cost: 100,070 USD">
+<polygon fill="#555f69" stroke="none" points="5043.66,-1036.79 4948.27,-1036.79 4948.27,-993.59 5043.66,-993.59 5043.66,-1036.79"></polygon>
+<text text-anchor="middle" x="4995.97" y="-1019.39" font-family="Arial" font-size="14.00" fill="white" space="preserve">T401</text>
+<text text-anchor="middle" x="4995.97" y="-1002.59" font-family="Arial" font-size="14.00" fill="white" space="preserve">Storage tank</text>
+</a>
+</g>
+</g>
+
+<g id="node25" class="node" data-tippy-content="Electricity consumption: 0.0947 kW<br&gt;Utility cost: 0.0077 USD/hr<br&gt;Purchase cost: 6,215 USD<br&gt;Installed equipment cost: 20,512 USD">
+<g id="a_node25"><a title=" Electricity consumption: 0.0947 kW<br&gt;Utility cost: 0.0077 USD/hr<br&gt;Purchase cost: 6,215 USD<br&gt;Installed equipment cost: 20,512 USD">
+<polygon fill="#555f69" stroke="none" points="5310.67,-1036.79 5258.09,-1036.79 5258.09,-993.59 5310.67,-993.59 5310.67,-1036.79"></polygon>
+<text text-anchor="middle" x="5284.38" y="-1019.39" font-family="Arial" font-size="14.00" fill="white" space="preserve">P401</text>
+<text text-anchor="middle" x="5284.38" y="-1002.59" font-family="Arial" font-size="14.00" fill="white" space="preserve">Pump</text>
+</a>
+</g>
+</g>
+
+<g id="node26" class="node" data-tippy-content="Purchase cost: 24,810 USD<br&gt;Installed equipment cost: 57,064 USD">
+<g id="a_node26"><a title=" Purchase cost: 24,810 USD<br&gt;Installed equipment cost: 57,064 USD">
+<polygon fill="#555f69" stroke="none" points="5043.66,-957.79 4948.27,-957.79 4948.27,-914.59 5043.66,-914.59 5043.66,-957.79"></polygon>
+<text text-anchor="middle" x="4995.97" y="-940.39" font-family="Arial" font-size="14.00" fill="white" space="preserve">T402</text>
+<text text-anchor="middle" x="4995.97" y="-923.59" font-family="Arial" font-size="14.00" fill="white" space="preserve">Storage tank</text>
+</a>
+</g>
+</g>
+
+<g id="node27" class="node" data-tippy-content="Electricity consumption: 0.00223 kW<br&gt;Utility cost: 0.000182 USD/hr<br&gt;Purchase cost: 6,093 USD<br&gt;Installed equipment cost: 20,108 USD">
+<g id="a_node27"><a title=" Electricity consumption: 0.00223 kW<br&gt;Utility cost: 0.000182 USD/hr<br&gt;Purchase cost: 6,093 USD<br&gt;Installed equipment cost: 20,108 USD">
+<polygon fill="#555f69" stroke="none" points="5310.67,-957.79 5258.09,-957.79 5258.09,-914.59 5310.67,-914.59 5310.67,-957.79"></polygon>
+<text text-anchor="middle" x="5284.38" y="-940.39" font-family="Arial" font-size="14.00" fill="white" space="preserve">P402</text>
+<text text-anchor="middle" x="5284.38" y="-923.59" font-family="Arial" font-size="14.00" fill="white" space="preserve">Pump</text>
+</a>
+</g>
+</g>
+
+<g id="node28" class="node" data-tippy-content="No capital costs or utilities">
+<g id="a_node28"><a title=" No capital costs or utilities">
+<polygon fill="#555f69" stroke="none" points="5601.3,-975.19 5493.07,-1034.02 5493.07,-916.36 5601.3,-975.19"></polygon>
+<text text-anchor="middle" x="5529.15" y="-979.39" font-family="Arial" font-size="14.00" fill="white" space="preserve">M401</text>
+<text text-anchor="middle" x="5529.15" y="-962.59" font-family="Arial" font-size="14.00" fill="white" space="preserve">Mixer</text>
+</a>
+</g>
+</g>
+
+<g id="node29" class="node" data-tippy-content="Purchase cost: 161,647 USD<br&gt;Installed equipment cost: 371,788 USD">
+<g id="a_node29"><a title=" Purchase cost: 161,647 USD<br&gt;Installed equipment cost: 371,788 USD">
+<polygon fill="#555f69" stroke="none" points="5844.24,-996.79 5748.86,-996.79 5748.86,-953.59 5844.24,-953.59 5844.24,-996.79"></polygon>
+<text text-anchor="middle" x="5796.55" y="-979.39" font-family="Arial" font-size="14.00" fill="white" space="preserve">T403</text>
+<text text-anchor="middle" x="5796.55" y="-962.59" font-family="Arial" font-size="14.00" fill="white" space="preserve">Storage tank</text>
+</a>
+</g>
+</g>
+
+<g id="node30" class="node" data-tippy-content="Electricity consumption: 18.5 kW<br&gt;Utility cost: 1.51 USD/hr<br&gt;Purchase cost: 55,308 USD<br&gt;Installed equipment cost: 118,914 USD">
+<g id="a_node30"><a title=" Electricity consumption: 18.5 kW<br&gt;Utility cost: 1.51 USD/hr<br&gt;Purchase cost: 55,308 USD<br&gt;Installed equipment cost: 118,914 USD">
+<polygon fill="#555f69" stroke="none" points="4154.47,-1127.65 4154.47,-1190.73 3949.54,-1213.19 3949.54,-1105.19 4154.47,-1127.65"></polygon>
+<text text-anchor="middle" x="4052" y="-1163.39" font-family="Arial" font-size="14.00" fill="white" space="preserve">steam_compressor</text>
+<text text-anchor="middle" x="4052" y="-1146.59" font-family="Arial" font-size="14.00" fill="white" space="preserve">Isentropic compressor</text>
+</a>
+</g>
+</g>
+
+<g id="node31" class="node" data-tippy-content="No capital costs or utilities">
+<g id="a_node31"><a title=" No capital costs or utilities">
+<polygon fill="#555f69" stroke="none" points="3527.28,-263.19 3419.05,-322.02 3419.05,-204.36 3527.28,-263.19"></polygon>
+<text text-anchor="middle" x="3455.12" y="-267.39" font-family="Arial" font-size="14.00" fill="white" space="preserve">M601</text>
+<text text-anchor="middle" x="3455.12" y="-250.59" font-family="Arial" font-size="14.00" fill="white" space="preserve">Mixer</text>
+</a>
+</g>
+</g>
+
+<g id="node32" class="node" data-tippy-content="Electricity consumption: 505 kW<br&gt;Utility cost: 41 USD/hr<br&gt;Purchase cost: 15,059,929 USD<br&gt;Installed equipment cost: 15,059,929 USD">
+<g id="a_node32"><a title=" Electricity consumption: 505 kW<br&gt;Utility cost: 41 USD/hr<br&gt;Purchase cost: 15,059,929 USD<br&gt;Installed equipment cost: 15,059,929 USD">
+<polygon fill="#555f69" stroke="none" points="3814.08,-284.79 3646.38,-284.79 3646.38,-241.59 3814.08,-241.59 3814.08,-284.79"></polygon>
+<text text-anchor="middle" x="3730.23" y="-267.39" font-family="Arial" font-size="14.00" fill="white" space="preserve">WWTC</text>
+<text text-anchor="middle" x="3730.23" y="-250.59" font-family="Arial" font-size="14.00" fill="white" space="preserve">Wastewater system cost</text>
+</a>
+</g>
+</g>
+
+<g id="node33" class="node" data-tippy-content="No capital costs or utilities">
+<g id="a_node33"><a title=" No capital costs or utilities">
+<polygon fill="#555f69" stroke="none" points="4121.49,-284.79 3982.52,-284.79 3982.52,-241.59 4121.49,-241.59 4121.49,-284.79"></polygon>
+<text text-anchor="middle" x="4052" y="-267.39" font-family="Arial" font-size="14.00" fill="white" space="preserve">R601</text>
+<text text-anchor="middle" x="4052" y="-250.59" font-family="Arial" font-size="14.00" fill="white" space="preserve">Anaerobic digestion</text>
+</a>
+</g>
+</g>
+
+<g id="node34" class="node" data-tippy-content="No capital costs or utilities">
+<g id="a_node34"><a title=" No capital costs or utilities">
+<polygon fill="#555f69" stroke="none" points="4480.84,-263.19 4372.61,-322.02 4372.61,-204.36 4480.84,-263.19"></polygon>
+<text text-anchor="middle" x="4408.69" y="-267.39" font-family="Arial" font-size="14.00" fill="white" space="preserve">M602</text>
+<text text-anchor="middle" x="4408.69" y="-250.59" font-family="Arial" font-size="14.00" fill="white" space="preserve">Mixer</text>
+</a>
+</g>
+</g>
+
+<g id="node35" class="node" data-tippy-content="No capital costs or utilities">
+<g id="a_node35"><a title=" No capital costs or utilities">
+<polygon fill="#555f69" stroke="none" points="4771.16,-385.79 4647.76,-385.79 4647.76,-342.59 4771.16,-342.59 4771.16,-385.79"></polygon>
+<text text-anchor="middle" x="4709.46" y="-368.39" font-family="Arial" font-size="14.00" fill="white" space="preserve">R602</text>
+<text text-anchor="middle" x="4709.46" y="-351.59" font-family="Arial" font-size="14.00" fill="white" space="preserve">Aerobic digestion</text>
+</a>
+</g>
+</g>
+
+<g id="node36" class="node" data-tippy-content="No capital costs or utilities">
+<g id="a_node36"><a title=" No capital costs or utilities">
+<polygon fill="#555f69" stroke="none" points="5070.5,-381.79 4921.44,-381.79 4921.44,-338.59 5070.5,-338.59 5070.5,-381.79"></polygon>
+<text text-anchor="middle" x="4995.97" y="-364.39" font-family="Arial" font-size="14.00" fill="white" space="preserve">S601</text>
+<text text-anchor="middle" x="4995.97" y="-347.59" font-family="Arial" font-size="14.00" fill="white" space="preserve">Membrane bioreactor</text>
+</a>
+</g>
+</g>
+
+<g id="node37" class="node" data-tippy-content="No capital costs or utilities">
+<g id="a_node37"><a title=" No capital costs or utilities">
+<polygon fill="#555f69" stroke="none" points="5200.13,-358.19 5326.5,-299.36 5326.5,-417.02 5200.13,-358.19"></polygon>
+<text text-anchor="middle" x="5284.38" y="-362.39" font-family="Arial" font-size="14.00" fill="white" space="preserve">S602</text>
+<text text-anchor="middle" x="5284.38" y="-345.59" font-family="Arial" font-size="14.00" fill="white" space="preserve">Splitter</text>
+</a>
+</g>
+</g>
+
+<g id="node38" class="node" data-tippy-content="No capital costs or utilities">
+<g id="a_node38"><a title=" No capital costs or utilities">
+<polygon fill="#555f69" stroke="none" points="5601.3,-145.19 5493.07,-204.02 5493.07,-86.36 5601.3,-145.19"></polygon>
+<text text-anchor="middle" x="5529.15" y="-149.39" font-family="Arial" font-size="14.00" fill="white" space="preserve">M603</text>
+<text text-anchor="middle" x="5529.15" y="-132.59" font-family="Arial" font-size="14.00" fill="white" space="preserve">Mixer</text>
+</a>
+</g>
+</g>
+
+<g id="node39" class="node" data-tippy-content="No capital costs or utilities">
+<g id="a_node39"><a title=" No capital costs or utilities">
+<polygon fill="#555f69" stroke="none" points="5859.03,-166.79 5734.07,-166.79 5734.07,-123.59 5859.03,-123.59 5859.03,-166.79"></polygon>
+<text text-anchor="middle" x="5796.55" y="-149.39" font-family="Arial" font-size="14.00" fill="white" space="preserve">S603</text>
+<text text-anchor="middle" x="5796.55" y="-132.59" font-family="Arial" font-size="14.00" fill="white" space="preserve">Sludge centrifuge</text>
+</a>
+</g>
+</g>
+
+<g id="node40" class="node" data-tippy-content="No capital costs or utilities">
+<g id="a_node40"><a title=" No capital costs or utilities">
+<polygon fill="#555f69" stroke="none" points="6119.74,-259.19 6011.51,-318.02 6011.51,-200.36 6119.74,-259.19"></polygon>
+<text text-anchor="middle" x="6047.59" y="-263.39" font-family="Arial" font-size="14.00" fill="white" space="preserve">M604</text>
+<text text-anchor="middle" x="6047.59" y="-246.59" font-family="Arial" font-size="14.00" fill="white" space="preserve">Mixer</text>
+</a>
+</g>
+</g>
+
+<g id="node41" class="node" data-tippy-content="No capital costs or utilities">
+<g id="a_node41"><a title=" No capital costs or utilities">
+<polygon fill="#555f69" stroke="none" points="5346.06,-495.79 5222.7,-495.79 5222.7,-452.59 5346.06,-452.59 5346.06,-495.79"></polygon>
+<text text-anchor="middle" x="5284.38" y="-478.39" font-family="Arial" font-size="14.00" fill="white" space="preserve">S604</text>
+<text text-anchor="middle" x="5284.38" y="-461.59" font-family="Arial" font-size="14.00" fill="white" space="preserve">Reverse osmosis</text>
+</a>
+</g>
+</g>
+
+<g id="node42" class="node" data-tippy-content="No capital costs or utilities">
+<g id="a_node42"><a title=" No capital costs or utilities">
+<polygon fill="#555f69" stroke="none" points="6118.61,-65.19 6012.08,-124.02 6012.08,-6.36 6118.61,-65.19"></polygon>
+<text text-anchor="middle" x="6047.59" y="-69.39" font-family="Arial" font-size="14.00" fill="white" space="preserve">mixer</text>
+<text text-anchor="middle" x="6047.59" y="-52.59" font-family="Arial" font-size="14.00" fill="white" space="preserve">Mixer</text>
+</a>
+</g>
+</g>
+
+<g id="node43" class="node" data-tippy-content="Heating duty: 22.4 MJ/hr<br&gt;Utility cost: 0.138 USD/hr<br&gt;Purchase cost: 8,899 USD<br&gt;Installed equipment cost: 29,839 USD">
+<g id="a_node43"><a title=" Heating duty: 22.4 MJ/hr<br&gt;Utility cost: 0.138 USD/hr<br&gt;Purchase cost: 8,899 USD<br&gt;Installed equipment cost: 29,839 USD">
+<polygon fill="#555f69" stroke="none" points="6212.44,-104.79 6162.21,-104.79 6162.21,-25.59 6212.44,-25.59 6212.44,-104.79"></polygon>
+<text text-anchor="middle" x="6187.32" y="-69.39" font-family="Arial" font-size="14.00" fill="white" space="preserve">flash</text>
+<text text-anchor="middle" x="6187.32" y="-52.59" font-family="Arial" font-size="14.00" fill="white" space="preserve">Flash</text>
+</a>
+</g>
+</g>
+
+<g id="node44" class="node" data-tippy-content="Electricity consumption: 120 kW<br&gt;Utility cost: 9.76 USD/hr<br&gt;Purchase cost: 4,255 USD<br&gt;Installed equipment cost: 4,255 USD">
+<g id="a_node44"><a title=" Electricity consumption: 120 kW<br&gt;Utility cost: 9.76 USD/hr<br&gt;Purchase cost: 4,255 USD<br&gt;Installed equipment cost: 4,255 USD">
+<polygon fill="#555f69" stroke="none" points="6372.84,-47.79 6254.9,-47.79 6254.9,-4.59 6372.84,-4.59 6372.84,-47.79"></polygon>
+<text text-anchor="middle" x="6313.87" y="-30.39" font-family="Arial" font-size="14.00" fill="white" space="preserve">pellet_sys_dryer</text>
+<text text-anchor="middle" x="6313.87" y="-13.59" font-family="Arial" font-size="14.00" fill="white" space="preserve">Pellet dryer</text>
+</a>
+</g>
+</g>
+
+<g id="node45" class="node" data-tippy-content="Purchase cost: 566 USD<br&gt;Installed equipment cost: 566 USD">
+<g id="a_node45"><a title=" Purchase cost: 566 USD<br&gt;Installed equipment cost: 566 USD">
+<polygon fill="#555f69" stroke="none" points="6541.04,-47.79 6415.3,-47.79 6415.3,-4.59 6541.04,-4.59 6541.04,-47.79"></polygon>
+<text text-anchor="middle" x="6478.17" y="-30.39" font-family="Arial" font-size="14.00" fill="white" space="preserve">pellet_sys_feeder</text>
+<text text-anchor="middle" x="6478.17" y="-13.59" font-family="Arial" font-size="14.00" fill="white" space="preserve">Pellet feeder</text>
+</a>
+</g>
+</g>
+
+<g id="node46" class="node" data-tippy-content="Electricity consumption: 300 kW<br&gt;Utility cost: 24.4 USD/hr<br&gt;Purchase cost: 441 USD<br&gt;Installed equipment cost: 441 USD">
+<g id="a_node46"><a title=" Electricity consumption: 300 kW<br&gt;Utility cost: 24.4 USD/hr<br&gt;Purchase cost: 441 USD<br&gt;Installed equipment cost: 441 USD">
+<polygon fill="#555f69" stroke="none" points="6690.54,-47.79 6583.5,-47.79 6583.5,-4.59 6690.54,-4.59 6690.54,-47.79"></polygon>
+<text text-anchor="middle" x="6637.02" y="-30.39" font-family="Arial" font-size="14.00" fill="white" space="preserve">pellet_sys_mill</text>
+<text text-anchor="middle" x="6637.02" y="-13.59" font-family="Arial" font-size="14.00" fill="white" space="preserve">Pellet mill</text>
+</a>
+</g>
+</g>
+
+<g id="node47" class="node" data-tippy-content="Electricity consumption: 5 kW<br&gt;Utility cost: 0.406 USD/hr<br&gt;Purchase cost: 1,983 USD<br&gt;Installed equipment cost: 1,983 USD">
+<g id="a_node47"><a title=" Electricity consumption: 5 kW<br&gt;Utility cost: 0.406 USD/hr<br&gt;Purchase cost: 1,983 USD<br&gt;Installed equipment cost: 1,983 USD">
+<polygon fill="#555f69" stroke="none" points="6857.17,-47.79 6733,-47.79 6733,-4.59 6857.17,-4.59 6857.17,-47.79"></polygon>
+<text text-anchor="middle" x="6795.08" y="-30.39" font-family="Arial" font-size="14.00" fill="white" space="preserve">pellet_sys_cooler</text>
+<text text-anchor="middle" x="6795.08" y="-13.59" font-family="Arial" font-size="14.00" fill="white" space="preserve">Pellet cooler</text>
+</a>
+</g>
+</g>
+
+<g id="node48" class="node" data-tippy-content="Purchase cost: 181 USD<br&gt;Installed equipment cost: 181 USD">
+<g id="a_node48"><a title=" Purchase cost: 181 USD<br&gt;Installed equipment cost: 181 USD">
+<polygon fill="#555f69" stroke="none" points="7040.14,-47.79 6899.63,-47.79 6899.63,-4.59 7040.14,-4.59 7040.14,-47.79"></polygon>
+<text text-anchor="middle" x="6969.89" y="-30.39" font-family="Arial" font-size="14.00" fill="white" space="preserve">pellet_sys_screener</text>
+<text text-anchor="middle" x="6969.89" y="-13.59" font-family="Arial" font-size="14.00" fill="white" space="preserve">Pellet screener</text>
+</a>
+</g>
+</g>
+
+<g id="node49" class="node" data-tippy-content="Electricity consumption: 40 kW<br&gt;Utility cost: 3.25 USD/hr<br&gt;Purchase cost: 3,477 USD<br&gt;Installed equipment cost: 3,477 USD">
+<g id="a_node49"><a title=" Electricity consumption: 40 kW<br&gt;Utility cost: 3.25 USD/hr<br&gt;Purchase cost: 3,477 USD<br&gt;Installed equipment cost: 3,477 USD">
+<polygon fill="#555f69" stroke="none" points="7218.47,-47.79 7082.6,-47.79 7082.6,-4.59 7218.47,-4.59 7218.47,-47.79"></polygon>
+<text text-anchor="middle" x="7150.54" y="-30.39" font-family="Arial" font-size="14.00" fill="white" space="preserve">pellet_sys_bagging</text>
+<text text-anchor="middle" x="7150.54" y="-13.59" font-family="Arial" font-size="14.00" fill="white" space="preserve">Pellet bagging</text>
+</a>
+</g>
+</g>
+
+<g id="node50" class="node" data-tippy-content="Electricity consumption: 40 kW<br&gt;Utility cost: 3.25 USD/hr<br&gt;Purchase cost: 324 USD<br&gt;Installed equipment cost: 324 USD">
+<g id="a_node50"><a title=" Electricity consumption: 40 kW<br&gt;Utility cost: 3.25 USD/hr<br&gt;Purchase cost: 324 USD<br&gt;Installed equipment cost: 324 USD">
+<polygon fill="#555f69" stroke="none" points="7403.78,-47.79 7260.93,-47.79 7260.93,-4.59 7403.78,-4.59 7403.78,-47.79"></polygon>
+<text text-anchor="middle" x="7332.36" y="-30.39" font-family="Arial" font-size="14.00" fill="white" space="preserve">pellet_sys_conveyor</text>
+<text text-anchor="middle" x="7332.36" y="-13.59" font-family="Arial" font-size="14.00" fill="white" space="preserve">Pellet conveyor</text>
+</a>
+</g>
+</g>
+
+<g id="node51" class="node" data-tippy-content="No capital costs or utilities">
+<g id="a_node51"><a title=" No capital costs or utilities">
+<polygon fill="#555f69" stroke="none" points="4545.76,-511.19 4340.15,-570.02 4340.15,-452.36 4545.76,-511.19"></polygon>
+<text text-anchor="middle" x="4408.69" y="-515.39" font-family="Arial" font-size="14.00" fill="white" space="preserve">MIX_BT_gas</text>
+<text text-anchor="middle" x="4408.69" y="-498.59" font-family="Arial" font-size="14.00" fill="white" space="preserve">Mixer</text>
+</a>
+</g>
+</g>
+
+<g id="node52" class="node" data-tippy-content="Electricity consumption: 272 kW<br&gt;Cooling duty: -1.03e+05 MJ/hr<br&gt;Utility cost: -67.6 USD/hr<br&gt;Purchase cost: 15,944,911 USD<br&gt;Installed equipment cost: 28,903,700 USD">
+<g id="a_node52"><a title=" Electricity consumption: 272 kW<br&gt;Cooling duty: -1.03e+05 MJ/hr<br&gt;Utility cost: -67.6 USD/hr<br&gt;Purchase cost: 15,944,911 USD<br&gt;Installed equipment cost: 28,903,700 USD">
+<polygon fill="#555f69" stroke="none" points="4783.22,-679.79 4635.7,-679.79 4635.7,-636.59 4783.22,-636.59 4783.22,-679.79"></polygon>
+<text text-anchor="middle" x="4709.46" y="-662.39" font-family="Arial" font-size="14.00" fill="white" space="preserve">BT</text>
+<text text-anchor="middle" x="4709.46" y="-645.59" font-family="Arial" font-size="14.00" fill="white" space="preserve">Boiler turbogenerator</text>
+</a>
+</g>
+</g>
+
+<g id="node53" class="node" data-tippy-content="188010766024">
+<polygon fill="#f98f60" stroke="#98a2ad" points="5.4,-932.59 0,-927.19 5.4,-921.79 10.8,-927.19 5.4,-932.59"></polygon>
+</g>
+
+<g id="node54" class="node" data-tippy-content="188010766048">
+<polygon fill="#f98f60" stroke="#98a2ad" points="1385.91,-1042.59 1380.51,-1037.19 1385.91,-1031.79 1391.31,-1037.19 1385.91,-1042.59"></polygon>
+</g>
+
+<g id="node55" class="node" data-tippy-content="188020459584">
+<polygon fill="#f98f60" stroke="#98a2ad" points="1917.24,-1047.59 1911.84,-1042.19 1917.24,-1036.79 1922.64,-1042.19 1917.24,-1047.59"></polygon>
+</g>
+
+<g id="node56" class="node" data-tippy-content="188020459596">
+<polygon fill="#f98f60" stroke="#98a2ad" points="2438.34,-988.19 2430.24,-995.39 2430.24,-980.99 2438.34,-988.19"></polygon>
+</g>
+
+<g id="node57" class="node" data-tippy-content="188020459620">
+<polygon fill="#f98f60" stroke="#98a2ad" points="2198.27,-877.59 2192.87,-872.19 2198.27,-866.79 2203.67,-872.19 2198.27,-877.59"></polygon>
+</g>
+
+<g id="node58" class="node" data-tippy-content="188020460256">
+<polygon fill="#f98f60" stroke="#98a2ad" points="4414.09,-881.19 4405.99,-888.39 4405.99,-873.99 4414.09,-881.19"></polygon>
+</g>
+
+<g id="node59" class="node" data-tippy-content="188020459656">
+<polygon fill="#f98f60" stroke="#98a2ad" points="4709.46,-941.59 4704.06,-936.19 4709.46,-930.79 4714.86,-936.19 4709.46,-941.59"></polygon>
+</g>
+
+<g id="node60" class="node" data-tippy-content="188020460388">
+<polygon fill="#f98f60" stroke="#98a2ad" points="6052.99,-975.19 6044.89,-982.39 6044.89,-967.99 6052.99,-975.19"></polygon>
+</g>
+
+<g id="node61" class="node" data-tippy-content="188020512772">
+<polygon fill="#f98f60" stroke="#98a2ad" points="5001.37,-425.19 4993.27,-432.39 4993.27,-417.99 5001.37,-425.19"></polygon>
+</g>
+
+<g id="node62" class="node" data-tippy-content="188020460436">
+<polygon fill="#f98f60" stroke="#98a2ad" points="5534.55,-445.19 5526.45,-452.39 5526.45,-437.99 5534.55,-445.19"></polygon>
+</g>
+
+<g id="node63" class="node" data-tippy-content="188020512904">
+<polygon fill="#f98f60" stroke="#98a2ad" points="6319.27,-104.19 6311.17,-111.39 6311.17,-96.99 6319.27,-104.19"></polygon>
+</g>
+
+<g id="node64" class="node" data-tippy-content="188020513084">
+<polygon fill="#f98f60" stroke="#98a2ad" points="7529.39,-26.19 7521.29,-33.39 7521.29,-18.99 7529.39,-26.19"></polygon>
+</g>
+
+<g id="node65" class="node" data-tippy-content="188020513168">
+<polygon fill="#f98f60" stroke="#98a2ad" points="4408.69,-416.59 4403.29,-411.19 4408.69,-405.79 4414.09,-411.19 4408.69,-416.59"></polygon>
+</g>
+
+<g id="node66" class="node" data-tippy-content="188020513108">
+<polygon fill="#f98f60" stroke="#98a2ad" points="5001.37,-658.19 4993.27,-665.39 4993.27,-650.99 5001.37,-658.19"></polygon>
+</g>
+
+<g id="node67" class="node" data-tippy-content="188020513204">
+<polygon fill="#f98f60" stroke="#98a2ad" points="4408.69,-837.59 4403.29,-832.19 4408.69,-826.79 4414.09,-832.19 4408.69,-837.59"></polygon>
+</g>
+
+<g id="node68" class="node" data-tippy-content="188010766000">
+<polygon fill="#f98f60" stroke="#98a2ad" points="1637.37,-1103.59 1631.97,-1098.19 1637.37,-1092.79 1642.77,-1098.19 1637.37,-1103.59"></polygon>
+</g>
+
+<g id="node69" class="node" data-tippy-content="188020513216">
+<polygon fill="#f98f60" stroke="#98a2ad" points="4408.69,-779.59 4403.29,-774.19 4408.69,-768.79 4414.09,-774.19 4408.69,-779.59"></polygon>
+</g>
+
+<g id="node70" class="node" data-tippy-content="188020459728">
+<polygon fill="#f98f60" stroke="#98a2ad" points="2967.8,-268.59 2962.4,-263.19 2967.8,-257.79 2973.2,-263.19 2967.8,-268.59"></polygon>
+</g>
+
+<g id="node71" class="node" data-tippy-content="188020460016">
+<polygon fill="#f98f60" stroke="#98a2ad" points="3455.12,-940.59 3449.72,-935.19 3455.12,-929.79 3460.52,-935.19 3455.12,-940.59"></polygon>
+</g>
+
+<g id="node72" class="node" data-tippy-content="188020460412">
+<polygon fill="#f98f60" stroke="#98a2ad" points="4408.69,-369.59 4403.29,-364.19 4408.69,-358.79 4414.09,-364.19 4408.69,-369.59"></polygon>
+</g>
+
+<g id="node73" class="node" data-tippy-content="188020513228">
+<polygon fill="#f98f60" stroke="#98a2ad" points="4408.69,-721.59 4403.29,-716.19 4408.69,-710.79 4414.09,-716.19 4408.69,-721.59"></polygon>
+</g>
+
+<g id="node74" class="node" data-tippy-content="188010766192">
+<polygon fill="#f98f60" stroke="#98a2ad" points="1637.37,-1051.59 1631.97,-1046.19 1637.37,-1040.79 1642.77,-1046.19 1637.37,-1051.59"></polygon>
+</g>
+
+<g id="node75" class="node" data-tippy-content="188020513240">
+<polygon fill="#f98f60" stroke="#98a2ad" points="4408.69,-663.59 4403.29,-658.19 4408.69,-652.79 4414.09,-658.19 4408.69,-663.59"></polygon>
+</g>
+
+<g id="node76" class="node" data-tippy-content="188020513252">
+<polygon fill="#f98f60" stroke="#98a2ad" points="4408.69,-616.59 4403.29,-611.19 4408.69,-605.79 4414.09,-611.19 4408.69,-616.59"></polygon>
+</g>
+
+<g id="node77" class="node" data-tippy-content="188020513120">
+<polygon fill="#f98f60" stroke="#98a2ad" points="5001.37,-583.19 4993.27,-590.39 4993.27,-575.99 5001.37,-583.19"></polygon>
+</g>
+
+<g id="node78" class="node" data-tippy-content="188020460400">
+<polygon fill="#f98f60" stroke="#98a2ad" points="2203.67,-923.19 2195.57,-930.39 2195.57,-915.99 2203.67,-923.19"></polygon>
+</g>
+
+<g id="node79" class="node" data-tippy-content="188020460448">
+<polygon fill="#f98f60" stroke="#98a2ad" points="5534.55,-520.19 5526.45,-527.39 5526.45,-512.99 5534.55,-520.19"></polygon>
+</g>
+
+<g id="node80" class="node" data-tippy-content="188020513132">
+<polygon fill="#f98f60" stroke="#98a2ad" points="5001.37,-716.19 4993.27,-723.39 4993.27,-708.99 5001.37,-716.19"></polygon>
+</g>
+</g>
+</svg></body></html>

@@ -1,7 +1,6 @@
 
 
-
-fresh_makeup_water_temperature:
+makeup_water_temperature:
   value: 33
   metadata:
     description: "Fresh process makeup water inlet temperature"
@@ -14,6 +13,19 @@ fresh_makeup_water_temperature:
       Temperature of make up water from the cooling tower used for the process
       This is the value Kubis et al used
       Seider design book specifies process water inlet temp of 90 F (32.2 C) from a cooling tower
+
+
+makeup_water_pressure:
+  value: 506625
+  metadata:
+    description: "Fresh process makeup water inlet pressure"
+    units: "Pascal"
+    source: >-
+      Kubis et al 2023 (https://doi.org/10.1039/d3se00353a)
+      From their Aspen models
+    notes: >-
+      5 atm converted to Pa (5 * 101325)
+    
 
 
 solids_loading:
@@ -31,3 +43,14 @@ solids_loading:
       20.1 wt% in two of their scenarios. 
       To convert to wt% multiply value by 100
       
+
+
+pastuerization_temp:
+  value: 378.15
+  metadata:
+    description: "Pastuerization temperature"
+    units: "degC"
+    source: >-
+      Kubis et al 2023 (https://doi.org/10.1039/d3se00353a) 
+    notes: >-
+      105 C converted to K (105+273.15)
