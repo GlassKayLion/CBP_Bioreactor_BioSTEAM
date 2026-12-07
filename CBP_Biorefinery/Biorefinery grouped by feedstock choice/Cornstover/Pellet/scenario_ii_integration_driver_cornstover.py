@@ -171,6 +171,10 @@ from feedwater_preheater import build_feedwater_preheater  # noqa: E402
 
 # --- Task 4 -----------------------------------------------------------------
 from biogas_boiler_turbine_split import build_biogas_boiler_turbine_split  # noqa: E402
+# ADDED 2026-12-07 (decided by Kay Glass): send 79% of the biogas to the steam boiler and 21% to the gas
+# turbine, in every build. Departs from Kubis & Lynd 2023 p. 3847 (61% / 39%, the shared module's default
+# BOILER_SPLIT_FRACTION). NO literature source for 0.79: it is Kay's choice.
+BIOGAS_SPLIT_TO_BOILER = 0.79
 # 2026-10-19: Cornstover-local single-shaft electrical accounting for the
 # gas turbine (HANDOFF_biogas_turbine_2026-10-19.md). Replaces the shared
 # builder's silent BioSTEAM defaults (expander 0.65 generator, compressors
@@ -292,7 +296,8 @@ def _apply_tier_a_task4_biogas_split_turbine(FE, report):
         print("  [Tier A / Task4] SKIPPED -- FE.BT.ins[1] has zero flow.")
         return
 
-    splitter = build_biogas_boiler_turbine_split(combined_gas, ID='BiogasSplit')
+    splitter = build_biogas_boiler_turbine_split(combined_gas, ID='BiogasSplit',
+                                                 split_to_boiler=BIOGAS_SPLIT_TO_BOILER)
     # Route the 61% fraction back into the boiler; this REASSIGNS
     # FE.BT.ins[1] to the splitter's boiler-bound outlet (post-hoc
     # attribute assignment on the live FE.BT instance -- exactly the same
@@ -405,8 +410,8 @@ def _apply_tier_a_task4_biogas_split_turbine(FE, report):
         'net_power_kW': turbine_train['net_power_kW'],
     }
     print(f"  [Tier A / Task4] Combined gas {F_mass_before:,.0f} kg/hr split "
-          f"-> boiler {splitter.outs[0].F_mass:,.0f} kg/hr (61%), "
-          f"turbine {splitter.outs[1].F_mass:,.0f} kg/hr (39%); "
+          f"-> boiler {splitter.outs[0].F_mass:,.0f} kg/hr ({BIOGAS_SPLIT_TO_BOILER:.0%}), "
+          f"turbine {splitter.outs[1].F_mass:,.0f} kg/hr ({1 - BIOGAS_SPLIT_TO_BOILER:.0%}); "
           f"turbine net power {turbine_train['net_power_kW']:,.0f} kW")
     return splitter, turbine_train
 

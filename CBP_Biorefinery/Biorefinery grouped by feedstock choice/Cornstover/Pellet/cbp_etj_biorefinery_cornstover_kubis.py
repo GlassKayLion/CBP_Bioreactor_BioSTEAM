@@ -690,6 +690,21 @@ def _insert_pasteurization_unit(FE, cbp_sys, verbose: bool = True):
 _COST_YEAR_BUILT_IN_PROCESS = None  # set by the first build; see the guard in the function
 
 
+# Feedstock-handling purchase cost (USD at CE 522) at 94,697 kg/h, as implemented in BioSTEAM (FeedStockHandling,
+# biorefineries/cellulosic/units.py:848-849). Same total as the eight FEEDSTOCK HANDLING items of the Kubis & Lynd 2023
+# TEA workbook (TEA_Economics_6.22.23.xlsm, CAPEX rows 10-17: conveyors, dome reclaim, truck scale, dumper and hopper,
+# storage dome, belt scale, dust collection). No size-reduction equipment is in that list. Used for cost_year='2024' only.
+FEEDSTOCK_HANDLING_COST_USD_CE522 = 13_329_690
+
+# Boiler efficiency (LHV basis, BioSTEAM BoilerTurbogenerator's default basis), every build. ADDED 2026-12-07,
+# decided by Kay Glass: 0.90, a midpoint between Humbird et al. 2011 (0.80, as stated by Kay; also BioSTEAM's
+# default, biosteam/facilities/_boiler_turbogenerator.py:169) and Kubis & Lynd 2023 (0.97,
+# TEA_Economics_6.22.23.xlsm OPEX!B12, labelled "NREL", basis not stated). The range is varied in the
+# uncertainty analysis as Uniform(0.80, 0.97) (ua_rules_2026_10_21.add_boiler_efficiency).
+BOILER_EFFICIENCY_LHV = 0.90
+BOILER_EFFICIENCY_RANGE = (0.80, 0.97)
+
+
 def build_integrated_biorefinery(
     feedstock_total_flow: float = FEEDSTOCK_TOTAL_FLOW,  # kg/hr; Lynd et al.[1] Table S.1
     X_substrate: float = 0.88,                # user-defined; see gsa_saf.py
@@ -832,6 +847,41 @@ def build_integrated_biorefinery(
     # have reset them via load_process_settings().
     bst.settings.CEPCI = cepci
     bst.settings.electricity_price = electricity_price
+
+    # ADDED 2026-12-07 (decided by Kay Glass): cost the feedstock-handling system (U101) in the 2024 builds.
+    #   * 2024 builds (cost_year='2024'): the stover price is for unprocessed biomass (logistics-model estimate),
+    #     so the handling machinery is not in the feedstock price and is costed here.
+    #   * 2019 Kubis validation (cost_year='2019'): left at 0, as Kubis & Lynd 2023 have it. Their $81.37/t is for
+    #     preprocessed stover delivered to the reactor throat (p. 3844), and their total capital leaves feedstock
+    #     handling out (TEA_Economics_6.22.23.xlsm, TCI!D23 = SUM(D11:D20) skips D10 = CAPEX!P18).
+    #   * The cellulosic template zeroes it: CBP_Biorefinery/Cellulosic_Ethanol_BioSTEAM/systems/cellulosic_ethanol.py:95-96
+    #     (U101.cost_items['System'].cost = 0.), reached via CBP_Modified_Biorefinery.Build_Flowsheet.
+    #   * Restored to BioSTEAM's own FeedStockHandling cost line, biorefineries/cellulosic/units.py:848-849:
+    #     13,329,690 USD at 94,697 kg/h, CE 522, n 0.6, BM 1.7 (= Kubis workbook CAPEX rows 10-17; see the constant).
+    #   * cost_items belongs to the class, so the line is shared by every FeedStockHandling unit in the Python
+    #     session. The template zeroes it on every build, and each cost_year runs in its own process (check above).
+    if cost_year == '2024':
+        _fh = FE.unit.U101.cost_items['System']
+        if (_fh.S, _fh.CE, _fh.n) != (94697, 522, 0.6):
+            raise RuntimeError(f"U101 'System' cost item is not the expected BioSTEAM FeedStockHandling line "
+                               f"(S={_fh.S}, CE={_fh.CE}, n={_fh.n}); feedstock-handling cost not restored")
+        _fh.cost = FEEDSTOCK_HANDLING_COST_USD_CE522
+
+    # ADDED 2026-12-07 (decided by Kay Glass), every build:
+    #   * U401.approx_duty = False. BioSTEAM's MolecularSieve shortcut adds 1,429.65 kJ/kg of steam and
+    #     -55.51 kJ/kg of cooling (biosteam/units/molecular_sieve.py:104-109; no source given), and the
+    #     cellulosic template charges it on the PRODUCT (outs[1]) instead of the regenerant (~9.5 MW in the
+    #     Kubis 2019 build). BioSTEAM's corn biorefinery turns it off too (biorefineries/corn/systems.py:209).
+    #     The regenerant returns to the rectifier as vapour; its heat leaves through the rectifier condenser.
+    #     The sieve's capital and power (151 kW at 22,687 kg/h) are unchanged.
+    #   * BT.boiler_efficiency = BOILER_EFFICIENCY_LHV (see the constant).
+    _sieve, _bt = FE.unit.U401, FE.unit.BT
+    if type(_sieve).__name__ != 'MolecularSieve' or not hasattr(_sieve, 'approx_duty'):
+        raise RuntimeError(f'U401 is {type(_sieve).__name__}, not the BioSTEAM MolecularSieve')
+    if getattr(_bt, 'boiler_efficiency_basis', None) != 'LHV':
+        raise RuntimeError(f"BT boiler efficiency basis is {getattr(_bt, 'boiler_efficiency_basis', None)!r}, not 'LHV'")
+    _sieve.approx_duty = False
+    _bt.boiler_efficiency = BOILER_EFFICIENCY_LHV
 
     if cost_year == '2019':
         # ------------------------------------------------------------------

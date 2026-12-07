@@ -211,7 +211,7 @@ from biosteam.evaluation.evaluation_tools.parameter import Setter, CostItemSette
 __all__ = ('LB_FRAC', 'UB_FRAC', 'NONCAPITAL_FRAC', 'CATALYST_FRAC', 'rule_triangle',
            'rule_uniform', 'apply_ua_rules',
            'add_r337_reaction_parameters', 'add_process_parameters', 'add_operating_hours',
-           'add_etj_reaction_parameters',
+           'add_boiler_efficiency', 'add_etj_reaction_parameters',
            'add_etj_equipment_cost_multipliers', 'dump_parameters')
 
 LB_FRAC = 0.15          # capital parameters (Triangle), Loh et al. 2002 p. 3
@@ -993,6 +993,30 @@ def add_operating_hours(model, reg, tea):
          units='hr/yr', baseline=base, distribution=shape.Uniform(lo, hi),
          target=('attr', id(tea), 'operating_days'))
     print(f"  [UA] operating hours: Uniform({lo:,.0f}, {hi:,.0f}) hr/yr")
+
+
+
+def add_boiler_efficiency(model, reg, FE):
+    """Boiler efficiency (LHV basis), ADDED 2026-12-07 (Kay Glass): Uniform(0.80, 0.97), baseline 0.90.
+    Lower bound Humbird et al. 2011 (as stated by Kay; also BioSTEAM's default), upper bound Kubis & Lynd
+    2023 (TEA_Economics_6.22.23.xlsm OPEX!B12, "NREL"). The range mean (0.885) is 0.015 below the baseline.
+    Sets BT.boiler_efficiency, which BoilerTurbogenerator._design reads on every simulation
+    (biosteam/facilities/_boiler_turbogenerator.py: H_content = B_eff * H_combustion)."""
+    from cbp_etj_biorefinery_cornstover_kubis import BOILER_EFFICIENCY_LHV, BOILER_EFFICIENCY_RANGE
+    BT = FE.unit.BT
+    base = float(BT.boiler_efficiency)
+    if abs(base - BOILER_EFFICIENCY_LHV) > 1e-12 or BT.boiler_efficiency_basis != 'LHV':
+        raise RuntimeError(f'BT boiler efficiency {base} ({BT.boiler_efficiency_basis}) is not the expected '
+                           f'baseline {BOILER_EFFICIENCY_LHV} (LHV)')
+    lo, hi = BOILER_EFFICIENCY_RANGE
+
+    def set_boiler_efficiency(e, _bt=BT):
+        _bt.boiler_efficiency = e
+    _add(model, reg, 'ADDED (Kay 2026-12-07); Uniform(Humbird 0.80, Kubis 0.97), baseline 0.90',
+         set_boiler_efficiency, name='Boiler efficiency (LHV)', element=BT, units='-',
+         baseline=base, distribution=shape.Uniform(lo, hi),
+         target=('attr', id(BT), 'boiler_efficiency'))
+    print(f"  [UA] boiler efficiency: Uniform({lo}, {hi}), baseline {base}")
 
 
 # SI Table S9 gives a source only for the dehydration pressure range (patent WO2007134415A2,

@@ -466,6 +466,72 @@ def _axe_denaturant(FE):
     print("  [denaturant] M701.denaturant_fraction set to 0 (no denaturant in the SAF system)")
 
 
+def _drop_orphan_slurry_mixer(pellet_result):
+    """ADDED 2026-12-04 (approved by Kay Glass): take the orphan 'slurry_mixer' out of
+    the system. biosteam's create_coheat_and_power_system builds 'slurry_mixer' to feed
+    the boiler's solid-fuel inlet BT.ins[0] (biosteam/facilities/systems.py:187-203).
+    The pellet scenario sends the lignin cake to the pellet train and puts the empty
+    stream PLT_empty_solid_fuel on BT.ins[0] instead (pellet_scenario_poplar.py:368-385),
+    so slurry_mixer is left with no inlets, one outlet (s66) that goes nowhere, and no
+    cost or utility. It was still listed in the system,
+    so it showed up as a stand-alone unit in the diagram and the stream table.
+    Removing it changes no number (SAF B MSSP identical to all printed digits,
+    checked 2026-12-04). It is removed only if it still has no inlets, no outlet
+    sink and no cost, and the boiler's autopopulate option is off (when on, biosteam's
+    autopopulate_combustibles specification refills slurry_mixer's inlets if gas_mixer
+    also has none, and otherwise switches autopopulate off, systems.py:206-215; the
+    guard is deliberately cautious); otherwise nothing is changed and a message is
+    printed.
+    Its outlet s66 is then emptied: it still holds the lignin flow from before the
+    diversion (about 47,000 kg/h, traced 2026-12-04), which the system simulation used
+    to clear by running the mixer, and nothing runs it once it is out of the system.
+    The system is rebuilt from the remaining units with bst.System.from_units, as the
+    Tier A and Tier B splices do (tier_b_live_splice_cornstover.py:400-424), but under
+    the SAME ID (Tier B appends '_tierb_resim'), so biosteam issues a RuntimeWarning
+    "<System: ...> has been replaced in registry" (like the other registry warnings of
+    this build). Only operating_hours is carried over (as in those splices); it is not
+    simulated here because the Tier A splice re-simulates it next. Strict mode (the
+    default) requires that: run_tier_a_resimulate must be True and _check_tier_a stops
+    the run if the Tier A re-simulation failed."""
+    FE = pellet_result['F']
+    tea = pellet_result['tea']
+    sys_obj = pellet_result['sys']
+    sm = getattr(FE.unit, 'slurry_mixer', None)
+    if sm is None or sm not in sys_obj.units:
+        print("  [slurry_mixer] not in the system; nothing removed")
+        return False
+    # The outlet is not required to be empty here (stale content, see the docstring);
+    # it is emptied below once the mixer is out of the system.
+    BT = getattr(FE.unit, 'BT', None)
+    if BT is None:
+        print("  [slurry_mixer] no boiler 'BT' in the flowsheet; nothing removed")
+        return False
+    orphan = (not getattr(BT, 'autopopulate', False)
+              and not sm.ins
+              and all(s.sink is None for s in sm.outs)
+              and not sm.heat_utilities
+              and not sm.power_utility.rate
+              and not sm.purchase_costs)
+    if not orphan:
+        print("  [slurry_mixer] still connected, costed or autopopulated; NOT removed")
+        return False
+    if getattr(tea.system, 'operating_hours', None) is not None:
+        operating_hours = tea.system.operating_hours
+    else:
+        operating_hours = sys_obj.operating_hours
+    new_sys = bst.System.from_units(sys_obj.ID, units=[u for u in sys_obj.units if u is not sm])
+    if operating_hours is not None:
+        new_sys.operating_hours = operating_hours
+    pellet_result['sys'] = new_sys
+    tea.system = new_sys
+    new_sys._TEA = tea  # System.TEA back-reference; not set by assigning tea.system
+    for s in sm.outs:
+        s.empty()  # clear the stale pre-diversion content (see the docstring)
+    print("  [slurry_mixer] orphan slurry_mixer removed from the system "
+          "(no inlets, outlet s66 with no sink emptied, no cost)")
+    return True
+
+
 def _check_denaturant_axed(FE):
     """ADDED 2026-11-17; copied from the same 2024 ethanol script."""
     flow = FE.stream.denaturant.F_mass
@@ -544,6 +610,10 @@ def solve_saf_mssp_config_b_2024(
         baseline_result, pellet_price=pellet_price,
         natural_gas_price=_NATURAL_GAS_PRICE_2024,
     )
+    # ADDED 2026-12-04 (approved by Kay Glass): the pellet scenario leaves biosteam's
+    # slurry_mixer with no inlets and an outlet that goes nowhere; take it out of the
+    # system (see the helper).
+    _drop_orphan_slurry_mixer(pellet_result)
 
     report = {}
     tier_a_report = apply_tier_a_live_splices(

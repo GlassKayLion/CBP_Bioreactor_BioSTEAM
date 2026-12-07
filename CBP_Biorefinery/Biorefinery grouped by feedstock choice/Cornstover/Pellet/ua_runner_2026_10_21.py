@@ -138,7 +138,7 @@ apply_dortmund_gamma_guard()
 from ua_rules_2026_10_21 import (  # noqa: E402
     ELECTRICITY_BOUNDS_2019, ELECTRICITY_BOUNDS_2024, apply_ua_rules,
     add_r337_reaction_parameters, add_process_parameters, add_operating_hours,
-    add_etj_reaction_parameters,
+    add_boiler_efficiency, add_etj_reaction_parameters,
     dump_parameters,
     add_etj_equipment_cost_multipliers,
 )
@@ -287,6 +287,7 @@ def build_model(config):
     add_r337_reaction_parameters(model, reg, FE.R337)
     add_process_parameters(model, reg, FE)   # ADDED 2026-11-17: CSL, urea, solids loading
     add_operating_hours(model, reg, tea)     # ADDED 2026-11-17: Uniform(7,008, 8,410) hr/yr
+    add_boiler_efficiency(model, reg, FE)    # ADDED 2026-12-07: Uniform(0.80, 0.97), baseline 0.90
     if b['saf']:
         add_etj_reaction_parameters(model, reg, FE)
         add_etj_equipment_cost_multipliers(model, reg, FE, tea)
