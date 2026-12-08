@@ -615,3 +615,27 @@ class Consolidated_Bioprocessing_Units(Consolidated_Bioprocessing):
         super()._cost()
         # disc_mill._design() and _cost() called in Consolidated_Bioprocessing._cost().
         # No additional action needed here.
+
+
+# ── Agitator power (CHANGED 2026-12-08, Kay Glass) ──────────────────────────
+# BioSTEAM's NRELBatchBioreactor charges 22.371 kW (30 hp) per agitator at
+# S = 3,785 m3, linear in reactor volume (biosteam/units/nrel_bioreactor.py:62-63).
+# R337 now uses Kubis & Lynd 2023's CBP agitation instead: 1,319.04486 kW for
+# 21 x 1,000,000-gal fermentors (Aspen work stream WCBP; TEA_Mastersheet_6.22.23.xlsx
+# Elec.!X27, Scenario II), i.e. 62.81 kW per agitator at 3,785 m3, keeping BioSTEAM's
+# volume scaling. Method behind WCBP is not documented in the paper or workbook:
+# confirm with the Lynd group. Only R337's classes get the copy; BioSTEAM's shared
+# cost item is untouched.
+KUBIS_CBP_AGITATION_KW = 1319.04486          # TEA_Mastersheet_6.22.23.xlsx Elec.!X27
+KUBIS_N_FERMENTORS = 21                      # TEA_Economics_6.22.23.xlsm CAPEX!B22
+AGITATOR_KW_PER_VESSEL = KUBIS_CBP_AGITATION_KW / KUBIS_N_FERMENTORS   # = 62.81 kW
+AGITATOR_KW_BIOSTEAM = 22.371                # BioSTEAM / Humbird default (UA lower bound)
+
+_agitator_item = Consolidated_Bioprocessing.cost_items['Agitators'].copy()
+if abs(_agitator_item.kW - AGITATOR_KW_BIOSTEAM) > 1e-9 or _agitator_item.S != 3785:
+    raise RuntimeError('BioSTEAM agitator cost item changed (expected kW 22.371 at '
+                       f'S 3785); got kW {_agitator_item.kW}, S {_agitator_item.S}')
+_agitator_item.kW = AGITATOR_KW_PER_VESSEL
+for _cls in (Consolidated_Bioprocessing, Consolidated_Bioprocessing_Units):
+    _cls.cost_items = {**_cls.cost_items, 'Agitators': _agitator_item}
+del _cls

@@ -211,7 +211,7 @@ from biosteam.evaluation.evaluation_tools.parameter import Setter, CostItemSette
 __all__ = ('LB_FRAC', 'UB_FRAC', 'NONCAPITAL_FRAC', 'CATALYST_FRAC', 'rule_triangle',
            'rule_uniform', 'apply_ua_rules',
            'add_r337_reaction_parameters', 'add_process_parameters', 'add_operating_hours',
-           'add_boiler_efficiency', 'add_etj_reaction_parameters',
+           'add_boiler_efficiency', 'add_agitator_power', 'add_etj_reaction_parameters',
            'add_etj_equipment_cost_multipliers', 'dump_parameters')
 
 LB_FRAC = 0.15          # capital parameters (Triangle), Loh et al. 2002 p. 3
@@ -1017,6 +1017,36 @@ def add_boiler_efficiency(model, reg, FE):
          baseline=base, distribution=shape.Uniform(lo, hi),
          target=('attr', id(BT), 'boiler_efficiency'))
     print(f"  [UA] boiler efficiency: Uniform({lo}, {hi}), baseline {base}")
+
+
+def add_agitator_power(model, reg, FE):
+    """R337 agitator power per vessel, ADDED 2026-12-08 (Kay Glass): Uniform(22.371, 62.81) kW at
+    3,785 m3, baseline 62.81 (Kubis & Lynd 2023 CBP agitation, TEA_Mastersheet_6.22.23.xlsx
+    Elec.!X27, 1,319.04486 kW / 21 fermentors). Lower bound: BioSTEAM's NRELBatchBioreactor
+    default, 30 hp (nrel_bioreactor.py:62-63; module cites Humbird et al. 2011, not checked).
+    Sets the kW of R337's own 'Agitators' cost item (cbp_reactor.py), which _decorated_cost
+    reads on every costing (biosteam/units/decorators/_cost.py:150-155)."""
+    from cbp_reactor import AGITATOR_KW_PER_VESSEL, AGITATOR_KW_BIOSTEAM
+    R337 = FE.unit.R337
+    item = R337.cost_items['Agitators']
+    base = float(item.kW)
+    if abs(base - AGITATOR_KW_PER_VESSEL) > 1e-9:
+        raise RuntimeError(f'R337 agitator kW {base} is not the expected baseline {AGITATOR_KW_PER_VESSEL}')
+    lo, hi = AGITATOR_KW_BIOSTEAM, AGITATOR_KW_PER_VESSEL
+    # load_default_parameters already made a +/-20% 'kW' parameter on this same cost item;
+    # this sourced range replaces it (same target, so _check would otherwise flag it).
+    n = _purge(model, lambda p: isinstance(p.setter, CostItemSetter) and p.setter.item is item
+               and p.setter.key == 'kW', 'R337 agitator kW default (replaced by sourced range)')
+    if n != 1:
+        raise RuntimeError(f'expected 1 default R337 agitator kW parameter, removed {n}')
+
+    def set_agitator_kW(kW, _item=item):
+        _item.kW = kW
+    _add(model, reg, 'ADDED (Kay 2026-12-08); Uniform(BioSTEAM/Humbird 22.371, Kubis 62.81) kW per '
+         'agitator at 3,785 m3, baseline 62.81', set_agitator_kW, name='R337 agitator power',
+         element=R337, units='kW/agitator', baseline=base, distribution=shape.Uniform(lo, hi),
+         target=('cost_item', id(item), 'kW'))
+    print(f"  [UA] R337 agitator power: Uniform({lo}, {hi:.4f}) kW, baseline {base:.4f}")
 
 
 # SI Table S9 gives a source only for the dehydration pressure range (patent WO2007134415A2,
