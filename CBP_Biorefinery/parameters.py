@@ -248,7 +248,9 @@ X_XYLOSE_SUCCINATE  = 0.0090            # Xylose -> SuccinicAcid; [2,3]
 CSL_H2O     = 0.50                      # water fraction in CSL
 CSL_LACTIC  = 0.25                      # lactic acid fraction in CSL
 CSL_PROTEIN = 0.25                      # protein fraction in CSL
-CSL_CONV    = 0.50                      # CSL decomposition reaction conversion (wt -> mol basis)
+CSL_CONV    = 1.00                      # CSL decomposition reaction conversion; [3] uses 1.0000
+                                        # (biorefineries cellulosic/units.py:470). CHANGED 2026-12-08
+                                        # (Kay Glass) from 0.50, which left half the CSL undecomposed.
 
 # Growth reaction co-consumption: CSL and DAP per mol sugar consumed.
 # Z. mobilis stoichiometry placeholder; Humbird et al.[2] Table 14.

@@ -58,11 +58,11 @@ M1,Mixer,None,0.0,0.0
 T6_LiveCleanSteamFeedPump,Pump,None,0.0,0.0
 M2,Mixer,None,0.0,0.0
 slurry_mixer,Mixer,None,0.0,0.0
-CIP,CIPpackage,None,0.0,0.0
+ADP,AirDistributionPackage,None,0.0,0.0
 FWT,FireWaterTank,None,0.0,0.0
+CIP,CIPpackage,None,0.0,0.0
 BT,SteamOnlyDutyScaledCorrectedGasFiredBoilerTurbogenerator,low_pressure_steam,0.0,156808552.96428984
 BT,SteamOnlyDutyScaledCorrectedGasFiredBoilerTurbogenerator,cooling_water,0.0,122961.17956736684
 CWP,ChilledWaterPackage,None,0.0,0.0
-ADP,AirDistributionPackage,None,0.0,0.0
 CT,CorrectedCoolingTower,cooling_water,100967277.51197696,0.0
 PWC,ProcessWaterCenter,None,0.0,0.0

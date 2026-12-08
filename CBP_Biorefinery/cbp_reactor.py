@@ -327,6 +327,18 @@ Design parameters:
         #   1/2's value; Scenario 4's Table S.2 row states 88.2% uniformly across
         #   'glucose, xylose, etc.' -- Kubis validation audit)
         # Byproduct reactions adapted from Humbird et al[2] / Cortes-Peña et al[3].
+        #
+        # Byproduct totals (CHANGED 2026-12-08, Kay Glass; option 1): Humbird's
+        # byproduct compounds and their relative split are kept, but each sugar's
+        # byproduct extents are scaled so they sum to Kubis's "Conversion to
+        # Byproducts" = 4.75% of solubilized sugar (Kubis & Lynd 2023 ESI Appendix A.2;
+        # TEA_Mastersheet_6.22.23.xlsx Fermentation Table E17), divided by 0.97 for
+        # the same post-loss basis as the 0.04897 cell-growth extent. Before this,
+        # C6 byproducts summed to 0.010 and C5 to 0.058, which left 5.9% of the
+        # glucose unfermented (1,674 kg/h vs Kubis 554 kg/h).
+        _byp_total = 0.0475 / 0.97                              # = 0.04897
+        _c6_scale = _byp_total / (0.0040 + 0.0060)              # glycerol + succinate
+        _c5_scale = _byp_total / (0.0030 + 0.0460 + 0.0090)     # glycerol + xylitol/arabitol + succinate
         self.fermentation = ParallelRxn([
             # Primary ethanol; Lynd et al[1], Table S.2
             Rxn('Glucose -> 2 Ethanol + 2 CO2',
@@ -341,11 +353,11 @@ Design parameters:
 
             # Glycerol byproduct; Humbird et al[2] / Cortes-Peña et al[3]   
             Rxn('Glucose + 2 H2O -> 2 Glycerol + O2',
-                'Glucose', 0.0040, chemicals),                                        # [2,3]
+                'Glucose', 0.0040 * _c6_scale, chemicals),                                        # [2,3]
 
             # Succinate byproduct; Humbird et al[2] / Cortes-Peña et al[3]
             Rxn('Glucose + 2 CO2 -> 2 SuccinicAcid + O2',
-                'Glucose', 0.0060, chemicals),                                        # [2,3]
+                'Glucose', 0.0060 * _c6_scale, chemicals),                                        # [2,3]
 
             # Xylose → ethanol; Lynd et al[1], Table S.2, Scenario 4 (88.2% of
             # glucose, xylose, etc.). CORRECTED 2026-09-02 -- was 0.8500 (Scenario
@@ -362,11 +374,11 @@ Design parameters:
 
             # Xylose byproducts; Humbird et al[2] / Cortes-Peña et al[3]
             Rxn('3 Xylose + 5 H2O -> 5 Glycerol + 2.5 O2',
-                'Xylose', 0.0030, chemicals),                                         # [2,3]
+                'Xylose', 0.0030 * _c5_scale, chemicals),                                         # [2,3]
             Rxn('Xylose + H2O -> Xylitol + 0.5 O2',
-                'Xylose', 0.0460, chemicals),                                         # [2,3]
+                'Xylose', 0.0460 * _c5_scale, chemicals),                                         # [2,3]
             Rxn('3 Xylose + 5 CO2 -> 5 SuccinicAcid + 2.5 O2',
-                'Xylose', 0.0090, chemicals),                                         # [2,3]
+                'Xylose', 0.0090 * _c5_scale, chemicals),                                         # [2,3]
 
             # -- Galactose (C6H12O6, same entry point as Glucose via the Leloir
             # pathway -> glucose-6-phosphate) -- mirrors Glucose's 4 reactions
@@ -380,9 +392,9 @@ Design parameters:
                 reactant='Galactose', X=0.04897, chemicals=chemicals,                # Kubis SI Table 2 (Item 7): 0.0475/0.97
                 correct_atomic_balance=False),
             Rxn('Galactose + 2 H2O -> 2 Glycerol + O2',                              # index 11
-                'Galactose', 0.0040, chemicals),
+                'Galactose', 0.0040 * _c6_scale, chemicals),
             Rxn('Galactose + 2 CO2 -> 2 SuccinicAcid + O2',                          # index 12
-                'Galactose', 0.0060, chemicals),
+                'Galactose', 0.0060 * _c6_scale, chemicals),
 
             # -- Mannose (C6H12O6, same entry point as Glucose via mannose-6-P
             # isomerase -> fructose-6-P) -- mirrors Glucose's 4 reactions exactly.
@@ -392,9 +404,9 @@ Design parameters:
                 reactant='Mannose', X=0.04897, chemicals=chemicals,                 # Kubis SI Table 2 (Item 7): 0.0475/0.97
                 correct_atomic_balance=False),
             Rxn('Mannose + 2 H2O -> 2 Glycerol + O2',                                # index 15
-                'Mannose', 0.0040, chemicals),
+                'Mannose', 0.0040 * _c6_scale, chemicals),
             Rxn('Mannose + 2 CO2 -> 2 SuccinicAcid + O2',                            # index 16
-                'Mannose', 0.0060, chemicals),
+                'Mannose', 0.0060 * _c6_scale, chemicals),
 
             # -- Arabinose (C5H10O5, same PPP entry point as Xylose via
             # arabinose isomerase -> ribulokinase -> epimerase -> D-xylulose-5-P)
@@ -409,11 +421,11 @@ Design parameters:
                 reactant='Arabinose', X=0.04897, chemicals=chemicals,               # Kubis SI Table 2 (Item 7): 0.0475/0.97
                 correct_atomic_balance=False),
             Rxn('3 Arabinose + 5 H2O -> 5 Glycerol + 2.5 O2',                        # index 19
-                'Arabinose', 0.0030, chemicals),
+                'Arabinose', 0.0030 * _c5_scale, chemicals),
             Rxn('Arabinose + H2O -> Arabitol + 0.5 O2',                             # index 20
-                'Arabinose', 0.0460, chemicals),
+                'Arabinose', 0.0460 * _c5_scale, chemicals),
             Rxn('3 Arabinose + 5 CO2 -> 5 SuccinicAcid + 2.5 O2',                    # index 21
-                'Arabinose', 0.0090, chemicals),
+                'Arabinose', 0.0090 * _c5_scale, chemicals),
         ])
 
         # CSL decomposition to constituent pseudo-components.
@@ -422,8 +434,11 @@ Design parameters:
         if 'CSL' in self.chemicals:
             self.CSL_to_constituents = Rxn(
                 'CSL -> 0.5 H2O + 0.25 LacticAcid + 0.25 Protein',
-                'CSL', 0.50, chemicals, basis='wt',
+                'CSL', 1.00, chemicals, basis='wt',
             )                                                                         # [2,3]
+            # CHANGED 2026-12-08 (Kay Glass): X 0.50 -> 1.00. BioSTEAM uses 1.0000 in
+            # every CSL_to_constituents (biorefineries cellulosic/units.py:470, 576, 680;
+            # cane/units.py:70); at 0.50 half the CSL left R337 undecomposed (1,322.8 kg/h).
             self.CSL_to_constituents.basis = 'mol'
         else:
             self.CSL_to_constituents = None
