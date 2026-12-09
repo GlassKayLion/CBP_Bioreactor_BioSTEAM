@@ -1,43 +1,36 @@
 # Global imports
-
-from biorefineries.tea import create_cellulosic_ethanol_tea
-from chaospy import distributions as shape
-import biosteam as bst
-import matplotlib as mpl
-from biosteam import stream_kwargs
-import pandas as pd
 import biosteam as bst
 import thermosteam as tmo
-Rxn = tmo.reaction.Reaction
-ParallelRxn = tmo.reaction.ParallelReaction
-from biosteam.units.decorators import cost
-from biorefineries.tea import cellulosic_ethanol_tea
+from biosteam import main_flowsheet as F
 
 # Local files in project
-from CBP_Biorefinery import Cellulosic_Ethanol_BioSTEAM
-from CBP_Biorefinery.cbp_reactor_new import Consolidated_Bioprocessing_Units
 from consolidated_bp.chemicals import create_cellulosic_ethanol_chemicals
 from consolidated_bp.settings import apply_settings
-from consolidated_bp.config import load_parameters
-from consolidated_bp.units import (
-    create_conventional_wastewater_treatment_system,
-    HeatIntegratedBinaryDistillation,
-    PressureFilter
-)
 from consolidated_bp.feedstocks import create_cornstover_stream, calc_solids_loading_water
+from consolidated_bp.units import (
+    PasteurizationTank,
+    Consolidated_Bioprocessing_Units,
+    HeatIntegratedBinaryDistillation,
+    PressureFilter,
+    MolecularSieve,
+    create_conventional_wastewater_treatment_system,
+    create_pellet_system,
+)
+
 parameters = apply_settings()
 
+# Creating chemicals and the thermo object
 chems = create_cellulosic_ethanol_chemicals()
 bst.settings.set_thermo(chems)    
 
 
+# Creating the cornstover stream
 cornstover_in = create_cornstover_stream(chems)
-
 
 # FeedstockHandling is just a cost decorator that uses economy of scale scale up wih the 
 # sizing unit specified, in this case, it is sized with respect to the flow rate of feed
 
-CBP_FEED_HANDLER = bst.units.FeedStockHandling('CBP_FEED_HANDLER', ins=cornstover_in)
+feed_handler = bst.units.FeedStockHandling('U101', ins=cornstover_in, outs = 'handled_feed')
 
 
 water_required = calc_solids_loading_water(
@@ -51,14 +44,13 @@ water_for_solids_loading = bst.Stream(
     'water_for_solids_loading',
     Water=water_required,
     units='kg/hr',
-    P = 5*101325,               
-    T= parameters["process"]["fresh_makeup_water_temperature"]["value"] + 273.15,                  
+    P = parameters["process"]["makeup_water_pressure"]["value"],               
+    T= parameters["process"]["makeup_water_temperature"]["value"] + 273.15,                  
     price=parameters["economic"]["fresh_makeup_water"]["value"]
 )
 
-
 # Recycle stream which is the basically the saturated and pressurized steam generated from the heat recovery
-# Loop of the rectification colmmn
+# loop of the rectification colmmn
 pressurized_recovered_steam = bst.Stream(
     'pressurized_recovered_steam',
     Water=0,
@@ -67,12 +59,14 @@ pressurized_recovered_steam = bst.Stream(
 )
 
 
+
+
 makeup_water = water_required - pressurized_recovered_steam.imass['Water']
 water_for_solids_loading.imass['Water'] = makeup_water
 
 # Recover heat from the 105°C slurry to preheat dilution water.
 process_water_heater = bst.HXprocess(
-    'process_water_heater',
+    'H101',
     ins=[water_for_solids_loading, ''],
     outs=['heated_process_water', 'cooled_slurry'],
     dT=5,
@@ -94,10 +88,10 @@ def update_makeup_water():
 
 
 # First mix only corn stover and preheated dilution water.
-CBP_MIX_SLURRY = bst.Mixer(
-    'CBP_MIX_SLURRY',
+slurry_mixer = bst.Mixer(
+    'M101',
     ins=[
-        CBP_FEED_HANDLER.outs[0],
+        feed_handler.outs[0],
         process_water_heater.outs[0],
     ],
     outs='slurry_mixed',
@@ -106,10 +100,9 @@ CBP_MIX_SLURRY = bst.Mixer(
 
 
 # Water at 50°C does not ensure that the mixed slurry is at 50°C.
-# This unit establishes the requested slurry temperature explicitly.
 slurry_temperature_conditioner = bst.HXutility(
-    'slurry_temperature_conditioner',
-    ins=CBP_MIX_SLURRY.outs[0],
+    'H102',
+    ins=slurry_mixer.outs[0],
     outs='slurry_at_50C',
     T=50 + 273.15,
 )
@@ -117,7 +110,7 @@ slurry_temperature_conditioner = bst.HXutility(
 
 # Raise slurry pressure before recovered-steam injection.
 slurry_pump = bst.Pump(
-    'slurry_pump',
+    'P101',
     ins=slurry_temperature_conditioner.outs[0],
     outs='pressurized_slurry',
     P=1.2 * 101325,
@@ -126,7 +119,7 @@ slurry_pump = bst.Pump(
 
 # Inject recovered steam after slurry preparation and pressurization.
 steam_slurry_mixer = bst.Mixer(
-    'steam_slurry_mixer',
+    'M102',
     ins=[
         slurry_pump.outs[0],
         pressurized_recovered_steam,
@@ -136,41 +129,73 @@ steam_slurry_mixer = bst.Mixer(
 )
 
 
-# Supply the remaining heat needed to reach 105°C.
+# Supply the remaining heat needed to reach 105°C (pastuerization temperature)
 slurry_heater = bst.HXutility(
-    'slurry_heater',
+    'H103',
     ins=steam_slurry_mixer.outs[0],
     outs='slurry_at_105C',
-    T=105 + 273.15,
+    T=parameters["process"]["pastuerization_temp"]["value"],
     heat_only=True,
 )
 
 
-# The heated slurry supplies heat to incoming dilution water.
-process_water_heater.ins[1] = slurry_heater.outs[0]
+pasteurization_tank = PasteurizationTank(
+    'T101',
+    ins=slurry_heater.outs[0],
+    outs='held_slurry',
+    tau=0.5,          # Residence time, hr
+    V_wf=0.8,         # Working volume / total tank volume
+    T=105 + 273.15,   # Maintained temperature, K
+)
+
+# Recover heat from slurry after its 30-minute hold.
+process_water_heater.ins[1] = pasteurization_tank.outs[0]
+
 
 # This cooled slurry continues to the existing CBP reactor.
 slurry = process_water_heater.outs[1]
 
-handled_feed = CBP_FEED_HANDLER.outs[0]
+handled_feed = feed_handler.outs[0]
 hot_water = process_water_heater.outs[0]
 
 
-UREA_IN = bst.Stream('UREA_IN', Urea = 158.92, units='kg/hr')  
-CSL_IN = bst.Stream(ID = 'CSL_IN', CSL = 2666.67, units='kg/hr')   
 
-CBP_RXR = Consolidated_Bioprocessing_Units(     # CBP reactor
-    ID='CBP_RXR', ins=[slurry, UREA_IN, CSL_IN])
+# Initial guess for the water returning to the mixer.
+heated_process_water = process_water_heater.outs[0]
+heated_process_water.copy_like(water_for_solids_loading)
+
+slurry_heat_recovery = bst.System(
+    'slurry_heat_recovery',
+    path=(
+        slurry_mixer,
+        slurry_temperature_conditioner,
+        slurry_pump,
+        steam_slurry_mixer,
+        slurry_heater,
+        pasteurization_tank,
+        process_water_heater,
+    ),
+    recycle=heated_process_water,
+)
+
+
+
+UREA_IN = bst.Stream('urea for cbp', Urea = 158.92, units='kg/hr')  
+CSL_IN = bst.Stream(ID = 'csl for cbp', CSL = 2666.67, units='kg/hr')   
+
+cbp_reactor = Consolidated_Bioprocessing_Units(     # CBP reactor
+    ID='R201', ins=[slurry, UREA_IN, CSL_IN],
+    outs = ('vent', 'broth'))
 
 
 # Recalculate nutrient doses whenever the reactor runs
-@CBP_RXR.add_specification(run=True)
+@cbp_reactor.add_specification(run=True)
 def update_nutrient_flows():
-    CSL_IN.imass['CSL'] = 0.0064 * CBP_RXR.ins[0].F_mass
-    UREA_IN.imass['Urea'] = 0.387 * CBP_RXR.ins[0].F_vol
+    CSL_IN.imass['CSL'] = 0.0064 * cbp_reactor.ins[0].F_mass
+    UREA_IN.imass['Urea'] = 0.387 * cbp_reactor.ins[0].F_vol
 
-vent = CBP_RXR.outs[0]   # Gaseous stream
-broth = CBP_RXR.outs[1]  # Liquid stream with high ethanol concentration
+vent = cbp_reactor.outs[0]   # Gaseous stream
+broth = cbp_reactor.outs[1]  # Liquid stream with high ethanol concentration
 
 # The outlets of the CBP reactor are at a higher temperature (60 C), than the comparable stream in the conventional 
 # cellulosic ethanol model leaving saccharification and co-fermentation (32C), hence all the downstream unit operations operate at a slightly
@@ -187,8 +212,8 @@ scrubbing_water = bst.Stream(
 
 # Recovers from the reactor vent into scrubbing water
 # So the only thing that is vented is CO2 and O2
-CBP_VENT_SCRUB = bst.VentScrubber(
-    'CBP_VENT_SCRUB',
+vent_scrubber = bst.VentScrubber(
+    'S201',
     ins=[scrubbing_water, vent],
     outs=['scrubbed_vent', 'scrubber_liquid'],
     gas=('CO2', 'NH3', 'O2'),
@@ -200,26 +225,27 @@ water_dosing_factor = (
     scrubbing_water.imol['Water'] / 21202.490455845436
 )
 
-@CBP_VENT_SCRUB.add_specification(run=True)
+@vent_scrubber.add_specification(run=True)
 def update_scrubbing_water():
     scrubbing_water.imol['Water'] = (
-        water_dosing_factor * CBP_VENT_SCRUB.ins[1].F_mass
+        water_dosing_factor * vent_scrubber.ins[1].F_mass
     )
 
 
-# CBP_MIX_BROTHVENT: combine fermented broth with recovered scrubber liquid
-CBP_MIX_BROTHVENT = bst.Mixer(
-    'CBP_MIX_BROTHVENT',
-    ins=[broth, CBP_VENT_SCRUB.outs[1]],
+# Combining fermented broth with recovered scrubber liquid
+broth_scrub_mixer = bst.Mixer(
+    'M201',
+    ins=[broth, vent_scrubber.outs[1]],
     outs='combined_broth',
 )
 
-# CBP_BEERTANK: beer tank before downstream ethanol recovery
-CBP_BEERTANK = bst.units.BeerTank(
-    'CBP_BEERTANK',
-    ins=CBP_MIX_BROTHVENT.outs[0],
+# Beer tank before downstream ethanol recovery
+beer_tank = bst.units.BeerTank(
+    'T201',
+    ins=broth_scrub_mixer.outs[0],
     outs='beer',
 )
+
 
 
 # Denaturant used by the original ethanol recovery model.
@@ -232,23 +258,23 @@ denaturant = bst.Stream(
 )
 
 # Pump incoming beer
-P401 = bst.Pump(
-    'P401',
-    ins=CBP_BEERTANK.outs[0],
+beer_feed_pump = bst.Pump(
+    'P301',
+    ins=beer_tank.outs[0],
     outs='pressurized_beer',
     P=6 * 101325,
 )
 
 # Recover heat from hot column bottoms
 # Inlet 0: cold beer; inlet 1: hot pumped bottoms
-H401 = bst.HXprocess(
-    'H401',
-    ins=[P401.outs[0], ''],
+beer_stillage_heat_ex = bst.HXprocess(
+    'H301',
+    ins=[beer_feed_pump.outs[0], ''],
     outs=['preheated_beer', 'stillage'],
     phase0='l',
     phase1='l',
     U=1.28,
-    dT=10,
+    dT=5,
 )
 
 
@@ -262,59 +288,53 @@ recycled_water = tmo.Stream(Water=1,
                             P=3.9*101325,
                             units='kg/hr')
 
-S401 = PressureFilter('S401', (H401-1, recycled_water))
+stillage_pressure_filter = PressureFilter('S301', (beer_stillage_heat_ex.outs[1], recycled_water))
 
 # Beer column
-D402 = bst.BinaryDistillation(
-    'D402',
-    ins=H401.outs[0],
+beer_column = bst.BinaryDistillation(
+    'D301',
+    ins= beer_stillage_heat_ex.outs[0],
     outs=['distilled_beer', 'beer_column_bottoms'],
     P=3.2 * 101325,
     y_top=0.27,
-    x_bot=3.9106e-04,
-    k=1.4,
+    x_bot=8.9106e-05,
+    k=1.1,
     Rmin=0.001,
     LHK=('Ethanol', 'Water'),
     tray_material='Stainless steel 304',
     vessel_material='Stainless steel 304',
     
 )
-D402.reboiler.U = 1.85
+beer_column.reboiler.U = 1.85
 
 # Pump hot bottoms before heat recovery
-P402 = bst.Pump(
-    'P402',
-    ins=D402.outs[1],
+beer_col_bottoms_pump = bst.Pump(
+    'P302',
+    ins=beer_column.outs[1],
     outs='pressurized_bottoms',
     P=6 * 101325,
 )
 
 # Connect hot bottoms to the heat exchanger
-H401.ins[1] = P402.outs[0]
+beer_stillage_heat_ex.ins[1] = beer_col_bottoms_pump.outs[0]
 
 # Name the two products from this section
-distilled_beer = D402.outs[0]
-stillage = H401.outs[1]
+distilled_beer = beer_column.outs[0]
+stillage = beer_stillage_heat_ex.outs[1]
 
 # Group equipment and converge the heat-integration loop
 beer_distillation = bst.System.from_units(
     'beer_distillation',
-    units=[P401, H401, S401, D402, P402],
+    units=[beer_feed_pump, beer_stillage_heat_ex, stillage_pressure_filter, beer_column, beer_col_bottoms_pump],
 )
 
-# Feed from the beer column
-distilled_beer = D402.outs[0]
 
-denaturant = bst.Stream(
-    'denaturant',
-    Octane=1,
-    units='kg/hr',
-    price=0.756,
-)
+
+
 
 # Mix distilled beer with molecular-sieve recycle
-M402 = bst.Mixer(
-    'M402',
+rectifier_feed_sieve_recycle_mixer = bst.Mixer(
+    'M301',
     ins=[distilled_beer, ''],
     outs='rectifier_feed',
 )
@@ -330,38 +350,38 @@ recovery_water = bst.Stream(
 )
 
 
-D403 = HeatIntegratedBinaryDistillation(
-    'D403',
-    ins=[M402.outs[0], recovery_water],
+rectification_column = HeatIntegratedBinaryDistillation(
+    'D302',
+    ins=[rectifier_feed_sieve_recycle_mixer.outs[0], recovery_water],
     outs=[
         'rectifier_overhead',
         'rectifier_bottoms',
         'recovered_steam',
     ],
-    x_bot=3.9106e-06,
-    y_top=0.80805,
-    k=1.4,
+    x_bot=0.00019563151143798388,
+    y_top=0.8282998944033793,
+    k=1.2,
     Rmin=0.01,
     LHK=('Ethanol', 'Water'),
     tray_material='Stainless steel 304',
     vessel_material='Stainless steel 304',
-    P=3.2 * 101325,
+    P=3.1 * 101325,
     is_divided=True,
-    recovery_dT=10,
+    recovery_dT=5,
 )
-D403.reboiler.U = 1.85
+rectification_column.reboiler.U = 1.85
 
 # Recover water from the column bottoms
-P403 = bst.Pump(
-    'P403',
-    ins=D403.outs[1],
+rectifier_bottoms_pump = bst.Pump(
+    'P303',
+    ins=rectification_column.outs[1],
     outs='recycle_process_water',
 )
 
 # Superheat overhead vapor before dehydration
-H402 = bst.HXutility(
-        'H402',
-    ins=D403.outs[0],
+etoh_vap_superheater = bst.HXutility(
+        'H302',
+    ins=rectification_column.outs[0],
     outs='superheated_ethanol',
     T=115 + 273.15,
     V=1,
@@ -370,45 +390,64 @@ H402 = bst.HXutility(
 
 # Molecular-sieve dehydration
 # The split specifies the fraction sent to outlet 0 (recycle).
-U401 = bst.MolecularSieve(
-    'U401',
-    ins=H402.outs[0],
+molecular_sieve = MolecularSieve(
+    'U301',
+    ins=etoh_vap_superheater.outs[0],
     outs=['sieve_recycle', 'dehydrated_ethanol'],
     split=(2165.14 / 13356.04, 1280.06 / 1383.85),
     order=('Ethanol', 'Water'),
 )
 
 # Close the recycle connection
-M402.ins[1] = U401.outs[0]
+rectifier_feed_sieve_recycle_mixer.ins[1] = molecular_sieve.outs[0]
 
 # Condense dehydrated ethanol
-H403 = bst.HXutility(
-    'H403',
-    ins=U401.outs[1],
+dehyd_etoh_condenser = bst.HXutility(
+    'H303',
+    ins=molecular_sieve.outs[1],
     outs='condensed_ethanol',
     V=0,
     T=340,
 )
 
+
+recycle_process_water = rectifier_bottoms_pump.outs[0]
+
+# Group the units so BioSTEAM converges the sieve recycle
+# Ethanol purification: rectification, dehydration, and condensation
+ethanol_purification = bst.System(
+    'ethanol_purification',
+    path=(
+        rectifier_feed_sieve_recycle_mixer,
+        rectification_column,
+        rectifier_bottoms_pump,
+        etoh_vap_superheater,
+        molecular_sieve,
+        dehyd_etoh_condenser,
+    ),
+    recycle=molecular_sieve.outs[0],
+)
+
+
 # Ethanol day tank and pump (awkward name, but this is temporary storage for ethanol before denaturant is added)
-T701 = bst.StorageTank(
-    'T701',
-    ins=H403.outs[0],
+etoh_day_tank = bst.StorageTank(
+    'T401',
+    ins=dehyd_etoh_condenser.outs[0],
     outs='stored_ethanol',
     tau=12,
     vessel_type='Floating roof',
     vessel_material='Carbon steel',
 )
 
-P701 = bst.Pump(
-    'P701',
-    ins=T701.outs[0],
-    outs='ethanol_to_denaturing',
+etoh_transfer_pump = bst.Pump(
+    'P401',
+    ins= etoh_day_tank.outs[0],
+    outs= 'ethanol_to_denaturing',
 )
 
 # Denaturant storage and pump
-T702 = bst.StorageTank(
-    'T702',
+denaturant_storage_tank = bst.StorageTank(
+    'T402',
     ins=denaturant,
     outs='stored_denaturant',
     tau=7 * 24,
@@ -416,94 +455,123 @@ T702 = bst.StorageTank(
     vessel_material='Carbon steel',
 )
 
-P702 = bst.Pump(
-    'P702',
-    ins=T702.outs[0],
+denaturant_transfer_pump = bst.Pump(
+    'P402',
+    ins=denaturant_storage_tank.outs[0],
     outs='denaturant_to_mixer',
 )
 
 # Combine denaturant and ethanol
-M701 = bst.Mixer(
-    'M701',
-    ins=[P702.outs[0], P701.outs[0]],
+etoh_denaturant_mixer = bst.Mixer(
+    'M401',
+    ins=[denaturant_transfer_pump.outs[0], etoh_transfer_pump.outs[0]],
     outs='denatured_ethanol',
 )
 
 # kg denaturant per kg of the incoming ethanol-rich stream.
-M701.denaturant_fraction = 0.022
+etoh_denaturant_mixer.denaturant_fraction = 0.022
 
-@M701.add_specification(run=True, impacted_units=[T702])
+@etoh_denaturant_mixer.add_specification(run=True, impacted_units=[denaturant_storage_tank])
 def adjust_denaturant():
-    ethanol_stream = M701.ins[1]
+    ethanol_stream = etoh_denaturant_mixer.ins[1]
     denaturant.imol['Octane'] = (
-        M701.denaturant_fraction * ethanol_stream.F_mass / 114.232
+        etoh_denaturant_mixer.denaturant_fraction * ethanol_stream.F_mass / 114.232
     )
 
 # Final product storage
-T703 = bst.StorageTank(
-    'T703',
-    ins=M701.outs[0],
+etoh_storage_tank = bst.StorageTank(
+    'T403',
+    ins=etoh_denaturant_mixer.outs[0],
     outs='ethanol_product',
     tau=6.5 * 24,
     vessel_type='Floating roof',
     vessel_material='Carbon steel',
 )
 
-ethanol_product = T703.outs[0]
-recycle_process_water = P403.outs[0]
+ethanol_product = etoh_storage_tank.outs[0]
 
-# Group the units so BioSTEAM converges the sieve recycle
-ethanol_purification = bst.System(
-    'ethanol_purification',
+# Product finishing: storage, denaturing, and final product storage
+product_finishing = bst.System(
+    'product_finishing',
     path=(
-        M402, D403, P403, H402, U401,
-        H403, T701, P701, T702, P702, M701, T703,
+        etoh_day_tank, etoh_transfer_pump,
+        denaturant_storage_tank, denaturant_transfer_pump,
+        etoh_denaturant_mixer, etoh_storage_tank,
     ),
-    recycle=U401.outs[0],
 )
-
 
 steam_compressor = bst.IsentropicCompressor(
     'steam_compressor',
-    ins=D403.recovered_steam,
+    ins=rectification_column.recovered_steam,
     outs=pressurized_recovered_steam,
     P=1.2 * 101325,
     eta=0.75,  
 )
-# Initial guess for the water returning to the mixer.
-heated_process_water = process_water_heater.outs[0]
-heated_process_water.copy_like(water_for_solids_loading)
 
-slurry_heat_recovery = bst.System(
-    'slurry_heat_recovery',
-    path=(
-        CBP_MIX_SLURRY,
-        slurry_temperature_conditioner,
-        slurry_pump,
-        steam_slurry_mixer,
-        slurry_heater,
-        process_water_heater,
-    ),
-    recycle=heated_process_water,
-)
 cbp_sys = bst.System(
     'cbp_sys',
     path=(
-        CBP_FEED_HANDLER,
+        feed_handler,
         slurry_heat_recovery,
-        CBP_RXR,
-        CBP_VENT_SCRUB,
-        CBP_MIX_BROTHVENT,
-        CBP_BEERTANK,
+        cbp_reactor,
+        vent_scrubber,
+        broth_scrub_mixer,
+        beer_tank,
         beer_distillation,
         ethanol_purification,
+        product_finishing,
         steam_compressor,
     ),
     recycle=pressurized_recovered_steam,
 )
 
 
-cbp_sys.set_tolerance(
+etoh_ww = stillage_pressure_filter.outs[1]   # Wastewater stream from pressure filter after processing beer stillage
+concentrated_cake = stillage_pressure_filter.outs[0]   # Cake produced from pressure filter after processing beer stillage
+
+WWT = create_conventional_wastewater_treatment_system(
+    'WWT',
+    ins=etoh_ww,
+)
+
+
+PWC = bst.ProcessWaterCenter(
+                ins=[WWT.outs[2], 'makeup_RO_water', rectifier_bottoms_pump.outs[0], 'makeup_process_water'], 
+                outs=['RO_treated_water_2', 'recycled_process_water_2', 'excess_water'],
+            )
+
+ww_sludge = WWT.outs[1]
+
+mixer = bst.Mixer(ins = (ww_sludge, concentrated_cake), rigorous = True)
+
+flash = bst.units.Flash(ins = mixer-0, T = 100.4+273.15, P = 101325)
+
+pellet_sys = create_pellet_system(pellet_feed=flash.outs[1],
+                                  pellets='PELLETS_OUT',)
+
+pellets = pellet_sys.products[0]
+
+
+gas_mixer= bst.Mixer('MIX_BT_gas', ins=WWT.outs[0])
+
+BT = bst.facilities.BoilerTurbogenerator('BT', boiler_efficiency = 0.9)
+BT.ins[1] = gas_mixer.outs[0]   # Connecting biogas from WW treatment 
+BT.satisfy_system_electricity_demand = False
+
+HXN = bst.HeatExchangerNetwork('HXN', T_min_app = 5.)
+
+# Combine ethanol production and pellet production.
+complete_sys = bst.System(
+    'complete_sys',
+    path=(cbp_sys, WWT, PWC, mixer, flash,  pellet_sys, HXN),
+    facilities=[gas_mixer, BT],
+)
+
+complete_sys.operating_hours = 8400
+
+
+
+complete_sys.set_tolerance(
     mol=1e-4,     # Absolute component-flow tolerance [kmol/hr]
     rmol=1e-6,   # Relative component-flow tolerance
     T=1e-3,      # Temperature tolerance [K]
@@ -511,4 +579,7 @@ cbp_sys.set_tolerance(
     maxiter=100,
     subsystems=True,
 )
-cbp_sys.simulate()
+
+complete_sys.simulate()
+
+- round(cornstover_in.LHV*2.388459e-7,2)

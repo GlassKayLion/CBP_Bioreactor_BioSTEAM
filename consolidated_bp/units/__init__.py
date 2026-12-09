@@ -6,3 +6,4 @@ from .pressure_filter import PressureFilter
 from .past_tank import PasteurizationTank
 from .pellets import create_pellet_system
 from .cbp_reactor import Consolidated_Bioprocessing_Units
+from .mol_sieve import MolecularSieve
