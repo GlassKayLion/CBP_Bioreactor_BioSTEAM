@@ -1,0 +1,58 @@
+case,location,stream,Arabinose_kg_hr,Arabinose_kmol_hr,Arabinose_mg_L
+native_default,R601 inlet 0,s46,1918.498656645072,12.778924495687216,5314.350804146287
+native_default,R601 outlet 0,biogas_R601,0.0,0.0,0.0
+native_default,R601 outlet 1,IC_eff,252.60871812045676,1.6826009883471365,724.1405402155508
+native_default,R601 outlet 2,IC_sludge,2.551603213337946,0.016995969579263998,722.9872828551951
+native_default,R602 inlet 0,IC_eff,252.60871812045676,1.6826009883471365,724.1405402155508
+native_default,R602 inlet 1,s49,0.0,0.0,0.0
+native_default,R602 inlet 2,naocl_R602,0.0,0.0,0.0
+native_default,R602 inlet 3,citric_R602,0.0,0.0,0.0
+native_default,R602 inlet 4,bisulfite_R602,0.0,0.0,0.0
+native_default,R602 inlet 5,air_R602,0.0,0.0,0.0
+native_default,R602 outlet 0,biogas_R602,0.0,0.0,0.0
+native_default,R602 outlet 1,permeate_R602,4.199619938752593,0.02797324143127114,23.260172718427796
+native_default,R602 outlet 2,sludge_R602,29.39733957126815,0.19581269001889798,175.69342899324414
+native_default,R602 outlet 3,vent_R602,0.0,0.0,0.0
+native_default,WWT outlet,RNG,0.0,0.0,0.0
+native_default,WWT outlet,biogas,0.0,0.0,0.0
+native_default,WWT outlet,sludge,1.4556504384756435,0.009695939572834216,147.30463319552786
+native_default,WWT outlet,RO_treated_water_1,0.0,0.0,0.0
+native_default,WWT outlet,brine,1.0691857847448905,0.007121737806692008,180.7248727308912
+historical_example_BD_1,R601 inlet 0,s46,1918.498656645072,12.778924495687216,5314.350804146227
+historical_example_BD_1,R601 outlet 0,biogas_R601,0.0,0.0,0.0
+historical_example_BD_1,R601 outlet 1,IC_eff,252.60871812045676,1.6826009883471365,724.1405402154797
+historical_example_BD_1,R601 outlet 2,IC_sludge,2.551603213337946,0.016995969579263998,722.9872828551261
+historical_example_BD_1,R602 inlet 0,IC_eff,252.60871812045676,1.6826009883471365,724.1405402154797
+historical_example_BD_1,R602 inlet 1,s49,0.0,0.0,0.0
+historical_example_BD_1,R602 inlet 2,naocl_R602,0.0,0.0,0.0
+historical_example_BD_1,R602 inlet 3,citric_R602,0.0,0.0,0.0
+historical_example_BD_1,R602 inlet 4,bisulfite_R602,0.0,0.0,0.0
+historical_example_BD_1,R602 inlet 5,air_R602,0.0,0.0,0.0
+historical_example_BD_1,R602 outlet 0,biogas_R602,0.0,0.0,0.0
+historical_example_BD_1,R602 outlet 1,permeate_R602,4.199619938752593,0.02797324143127114,23.26017271839972
+historical_example_BD_1,R602 outlet 2,sludge_R602,29.39733957126815,0.19581269001889798,175.69342899343292
+historical_example_BD_1,R602 outlet 3,vent_R602,0.0,0.0,0.0
+historical_example_BD_1,WWT outlet,RNG,0.0,0.0,0.0
+historical_example_BD_1,WWT outlet,biogas,0.0,0.0,0.0
+historical_example_BD_1,WWT outlet,sludge,1.4556480817020836,0.009695923874605149,147.30083653678375
+historical_example_BD_1,WWT outlet,RO_treated_water_1,0.0,0.0,0.0
+historical_example_BD_1,WWT outlet,brine,1.069192343924766,0.0071217814967222785,180.7230535417316
+corrected_dictionary_diagnostic,R601 inlet 0,s46,1918.498656645072,12.778924495687216,5314.350804146217
+corrected_dictionary_diagnostic,R601 outlet 0,biogas_R601,0.0,0.0,0.0
+corrected_dictionary_diagnostic,R601 outlet 1,IC_eff,1501.7829019226308,10.003223221507714,4284.660445861339
+corrected_dictionary_diagnostic,R601 outlet 2,IC_sludge,15.169524261844755,0.10104265880310821,4278.593129549352
+corrected_dictionary_diagnostic,R602 inlet 0,IC_eff,1501.7829019226308,10.003223221507714,4284.660445861339
+corrected_dictionary_diagnostic,R602 inlet 1,s49,0.0,0.0,0.0
+corrected_dictionary_diagnostic,R602 inlet 2,naocl_R602,0.0,0.0,0.0
+corrected_dictionary_diagnostic,R602 inlet 3,citric_R602,0.0,0.0,0.0
+corrected_dictionary_diagnostic,R602 inlet 4,bisulfite_R602,0.0,0.0,0.0
+corrected_dictionary_diagnostic,R602 inlet 5,air_R602,0.0,0.0,0.0
+corrected_dictionary_diagnostic,R602 outlet 0,biogas_R602,0.0,0.0,0.0
+corrected_dictionary_diagnostic,R602 outlet 1,permeate_R602,148.43203100398097,0.9886906672420415,774.3821522571168
+corrected_dictionary_diagnostic,R602 outlet 2,sludge_R602,1039.0242170278666,6.9208346706942905,6582.845766600655
+corrected_dictionary_diagnostic,R602 outlet 3,vent_R602,0.0,0.0,0.0
+corrected_dictionary_diagnostic,WWT outlet,RNG,0.0,0.0,0.0
+corrected_dictionary_diagnostic,WWT outlet,biogas,0.0,0.0,0.0
+corrected_dictionary_diagnostic,WWT outlet,sludge,48.97860500647823,0.32624150823039405,4063.1124436367204
+corrected_dictionary_diagnostic,WWT outlet,RO_treated_water_1,0.0,0.0,0.0
+corrected_dictionary_diagnostic,WWT outlet,brine,35.54719112386178,0.2367762259474081,5984.055423976989

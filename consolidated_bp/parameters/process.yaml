@@ -54,3 +54,29 @@ pastuerization_temp:
       Kubis et al 2023 (https://doi.org/10.1039/d3se00353a) 
     notes: >-
       105 C converted to K (105+273.15)
+
+
+
+
+carbohydrate_solubilization:
+  value: 0.88
+  metadata:
+    description: "Conversion of glucan, galactan, mannan, xylan, and arabinan to monomer sugars"
+    units: "fraction"
+    source: "Kubis & Lynd 2023; Lynd et al. 2017"
+    notes: 
+
+acetate_solubilization:
+  value: 0.88
+  metadata:
+    description: "Conversion of acetate to acetic acid"
+    units: "fraction"
+    source: 
+
+sucrose_hydrolysis:
+  value: 0.98
+  metadata:
+    description: "Conversion of sucrose to glucose"
+    units: "fraction"
+    source: "Kubis & Lynd 2023"
+    notes:     

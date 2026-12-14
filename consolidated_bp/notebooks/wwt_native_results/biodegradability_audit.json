@@ -1,0 +1,71 @@
+{
+  "biosteam_version": "2.54.0",
+  "thermosteam_version": "0.54.2",
+  "biorefineries_version": "2.35.1",
+  "reactor_source": "C:\\Users\\mmw6427\\.conda\\envs\\pycbp\\Lib\\site-packages\\biosteam\\wastewater\\high_rate\\internal_circulation_rx.py",
+  "model": "Installed documented cornstover/high-rate example; not archived paper reproduction",
+  "scenarios": [
+    {
+      "case": "native_default",
+      "stored_BD_is_None": true,
+      "stored_Arabinose_BD": null,
+      "intended_Arabinose_BD": 0.23255813953488375,
+      "IC_inlet_kg_hr": 1918.498656645072,
+      "IC_biogas_kg_hr": 0.0,
+      "IC_effluent_kg_hr": 252.60871812045676,
+      "IC_sludge_kg_hr": 2.551603213337946,
+      "IC_consumed_kg_hr": 1663.3383353112774,
+      "IC_consumed_percent": 86.7,
+      "growth_X": 0.05,
+      "biogas_X": 0.86
+    },
+    {
+      "case": "historical_example_BD_1",
+      "stored_BD_is_None": false,
+      "stored_Arabinose_BD": 1.0,
+      "intended_Arabinose_BD": 0.23255813953488375,
+      "IC_inlet_kg_hr": 1918.498656645072,
+      "IC_biogas_kg_hr": 0.0,
+      "IC_effluent_kg_hr": 252.60871812045676,
+      "IC_sludge_kg_hr": 2.551603213337946,
+      "IC_consumed_kg_hr": 1663.3383353112774,
+      "IC_consumed_percent": 86.7,
+      "growth_X": 0.05,
+      "biogas_X": 0.86
+    },
+    {
+      "case": "corrected_dictionary_diagnostic",
+      "stored_BD_is_None": false,
+      "stored_Arabinose_BD": 0.23255813953488375,
+      "intended_Arabinose_BD": 0.23255813953488375,
+      "IC_inlet_kg_hr": 1918.498656645072,
+      "IC_biogas_kg_hr": 0.0,
+      "IC_effluent_kg_hr": 1501.7829019226308,
+      "IC_sludge_kg_hr": 15.169524261844755,
+      "IC_consumed_kg_hr": 401.54623046059646,
+      "IC_consumed_percent": 20.930232558139537,
+      "growth_X": 0.011627906976744188,
+      "biogas_X": 0.2
+    }
+  ],
+  "historical_source_audit": {
+    "revision": "4f554d1840083a0ffcc7cc005f1327166249f1bf",
+    "example_defaults": {
+      "corn": 1,
+      "cornstover": 1,
+      "lactic": 1,
+      "oilcane1g": 1,
+      "oilcane2g": 1,
+      "sugarcane1g": 1,
+      "sugarcane2g": 1
+    },
+    "setters": {
+      "InternalCirculationRx": null,
+      "AnMBR": null
+    },
+    "historical_Arabinose_BD": 0.23255813953488375,
+    "historical_helper_with_None": "AttributeError: 'NoneType' object has no attribute 'get'",
+    "historical_arabinose_biogas_X_component_dictionary": 0.2,
+    "historical_arabinose_biogas_X_explicit_1": 0.86
+  }
+}

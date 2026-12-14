@@ -1,0 +1,22 @@
+{
+  "comparison.py": "d56bc0cc72191a095fee6eb9bd33aa8620f869ca351ccb89aa1b7a165d62c5cd",
+  "corn.py": "7505c39b378d2b4218bc9d655742d11ae0ae77a63f24c6455186c2eeecfefeeb",
+  "cornstover.py": "c51e3fbdae0b2d8cf1c0a01a37c746074583f3d7257bd94022108ad47a8ee824",
+  "lactic.py": "d415ceef44aefed05310c913d7b7b49ed2693d2c76bfb042b5965f2db62e36a9",
+  "oilcane1g.py": "0439c7383fc70f2ebdf0b8a4978fdc77e7fc06bb315186c5fbc09ca5732a52d7",
+  "oilcane2g.py": "0b27cd6fd3b6785ac1a3d2bd0ad6a13760d05bd5885b488417fa7fc84dae5818",
+  "README.rst": "a659ba0cbf9c1960b6b1594187ad6850672da9689132bb780f07a58c433f58b5",
+  "sugarcane1g.py": "4aa95d9e318ca3844fb363af12f360e31040f9d22dfaf1e6791fbc066b6e28a0",
+  "sugarcane2g.py": "afd5e0d230122f6527d6ae7f0a3752dd1758a0ef740817a24ecaa6f9b52fa3b4",
+  "_chemicals.py": "a0bf716df3c00adaf0f06784caa1accd9f109755d56c2722fe4e8a595912028e",
+  "_internal_circulation_rx.py": "75e62b61d998f0d6b7fca1aec00341337c4e7707ccacb7ddfd35444136a82db3",
+  "_membrane_bioreactor.py": "2548e23b78cfd825ab5096372668a734fac613df3e6e7f29e0041ae985680a64",
+  "_model.py": "eb3787e1de8165be1eb39bcde663e887bdee9bc4fa1de5b41db411293db8d1c8",
+  "_polishing_filter.py": "3e26d71c6f40eace43b44f14acf30cd4e8668446eb27100e5634192942fce0f2",
+  "_sludge_handling.py": "b0eb831e0b617a12809f7fb3eb89ecc5bfc5aff81b86e4d0c15b5110bba1c392",
+  "_system.py": "30062f3d64a896d55cea5a31c3049955fc940f24ff7a33325f9403c451feff4a",
+  "_utils.py": "2b72e64d3f6e8d517786e560228a1f14d58ac53b78459e85f4e155a6a557251f",
+  "_wwt_process.py": "2e574e2cdd2fa3db0dbed2c72c752ac3bdd077aaf6220d0d573f578cd691084e",
+  "_wwt_pump.py": "c5895b4a8a6c955b32d4b9df2e53b003baa8129efcaf9acd02a0d060523ef688",
+  "__init__.py": "b830aa36e10bce2b64eae65c89469c8fcd6b1c89479f689eb7f6ad745e9990fb"
+}
