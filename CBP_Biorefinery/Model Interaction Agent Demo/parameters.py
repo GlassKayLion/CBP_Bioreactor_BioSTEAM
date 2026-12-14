@@ -154,11 +154,11 @@ CBP_TEMP_K = CBP_TEMP_C + 273.15         # operating temperature [K]
 # ===========================================================================
 # Lynd et al.[1] Table S.2 (citing Ramirez et al.[4] and Hideno et al.[5]).
 
-DISC_MILL_SCALE       = 105820           # reference throughput [kg/hr]; [1,4]
-DISC_MILL_COST        = 4700000          # reference purchase cost [$]; [1,4]
-DISC_MILL_CE          = 575.4            # reference CEPCI (year 2009); [1]
-DISC_MILL_N           = 0.63             # economy-of-scale exponent (six-tenths rule)
-DISC_MILL_BM          = 1.56             # bare module installation factor; [2]
+DISC_MILL_SCALE       = 105820           # reference throughput [kg/hr]: corn as received; Ramirez [4] p. 91
+DISC_MILL_COST        = 4700000          # reference INSTALLED cost [$]; Ramirez [4] Table 3, p. 95
+DISC_MILL_CE          = 525.4            # reference CEPCI (2007; Ramirez [4] p. 95). CHANGED 2026-12-14 from 575.4
+DISC_MILL_N           = 0.6              # six-tenths rule; Seider et al. 2016. CHANGED 2026-12-14 from 0.63
+DISC_MILL_BM          = 1.0              # cost is already installed (Ramirez [4] p. 95). CHANGED 2026-12-14 from 1.56
 DISC_MILL_KW_SPECIFIC = 0.5              # specific power [MJ/kg]; [1,5]
 DISC_MILL_DENSITY     = 1222             # approximate slurry density [kg/m3]; kg/hr -> m3/hr
 DISC_MILL_LIFETIME    = 30               # equipment lifetime [years]

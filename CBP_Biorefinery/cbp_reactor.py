@@ -67,8 +67,8 @@ DISC_MILL_SPECIFIC_ENERGY_MJ_PER_KG = 0.5   # Lynd et al. 2017 [1] Table S.2 (ci
 # 2023's CISOLID substream (TEA_Economics_6.22.23.xlsm, Fermentors!B45:B53).
 DISC_MILL_INSOLUBLE_IDS = ('Glucan', 'Galactan', 'Mannan', 'Xylan', 'Arabinan',
                            'Lignin', 'Acetate', 'Protein', 'Ash')
-Scale = 105820           # Reference throughput [kg/hr]; Lynd et al[1], Table S.2 (citing ref[4])
-Cost = 4700000           # Reference purchase cost [$]; Lynd et al[1], Table S.2 (citing ref[4])
+Scale = 105820           # Reference throughput [kg/hr]: corn as received, 100,000 bu/day; Ramirez et al[4] p. 91
+Cost = 4700000           # Reference INSTALLED cost [$]; Ramirez et al[4] Table 3 (p. 95), Milling and separation
 
 
 """
@@ -76,15 +76,18 @@ DISC MILL UNIT PROCESS
     Mechanical size reduction of corn stover prior to CBP fermentation,
     replacing thermochemical pretreatment [1].
     Cost correlation parameters (BioSTEAM @cost decorator[3]):
-        cost = $4,700,000  Reference purchase cost; Lynd et al[1], Table S.2 (citing Ramirez et al[4])
-        CE   = 575.4       Reference CEPCI (year 2009); Lynd et al[1], Table S.2
-        n    = 0.63        Economy-of-scale exponent (six-tenths rule)
-        S    = 105,820     Reference throughput [kg/hr]; Lynd et al[1] (citing Ramirez et al[4])
+        cost = $4,700,000  Reference INSTALLED cost; Ramirez et al[4] Table 3 (p. 95)
+        CE   = 525.4       Reference CEPCI (2007; Ramirez et al[4] p. 95)
+        n    = 0.6         Economy-of-scale exponent (six-tenths rule; Seider et al. 2016)
+        S    = 105,820     Reference throughput [kg/hr], corn as received; Ramirez et al[4] p. 91
         kW   = 0.5 MJ/kg × Scale  Specific power; Lynd et al[1], Table S.2 (citing Hideno et al[5])
-        BM   = 1.56        Bare module installation factor; Humbird et al[2]
+        BM   = 1.0         Ramirez's cost is already installed (equipment x 3, p. 95)
+    CHANGED 2026-12-14 (Kay Glass): CE, n, BM and the cost/size wording updated to
+    match Consolidated_Bioprocessing._cost. NOTE: this decorator never runs (the
+    unit is only an auxiliary of R337); R337._cost sets the disc-mill cost itself.
 """
-@cost('Flow rate', units='kg/hr', cost=4700000, CE=575.4,          # refs[1], [4]   
-      n=0.63, S=105820, kW=0.5*MJ_to_kW*Scale, BM=1.56, lifetime=30)
+@cost('Flow rate', units='kg/hr', cost=4700000, CE=525.4,          # Ramirez et al[4] p. 95 (never runs; see above)
+      n=0.6, S=105820, kW=0.5*MJ_to_kW*Scale, BM=1.0, lifetime=30)
 class Disc_Mill_Lynd(bst.Unit):
     _N_ins = 2
     _N_outs = 2
@@ -135,6 +138,9 @@ Design parameters:
               # Humbird Appendix A pretreatment vessel sizing rather than
               # fermentation vessel sizing. Corrected June 2026.
     Temp = 60 + 273.15  # Operating temperature [K] (60°C); Balch et al. 2017
+    # Plant feedstock stream (as received) that sizes the disc-mill capital; set by the
+    # flowsheet builder (e.g. CBP_Modified_Biorefinery.Build_Flowsheet). ADDED 2026-12-14.
+    disc_mill_feedstock = None
     _units = {
             'Flow rate': 'm3/hr',
             'Reactor volume': 'm3',
@@ -326,19 +332,18 @@ Design parameters:
         #   Xylose  → Ethanol  X=0.882  (CORRECTED 2026-09-02 -- was 0.850, Scenario
         #   1/2's value; Scenario 4's Table S.2 row states 88.2% uniformly across
         #   'glucose, xylose, etc.' -- Kubis validation audit)
-        # Byproduct reactions adapted from Humbird et al[2] / Cortes-Peña et al[3].
-        #
-        # Byproduct totals (CHANGED 2026-12-08, Kay Glass; option 1): Humbird's
-        # byproduct compounds and their relative split are kept, but each sugar's
-        # byproduct extents are scaled so they sum to Kubis's "Conversion to
-        # Byproducts" = 4.75% of solubilized sugar (Kubis & Lynd 2023 ESI Appendix A.2;
-        # TEA_Mastersheet_6.22.23.xlsx Fermentation Table E17), divided by 0.97 for
-        # the same post-loss basis as the 0.04897 cell-growth extent. Before this,
-        # C6 byproducts summed to 0.010 and C5 to 0.058, which left 5.9% of the
-        # glucose unfermented (1,674 kg/h vs Kubis 554 kg/h).
-        _byp_total = 0.0475 / 0.97                              # = 0.04897
-        _c6_scale = _byp_total / (0.0040 + 0.0060)              # glycerol + succinate
-        _c5_scale = _byp_total / (0.0030 + 0.0460 + 0.0090)     # glycerol + xylitol/arabitol + succinate
+        # Byproduct reactions (CHANGED 2026-12-14, Kay Glass): acetic acid, as in
+        # Kubis & Lynd 2023's Aspen model. Block FERMCSL (Kubis Aspen scenario 2,
+        # "CBP_reactions_and_streams_Aspen_data_Kubis_model.pdf" p. 1), reactions 13-17:
+        #   GLUCOSE/GALACTOS/MANNOSE --> 3 AACID      frac. conversion 0.049
+        #   XYLOSE/ARABINOS          --> 2.5 AACID    frac. conversion 0.049
+        # (reaction 18, SUCROSE + H2O --> 6 AACID, has no counterpart here: R337
+        # hydrolyses sucrose to glucose during solubilization). Check against the
+        # same file: AACID 22.10025 -> 61.01075 kmol/hr across FERMCSL = 0.049 of
+        # the inlet sugars at these stoichiometries. Replaces the Humbird et al[2]
+        # Z. mobilis byproducts (glycerol, succinic acid, xylitol, arabitol), which
+        # Kubis's FERMCSL does not produce.
+        _acetic_X = 0.049                    # Kubis Aspen FERMCSL rxns 13-17
         self.fermentation = ParallelRxn([
             # Primary ethanol; Lynd et al[1], Table S.2
             Rxn('Glucose -> 2 Ethanol + 2 CO2',
@@ -351,13 +356,8 @@ Design parameters:
                 reactant='Glucose', X=0.04897, chemicals=chemicals,
                 correct_atomic_balance=False),                                        # Kubis SI Table 2 (Item 7); N source = urea, Kubis 2023 Revised case
 
-            # Glycerol byproduct; Humbird et al[2] / Cortes-Peña et al[3]   
-            Rxn('Glucose + 2 H2O -> 2 Glycerol + O2',
-                'Glucose', 0.0040 * _c6_scale, chemicals),                                        # [2,3]
-
-            # Succinate byproduct; Humbird et al[2] / Cortes-Peña et al[3]
-            Rxn('Glucose + 2 CO2 -> 2 SuccinicAcid + O2',
-                'Glucose', 0.0060 * _c6_scale, chemicals),                                        # [2,3]
+            # Acetic acid byproduct; Kubis Aspen FERMCSL rxn 13
+            Rxn('Glucose -> 3 AceticAcid', 'Glucose', _acetic_X, chemicals),
 
             # Xylose → ethanol; Lynd et al[1], Table S.2, Scenario 4 (88.2% of
             # glucose, xylose, etc.). CORRECTED 2026-09-02 -- was 0.8500 (Scenario
@@ -372,60 +372,43 @@ Design parameters:
                 reactant='Xylose', X=0.04897, chemicals=chemicals,
                 correct_atomic_balance=False),                                        # Kubis SI Table 2 (Item 7); N source = urea, Kubis 2023 Revised case
 
-            # Xylose byproducts; Humbird et al[2] / Cortes-Peña et al[3]
-            Rxn('3 Xylose + 5 H2O -> 5 Glycerol + 2.5 O2',
-                'Xylose', 0.0030 * _c5_scale, chemicals),                                         # [2,3]
-            Rxn('Xylose + H2O -> Xylitol + 0.5 O2',
-                'Xylose', 0.0460 * _c5_scale, chemicals),                                         # [2,3]
-            Rxn('3 Xylose + 5 CO2 -> 5 SuccinicAcid + 2.5 O2',
-                'Xylose', 0.0090 * _c5_scale, chemicals),                                         # [2,3]
+            # Acetic acid byproduct; Kubis Aspen FERMCSL rxn 14
+            Rxn('Xylose -> 2.5 AceticAcid', 'Xylose', _acetic_X, chemicals),
 
             # -- Galactose (C6H12O6, same entry point as Glucose via the Leloir
-            # pathway -> glucose-6-phosphate) -- mirrors Glucose's 4 reactions
+            # pathway -> glucose-6-phosphate) -- mirrors Glucose's 3 reactions
             # exactly. Herring et al. 2016 confirms galactose fermentation by
             # T. saccharolyticum. Extents copied from Glucose as a starting
             # assumption, NOT independently measured per-sugar data -- flag for
             # sensitivity testing.
-            Rxn('Galactose -> 2 Ethanol + 2 CO2',                                     # index 9
+            Rxn('Galactose -> 2 Ethanol + 2 CO2',
                 reactant='Galactose', X=0.882, chemicals=chemicals),
-            Rxn('Galactose + 0.047 CSL + 0.018 Urea -> 6 C_thermocellum + 2.4 H2O',    # index 10
+            Rxn('Galactose + 0.047 CSL + 0.018 Urea -> 6 C_thermocellum + 2.4 H2O',
                 reactant='Galactose', X=0.04897, chemicals=chemicals,                # Kubis SI Table 2 (Item 7): 0.0475/0.97
                 correct_atomic_balance=False),
-            Rxn('Galactose + 2 H2O -> 2 Glycerol + O2',                              # index 11
-                'Galactose', 0.0040 * _c6_scale, chemicals),
-            Rxn('Galactose + 2 CO2 -> 2 SuccinicAcid + O2',                          # index 12
-                'Galactose', 0.0060 * _c6_scale, chemicals),
+            Rxn('Galactose -> 3 AceticAcid', 'Galactose', _acetic_X, chemicals),     # Kubis FERMCSL rxn 15
 
             # -- Mannose (C6H12O6, same entry point as Glucose via mannose-6-P
-            # isomerase -> fructose-6-P) -- mirrors Glucose's 4 reactions exactly.
-            Rxn('Mannose -> 2 Ethanol + 2 CO2',                                       # index 13
+            # isomerase -> fructose-6-P) -- mirrors Glucose's 3 reactions exactly.
+            Rxn('Mannose -> 2 Ethanol + 2 CO2',
                 reactant='Mannose', X=0.882, chemicals=chemicals),
-            Rxn('Mannose + 0.047 CSL + 0.018 Urea -> 6 C_thermocellum + 2.4 H2O',      # index 14
+            Rxn('Mannose + 0.047 CSL + 0.018 Urea -> 6 C_thermocellum + 2.4 H2O',
                 reactant='Mannose', X=0.04897, chemicals=chemicals,                 # Kubis SI Table 2 (Item 7): 0.0475/0.97
                 correct_atomic_balance=False),
-            Rxn('Mannose + 2 H2O -> 2 Glycerol + O2',                                # index 15
-                'Mannose', 0.0040 * _c6_scale, chemicals),
-            Rxn('Mannose + 2 CO2 -> 2 SuccinicAcid + O2',                            # index 16
-                'Mannose', 0.0060 * _c6_scale, chemicals),
+            Rxn('Mannose -> 3 AceticAcid', 'Mannose', _acetic_X, chemicals),         # Kubis FERMCSL rxn 16
 
             # -- Arabinose (C5H10O5, same PPP entry point as Xylose via
             # arabinose isomerase -> ribulokinase -> epimerase -> D-xylulose-5-P)
-            # -- mirrors Xylose's 5 reactions exactly, substituting Arabitol
-            # (the C5 sugar-alcohol reduction product) for Xylitol.
+            # -- mirrors Xylose's 3 reactions exactly.
             # Arabinose → ethanol; Lynd et al[1], Table S.2, Scenario 4 (88.2% of
             # glucose, xylose, etc.). CORRECTED 2026-09-02 -- was 0.8500 (Scenario
             # 1/2's value) -- Kubis validation audit.
-            Rxn('3 Arabinose -> 5 Ethanol + 5 CO2',                                   # index 17
+            Rxn('3 Arabinose -> 5 Ethanol + 5 CO2',
                 'Arabinose', 0.8820, chemicals),
-            Rxn('Arabinose + 0.039 CSL + 0.015 Urea -> 5 C_thermocellum + 2 H2O',      # index 18
+            Rxn('Arabinose + 0.039 CSL + 0.015 Urea -> 5 C_thermocellum + 2 H2O',
                 reactant='Arabinose', X=0.04897, chemicals=chemicals,               # Kubis SI Table 2 (Item 7): 0.0475/0.97
                 correct_atomic_balance=False),
-            Rxn('3 Arabinose + 5 H2O -> 5 Glycerol + 2.5 O2',                        # index 19
-                'Arabinose', 0.0030 * _c5_scale, chemicals),
-            Rxn('Arabinose + H2O -> Arabitol + 0.5 O2',                             # index 20
-                'Arabinose', 0.0460 * _c5_scale, chemicals),
-            Rxn('3 Arabinose + 5 CO2 -> 5 SuccinicAcid + 2.5 O2',                    # index 21
-                'Arabinose', 0.0090 * _c5_scale, chemicals),
+            Rxn('Arabinose -> 2.5 AceticAcid', 'Arabinose', _acetic_X, chemicals),   # Kubis FERMCSL rxn 17
         ])
 
         # CSL decomposition to constituent pseudo-components.
@@ -480,12 +463,12 @@ Design parameters:
         # same isomer-convergence logic used for the fermentation extents.
         # Urea coefficients numerically identical to the old DAP coefficients:
         # both DAP ((NH4)2HPO4) and urea (CO(NH2)2) supply 2 mol N per mol.
-        growth_specs = [
+        growth_specs = [                     # indices CHANGED 2026-12-14 (acetic-acid byproducts)
             (1,  0.047, 0.018, 'Glucose'),
-            (5,  0.039, 0.015, 'Xylose'),
-            (10, 0.047, 0.018, 'Galactose'),
-            (14, 0.047, 0.018, 'Mannose'),
-            (18, 0.039, 0.015, 'Arabinose'),
+            (4,  0.039, 0.015, 'Xylose'),
+            (7,  0.047, 0.018, 'Galactose'),
+            (10, 0.047, 0.018, 'Mannose'),
+            (13, 0.039, 0.015, 'Arabinose'),
         ]
 
         csl = effluent.imol['CSL']
@@ -547,13 +530,37 @@ Design parameters:
         # Disc mill cost computed directly; BioSTEAM auxiliary costing mechanism
         # does not reliably fire _load_costs() on auxiliary units in this version.
         # Formula: purchase_cost = cost_ref * (S / S_ref)^n * (CE / CE_ref)
-        # Parameters: Lynd et al[1] Table S.2, Ramirez et al[4], Humbird et al[2] BM=1.56
-        CE_ref = 575.4
+        # Cost: Ramirez et al. 2008 [4] Table 3 (p. 95), "Germ separation -> Milling
+        # and separation" 4.7 M USD. NOTE: that line covers two Bauer mills (first and
+        # second grind) plus four sets of hydrocyclones (pp. 93-94); Ramirez's disc
+        # mill is the third grind, costed inside "Fiber separation -> Separation and
+        # washing" (not itemized). So 4.7 M likely overstates a single disc mill.
+        # CHANGED 2026-12-14 (Kay Glass):
+        #   CE_ref 575.4 -> 525.4: Ramirez's costs are "typical of 2007" (p. 95);
+        #     525.4 = 2007 CEPCI, the same 2007 value BioSTEAM's NREL/Humbird basis
+        #     sets (biorefineries/cellulosic/process_settings.py:13). 575.4 is 2008.
+        #   n 0.63 -> 0.6: six-tenths rule, Seider et al. 2016 (textbook); Ramirez
+        #     gives no exponent. Same value as Kubis & Lynd 2023 (CAPEX!H28).
+        #   BM 1.56 -> 1.0: Ramirez's Table 3 is installed capital, equipment cost x 3
+        #     (p. 95), so no further installation factor; Kubis uses 1 (CAPEX!K28).
+        CE_ref = 525.4
         cost_ref = 4700000
         S_ref = 105820
-        n = 0.63
-        BM = 1.56
-        S = self.ins[0].F_mass  # mixed slurry [kg/hr]; physically appropriate for wet cotreatment
+        n = 0.6
+        BM = 1.0
+        # Size basis (CHANGED 2026-12-14, Kay Glass): plant feedstock as received, not
+        # the mixed slurry. Ramirez et al. 2008's 4.7 M is sized for a plant taking
+        # 2.54 million kg corn/day = 105,820 kg/hr (p. 91), corn as received at 15%
+        # moisture (p. 93), so the new size must be on the same basis: feedstock as
+        # received. Same basis as Kubis & Lynd 2023 (TEA_Economics_6.22.23.xlsm
+        # CAPEX!D28/F28, stream FEED = 104,166 kg/hr wet stover). The slurry basis
+        # (416,917 kg/hr, 80% water) put slurry over grain in the ratio.
+        feed = self.disc_mill_feedstock
+        if feed is None:
+            raise RuntimeError(f'{self.ID}.disc_mill_feedstock is not set: the flowsheet '
+                               'builder must point it at the plant feedstock stream '
+                               '(as received) that sizes the disc-mill capital')
+        S = feed.F_mass  # plant feedstock as received [kg/hr]
         disc_mill_purchase = cost_ref * (S / S_ref)**n * (bst.CE / CE_ref)
         self.baseline_purchase_costs['Disc mill'] = disc_mill_purchase
         self.F_BM['Disc mill'] = BM
@@ -596,12 +603,13 @@ class Consolidated_Bioprocessing_Units(Consolidated_Bioprocessing):
     removed to prevent double counting.
 
     Disc mill reference parameters (via auxiliary Disc_Mill_Lynd):
-    cost    = $4,700,000; Ramirez et al[4] via Lynd et al[1], Table S.2
-    CE_ref  = 575.4 (year 2009)
-    S_ref   = 105,820 kg/hr dry feedstock throughput
-    n       = 0.63 (six-tenths rule)
+    cost    = $4,700,000 installed; Ramirez et al[4] Table 3, Milling and separation
+    CE_ref  = 525.4 (2007; Ramirez p. 95)
+    S_ref   = 105,820 kg/hr corn as received (Ramirez p. 91; 15% moisture, p. 93);
+              scaled on R337.disc_mill_feedstock (plant feedstock as received)
+    n       = 0.6 (six-tenths rule; Seider et al. 2016)
     kW      = 0.5 MJ/kg; Hideno et al[5] via Lynd et al[1]
-    BM      = 1.56; Humbird et al[2]
+    BM      = 1.0 (Ramirez Table 3 is already installed capital, p. 95)
     """
     _ins_size_is_fixed = False
 

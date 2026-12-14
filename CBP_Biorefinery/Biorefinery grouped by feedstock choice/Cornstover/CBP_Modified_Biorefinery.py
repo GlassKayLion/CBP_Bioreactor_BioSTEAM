@@ -178,6 +178,8 @@ def Build_Flowsheet():
     # R337 takes mixed slurry as ins[0]; nutrients as ins[1] and ins[2].
     alright = Consolidated_Bioprocessing_Units(
         ID='R337', ins=[M_slurry-0, DAP1.ID, CSL1.ID])
+    # Disc-mill capital is sized on the plant feedstock as received (ADDED 2026-12-14).
+    alright.disc_mill_feedstock = cornstover_stream
 
     alright.ins[0] = M_slurry-0
     alright.ins[1] = DAP1
