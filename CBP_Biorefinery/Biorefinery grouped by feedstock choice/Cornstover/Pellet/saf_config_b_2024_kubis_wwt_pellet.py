@@ -9,6 +9,9 @@ Kubis & Lynd (2023) comparison study, on a 2024$ basis. Written 2026-10-06.
 
 CONFIGURATION B = the Kubis setup, taken to SAF:
   * Kubis anaerobic-only wastewater-treatment splice (apply_kubis_anaerobic_only_wwt_splice)
+    -- CHANGED 2026-12-14 (Kay Glass): now OFF by default (apply_wwt_splice=False), so
+    this SAF build keeps the full NREL WWT train, aerobic digestion included, since it
+    is not a direct Kubis comparison. Pass apply_wwt_splice=True to restore the splice.
   * pellet scenario (apply_pellet_scenario): lignin cake pelletised and sold, solids boiler
     replaced by the Kubis gas-fired boiler-turbogenerator
   * Tier A and Tier B live splices (same as the ethanol 2024 script)
@@ -548,12 +551,14 @@ def solve_saf_mssp_config_b_2024(
     wwt_splice_kwargs: dict = None,
     strict: bool = True,
     include_denaturant: bool = False,
+    apply_wwt_splice: bool = False,   # ADDED 2026-12-14: full NREL WWT (with aerobic) by default
 ):
     """
     Configuration B (Kubis setup), SAF product, 2024$ basis.
 
     Order (identical to the ethanol 2024 script, with build_etj=True and the SAF
-    price solved instead of ethanol): build -> Kubis anaerobic-only WWT splice ->
+    price solved instead of ethanol): build -> [Kubis anaerobic-only WWT splice, only if
+    apply_wwt_splice=True; off by default since 2026-12-14] ->
     pellet scenario (gas-fired boiler) -> Tier A -> Tier B -> H2 make-up fix ->
     stripper fix + turbine exhaust heat recovery (2026-11-09) -> T102 re-cost -> catalyst pricing
     -> solve MSSP.
@@ -592,19 +597,25 @@ def solve_saf_mssp_config_b_2024(
     print(f"\n  MSSP before WWT splice / pellet scenario / Tier A / Tier B: "
           f"${MSSP_before_gal:.3f}/gal (NOT the final answer)")
 
-    import kubis_anaerobic_only_wwt_splice as _splice_mod
-    print(f"  [splice module in use] {_splice_mod.__file__}")
-    wwt_splice_report = apply_kubis_anaerobic_only_wwt_splice(
-        baseline_result, **(wwt_splice_kwargs or {}),
-    )
-    _require(bool(wwt_splice_report.get('applied')),
-             "Kubis anaerobic-only WWT splice did not apply: "
-             + repr(wwt_splice_report.get('abort_reason')), strict)
-    _require(wwt_splice_report.get('resimulate_ok', True) is not False,
-             "Kubis WWT splice applied but its re-simulation failed", strict)
+    if apply_wwt_splice:
+        import kubis_anaerobic_only_wwt_splice as _splice_mod
+        print(f"  [splice module in use] {_splice_mod.__file__}")
+        wwt_splice_report = apply_kubis_anaerobic_only_wwt_splice(
+            baseline_result, **(wwt_splice_kwargs or {}),
+        )
+        _require(bool(wwt_splice_report.get('applied')),
+                 "Kubis anaerobic-only WWT splice did not apply: "
+                 + repr(wwt_splice_report.get('abort_reason')), strict)
+        _require(wwt_splice_report.get('resimulate_ok', True) is not False,
+                 "Kubis WWT splice applied but its re-simulation failed", strict)
 
-    # The splice rebuilds the TEA; its labor_cost must have been carried over.
-    _check_basis(baseline_result['tea'], "after the Kubis WWT splice")
+        # The splice rebuilds the TEA; its labor_cost must have been carried over.
+        _check_basis(baseline_result['tea'], "after the Kubis WWT splice")
+    else:
+        wwt_splice_report = {'applied': False, 'skipped': True,
+                             'abort_reason': 'skipped by caller (apply_wwt_splice=False)'}
+        print("  [WWT] apply_wwt_splice=False -- full NREL WWT train kept "
+              "(aerobic digestion included).")
 
     pellet_result = apply_pellet_scenario(
         baseline_result, pellet_price=pellet_price,
@@ -752,6 +763,7 @@ def print_saf_config_b_report_2024(
         'cost_year': '2024',
         'build_etj': True,
         'wwt': ('kubis_anaerobic_only_splice' if wwt.get('applied')
+                else 'full_nrel_unmodified' if wwt.get('skipped')
                 else 'full_nrel_unmodified (SPLICE DID NOT APPLY)'),
         'wwt_splice_applied': bool(wwt.get('applied')),
         'wwt_resimulate_ok': wwt.get('resimulate_ok'),

@@ -158,7 +158,9 @@ Run as a script
 
     python ethanol_only_mesp_cornstover_kubis_wwt_fork_2024cost.py
 
-Set SKIP_WWT_SPLICE=True below (or pass apply_wwt_splice=False) to run
+CHANGED 2026-12-14: apply_wwt_splice now defaults to False (full NREL WWT train,
+aerobic digestion included); pass apply_wwt_splice=True or --wwt-splice for the
+Kubis anaerobic-only splice. Older note: set SKIP_WWT_SPLICE=True below (or pass apply_wwt_splice=False) to run
 the ORIGINAL full-NREL-WWT-train path for a direct before/after
 comparison in one session, exactly as in the 2019$-basis original.
 """
@@ -376,7 +378,9 @@ def solve_ethanol_only_mesp_with_kubis_wwt_fork_2024cost(
     run_tier_a_resimulate: bool = True,
     run_tier_b_resimulate: bool = True,
     use_two_feed_column: bool = False,
-    apply_wwt_splice: bool = True,
+    apply_wwt_splice: bool = False,   # CHANGED 2026-12-14 (Kay Glass): was True. This 2024
+                                      # build is not a direct Kubis comparison, so it keeps the
+                                      # full NREL WWT train (aerobic digestion included).
     wwt_splice_kwargs: dict = None,
     include_denaturant: bool = False,
 ):
@@ -600,7 +604,7 @@ def print_kubis_wwt_fork_report_2024cost(pellet_price: float = None,
                                           run_tier_a_resimulate: bool = True,
                                           run_tier_b_resimulate: bool = True,
                                           use_two_feed_column: bool = False,
-                                          apply_wwt_splice: bool = True,
+                                          apply_wwt_splice: bool = False,  # CHANGED 2026-12-14: was True
                                           save_to_excel: bool = True,
                                           output_dir=None):
     """
@@ -787,14 +791,16 @@ def print_kubis_wwt_fork_report_2024cost(pellet_price: float = None,
 if __name__ == '__main__':
     import sys as _sys
     _use_two_feed = '--two-feed' in _sys.argv
-    _skip_wwt_splice = '--no-wwt-splice' in _sys.argv
+    # CHANGED 2026-12-14: the full WWT train is now the default; --wwt-splice opts in to
+    # the Kubis anaerobic-only splice (--no-wwt-splice is kept and changes nothing).
+    _skip_wwt_splice = '--wwt-splice' not in _sys.argv
     if _use_two_feed:
         print("  [CLI] --two-feed flag set -- using the real two-feed "
               "RectificationColumn (opt-in, see its own docstring for "
               "the disclosed convergence risk).")
-    if _skip_wwt_splice:
-        print("  [CLI] --no-wwt-splice flag set -- running the ORIGINAL "
-              "full-NREL-WWT-train path for comparison.")
+    if not _skip_wwt_splice:
+        print("  [CLI] --wwt-splice flag set -- applying the Kubis "
+              "anaerobic-only WWT splice.")
     result = print_kubis_wwt_fork_report_2024cost(
         use_two_feed_column=_use_two_feed,
         apply_wwt_splice=not _skip_wwt_splice,

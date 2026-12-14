@@ -146,7 +146,8 @@ CBP_V_WF  = 0.80                         # working volume fraction; BioSTEAM def
 CBP_DAYS  = 6                            # batch residence time [days]; Lynd et al.[1] Table S.2
 CBP_TAU_0 = 4                            # cleaning and unloading time [hr]; Humbird [2] Table 9
 CBP_VOL   = 757                          # max vessel volume [m3] (~200,000 gal); [2] Appendix A
-CBP_TEMP_C = 60                          # operating temperature [C]; Balch et al. 2017
+CBP_TEMP_C = 55                          # operating temperature [C]; Kubis & Lynd 2023 (TEA_Mastersheet
+                                         # Fermentation Table E5; Aspen FERMCSL 55 C). CHANGED 2026-12-14 from 60 (Balch et al. 2017)
 CBP_TEMP_K = CBP_TEMP_C + 273.15         # operating temperature [K]
 
 # ===========================================================================

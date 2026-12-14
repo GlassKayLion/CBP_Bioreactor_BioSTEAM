@@ -122,7 +122,7 @@ Design parameters:
     Vol       Maximum individual vessel volume [m³] (~1,000,000 gal);
               Humbird et al[2], Appendix A, Area 300 equipment list.
               N=None: BioSTEAM3 auto-sizes the number of vessels required.
-    Temp      Operating temperature [K] (60°C); Balch et al. 2017
+    Temp      Operating temperature [K] (55°C); Kubis & Lynd 2023 (CHANGED 2026-12-14, was 60°C, Balch et al. 2017)
     V_wf      Working volume fraction; BioSTEAM default3 / Humbird et al[2]"""
     V_wf = 0.80
     _N_ins = 3   # ins[0]: mixed slurry from M_slurry; ins[1]: CSL; ins[2]: Urea (was DAP)
@@ -137,7 +137,10 @@ Design parameters:
               # Previous value 757 m³ (~200,000 gal) incorrectly referenced
               # Humbird Appendix A pretreatment vessel sizing rather than
               # fermentation vessel sizing. Corrected June 2026.
-    Temp = 60 + 273.15  # Operating temperature [K] (60°C); Balch et al. 2017
+    # Operating temperature (CHANGED 2026-12-14, Kay Glass): 55°C, as Kubis & Lynd 2023
+    # (TEA_Mastersheet_6.22.23.xlsx Fermentation Table E5 = 55; Aspen scenario 2: Q914 and
+    # FERMCSL at 55°C, STR69 55°C). Was 60°C (Balch et al. 2017).
+    Temp = 55 + 273.15  # [K]
     # Plant feedstock stream (as received) that sizes the disc-mill capital; set by the
     # flowsheet builder (e.g. CBP_Modified_Biorefinery.Build_Flowsheet). ADDED 2026-12-14.
     disc_mill_feedstock = None
@@ -644,6 +647,19 @@ if abs(_agitator_item.kW - AGITATOR_KW_BIOSTEAM) > 1e-9 or _agitator_item.S != 3
     raise RuntimeError('BioSTEAM agitator cost item changed (expected kW 22.371 at '
                        f'S 3785); got kW {_agitator_item.kW}, S {_agitator_item.S}')
 _agitator_item.kW = AGITATOR_KW_PER_VESSEL
+
+# ── Cleaning in place (CHANGED 2026-12-14, Kay Glass) ───────────────────────
+# BioSTEAM's NRELBatchBioreactor carries its own 'Cleaning in place' item
+# ($421,000 at 3,785 m3, CE 521.9, n 0.6, BM 1.8; nrel_bioreactor.py:60-61), and
+# the plant also has BioSTEAM's CIPpackage facility, costed from the same Humbird
+# $421,000 CIP system (biosteam/facilities/_cleaning_in_place.py:17-18). Kubis &
+# Lynd 2023 count CIP once, as a plant utility (TEA_Economics_6.22.23.xlsm CAPEX
+# row 165, "CIP System"), so R337's own item is removed to avoid counting it twice.
+if 'Cleaning in place' not in Consolidated_Bioprocessing.cost_items:
+    raise RuntimeError("BioSTEAM NRELBatchBioreactor no longer has a 'Cleaning in place' "
+                       "cost item; re-check the CIP double-counting fix")
 for _cls in (Consolidated_Bioprocessing, Consolidated_Bioprocessing_Units):
-    _cls.cost_items = {**_cls.cost_items, 'Agitators': _agitator_item}
-del _cls
+    _items = {k: v for k, v in _cls.cost_items.items() if k != 'Cleaning in place'}
+    _items['Agitators'] = _agitator_item
+    _cls.cost_items = _items
+del _cls, _items
