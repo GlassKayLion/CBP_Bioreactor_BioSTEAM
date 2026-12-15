@@ -1,5 +1,8 @@
 # Global imports
+from pathlib import Path
+
 import biosteam as bst
+import numpy as np
 import thermosteam as tmo
 from biosteam import main_flowsheet as F
 
@@ -17,12 +20,14 @@ from consolidated_bp.units import (
     create_pellet_system,
 )
 
+from consolidated_bp.tea import create_cellulosic_ethanol_tea
 from biosteam.wastewater.high_rate.utils import compute_stream_COD
 from consolidated_bp.systems.high_rate_wwt import (
     create_high_rate_wastewater_treatment_system,
 )
 
 parameters = apply_settings()
+economics = parameters["economic"]
 
 # Creating chemicals and the thermo object
 chems = create_cellulosic_ethanol_chemicals()
@@ -186,8 +191,19 @@ slurry_heat_recovery = bst.System(
 
 
 
-UREA_IN = bst.Stream('urea for cbp', Urea = 158.92, units='kg/hr')  
-CSL_IN = bst.Stream(ID = 'csl for cbp', CSL = 2666.67, units='kg/hr')   
+UREA_IN = bst.Stream(
+    "urea for cbp",
+    Urea=158.92,
+    units="kg/hr",
+    price=economics["urea_price"]["value"],
+)
+
+CSL_IN = bst.Stream(
+    "csl for cbp",
+    CSL=2666.67,
+    units="kg/hr",
+    price=economics["csl_price"]["value"],
+)
 
 cbp_reactor = Consolidated_Bioprocessing_Units(     # CBP reactor
     ID='R201', ins=[slurry, UREA_IN, CSL_IN],
@@ -214,6 +230,7 @@ scrubbing_water = bst.Stream(
     'scrubbing_water',
     Water=26836,   # From Humbird et al 2011, process water flow rate for vent
     units='kg/hr',
+    price=economics["fresh_makeup_water"]["value"],
 )
 
 # Recovers from the reactor vent into scrubbing water
@@ -260,7 +277,7 @@ denaturant = bst.Stream(
     'denaturant',
     Octane=1,
     units='kg/hr',
-    price=0.756,
+    price=economics["denaturant_price"]["value"]
 )
 
 # Pump incoming beer
@@ -561,10 +578,12 @@ pellet_sys = create_pellet_system(pellet_feed=flash.outs[1],
                                   pellets='PELLETS_OUT',)
 
 pellets = pellet_sys.products[0]
+pellets.price = parameters["economic"]["pellet_price"]["value"]
 
 
 gas_mixer = bst.Mixer('MIX_BT_gas', ins=WWT.outs[1])
-BT = bst.facilities.BoilerTurbogenerator('BT', boiler_efficiency = 0.9)
+BT = bst.facilities.BoilerTurbogenerator('BT', boiler_efficiency = 0.9,
+                                         natural_gas_price = parameters["economic"]["natural_gas_price"]["value"])
 BT.ins[1] = gas_mixer.outs[0]   # Connecting biogas from WW treatment 
 BT.satisfy_system_electricity_demand = False
 
@@ -595,5 +614,427 @@ complete_sys.simulate()
 
 print(f'Total equipment purchase cost: ${complete_sys.purchase_cost:,.0f}')
 print(f'Total electricity demand: {complete_sys.power_utility.rate:,.1f} kW')
+
+integrated_tea = create_cellulosic_ethanol_tea(complete_sys,
+                                               operating_days=350)
+
+mjsp = integrated_tea.solve_price(ethanol_product) * ethanol_product.rho / 264.172
+print(f'The MSP for ethanol is {mjsp:.2f} USD/gal')
+
+
+
+# --- CBP minimum-selling-price breakdown ---------------------------------
+
+def _unique_units(*collections):
+    """Return units in first-seen order, without duplicates."""
+    units = []
+    seen = set()
+    for collection in collections:
+        for unit in collection:
+            if unit not in seen:
+                units.append(unit)
+                seen.add(unit)
+    return units
+
+
+section_units = {
+    'Feed and pasteurization': _unique_units(
+        [feed_handler], slurry_heat_recovery.units, [steam_compressor],
+    ),
+    'CBP fermentation': _unique_units(
+        [cbp_reactor, vent_scrubber, broth_scrub_mixer, beer_tank],
+    ),
+    'Distillation and purification': _unique_units(
+        beer_distillation.units, ethanol_purification.units,
+    ),
+    'Product finishing': _unique_units(product_finishing.units),
+    'Wastewater treatment': _unique_units(WWT.units),
+    'Pellet production': _unique_units([mixer, flash], pellet_sys.units),
+    'Utilities and facilities': _unique_units([PWC, HXN, gas_mixer, BT]),
+}
+
+# Place any future units added to complete_sys in the utilities/facilities bar
+# instead of silently omitting their cost from the breakdown.
+grouped_units = {u for units in section_units.values() for u in units}
+section_units['Utilities and facilities'].extend(
+    u for u in complete_sys.units if u not in grouped_units
+)
+
+unit_section = {}
+for section, units in section_units.items():
+    for unit in units:
+        previous = unit_section.setdefault(unit, section)
+        if previous != section:
+            raise RuntimeError(
+                f'{unit.ID} was assigned to both {previous!r} and {section!r}.'
+            )
+
+section_names = list(section_units)
+n_sections = len(section_names)
+section_index = {name: i for i, name in enumerate(section_names)}
+operating_hours = integrated_tea.operating_hours
+
+
+def _section_for_stream(stream, endpoint):
+    """Return the section containing a stream's source or sink unit."""
+    unit = getattr(stream, endpoint)
+    return unit_section.get(unit, 'Utilities and facilities')
+
+
+installed_cost = np.array([
+    sum(unit.installed_cost for unit in units)
+    for units in section_units.values()
+])
+
+# Allocate priced boundary feeds to the section in which they are consumed.
+materials = np.zeros(n_sections)
+feedstock_cost = np.zeros(n_sections)
+for stream in complete_sys.feeds:
+    if stream.price:
+        section = _section_for_stream(stream, 'sink')
+        category = feedstock_cost if stream is cornstover_in else materials
+        category[section_index[section]] += stream.cost * operating_hours
+
+# Split unit utility cost into electricity and all remaining utilities.
+electricity = np.zeros(n_sections)
+other_utilities = np.zeros(n_sections)
+for section, units in section_units.items():
+    i = section_index[section]
+    for unit in units:
+        power_cost = unit.power_utility.cost or 0.0
+        total_utility_cost = unit.utility_cost or 0.0
+        electricity[i] += power_cost * operating_hours
+        other_utilities[i] += (
+            total_utility_cost - power_cost
+        ) * operating_hours
+
+# Reconcile section sums to the exact TEA totals. BioSTEAM facilities can
+# settle plant-wide utilities internally, so a small difference may not be
+# attributable to one process unit; keep that settlement in facilities.
+facility_i = section_index['Utilities and facilities']
+classified_material_cost = materials.sum() + feedstock_cost.sum()
+materials[facility_i] += integrated_tea.material_cost - classified_material_cost
+
+classified_utility_cost = electricity.sum() + other_utilities.sum()
+other_utilities[facility_i] += (
+    integrated_tea.utility_cost - classified_utility_cost
+)
+
+# Credit every saleable product except ethanol, whose solved price is the
+# quantity being decomposed. Pellets therefore appear as a negative cost in
+# the pellet-production bar.
+coproduct_credits = np.zeros(n_sections)
+for stream in complete_sys.products:
+    if stream is not ethanol_product and stream.price:
+        section = _section_for_stream(stream, 'source')
+        coproduct_credits[section_index[section]] -= (
+            stream.cost * operating_hours
+        )
+
+# Fixed operating costs contain labor, maintenance, and insurance. In the
+# absence of section-level staffing data, allocate them by installed cost.
+if installed_cost.sum() <= 0:
+    raise RuntimeError('The simulated system has no installed equipment cost.')
+installed_fraction = installed_cost / installed_cost.sum()
+fixed_costs = integrated_tea.FOC * installed_fraction
+
+annual_ethanol_gal = (
+    ethanol_product.F_vol * 264.172 * operating_hours
+)
+if annual_ethanol_gal <= 0:
+    raise RuntimeError('Annual ethanol production must be positive.')
+
+# The residual required to reach the discounted-cash-flow MSP includes the
+# annualized capital recovery, financing, and income-tax effects. Allocate it
+# using the same installed-cost basis used for fixed costs.
+annual_msp_revenue = mjsp * annual_ethanol_gal
+annual_opex_and_credits = (
+    materials + feedstock_cost + other_utilities + electricity + fixed_costs
+    + coproduct_credits
+)
+capital_financing_and_taxes = (
+    annual_msp_revenue - annual_opex_and_credits.sum()
+) * installed_fraction
+
+legend_categories = [
+    'Capital / financing / taxes',
+    'Fixed operating costs',
+    'Materials',
+    'Feedstock (corn stover)',
+    'Heat and other utilities',
+    'Electricity',
+    'Co-product credits',
+]
+annual_costs = np.vstack([
+    capital_financing_and_taxes,
+    fixed_costs,
+    materials,
+    feedstock_cost,
+    other_utilities,
+    electricity,
+    coproduct_credits,
+])
+costs_per_gal = annual_costs / annual_ethanol_gal
+
+reconstructed_mjsp = costs_per_gal.sum()
+if not np.isclose(reconstructed_mjsp, mjsp, rtol=0, atol=1e-8):
+    raise RuntimeError(
+        f'Cost breakdown (${reconstructed_mjsp:.6f}/gal) does not reconcile '
+        f'to the MSP (${mjsp:.6f}/gal).'
+    )
+
+print('\nCBP MSP contribution by process section:')
+for section, contribution in zip(section_names, costs_per_gal.sum(axis=0)):
+    print(f'  {section:<27} ${contribution:>7.3f}/gal')
+print(f'  {"Total":<27} ${reconstructed_mjsp:>7.3f}/gal')
+
+
+
+
+
+# --- Figure and machine-readable table ------------------------------------
+
+import matplotlib.pyplot as plt
+from matplotlib.ticker import MaxNLocator
+from pathlib import Path
+
+# --- Figure styling ------------------------------------------------------
+
+plt.rcParams.update({
+    'font.family': 'Arial',
+    'font.size': 10,
+    'axes.labelsize': 11,
+    'xtick.labelsize': 10,
+    'ytick.labelsize': 10,
+    'legend.fontsize': 10,
+    'axes.linewidth': 0.7,
+    'figure.facecolor': 'white',
+    'axes.facecolor': 'white',
+    'savefig.facecolor': 'white',
+    'svg.fonttype': 'none',
+})
+
+fig, ax = plt.subplots(figsize=(8.5, 5.8))
+
+custom_colors = [
+    '#8c5d83',
+    '#bf9fb9',
+    '#73aba7',
+    '#a06336',
+    '#e7ca60',
+    '#97acc8',
+    '#ce5651',
+]
+
+y_positions = np.arange(n_sections)
+
+bottom_positive = np.zeros(n_sections)
+bottom_negative = np.zeros(n_sections)
+
+# --- Stacked horizontal bars ---------------------------------------------
+
+for row, label, color in zip(
+        costs_per_gal, legend_categories, custom_colors):
+
+    positive = np.clip(row, 0, None)
+    negative = np.clip(row, None, 0)
+
+    ax.barh(
+        y_positions,
+        positive,
+        left=bottom_positive,
+        color=color,
+        edgecolor='none',
+        height=0.60,
+        label=label,
+        zorder=2,
+    )
+
+    ax.barh(
+        y_positions,
+        negative,
+        left=bottom_negative,
+        color=color,
+        edgecolor='none',
+        height=0.60,
+        zorder=2,
+    )
+
+    bottom_positive += positive
+    bottom_negative += negative
+
+# --- Dynamic axis limits -------------------------------------------------
+
+x_min = min(bottom_negative.min(), 0)
+x_max = max(bottom_positive.max(), 0)
+
+x_range = x_max - x_min
+label_offset = 0.012 * x_range
+
+ax.set_xlim(
+    x_min - 0.13 * x_range,
+    x_max + 0.13 * x_range,
+)
+
+# --- Net contribution labels ---------------------------------------------
+
+net_section_cost = costs_per_gal.sum(axis=0)
+
+for y, (net, positive_end, negative_end) in enumerate(
+    zip(net_section_cost, bottom_positive, bottom_negative)
+):
+
+    if net >= 0:
+        x = positive_end + label_offset
+        alignment = 'left'
+        label = f'${net:.2f}'
+    else:
+        x = negative_end - label_offset
+        alignment = 'right'
+        label = f'−${abs(net):.2f}'
+
+    ax.text(
+        x, y, label,
+        va='center',
+        ha=alignment,
+        fontsize=11,
+        color='black',
+        zorder=4,
+    )
+
+# --- Axes formatting -----------------------------------------------------
+
+ax.axvline(
+    0,
+    color='black',
+    linewidth=1.1,
+    zorder=3,
+)
+
+ax.set_yticks(y_positions)
+ax.set_yticklabels(section_names)
+
+ax.set_xlabel(
+    'Contribution to ethanol MSP ($/gal)',
+    labelpad=8,
+)
+
+ax.set_ylabel(
+    'Process section',
+    labelpad=10,
+)
+
+ax.xaxis.set_major_locator(MaxNLocator(nbins=8))
+
+ax.tick_params(
+    axis='both',
+    direction='out',
+    width=0.7,
+    length=4,
+    pad=5,
+)
+
+ax.set_ylim(-0.65, n_sections - 0.35)
+ax.invert_yaxis()
+
+for spine in ax.spines.values():
+    spine.set_linewidth(0.7)
+    spine.set_color('black')
+
+ax.grid(False)
+
+# --- Total MSP annotation ------------------------------------------------
+
+ax.text(
+    0.95, 0.47,
+    f'MSP = ${mjsp:.2f}/gal',
+    transform=ax.transAxes,
+    fontsize=13,
+    ha='right',
+    va='center',
+    bbox=dict(
+        facecolor='#F1DCC8',
+        edgecolor='none',
+        boxstyle='square,pad=0.45',
+    ),
+    zorder=5,
+)
+
+# --- Legend below figure -------------------------------------------------
+
+ax.legend(
+    loc='upper center',
+    bbox_to_anchor=(0.5, -0.15),
+    ncol=4,
+    frameon=False,
+    fontsize=9.5,
+    handlelength=1.6,
+    handleheight=0.9,
+    handletextpad=0.5,
+    columnspacing=1.3,
+    labelspacing=0.7,
+    borderaxespad=0,
+)
+
+# --- Figure layout -------------------------------------------------------
+
+fig.tight_layout()
+
+fig.subplots_adjust(
+    left=0.27,
+    right=0.97,
+    top=0.96,
+    bottom=0.24,
+)
+
+# --- Save figure ---------------------------------------------------------
+
+# Supports both Python scripts and Jupyter notebooks
+output_dir = (
+    Path(__file__).resolve().parent
+    if '__file__' in globals()
+    else Path.cwd()
+)
+
+png_path = output_dir / 'cbp_cost_breakdown.png'
+svg_path = output_dir / 'cbp_cost_breakdown.svg'
+csv_path = output_dir / 'cbp_cost_breakdown.csv'
+
+fig.savefig(png_path, dpi=600, bbox_inches='tight', pad_inches=0.08)
+fig.savefig(svg_path, bbox_inches='tight', pad_inches=0.08)
+
+plt.show()
+plt.close(fig)
+
+# --- Save machine-readable table -----------------------------------------
+
+table = np.empty(
+    (n_sections, len(legend_categories) + 2),
+    dtype=object,
+)
+
+table[:, 0] = section_names
+
+table[:, 1:] = np.column_stack([
+    costs_per_gal.T,
+    net_section_cost,
+])
+
+np.savetxt(
+    csv_path,
+    table,
+    delimiter=',',
+    header=','.join([
+        'process_section',
+        *legend_categories,
+        'net_contribution',
+    ]),
+    comments='',
+    fmt=['%s'] + ['%.8f'] * (len(legend_categories) + 1),
+)
+
+print(f'Cost-breakdown plot saved to {png_path}')
+print(f'Cost-breakdown data saved to {csv_path}')
+
 
 
