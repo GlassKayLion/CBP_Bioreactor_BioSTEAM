@@ -16,10 +16,11 @@ from consolidated_bp.units import (
     create_conventional_wastewater_treatment_system,
     create_pellet_system,
 )
-from biosteam.wastewater.high_rate import (
+
+from biosteam.wastewater.high_rate.utils import compute_stream_COD
+from consolidated_bp.systems.high_rate_wwt import (
     create_high_rate_wastewater_treatment_system,
 )
-from biosteam.wastewater.high_rate.utils import compute_stream_COD
 
 parameters = apply_settings()
 
@@ -594,3 +595,5 @@ complete_sys.simulate()
 
 print(f'Total equipment purchase cost: ${complete_sys.purchase_cost:,.0f}')
 print(f'Total electricity demand: {complete_sys.power_utility.rate:,.1f} kW')
+
+

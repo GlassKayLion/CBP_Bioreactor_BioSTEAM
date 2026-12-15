@@ -79,4 +79,39 @@ sucrose_hydrolysis:
     description: "Conversion of sucrose to glucose"
     units: "fraction"
     source: "Kubis & Lynd 2023"
-    notes:     
+    notes:
+
+cbp_reactor_temperature:
+  value: 328.15
+  metadata:
+    description: "CBP reactor operating temperature (55 °C)"
+    units: K
+    source: "Kubis & Lynd 2023, Scenario II"
+
+cbp_acetic_acid_conversion:
+  value: 0.049
+  metadata:
+    description: "Fraction of each monomer sugar converted to acetic acid in fermentation"
+    units: fraction
+    source: "Kubis & Lynd 2023 Aspen Scenario II, FERMCSL reactions 13–17"
+
+cbp_residual_csl_decomposition:
+  value: 1.0
+  metadata:
+    description: "Fraction of the CSL remaining after fermentation that decomposes"
+    units: fraction
+    source: "BioSTEAM cellulosic fermentation model"
+
+cbp_agitation_power:
+  value: 1319.04486
+  metadata:
+    description: "Total agitation power for the reference CBP fermentor bank"
+    units: kW
+    source: "Kubis & Lynd 2023, Scenario II, Aspen work stream WCBP"
+
+cbp_agitation_reference_vessels:
+  value: 21
+  metadata:
+    description: "Number of 3,785 m3 fermentors in the reference bank"
+    units: vessels
+    source: "Kubis & Lynd 2023, Scenario II"

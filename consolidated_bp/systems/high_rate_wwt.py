@@ -20,8 +20,7 @@ from biosteam.wastewater.high_rate.system import (
     ReverseOsmosis,
 )
 
-from biosteam.wastewater.high_rate.utils import prices
-
+from consolidated_bp.config import load_parameters
 
 
 @bst.SystemFactory(
@@ -461,13 +460,13 @@ def create_high_rate_wastewater_treatment_system(
         RX02 = Skipped(f'R{X}02', ins=RX01-1, outs=RX02_outs, main_in=0, main_out=1)
     else:
         # Just setting the prices, flows will be updated upon simulation
+        economics = load_parameters("economic.yaml")
         naocl_RX02 = tmo.Stream(f'naocl_R{X}02', NaOCl=0.125, Water=1-0.125, units='kg/hr')
-        naocl_RX02.price = (naocl_RX02.F_mass/naocl_RX02.F_vol/1000)*prices['naocl'] # $/L to $/kg
+        naocl_RX02.price = economics["wwt_naocl_price"]["value"]
         citric_RX02 = tmo.Stream(f'citric_R{X}02', CitricAcid=1, units='kg/hr')
-        citric_RX02.price = (citric_RX02.F_mass/citric_RX02.F_vol/1000)*prices['citric_acid'] # $/L to $/kg
+        citric_RX02.price = economics["wwt_citric_acid_price"]["value"]
         bisulfite_RX02 = tmo.Stream(f'bisulfite_R{X}02', Bisulfite=0.38, Water=1-0.38, units='kg/hr')
-        bisulfite_RX02.price = (bisulfite_RX02.F_mass/bisulfite_RX02.F_vol/1000)*prices['bisulfite'] # $/L to $/kg
-
+        bisulfite_RX02.price = economics["wwt_bisulfite_price"]["value"]
         RX02 = AnMBR(f'R{X}02', ins=(RX01-1, '', naocl_RX02, citric_RX02,
                                      bisulfite_RX02, f'air_R{X}02'),
                      outs=RX02_outs,
