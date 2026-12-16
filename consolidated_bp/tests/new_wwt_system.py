@@ -3,6 +3,7 @@ from pathlib import Path
 
 import biosteam as bst
 import numpy as np
+import pandas as pd
 import thermosteam as tmo
 from biosteam import main_flowsheet as F
 
@@ -788,6 +789,131 @@ for section, contribution in zip(section_names, costs_per_gal.sum(axis=0)):
     print(f'  {section:<27} ${contribution:>7.3f}/gal')
 print(f'  {"Total":<27} ${reconstructed_mjsp:>7.3f}/gal')
 
+# --- Cost drill-down tables -----------------------------------------------
+
+section_costs_df = pd.DataFrame(
+    costs_per_gal.T,
+    index=pd.Index(section_names, name='process_section'),
+    columns=[f'{category} (USD/gal)' for category in legend_categories],
+)
+section_costs_df['net_contribution_usd_per_gal'] = costs_per_gal.sum(axis=0)
+section_costs_df['installed_equipment_cost_usd'] = installed_cost
+section_costs_df['plant_installed_cost_share_pct'] = installed_fraction * 100
+section_costs_df['allocated_fixed_cost_usd_per_year'] = fixed_costs
+# Use the same plant-wide allocation weights as the plot for each FOC component.
+section_costs_df['allocated_labor_with_burden_usd_per_year'] = (
+    integrated_tea.labor_cost * (1 + integrated_tea.labor_burden) * installed_fraction
+)
+section_costs_df['allocated_maintenance_usd_per_year'] = (
+    integrated_tea.ISBL_installed_equipment_cost
+    * integrated_tea.maintenance * installed_fraction
+)
+section_costs_df['allocated_property_insurance_usd_per_year'] = (
+    integrated_tea.FCI * integrated_tea.property_insurance * installed_fraction
+)
+
+unit_rows = []
+for section, units in section_units.items():
+    i = section_index[section]
+    for unit in sorted(units, key=lambda unit: unit.installed_cost, reverse=True):
+        section_share = unit.installed_cost / installed_cost[i] if installed_cost[i] else 0.0
+        unit_rows.append({
+            'process_section': section,
+            'unit_id': unit.ID,
+            'unit_type': unit.line,
+            'purchase_cost_usd': unit.purchase_cost,
+            'installed_equipment_cost_usd': unit.installed_cost,
+            'section_installed_cost_share_pct': section_share * 100,
+            'allocated_capital_financing_taxes_usd_per_gal': (
+                capital_financing_and_taxes[i] * section_share / annual_ethanol_gal
+            ),
+            'allocated_fixed_cost_usd_per_year': fixed_costs[i] * section_share,
+            'allocated_fixed_cost_usd_per_gal': (
+                fixed_costs[i] * section_share / annual_ethanol_gal
+            ),
+        })
+unit_costs_df = pd.DataFrame(unit_rows)
+
+operating_rows = []
+
+
+def add_operating_item(section, unit, category, item, hourly_cost,
+                       rate=None, rate_units=None):
+    """Record one signed variable cost and its physical rate, if available."""
+    annual_cost = hourly_cost * operating_hours
+    operating_rows.append({
+        'process_section': section,
+        'unit_id': unit.ID if unit is not None else None,
+        'category': category,
+        'item': item,
+        'rate': rate,
+        'rate_units': rate_units,
+        'cost_usd_per_year': annual_cost,
+        'cost_usd_per_gal': annual_cost / annual_ethanol_gal,
+    })
+
+
+# Registered stream utilities can be priced on the boundary stream or billed
+# through unit.utility_cost. Report each once using BioSTEAM's pricing rule.
+stream_utility_names = {}
+for unit, section in unit_section.items():
+    power = unit.power_utility
+    if power.consumption or power.production:
+        add_operating_item(section, unit, 'Electricity', 'Electricity (net)',
+                           power.cost, power.rate, 'kW')
+
+    named_nonpower_cost = 0.0
+    for utility in unit.heat_utilities:
+        if utility.agent is not None and (utility.duty or utility.cost):
+            add_operating_item(section, unit, 'Heat and other utilities',
+                               utility.agent.ID, utility.cost, utility.duty, 'kJ/h')
+            named_nonpower_cost += utility.cost
+
+    for streams, utility_indices, sign in (
+        (unit.ins, unit._inlet_utility_indices, 1),
+        (unit.outs, unit._outlet_utility_indices, -1),
+    ):
+        for name, index in utility_indices.items():
+            stream = streams[index]
+            stream_utility_names[stream] = name
+            if not stream.price and stream.F_mass:
+                hourly_cost = sign * stream.F_mass * bst.stream_prices[name]
+                add_operating_item(section, unit, 'Heat and other utilities',
+                                   name, hourly_cost, sign * stream.F_mass, 'kg/h')
+                named_nonpower_cost += hourly_cost
+
+    remaining = (unit.utility_cost or 0.0) - (power.cost or 0.0) - named_nonpower_cost
+    if not np.isclose(remaining, 0, rtol=0, atol=1e-8):
+        add_operating_item(section, unit, 'Heat and other utilities',
+                           'Other unit utility charge or credit', remaining)
+
+for stream in complete_sys.feeds:
+    if stream.price:
+        category = 'Feedstock (corn stover)' if stream is cornstover_in else 'Materials'
+        utility_name = stream_utility_names.get(stream)
+        item = f'{utility_name} ({stream.ID})' if utility_name else stream.ID
+        add_operating_item(_section_for_stream(stream, 'sink'), stream.sink,
+                           category, item, stream.cost, stream.F_mass, 'kg/h')
+
+for stream in complete_sys.products:
+    if stream is not ethanol_product and stream.price:
+        utility_name = stream_utility_names.get(stream)
+        item = f'{utility_name} ({stream.ID})' if utility_name else stream.ID
+        add_operating_item(_section_for_stream(stream, 'source'), stream.source,
+                           'Co-product credits', item, -stream.cost, stream.F_mass, 'kg/h')
+
+for category, annual_adjustment in (
+    ('Materials', integrated_tea.material_cost - classified_material_cost),
+    ('Heat and other utilities', integrated_tea.utility_cost - classified_utility_cost),
+):
+    if not np.isclose(annual_adjustment, 0, rtol=0, atol=1e-8):
+        add_operating_item(section_names[facility_i], None, category,
+                           'Plant-wide TEA adjustment', annual_adjustment / operating_hours)
+
+operating_costs_df = pd.DataFrame(operating_rows, columns=[
+    'process_section', 'unit_id', 'category', 'item', 'rate', 'rate_units',
+    'cost_usd_per_year', 'cost_usd_per_gal',
+])
 
 
 
@@ -999,6 +1125,9 @@ output_dir = (
 png_path = output_dir / 'cbp_cost_breakdown.png'
 svg_path = output_dir / 'cbp_cost_breakdown.svg'
 csv_path = output_dir / 'cbp_cost_breakdown.csv'
+section_costs_df.to_csv(output_dir / 'cbp_section_cost_details.csv')
+unit_costs_df.to_csv(output_dir / 'cbp_unit_cost_details.csv', index=False)
+operating_costs_df.to_csv(output_dir / 'cbp_operating_cost_details.csv', index=False)
 
 fig.savefig(png_path, dpi=600, bbox_inches='tight', pad_inches=0.08)
 fig.savefig(svg_path, bbox_inches='tight', pad_inches=0.08)

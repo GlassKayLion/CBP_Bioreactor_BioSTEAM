@@ -24,6 +24,10 @@ from biosteam._tea import (
     taxable_earnings_with_fowarded_losses,
     NPV_with_sales,
 )
+from consolidated_bp.units.gas_boiler import (
+    BoilerTurbogenerator as GasBoilerTurbogenerator,
+    Boiler as GasBoiler,
+)
 
 __all__ = ('CellulosicEthanolTEA', 'MultiYearCellulosicEthanolTEA',
            'create_cellulosic_ethanol_tea',
@@ -534,7 +538,14 @@ def create_cellulosic_ethanol_tea(sys, operating_days=330, duration=(2016, 2046)
     # Default parameters are from NREL 2011 report for cornstover ethanol
     if OSBL_units is None: OSBL_units = bst.get_OSBL(sys.cost_units)
     try:
-        BT = tmo.utils.get_instance(OSBL_units, (bst.BoilerTurbogenerator, bst.Boiler))
+        BT = tmo.utils.get_instance(
+    OSBL_units,
+    (
+        bst.BoilerTurbogenerator,
+        bst.Boiler,
+        GasBoilerTurbogenerator,
+        GasBoiler,
+    ),)
     except:
         BT = None
     if cls is None:

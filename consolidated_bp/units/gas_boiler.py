@@ -24,9 +24,7 @@ __all__ = ('BoilerTurbogenerator', 'Boiler')
 @cost('Flow rate', 'Deaerator',
       CE=551, cost=305e3, S=235803, n=0.6, BM=3.0)
 @cost('Flow rate', 'Boiler',
-      CE=551, cost=28550e3, kW=1371, S=238686, n=0.6, BM=1.8)
-@cost('Ash disposal', 'Baghouse bags',
-      CE=551, cost=466183. / 4363., n=1.0, lifetime=5)
+      CE=576.1, cost=7527400, kW=752, S=296265, n=0.6, BM=1.8)
 class BoilerTurbogenerator(bst.Facility):
     """
     Create a BoilerTurbogenerator object that will calculate electricity
@@ -160,8 +158,7 @@ class BoilerTurbogenerator(bst.Facility):
     Design                   Work                                    kW  1.33e+05
                              Flow rate                            kg/hr  2.93e+05
                              Ash disposal                         kg/hr     0.737
-    Purchase cost            Baghouse bags                          USD      81.1
-                             Boiler                                 USD  3.33e+07
+    Purchase cost            Boiler                                 USD  3.33e+07
                              Deaerator                              USD  3.58e+05
                              Amine addition pkg                     USD  4.69e+04
                              Hot process water softener system      USD  9.16e+04
@@ -508,9 +505,7 @@ class BoilerTurbogenerator(bst.Facility):
 @cost('Flow rate', 'Deaerator',
       CE=551, cost=305e3, S=235803, n=0.6, BM=3.0)
 @cost('Flow rate', 'Boiler',
-      CE=551, cost=28550e3, kW=1371, S=238686, n=0.6, BM=1.8)
-@cost('Ash disposal', 'Baghouse bags',
-      CE=551, cost=466183. / 4363., n=1.0, lifetime=5)
+      CE=576.1, cost=7527400, kW=752, S=296265, n=0.6, BM=1.8)
 class Boiler(bst.Facility):
     """
     Create a Boiler object that will calculate steam
@@ -634,8 +629,7 @@ class Boiler(bst.Facility):
                              Cost                                USD/hr    0.0234
     Design                   Flow rate                            kg/hr  2.93e+05
                              Ash disposal                         kg/hr     0.737
-    Purchase cost            Baghouse bags                          USD      81.1
-                             Boiler                                 USD  3.33e+07
+    Purchase cost            Boiler                                 USD  3.33e+07
                              Deaerator                              USD  3.58e+05
                              Amine addition pkg                     USD  4.69e+04
                              Hot process water softener system      USD  9.16e+04
