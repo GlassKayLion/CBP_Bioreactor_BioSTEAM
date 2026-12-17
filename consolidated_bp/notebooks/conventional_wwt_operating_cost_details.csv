@@ -1,49 +1,49 @@
 process_section,unit_id,category,item,rate,rate_units,cost_usd_per_year,cost_usd_per_gal
-Feed and pasteurization,U101,Electricity,Electricity (net),861.2997243840882,kW,588198.8077763815,0.008992104260071479
-Feed and pasteurization,H102,Heat and other utilities,low_pressure_steam,5478436.752135629,kJ/h,282907.0224368777,0.0043249483134381395
-Feed and pasteurization,P101,Electricity,Electricity (net),3.7961949853956343,kW,2592.4974794263867,3.9632871268649745e-05
-Feed and pasteurization,H103,Heat and other utilities,low_pressure_steam,19373164.15937022,kJ/h,1000432.1370273582,0.015294131783919175
-Feed and pasteurization,steam_compressor,Electricity,Electricity (net),386.9179914470417,kW,264234.0347190137,0.0040394845379489825
-CBP fermentation,R201,Electricity,Electricity (net),10386.87913459919,kW,7093407.498600479,0.10844064786142457
-CBP fermentation,R201,Heat and other utilities,cooling_water,-62879394.4533062,kJ/h,175975.41422377963,0.0026902286284658317
-CBP fermentation,T201,Electricity,Electricity (net),108.62356602796073,kW,74181.20571181495,0.001134047072315801
-Distillation and purification,P301,Electricity,Electricity (net),80.17522643848875,kW,54753.26563937273,0.0008370419434712744
-Distillation and purification,D301,Electricity,Electricity (net),16.960731929584004,kW,11582.823049351508,0.00017707270247532456
-Distillation and purification,D301,Heat and other utilities,cooling_water,-24852558.716766983,kJ/h,69552.82175866945,0.0010632905347096441
-Distillation and purification,D301,Heat and other utilities,medium_pressure_steam,122019148.83627898,kJ/h,7807223.190429349,0.11935312343692843
-Distillation and purification,P302,Electricity,Electricity (net),42.33884354203579,kW,28914.04303172708,0.00044202416952250596
-Distillation and purification,S301,Electricity,Electricity (net),1861.7096957428168,kW,1271398.7854166843,0.019436541324887285
-Distillation and purification,D302,Electricity,Electricity (net),2.0193000005666852,kW,1379.0203563870007,2.108180883308951e-05
-Distillation and purification,D302,Heat and other utilities,medium_pressure_steam,18687334.409915894,kJ/h,1195682.7429452254,0.0182790303965037
-Distillation and purification,P303,Electricity,Electricity (net),1.5341209147954271,kW,1047.681855132093,1.601646305327851e-05
-Distillation and purification,H302,Heat and other utilities,low_pressure_steam,245982.59911082295,kJ/h,12702.56604835296,0.00019419080210148715
-Distillation and purification,U301,Electricity,Electricity (net),143.51453429605456,kW,98008.94576146158,0.0014983142554103987
-Distillation and purification,U301,Heat and other utilities,cooling_water,-1196925.824097917,kJ/h,3349.7383287808493,5.120921004621676e-05
-Distillation and purification,H303,Heat and other utilities,cooling_water,-20575479.04847169,kJ/h,57582.90899407864,0.000880300188350287
-Product finishing,P401,Electricity,Electricity (net),1.7465300743037204,kW,1192.7403183434967,1.8234048005437372e-05
-Product finishing,P402,Electricity,Electricity (net),0.05428960328429004,kW,37.075455874907355,5.667919762999448e-07
-Wastewater treatment,WWTC,Electricity,Electricity (net),5927.937417891591,kW,4048307.021426526,0.06188859673324292
-Pellet production,flash,Heat and other utilities,low_pressure_steam,42320052.58494208,kJ/h,2185411.752998851,0.03340953785411656
-Pellet production,pellet_sys_dryer,Electricity,Electricity (net),360.0,kW,245851.2,0.0037584564838222963
-Pellet production,pellet_sys_mill,Electricity,Electricity (net),1500.0,kW,1024380.0,0.015660235349259567
-Pellet production,pellet_sys_cooler,Electricity,Electricity (net),10.0,kW,6829.2,0.00010440156899506377
-Pellet production,pellet_sys_bagging,Electricity,Electricity (net),120.0,kW,81950.40000000001,0.0012528188279407654
-Pellet production,pellet_sys_conveyor,Electricity,Electricity (net),120.0,kW,81950.40000000001,0.0012528188279407654
-Utilities and facilities,PWC,Electricity,Electricity (net),33.63326889076703,kW,22968.83199088262,0.0003511366042628946
-Utilities and facilities,HXN,Heat and other utilities,low_pressure_steam,-21904381.597494118,kJ/h,-1131144.4589832115,-0.017292399736121337
-Utilities and facilities,HXN,Heat and other utilities,medium_pressure_steam,2.294778823852539e-06,kJ/h,1.470652932766825e-07,2.248264417912033e-15
-Utilities and facilities,HXN,Heat and other utilities,cooling_water,20809162.51762691,kJ/h,-58236.89979089488,-0.0008902980893190604
-Utilities and facilities,BT,Electricity,Electricity (net),-9058.568471358858,kW,-6186277.580460391,-0.09457287612590812
-Utilities and facilities,BT,Heat and other utilities,medium_pressure_steam,-140706483.24619716,kJ/h,-9002905.933374722,-0.13763215383343438
-Utilities and facilities,BT,Heat and other utilities,low_pressure_steam,-45513254.49806463,kJ/h,-2350309.0195282283,-0.03593040901745403
-Utilities and facilities,BT,Heat and other utilities,cooling_water,-5922980.29058259,kJ/h,16576.16010994759,0.00025340847000994513
-Utilities and facilities,BT,Heat and other utilities,Ash disposal,-0.262199660682861,kg/h,70.03877336160583,1.0707195322206594e-06
-Feed and pasteurization,U101,Feedstock (corn stover),corn_stover,104166.66666666666,kg/h,54015322.713994384,0.8257606221981667
-Feed and pasteurization,H101,Materials,water_for_solids_loading,286468.6983350677,kg/h,914408.0850855361,0.01397903689812888
-CBP fermentation,R201,Materials,urea for cbp,158.7972862788075,kg/h,451216.0735508658,0.006897977220538642
-CBP fermentation,R201,Materials,csl for cbp,2666.6666666669985,kg/h,1499271.8720001865,0.02292015694180664
-CBP fermentation,S201,Materials,scrubbing_water,28786.05383487136,kg/h,91885.08384090938,0.0014046955602755697
-Product finishing,T402,Materials,denaturant,474.357159656129,kg/h,3357902.2309174696,0.05133401590813108
+Feed and pasteurization,U101,Electricity,Electricity (net),861.2997243840882,kW,588198.8077763815,0.00911537890790746
+Feed and pasteurization,H102,Heat and other utilities,low_pressure_steam,5478436.752135629,kJ/h,282907.0224368777,0.004384239939160867
+Feed and pasteurization,P101,Electricity,Electricity (net),3.7991774346559186,kW,2594.5342536752196,4.020777073860666e-05
+Feed and pasteurization,H103,Heat and other utilities,low_pressure_steam,20302895.630317487,kJ/h,1048443.5632812097,0.016247840384093732
+Feed and pasteurization,steam_compressor,Electricity,Electricity (net),381.6853862400615,kW,260660.5839710628,0.004039484537948894
+CBP fermentation,R201,Electricity,Electricity (net),11195.168965876906,kW,7645404.790176657,0.11848164369841029
+CBP fermentation,R201,Heat and other utilities,cooling_water,-78407872.68361759,kJ/h,240018.1636352254,0.0037195867747269956
+CBP fermentation,T201,Electricity,Electricity (net),108.44536031914565,kW,74059.50546915094,0.001147707960571393
+Distillation and purification,P301,Electricity,Electricity (net),79.96946015231636,kW,54612.74372721989,0.0008463394445765568
+Distillation and purification,D301,Electricity,Electricity (net),16.974499937581978,kW,11592.225497373483,0.00017964594010982333
+Distillation and purification,D301,Heat and other utilities,cooling_water,-24871294.33149132,kJ/h,69605.25558998283,0.0010786799808095667
+Distillation and purification,D301,Heat and other utilities,medium_pressure_steam,121618978.32611223,kJ/h,7781618.84457957,0.12059256725359184
+Distillation and purification,P302,Electricity,Electricity (net),42.40831325090479,kW,28961.4852853079,0.00044881918939851395
+Distillation and purification,S301,Electricity,Electricity (net),1882.858361755567,kW,1285841.6324101118,0.019926823278153323
+Distillation and purification,D302,Electricity,Electricity (net),1.9982780623434242,kW,1364.664054335571,2.1148342656959456e-05
+Distillation and purification,D302,Heat and other utilities,medium_pressure_steam,18434610.459364794,kJ/h,1179512.5573117647,0.01827903039650359
+Distillation and purification,P303,Electricity,Electricity (net),1.5188353561040022,kW,1037.2430413905452,1.607426471605441e-05
+Distillation and purification,H302,Heat and other utilities,low_pressure_steam,242655.9773010643,kJ/h,12530.778965001942,0.00019419080210147897
+Distillation and purification,U301,Electricity,Electricity (net),141.57367107430264,kW,96683.49145006276,0.0014983142554103987
+Distillation and purification,U301,Heat and other utilities,cooling_water,-1180738.8272717663,kJ/h,3304.4371057603867,5.1209210046216765e-05
+Distillation and purification,H303,Heat and other utilities,cooling_water,-20297220.189527646,kJ/h,56804.16870260722,0.000880300188350287
+Product finishing,P401,Electricity,Electricity (net),1.7287374330785668,kW,1180.5893677980148,1.8295717842082207e-05
+Product finishing,P402,Electricity,Electricity (net),0.05355540103185047,kW,36.57405447267132,5.667919762999449e-07
+Wastewater treatment,WWTC,Electricity,Electricity (net),5918.041121728394,kW,4041548.642850755,0.06263230521257623
+Pellet production,flash,Heat and other utilities,low_pressure_steam,43929323.43934492,kJ/h,2268514.6610567165,0.035155410756182004
+Pellet production,pellet_sys_dryer,Electricity,Electricity (net),360.0,kW,245851.2,0.003809981953951394
+Pellet production,pellet_sys_mill,Electricity,Electricity (net),1500.0,kW,1024380.0,0.015874924808130807
+Pellet production,pellet_sys_cooler,Electricity,Electricity (net),10.0,kW,6829.2,0.00010583283205420539
+Pellet production,pellet_sys_bagging,Electricity,Electricity (net),120.0,kW,81950.40000000001,0.0012699939846504648
+Pellet production,pellet_sys_conveyor,Electricity,Electricity (net),120.0,kW,81950.40000000001,0.0012699939846504648
+Utilities and facilities,PWC,Electricity,Electricity (net),33.60424281061335,kW,22949.00950022407,0.0003556432185684382
+Utilities and facilities,HXN,Heat and other utilities,low_pressure_steam,-21608150.9136381,kJ/h,-1115847.07680727,-0.017292399736121337
+Utilities and facilities,HXN,Heat and other utilities,medium_pressure_steam,9.238719940185547e-07,kJ/h,5.920810508541763e-08,9.175542437990903e-16
+Utilities and facilities,HXN,Heat and other utilities,cooling_water,20527743.367963657,kJ/h,-57449.31505247518,-0.0008902980893190622
+Utilities and facilities,BT,Electricity,Electricity (net),-7190.103192762504,kW,-4910265.272401368,-0.07609489836520399
+Utilities and facilities,BT,Heat and other utilities,medium_pressure_steam,-140053588.78547794,kJ/h,-8961131.401891395,-0.13887159765009638
+Utilities and facilities,BT,Heat and other utilities,low_pressure_steam,-48345160.885461,kJ/h,-2496548.948932536,-0.03868928214541675
+Utilities and facilities,BT,Heat and other utilities,cooling_water,-4731662.442932446,kJ/h,13242.116365806653,0.00020521447276176713
+Utilities and facilities,BT,Heat and other utilities,Ash disposal,-0.2555047439009179,kg/h,68.25042719081318,1.057684062337185e-06
+Feed and pasteurization,U101,Feedstock (corn stover),corn_stover,104166.66666666666,kg/h,54015322.713994384,0.8370811481789775
+Feed and pasteurization,H101,Materials,water_for_solids_loading,286820.74069972005,kg/h,915531.8043135065,0.014188092849264183
+CBP fermentation,R201,Materials,urea for cbp,158.79572587494084,kg/h,451211.63972631906,0.0069924743290660915
+CBP fermentation,R201,Materials,csl for cbp,2666.6666666669203,kg/h,1499271.8720001425,0.023234374192143324
+CBP fermentation,S201,Materials,scrubbing_water,27796.76787435695,kg/h,88727.28305494737,0.0013750160554940826
+Product finishing,T402,Materials,denaturant,467.94204379579344,kg/h,3312490.600839765,0.051334015908131074
 Utilities and facilities,BT,Materials,,0.0,kg/h,0.0,0.0
-Utilities and facilities,BT,Materials,,0.20169204667912383,kg/h,8464.055736718947,0.00012939446772317818
-Pellet production,pellet_sys_conveyor,Co-product credits,PELLETS_OUT,31547.23948616084,kg/h,-43989470.73950268,-0.6724901546984315
+Utilities and facilities,BT,Materials,,0.19654211069301375,kg/h,8247.937421967956,0.00012781915538756083
+Pellet production,pellet_sys_conveyor,Co-product credits,PELLETS_OUT,31384.824030640848,kg/h,-43762998.6283256,-0.6781998014438007
