@@ -93,18 +93,18 @@ class InternalCirculationRx(
         digestion_rxns(inf.mol)
         Se = self.compute_COD(inf)
 
-        Qi, Si, Xi, Qe, Y = self.Qi, self.Si, self.Xi, self.Qe, self.Y_biomass
         if self.method.lower() == 'separate':
+            Qi, Si, Xi, Qe, Y = (
+                self.Qi, self.Si, self.Xi, self.Qe, self.Y_biomass,
+            )
             run_inputs = (
                 Qi, Si, Xi, Qe, Se, self.Vliq, Y,
                 self.mu_max, self.b, self.Fxb, self.Fxt,
             )
             Xw, Xe = self._run_separate(run_inputs)
+            sludge_concentration_ratio = Xw / Xe if Xe else 1.
         else:
-            Xe = (Qi * Xi + Qi * (Si - Se) * Y) / (
-                Qe + (Qi - Qe) * self.q_Xw
-            )
-            Xw = Xe * self.q_Xw
+            sludge_concentration_ratio = self.q_Xw
 
         # Apply digestion to the physical streams once, for both IC methods.
         digestion_rxns(waste.mol)
@@ -113,20 +113,14 @@ class InternalCirculationRx(
         degassing(eff, biogas)
         degassing(waste, biogas)
 
-        eff.imass['WWTsludge'] = Xe * self.Qe
-        waste.imass['WWTsludge'] = Xw * self.Qw
-        diff = (
-            sum(i.imol['WWTsludge'] for i in self.outs)
-            - inf.imol['WWTsludge']
-        )
-        if diff > 0:
-            decay_rxn = self.decay_rxn
-            decay_rxn._X = min(1., diff / inf.imol['WWTsludge'])
-
-            for stream in (eff, waste):
-                decay_rxn.force_reaction(stream.mol)
-                stream.imol['O2'] = max(0, stream.imol['O2'])
-                degassing(stream, biogas)
+        # Keep stoichiometric sludge production; the former overwrite/decay
+        # correction was excluded because oxygen-free combustion generated mass.
+        total_sludge = eff.imass['WWTsludge'] + waste.imass['WWTsludge']
+        weighted_flow = self.Qe + sludge_concentration_ratio * self.Qw
+        if weighted_flow:
+            eff_sludge = total_sludge * self.Qe / weighted_flow
+            eff.imass['WWTsludge'] = eff_sludge
+            waste.imass['WWTsludge'] = total_sludge - eff_sludge
 
         if self.T:
             biogas.T = eff.T = waste.T = self.T
