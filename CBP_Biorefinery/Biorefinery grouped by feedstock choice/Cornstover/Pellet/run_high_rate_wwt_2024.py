@@ -23,6 +23,9 @@ Usage (one build per Python process):
                                                         # polishing filter drops the recycle)
     python run_high_rate_wwt_2024.py ethanol --no-ic-fix # BioSTEAM's IC as is (biogas counted twice)
     python run_high_rate_wwt_2024.py ethanol --no-escalation # Shoener items left unescalated
+    python run_high_rate_wwt_2024.py ethanol --series-digestion # BioSTEAM's IC/AnMBR reactions
+                                                        # (series; IC sludge overwrite + decay), still
+                                                        # with the duplicate-biogas fix unless --no-ic-fix
 """
 import sys
 from pathlib import Path
@@ -32,7 +35,7 @@ import high_rate_wwt_splice as hr  # noqa: E402  (also imports bd_fix)
 
 
 def solve(config='ethanol', skip_AeF=False, fix_ic_biogas=True, escalate_shoener_2014=True,
-          **kwargs):
+          parallel_digestion=True, **kwargs):
     if config == 'ethanol':
         import ethanol_only_mesp_cornstover_kubis_wwt_fork_2024cost as base
         fn = base.solve_ethanol_only_mesp_with_kubis_wwt_fork_2024cost
@@ -46,7 +49,8 @@ def solve(config='ethanol', skip_AeF=False, fix_ic_biogas=True, escalate_shoener
     try:
         return fn(apply_wwt_splice=True,
                   wwt_splice_kwargs={'skip_AeF': skip_AeF, 'fix_ic_biogas': fix_ic_biogas,
-                                     'escalate_shoener_2014': escalate_shoener_2014},
+                                     'escalate_shoener_2014': escalate_shoener_2014,
+                                     'parallel_digestion': parallel_digestion},
                   **kwargs)
     finally:
         base.apply_kubis_anaerobic_only_wwt_splice = original
@@ -107,7 +111,9 @@ def summary(r, config):
     gains = {u.ID: round(sum(s.F_mass for s in u.outs) - sum(s.F_mass for s in u.ins), 1)
              for u in wwt}
     gains = {k: v for k, v in gains.items() if abs(v) > 1}
-    print(f"  units with |out - in| > 1 kg/h: {gains or 'none'}   (IC biogas fix: {w['fix_ic_biogas']})")
+    print(f"  units with |out - in| > 1 kg/h: {gains or 'none'}")
+    print(f"  IC run: {w.get('ic_run')}; AnMBR reactions: "
+          f"{'parallel' if w.get('parallel_digestion') else 'BioSTEAM (series)'}")
     bd = FE.unit['R601'].biodegradability
     print(f"  bd_fix check (IC): Arabinose {bd.get('Arabinose')}, "
           f"SolubleLignin {bd.get('SolubleLignin')}")
@@ -119,5 +125,6 @@ if __name__ == '__main__':
     args = sys.argv[1:]
     cfg = args[0] if args and not args[0].startswith('--') else 'ethanol'
     result = solve(cfg, skip_AeF='--skip-AeF' in args, fix_ic_biogas='--no-ic-fix' not in args,
-                   escalate_shoener_2014='--no-escalation' not in args)
+                   escalate_shoener_2014='--no-escalation' not in args,
+                   parallel_digestion='--series-digestion' not in args)
     summary(result, cfg)

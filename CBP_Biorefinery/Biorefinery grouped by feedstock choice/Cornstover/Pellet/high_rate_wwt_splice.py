@@ -47,6 +47,36 @@ trial, at the splice: +14,816 kg/h out of nothing in the IC; total WWT biogas
 correction to BioSTEAM, so Kay decides whether to keep it; fix_ic_biogas=False gives the
 uncorrected BioSTEAM result.
 
+DIGESTION REACTIONS IN PARALLEL AND STOICHIOMETRIC IC SLUDGE (decided by Kay Glass
+2026-12-17, after Hafi Wadgama found the same issues in his implementation; flag
+parallel_digestion, default True):
+  * Series reactions: BioSTEAM builds growth and biogas reactions as two separate sets
+    (internal_circulation_rx.py lines 138-146, get_digestion_rxns called once with
+    X_growth=0 and once with X_biogas=0) and applies them one after the other: IC _run
+    lines 182-183 and 198-200, AnMBR _run lines 344-345. 100 kg glucose (BD 1) then gives
+    5 kg sludge and 0.86 x 95 = 81.7 kg to biogas instead of 86. Fix: one parallel set,
+    get_digestion_rxns(stream, BD, Y_biogas, Y_biomass, 'WWTsludge') (high_rate/utils.py
+    ~452-500), so each degradable chemical goes Y_biomass x BD to sludge and
+    Y_biogas x BD to biogas at the same time.
+  * IC sludge: BioSTEAM's lumped IC _run (lines 186-215) overwrites the effluent and waste
+    WWTsludge with a COD-yield estimate (Xe*Qe, Xw*Qw, lines 205-206) and, if that is MORE
+    than the influent sludge, burns the excess with WWTsludge's combustion reaction and
+    clips the O2 it consumes to zero (lines 207-215; that clipping would ADD mass). In the
+    2024 builds the overwrite is LESS than the sludge the reactions made, so the decay
+    branch never runs and the whole mass gap is the overwrite: 894.9 -> 823.6 kg/h
+    WWTsludge = -71.3 kg/h (ethanol), -68.1 (SAF B). Fix: the IC _run is replaced by a
+    stoichiometric one: react a copy of the influent with the parallel set, move its gases
+    to biogas ONCE (so the duplicate-biogas bug above cannot occur and fix_ic_biogas is
+    not needed), then send IC_WASTE_FRACTION (1%) of everything, WWTsludge included, to
+    the waste sludge and 99% to the effluent (SOURCE: engineering judgement of Hafi Wadgama,
+    personal communication via Kay Glass, 2026-12-17. NOT a textbook or journal value;
+    equal to BioSTEAM's default q_Qw. Candidate for a literature value or a UA range). The IC tank is sized on Vliq = Qi*Si/OLR, so
+    its cost is unchanged; the IC pump costs (~16 USD) and the reported SRT (50.87 -> 50.90
+    h; the SRT formula still uses q_Xw = 1.5 although the 1%/99% split implies Xw = Xe)
+    shift negligibly.
+  * NOT changed: the aerobic polishing filter (polishing_filter.py _run lines 182-183)
+    applies growth and then oxidation in series in the same way; Kay to decide.
+
 PROVENANCE FLAGS (Kay's reference rule) -- every high-rate design/cost value below is a
 BioSTEAM default that has NOT been checked against a textbook or high-impact journal:
   * biodegradability table (Kontos 2021 M.S. thesis, via bd_fix/get_BD_dct)
@@ -150,6 +180,72 @@ def _use_own_thermo(unit):
         setattr(unit, name, wrapped)
 
 
+IC_WASTE_FRACTION = 0.01   # 1% to waste sludge, 99% to effluent. Source: Hafi Wadgama, engineering
+                           # judgement (pers. comm. via Kay Glass, 2026-12-17); no literature source yet
+
+
+class _NoReaction:
+    """Stands in for the emptied growth-reaction set (growth is in the parallel set)."""
+    X = 0.
+
+    def __call__(self, mol):
+        return None
+
+    force_reaction = __call__
+
+
+def _parallel_digestion_rxns(unit):
+    """One parallel reaction set: growth (Y_biomass x BD) and biogas (Y_biogas x BD) at once."""
+    from biosteam.wastewater.high_rate.utils import get_digestion_rxns
+    previous = bst.settings.thermo   # reactions are built on the global chemical set
+    bst.settings.set_thermo(unit.thermo)
+    try:
+        return get_digestion_rxns(unit.ins[0], unit.biodegradability, unit.Y_biogas,
+                                  unit.Y_biomass, 'WWTsludge')
+    finally:
+        bst.settings.set_thermo(previous)
+
+
+def _make_digestion_parallel(unit):
+    """AnMBR: after every _refresh_rxns (init, biodegradability setter), put the whole
+    parallel set in _biogas_rxns and empty _growth_rxns, so _run's two calls
+    (growth, then biogas; membrane_bioreactor.py 344-345) apply it once, in parallel."""
+    refresh = unit._refresh_rxns
+
+    def _refresh_rxns(*args, **kwargs):
+        previous = bst.settings.thermo   # BioSTEAM builds the reactions on the global set
+        bst.settings.set_thermo(unit.thermo)
+        try:
+            refresh(*args, **kwargs)
+        finally:
+            bst.settings.set_thermo(previous)
+        unit._biogas_rxns = _parallel_digestion_rxns(unit)
+        unit._growth_rxns = _NoReaction()
+    unit._refresh_rxns = _refresh_rxns
+    _refresh_rxns()
+
+
+def _make_ic_stoichiometric(ic):
+    """Replace the IC's _run (see module docstring): parallel reactions on a copy of the
+    influent, gases to biogas once, then IC_WASTE_FRACTION of everything to the waste."""
+    if str(ic.method).lower() != 'lumped':
+        raise ValueError(f"{ic.ID}: stoichiometric IC run written for method 'lumped', not {ic.method!r}")
+    ic.q_Qw = IC_WASTE_FRACTION   # already BioSTEAM's default (0.01); overrides an IC_kwargs q_Qw
+
+    def _run():
+        inf = ic._inf
+        inf.copy_like(ic.ins[0])
+        biogas, eff, waste = ic.outs
+        biogas.phase = 'g'
+        biogas.empty()
+        _parallel_digestion_rxns(ic)(inf.mol)
+        ic._degassing(inf, biogas)
+        inf.split_to(waste, eff, IC_WASTE_FRACTION)
+        if ic.T:
+            biogas.T = eff.T = waste.T = ic.T
+    ic._run = _run
+
+
 def _fix_ic_double_biogas(ic):
     """Remove the duplicate gas transfer in InternalCirculationRx._run (method 'lumped');
     see the module docstring. The duplicate equals the gases of the reacted influent copy,
@@ -202,6 +298,7 @@ def apply_high_rate_wwt_splice(biorefinery_result: dict, verbose: bool = True,
                                skip_AeF: bool = False, IC_kwargs: dict = None,
                                AnMBR_kwargs: dict = None, AeF_kwargs: dict = None,
                                fix_ic_biogas: bool = True,
+                               parallel_digestion: bool = True,
                                escalate_shoener_2014: bool = True) -> dict:
     """Swap the conventional WWT for the high-rate WWT. Report keys 'applied',
     'resimulate_ok', 'ad_cake_mass_kg_per_hr', 'wwtc_installed_cost_usd' and
@@ -213,7 +310,7 @@ def apply_high_rate_wwt_splice(biorefinery_result: dict, verbose: bool = True,
     tea = biorefinery_result['tea']
     nan = float('nan')
     report = {'applied': False, 'kind': 'high-rate', 'skip_AeF': skip_AeF,
-              'fix_ic_biogas': fix_ic_biogas,
+              'fix_ic_biogas': fix_ic_biogas, 'parallel_digestion': parallel_digestion,
               'escalate_shoener_2014': escalate_shoener_2014, 'shoener_CE_ref': None,
               'disconnected_ro_water_consumers': [],
               # numeric defaults so the existing drivers' printouts never hit None
@@ -305,10 +402,17 @@ def apply_high_rate_wwt_splice(biorefinery_result: dict, verbose: bool = True,
     report['new_unit_ids'] = [u.ID for u in new_units]
     say(f"  [high_rate_wwt] new units: {report['new_unit_ids']}")
     nu = {u.ID: u for u in new_units}
+    if parallel_digestion:
+        # Before the thermo wrapper, so the replaced IC _run is wrapped too.
+        _make_ic_stoichiometric(nu['R601'])
+        _make_digestion_parallel(nu['R602'])
     for u in new_units:
         _use_own_thermo(u)
-    if fix_ic_biogas:
+    if fix_ic_biogas and not parallel_digestion:
         _fix_ic_double_biogas(nu['R601'])
+    report['fix_ic_biogas_applied'] = bool(fix_ic_biogas and not parallel_digestion)
+    report['ic_run'] = ('stoichiometric (parallel reactions, 1% to waste)' if parallel_digestion
+                        else 'BioSTEAM lumped' + (' + duplicate-biogas fix' if fix_ic_biogas else ''))
     if escalate_shoener_2014:
         from biosteam.wastewater.high_rate.membrane_bioreactor import AnMBR
         from biosteam.wastewater.high_rate.polishing_filter import PolishingFilter
