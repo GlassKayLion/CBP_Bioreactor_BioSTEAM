@@ -615,46 +615,22 @@ complete_sys.set_tolerance(
 
 complete_sys.simulate()
 
-print(f'Total equipment purchase cost: ${complete_sys.purchase_cost:,.0f}')
-print(f'Total equipment installed cost: ${complete_sys.installed_cost:,.0f}')
-print(f'Total electricity demand: {complete_sys.power_utility.rate:,.1f} kW')
+from consolidated_bp.energy_balance import energy_balance_breakdown
 
-## Carbon balance and Kubis scenario-I comparison
-
-from consolidated_bp.carbon_balance import (
-    carbon_balance_breakdown,
-    export_carbon_balance,
-    plot_carbon_balance_comparison,
-)
-
-carbon_table = carbon_balance_breakdown(
+energy_balance = energy_balance_breakdown(
     feedstock=cornstover_in,
     ethanol_product=ethanol_product,
     fuel_pellets=pellets,
-    fermentation_co2=vent_scrubber.outs[0],
-    biogas=WWT.outs[1],
+    system=complete_sys,
     boiler=BT,
-    other_outlets=(F.stream.s21, F.stream.brine, F.stream.vent_R603),
-    nutrients=(UREA_IN, CSL_IN),
-    # Citric acid is a trace non-feedstock carbon input, so it is grouped with
-    # denaturant for consistency with the requested eight plot categories.
-    denaturant_inputs=(denaturant, F.stream.citric_R602),
+    biogas=WWT.outs[1],
 )
 
-export_carbon_balance(carbon_table, "carbon_balance_system.xlsx")
-plot_carbon_balance_comparison(
-    carbon_table,
-    system_label="BioSTEAM",
-    output_prefix="carbon_balance_comparison",
-    show=True,
-)
-
-print(carbon_table.to_string(index=False))
-print(
-    f"Biogas burned: {carbon_table.attrs['fraction_burned']:.2%}; " 
-    f"surplus: {carbon_table.attrs['fraction_surplus']:.2%}"
-)
-
-
-
+# Convenient scalar values for interactive work (all energy flows are MJ/hr).
+energy_flows = energy_balance.set_index("Category")["Energy (MJ/hr)"].to_dict()
+stover_lhv = energy_balance.attrs["feedstock_lhv_mj_per_hr"]
+ethanol_lhv = energy_flows["Ethanol"]
+pellets_lhv = energy_flows["Fuel pellets"]
+excess_biogas_lhv = energy_flows["Surplus biogas"]
+electricity_lhv = energy_flows["Net electricity"]
 
