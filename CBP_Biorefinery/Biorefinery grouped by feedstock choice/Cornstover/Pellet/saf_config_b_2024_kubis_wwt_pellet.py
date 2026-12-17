@@ -740,9 +740,12 @@ def print_saf_config_b_report_2024(
     save_to_excel: bool = True,
     output_dir=None,
     strict: bool = True,
+    apply_wwt_splice: bool = False,   # ADDED 2026-12-14; see solve_saf_mssp_config_b_2024
 ):
     """Run configuration B, print the baseline report, write the shared baseline
-    record (baseline_record_<label>.json/.xlsx) and the TEA report workbook."""
+    record (baseline_record_<label>.json/.xlsx) and the TEA report workbook.
+    Without the Kubis WWT splice (default) the label gets '_aerobic_wwt', so the two
+    WWT variants never overwrite each other's records."""
     kwargs = {}
     if pellet_price is not None:
         kwargs['pellet_price'] = pellet_price
@@ -751,11 +754,13 @@ def print_saf_config_b_report_2024(
         run_tier_b_resimulate=run_tier_b_resimulate,
         use_two_feed_column=use_two_feed_column,
         strict=strict,
+        apply_wwt_splice=apply_wwt_splice,
         **kwargs,
     )
     wwt = result['wwt_splice_report']
     tier_b = result['tier_b_result']
-    label = CONFIG_LABEL + ('_twofeed' if use_two_feed_column else '')
+    label = (CONFIG_LABEL + ('' if apply_wwt_splice else '_aerobic_wwt')
+             + ('_twofeed' if use_two_feed_column else ''))
     _bt_class = type(result['plant']['F'].BT).__name__
     flags = {
         'configuration': 'B',
@@ -781,7 +786,8 @@ def print_saf_config_b_report_2024(
     return _report_and_record(
         result['plant'], result['MSSP_gal'], result['MSSP_before_gal'],
         result['SAF_stream'],
-        title='SAF, configuration B (Kubis WWT splice + pellet scenario), 2024$',
+        title=('SAF, configuration B (' + ('Kubis WWT splice' if apply_wwt_splice
+               else 'full NREL WWT incl. aerobic') + ' + pellet scenario), 2024$'),
         label=label, rec_dir_name='corn_stover_saf_2024_config_B', flags=flags,
         save_to_excel=save_to_excel, output_dir=output_dir, script_path=__file__,
     ) | {'result': result}

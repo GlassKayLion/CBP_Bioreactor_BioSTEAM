@@ -1,0 +1,6 @@
+RESULT 2019_ethanol              1.2638 MESP USD/gal ethanol (2019$)   | TCI   268.2 MM$ | R337 total power  11203 kW | aerobic R602 no
+RESULT 2024_ethanol_aerobic      1.4415 MESP USD/gal ethanol (2024$)   | TCI   459.3 MM$ | R337 total power  11203 kW | aerobic R602 yes
+RESULT 2024_ethanol_kubis_wwt    1.3379 MESP USD/gal ethanol (2024$)   | TCI   425.8 MM$ | R337 total power  11203 kW | aerobic R602 no
+RESULT saf_A                     5.0200 MSSP USD/gal SAF (2024$)       | TCI   674.1 MM$ | R337 total power  11203 kW | aerobic R602 yes
+RESULT saf_B_aerobic             4.6062 MSSP USD/gal SAF (2024$)       | TCI   534.5 MM$ | R337 total power  11203 kW | aerobic R602 yes
+RESULT saf_B_kubis_wwt           4.3677 MSSP USD/gal SAF (2024$)       | TCI   500.9 MM$ | R337 total power  11203 kW | aerobic R602 no

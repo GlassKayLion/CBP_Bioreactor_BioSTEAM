@@ -10,9 +10,15 @@ ua_rules_2026_10_21.py (Kay Glass, 2026-10-20/21; ranges changed 2026-11-05).
 Configurations (run each in its OWN Python process -- the builds refuse a
 second cost year in one process):
   2019_ethanol  ethanol-only, Kubis 2019 basis      (ethanol_only_mesp_cornstover_kubis_wwt_fork.py)
-  2024_ethanol  ethanol-only, 2024 basis            (ethanol_only_mesp_cornstover_kubis_wwt_fork_2024cost.py)
+  2024_ethanol  ethanol-only, 2024 basis, full NREL WWT incl. aerobic digestion
+                (ethanol_only_mesp_cornstover_kubis_wwt_fork_2024cost.py, apply_wwt_splice=False)
+  2024_ethanol_kubis_wwt  same, with the Kubis anaerobic-only WWT splice (apply_wwt_splice=True)
   saf_A         SAF, 2024, solids boiler, full NREL WWT, no pellets (saf_config_a_2024_solids_bt_full_wwt.py)
-  saf_B         SAF, 2024, Kubis WWT + pellets      (saf_config_b_2024_kubis_wwt_pellet.py)
+  saf_B         SAF, 2024, pellets, full NREL WWT incl. aerobic digestion
+                (saf_config_b_2024_kubis_wwt_pellet.py, apply_wwt_splice=False)
+  saf_B_kubis_wwt  same, with the Kubis anaerobic-only WWT splice (apply_wwt_splice=True)
+  (CHANGED 2026-12-14: 2024_ethanol and saf_B now use the full WWT train; the
+  *_kubis_wwt configs keep the earlier anaerobic-only splice.)
 
 Usage (from the Pellet folder)
 ------------------------------
@@ -143,7 +149,7 @@ from ua_rules_2026_10_21 import (  # noqa: E402
     add_etj_equipment_cost_multipliers,
 )
 
-CONFIGS = ('2019_ethanol', '2024_ethanol', 'saf_A', 'saf_B')
+CONFIGS = ('2019_ethanol', '2024_ethanol', '2024_ethanol_kubis_wwt', 'saf_A', 'saf_B', 'saf_B_kubis_wwt')
 BASELINE_TOLERANCE = 0.01
 # 2026-11-05: ranges changed (ua_rules_2026_10_21.py docstring); new output folder so
 # the earlier runs in Output/UA_2026-10-21 are not overwritten.
@@ -183,7 +189,7 @@ def _build(config):
                             CEPCI as CEPCI_2024, ELECTRICITY_PRICE as ELECTRICITY_2024)
     from cbp_etj_biorefinery_cornstover_kubis import KUBIS_ELECTRICITY_PRICE_2019_USD_PER_KWH
     from scenario_ii_integration_driver_cornstover import KUBIS_CEPCI_2019
-    if config in ('2019_ethanol', '2024_ethanol'):
+    if config in ('2019_ethanol', '2024_ethanol', '2024_ethanol_kubis_wwt'):
         if config == '2019_ethanol':
             from ethanol_only_mesp_cornstover_kubis_wwt_fork import (
                 solve_ethanol_only_mesp_with_kubis_wwt_fork as solve)
@@ -194,7 +200,10 @@ def _build(config):
                 solve_ethanol_only_mesp_with_kubis_wwt_fork_2024cost as solve)
             bounds = ELECTRICITY_BOUNDS_2024
             basis = (CEPCI_2024, ELECTRICITY_2024)
-        r = solve()
+        if config == '2019_ethanol':
+            r = solve()                 # Kubis validation: anaerobic-only splice (its default)
+        else:                           # ADDED 2026-12-14: WWT variant chosen explicitly
+            r = solve(apply_wwt_splice=(config == '2024_ethanol_kubis_wwt'))
         pr = r['pellet_result']
         FE = pr['F']
         _require_stripper_energy_balance(config, FE, pr['tea'])
@@ -211,9 +220,9 @@ def _build(config):
         r = solve()
         plant = r['plant']
         pellet_units = pellet_stream = None
-    elif config == 'saf_B':
+    elif config in ('saf_B', 'saf_B_kubis_wwt'):
         from saf_config_b_2024_kubis_wwt_pellet import solve_saf_mssp_config_b_2024 as solve
-        r = solve()
+        r = solve(apply_wwt_splice=(config == 'saf_B_kubis_wwt'))   # ADDED 2026-12-14
         plant = r['pellet_result']
         pellet_units = plant['pellet_units']
         pellet_stream = plant['pellet_streams']['pellet_bagged']
