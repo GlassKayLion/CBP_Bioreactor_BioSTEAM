@@ -94,10 +94,13 @@ def estimate_biogas_split(boiler, biogas=None) -> BiogasSplit:
         biogas = boiler.ins[1]
 
     steam_utilities = getattr(boiler, "steam_utilities", ())
-    heat_demand = sum(max(float(i.duty), 0.0) for i in steam_utilities)
+    # Match gas_boiler.Boiler._design exactly. Some integrated utilities can
+    # carry negative duties, so clipping each duty at zero would overstate the
+    # net steam demand and consequently overstate the biogas burned.
+    heat_demand = sum(float(i.duty) for i in steam_utilities)
     side_steam = getattr(boiler, "side_steam", None)
     if side_steam is not None:
-        heat_demand += max(float(side_steam.H), 0.0)
+        heat_demand += float(side_steam.H)
 
     efficiency = float(boiler.boiler_efficiency)
     if not 0.0 < efficiency <= 1.0:
