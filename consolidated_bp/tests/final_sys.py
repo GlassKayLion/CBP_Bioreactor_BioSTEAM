@@ -573,6 +573,13 @@ ww_sludge = WWT.outs[2]
 mixer = bst.Mixer(ins = (ww_sludge, concentrated_cake), rigorous = True)
 
 flash = bst.units.Flash(ins = mixer-0, T = 100.4+273.15, P = 101325)
+# Ensure the stream entering WWT is completely liquid.
+flash_trim_condenser = bst.HXutility(
+    'H502',
+    ins=flash.outs[0],
+    outs='flash_condensate',
+    T = 33+273.15,
+)
 
 pellet_sys = create_pellet_system(pellet_feed=flash.outs[1],
                                   pellets='PELLETS_OUT',)
@@ -595,7 +602,7 @@ HXN = bst.HeatExchangerNetwork('HXN', T_min_app = 5.)
 # Combine ethanol production and pellet production.
 complete_sys = bst.System(
     'complete_sys',
-    path=(cbp_sys, WWT, PWC, mixer, flash,  pellet_sys, HXN),
+    path=(cbp_sys, WWT, PWC, mixer, flash, flash_trim_condenser,  pellet_sys, HXN),
     facilities=[gas_mixer, BT],
 )
 
@@ -615,22 +622,4 @@ complete_sys.set_tolerance(
 
 complete_sys.simulate()
 
-from consolidated_bp.energy_balance import energy_balance_breakdown
-
-energy_balance = energy_balance_breakdown(
-    feedstock=cornstover_in,
-    ethanol_product=ethanol_product,
-    fuel_pellets=pellets,
-    system=complete_sys,
-    boiler=BT,
-    biogas=WWT.outs[1],
-)
-
-# Convenient scalar values for interactive work (all energy flows are MJ/hr).
-energy_flows = energy_balance.set_index("Category")["Energy (MJ/hr)"].to_dict()
-stover_lhv = energy_balance.attrs["feedstock_lhv_mj_per_hr"]
-ethanol_lhv = energy_flows["Ethanol"]
-pellets_lhv = energy_flows["Fuel pellets"]
-excess_biogas_lhv = energy_flows["Surplus biogas"]
-electricity_lhv = energy_flows["Net electricity"]
 
