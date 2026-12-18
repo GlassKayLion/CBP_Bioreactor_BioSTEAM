@@ -118,7 +118,7 @@ Design parameters:
     Temp      Operating temperature [K] (55°C); Kubis & Lynd 2023
     V_wf      Working volume fraction; BioSTEAM default3 / Humbird et al[2]"""
     V_wf = 0.80
-    _N_ins = 3   # ins[0]: mixed slurry from M_slurry; ins[1]: CSL; ins[2]: Urea (was DAP)
+    _N_ins = 3   # ins[0]: mixed slurry; ins[1]: Urea; ins[2]: CSL
     _ins_size_is_fixed = False
     days = 6    # Batch residence time [days]; Lynd et al [1], Table S.2
     tau_0 = 4   # Cleaning and unloading time [hrs]; Humbird et al[2], Table 9
@@ -207,26 +207,9 @@ Design parameters:
         # Sucrose is not touched in Q914; his fermentation block FERMCSL
         # converts it directly at 0.980000, the same 0.98 it applies to every
         # sugar (STR4 641.67 -> 106A 12.83 kg/hr).
-        # In the Kubis-style reaction set: primaries unchanged (0.88),
-        # all side reactions X = 0, Acetate -> AceticAcid X = 0.88 (was 1.0),
-        # Lignin -> SolubleLignin X = 0. This model has no sucrose fermentation
-        # reaction, so index 9 hydrolyses sucrose to glucose with no HMF, at
-        # Kubis's 0.98 (leaving his 2% unreacted); that glucose then follows
-        # this model's glucose reactions (loss + fermentation, ~94% consumed),
-        # leaving ~38 kg/hr more unfermented sugar than Kubis (accepted; small).
-        # Every reaction keeps its index (demo/wrapper.py, mc_wrapper.py,
-        # ua_rules_2026_10_21.py and the GSA scripts index or loop over this
-        # list), so index 9 changes stoichiometry, not position. (Pre-existing
-        # bug, not fixed here: demo/wrapper.py and mc_wrapper.py write index [8]
-        # as if it were xylan; [8] is Mannan -> HMF, xylan is [10].) The UA
-        # (ua_rules _add_conversion) skips reactions with X <= 0, so the zeroed
-        # ones are not sampled.
-        # Sucrose stoichiometry 'Sucrose + H2O -> 2 Glucose': BioSTEAM's own
-        # sucrose hydrolysis (biosteam 2.44.3 units/nrel_bioreactor.py:372,
-        # NRELFermentation; BioSTEAM = ref[3]). Glucose + fructose are lumped
-        # as glucose (C6H12O6 isomers, mass-exact; Kubis's component list has
-        # no fructose either). FLAG: this is a code convention, not a textbook
-        # or journal source.
+        # Sucrose is intentionally absent here because Kubis sends it directly
+        # to FERMCSL, where 88.2%, 4.9%, and 4.9% form ethanol, acetic acid,
+        # and cells, respectively.
         
 
 
@@ -235,15 +218,10 @@ Design parameters:
 
         X_carbohydrate = process["carbohydrate_solubilization"]["value"]
         X_acetate = process["acetate_solubilization"]["value"]
-        X_sucrose = process["sucrose_hydrolysis"]["value"]
-
-
-        
         self.solubilization = ParallelRxn([
             Rxn('Glucan + H2O -> Glucose',             'Glucan',   X_carbohydrate,   chemicals),  # [0]  ref[1], Table S.2; Kubis 0.880
             Rxn('Galactan + H2O -> Galactose',         'Galactan', X_carbohydrate,   chemicals),  # [3]  Kubis 0.880
             Rxn('Mannan + H2O -> Mannose',             'Mannan',   X_carbohydrate,   chemicals),  # [6]  Kubis 0.880
-            #Rxn('Sucrose + H2O -> 2 Glucose',          'Sucrose',  X_sucrose,   chemicals),  # [9]  Kubis FERMCSL 0.980; stoich. BioSTEAM ref[3]
             Rxn('Xylan + H2O -> Xylose',               'Xylan',    X_carbohydrate,   chemicals),  # [10] ref[1], Table S.2; Kubis 0.880
             Rxn('Arabinan + H2O -> Arabinose',         'Arabinan', X_carbohydrate,   chemicals),  # [13] ref[1], Table S.2; Kubis 0.880
             Rxn('Acetate -> AceticAcid',               'Acetate',  X_acetate,   chemicals),  # [16] Kubis 0.880 (was 1.0)
@@ -251,109 +229,43 @@ Design parameters:
         
 
         # ── Fermentation reactions ────────────────────────────────────────────
-        # NOTE: Biomass growth stoichiometry (reactant-side chemistry: CSL/Urea
-        # dosing, C_thermocellum product) is adapted from the Z. mobilis growth
-        # reaction in Humbird et al[2], Table 14 -- still a placeholder pending
-        # real C. thermocellum/T. saccharolyticum organism-specific growth-yield
-        # data (checklist Item 5, unresolved).
-        #
-        # The EXTENT (X) below is no longer taken from that Z. mobilis
-        # placeholder, though (CHANGED 2026-09-03, checklist Item 7). Kubis &
-        # Lynd 2023 SI Appendix A.2, Table 2 ("Fermentation Conditions and
-        # Assumed Conversions") independently reports "Conversion to Cells (%)
-        # = 4.75" as a single aggregate, organism-agnostic figure (not split by
-        # sugar). Using the same extent convention already verified against
-        # Kubis for the primary-ethanol reaction just below -- X=0.882 applied
-        # to substrate remaining AFTER the `loss` reaction's 3% take
-        # (0.882 * 0.97 = 0.8555 = 85.55%, an exact match to Kubis's own
-        # "Conversion to Products" row) -- the growth extent that reproduces
-        # Kubis's 4.75% aggregate cells conversion is:
-        #
-        #     X_cells = 0.0475 / 0.97 = 0.048969... -> 0.04897
-        #
-        # Previously X=0.0200 (glucose/galactose/mannose-based) and X=0.0190
-        # (xylose/arabinose-based) -- an indirect ~1.8-1.9% cells-of-substrate
-        # result, about 2.6x below Kubis's stated 4.75%. Kubis reports one
-        # blanket figure, not split by sugar, so all five growth reactions
-        # below now share this single derived value instead of the old
-        # two-tier hexose/pentose split.
-        # correct_atomic_balance=False suppresses BioSTEAM elemental closure
-        # check for these reactions.
-        # For the most optimistic scenario (X=0.95 carbon to ethanol), see
-        # Klein et al[11].
-        #
-        # Primary fermentation conversions (Lynd et al[1], Table S.2, Scenario 4):
-        #   Glucose → Ethanol  X=0.882  (optimistic engineered strain scenario)
-        #   Xylose  → Ethanol  X=0.882  (CORRECTED 2026-09-02 -- was 0.850, Scenario
-        #   1/2's value; Scenario 4's Table S.2 row states 88.2% uniformly across
-        #   'glucose, xylose, etc.' -- Kubis validation audit)
-        # Acetic acid byproducts follow Kubis Aspen Scenario II, FERMCSL reactions 13–17.
+        # Kubis Aspen Scenario II FERMCSL reactions. Each sugar has parallel
+        # conversions of 0.882 to ethanol, 0.049 to acetic acid, and 0.049 to
+        # cells, leaving 0.020 unreacted. Glucose growth is split between
+        # protein-derived organic nitrogen (0.0177) and urea (0.0313).
         _acetic_X = process['cbp_acetic_acid_conversion']['value']
         self.fermentation = ParallelRxn([
-            # Primary ethanol; Lynd et al[1], Table S.2
-            Rxn('Glucose -> 2 Ethanol + 2 CO2',
-                reactant='Glucose', X=0.882, chemicals=chemicals),                   # [1], Table S.2
-
-            # Biomass growth — Z. mobilis placeholder stoichiometry; Humbird et al[2], Table 14.
-            # X=0.04897 = 0.0475/0.97, derived from Kubis SI Table 2's aggregate
-            # "Conversion to Cells" = 4.75% (checklist Item 7; see header above).
-            Rxn('Glucose + 0.047 CSL + 0.018 Urea -> 6 C_thermocellum + 2.4 H2O',
-                reactant='Glucose', X=0.04897, chemicals=chemicals,
-                correct_atomic_balance=False),                                        # Kubis SI Table 2 (Item 7); N source = urea, Kubis 2023 Revised case
-
-            # Acetic acid byproduct; Kubis Aspen FERMCSL rxn 13
+            Rxn('Glucose -> 2 Ethanol + 2 CO2', 'Glucose', 0.882, chemicals),
             Rxn('Glucose -> 3 AceticAcid', 'Glucose', _acetic_X, chemicals),
+            Rxn('0.2 Glucose + 0.2 OrganicNitrogen -> C_thermocellum + 0.2 CO2 + 0.3 H2O',
+                'Glucose', 0.0177, chemicals),
+            Rxn('0.175 Glucose + 0.1 Urea -> C_thermocellum + 0.15 CO2 + 0.35 H2O',
+                'Glucose', 0.0313, chemicals),
 
-            # Xylose → ethanol; Lynd et al[1], Table S.2, Scenario 4 (88.2% of
-            # glucose, xylose, etc.). CORRECTED 2026-09-02 -- was 0.8500 (Scenario
-            # 1/2's value) -- Kubis validation audit.
-            Rxn('3 Xylose -> 5 Ethanol + 5 CO2',
-                'Xylose', 0.8820, chemicals),                                         # [1], Table S.2 (Scenario 4)
-
-            # T. saccharolyticum biomass — ⚠️ Z. mobilis placeholder; Humbird et al[2], Table 14.
-            # X=0.04897 = 0.0475/0.97, derived from Kubis SI Table 2's aggregate
-            # "Conversion to Cells" = 4.75% (checklist Item 7; see header above).
-            Rxn('Xylose + 0.039 CSL + 0.015 Urea -> 5 C_thermocellum + 2 H2O',
-                reactant='Xylose', X=0.04897, chemicals=chemicals,
-                correct_atomic_balance=False),                                        # Kubis SI Table 2 (Item 7); N source = urea, Kubis 2023 Revised case
-
-            # Acetic acid byproduct; Kubis Aspen FERMCSL rxn 14
+            Rxn('3 Xylose -> 5 Ethanol + 5 CO2', 'Xylose', 0.882, chemicals),
             Rxn('Xylose -> 2.5 AceticAcid', 'Xylose', _acetic_X, chemicals),
+            Rxn('0.24 Xylose + 0.2 OrganicNitrogen -> C_thermocellum + 0.2 CO2 + 0.3 H2O',
+                'Xylose', 0.049, chemicals),
 
-            # -- Galactose (C6H12O6, same entry point as Glucose via the Leloir
-            # pathway -> glucose-6-phosphate) -- mirrors Glucose's 3 reactions
-            # exactly. Herring et al. 2016 confirms galactose fermentation by
-            # T. saccharolyticum. Extents copied from Glucose as a starting
-            # assumption, NOT independently measured per-sugar data -- flag for
-            # sensitivity testing.
-            Rxn('Galactose -> 2 Ethanol + 2 CO2',
-                reactant='Galactose', X=0.882, chemicals=chemicals),
-            Rxn('Galactose + 0.047 CSL + 0.018 Urea -> 6 C_thermocellum + 2.4 H2O',
-                reactant='Galactose', X=0.04897, chemicals=chemicals,                # Kubis SI Table 2 (Item 7): 0.0475/0.97
-                correct_atomic_balance=False),
-            Rxn('Galactose -> 3 AceticAcid', 'Galactose', _acetic_X, chemicals),     # Kubis FERMCSL rxn 15
+            Rxn('Galactose -> 2 Ethanol + 2 CO2', 'Galactose', 0.882, chemicals),
+            Rxn('Galactose -> 3 AceticAcid', 'Galactose', _acetic_X, chemicals),
+            Rxn('0.2 Galactose + 0.2 OrganicNitrogen -> C_thermocellum + 0.2 CO2 + 0.3 H2O',
+                'Galactose', 0.049, chemicals),
 
-            # -- Mannose (C6H12O6, same entry point as Glucose via mannose-6-P
-            # isomerase -> fructose-6-P) -- mirrors Glucose's 3 reactions exactly.
-            Rxn('Mannose -> 2 Ethanol + 2 CO2',
-                reactant='Mannose', X=0.882, chemicals=chemicals),
-            Rxn('Mannose + 0.047 CSL + 0.018 Urea -> 6 C_thermocellum + 2.4 H2O',
-                reactant='Mannose', X=0.04897, chemicals=chemicals,                 # Kubis SI Table 2 (Item 7): 0.0475/0.97
-                correct_atomic_balance=False),
-            Rxn('Mannose -> 3 AceticAcid', 'Mannose', _acetic_X, chemicals),         # Kubis FERMCSL rxn 16
+            Rxn('Mannose -> 2 Ethanol + 2 CO2', 'Mannose', 0.882, chemicals),
+            Rxn('Mannose -> 3 AceticAcid', 'Mannose', _acetic_X, chemicals),
+            Rxn('0.2 Mannose + 0.2 OrganicNitrogen -> C_thermocellum + 0.2 CO2 + 0.3 H2O',
+                'Mannose', 0.049, chemicals),
 
-            # -- Arabinose (C5H10O5, same PPP entry point as Xylose via
-            # arabinose isomerase -> ribulokinase -> epimerase -> D-xylulose-5-P)
-            # -- mirrors Xylose's 3 reactions exactly.
-            # Arabinose → ethanol; Lynd et al[1], Table S.2, Scenario 4 (88.2% of
-            # glucose, xylose, etc.). CORRECTED 2026-09-02 -- was 0.8500 (Scenario
-            # 1/2's value) -- Kubis validation audit.
-            Rxn('3 Arabinose -> 5 Ethanol + 5 CO2',
-                'Arabinose', 0.8820, chemicals),
-            Rxn('Arabinose + 0.039 CSL + 0.015 Urea -> 5 C_thermocellum + 2 H2O',
-                reactant='Arabinose', X=0.04897, chemicals=chemicals,               # Kubis SI Table 2 (Item 7): 0.0475/0.97
-                correct_atomic_balance=False),
-            Rxn('Arabinose -> 2.5 AceticAcid', 'Arabinose', _acetic_X, chemicals),   # Kubis FERMCSL rxn 17
+            Rxn('3 Arabinose -> 5 Ethanol + 5 CO2', 'Arabinose', 0.882, chemicals),
+            Rxn('Arabinose -> 2.5 AceticAcid', 'Arabinose', _acetic_X, chemicals),
+            Rxn('0.24 Arabinose + 0.2 OrganicNitrogen -> C_thermocellum + 0.2 CO2 + 0.3 H2O',
+                'Arabinose', 0.049, chemicals),
+
+            Rxn('Sucrose + H2O -> 4 Ethanol + 4 CO2', 'Sucrose', 0.882, chemicals),
+            Rxn('Sucrose + H2O -> 6 AceticAcid', 'Sucrose', _acetic_X, chemicals),
+            Rxn('0.1 Sucrose + 0.2 OrganicNitrogen -> C_thermocellum + 0.2 CO2 + 0.2 H2O',
+                'Sucrose', 0.049, chemicals),
         ])
 
         # CSL decomposition to constituent pseudo-components.
@@ -369,6 +281,17 @@ Design parameters:
         else:
             self.CSL_to_constituents = None
 
+        # Kubis B2/B46 and B6 pseudo-component transformations. These expose
+        # protein nitrogen for growth and rebuild unused nitrogen as protein.
+        self.protein_to_nutrients = Rxn(
+            'Protein -> ProteinSkeleton + 0.29 OrganicNitrogen',
+            'Protein', 1.0, chemicals,
+        )
+        self.nutrients_to_protein = Rxn(
+            'ProteinSkeleton + 0.29 OrganicNitrogen -> Protein',
+            'OrganicNitrogen', 1.0, chemicals,
+        )
+
 
 
     def _run(self):
@@ -379,44 +302,42 @@ Design parameters:
         vent.T = effluent.T = self.T
         vent.phase = 'g'
         effluent.mix_from(feeds, energy_balance=False)
+        # Decompose CSL and expose both feedstock- and CSL-protein nitrogen
+        # before solubilization/fermentation, as in Kubis B2 and B46.
+        if self.CSL_to_constituents:
+            self.CSL_to_constituents(effluent)
+        self.protein_to_nutrients(effluent)
         self.solubilization(effluent)
         self.loss(effluent)
         self._fermentation_with_nutrient_guard(effluent)
         effluent.empty_negative_flows()
-        if self.CSL_to_constituents:
-            self.CSL_to_constituents(effluent)
+        self.nutrients_to_protein(effluent)
         vent.empty()
         vent.receive_vent(effluent, energy_balance=False)
 
     def _fermentation_with_nutrient_guard(self, effluent):
-        # Biomass growth reactions co-consume CSL and Urea (N source; switched
-        # from DAP 2026-09-01 to match Kubis et al. 2023's Revised case).
+        # Biomass growth reactions consume either protein-derived organic
+        # nitrogen or urea. Scale only the reactions sharing a limiting
+        # nutrient; ethanol and acetic-acid conversions remain unchanged.
         # During convergence iterations the nutrient streams may be
         # transiently under-populated, making consumption > available. Scale
-        # all growth reactions down proportionally when a nutrient limits,
+        # affected growth reactions down proportionally when a nutrient limits,
         # then restore original X so converged results are unaffected.
-        #
-        # (fermentation index, CSL coefficient, Urea coefficient, sugar reactant)
-        # CSL/Urea coefficients: C6 sugars (Glucose/Galactose/Mannose) copy the
-        # Glucose row; C5 sugars (Xylose/Arabinose) copy the Xylose row --
-        # same isomer-convergence logic used for the fermentation extents.
-        # Urea coefficients numerically identical to the old DAP coefficients:
-        # both DAP ((NH4)2HPO4) and urea (CO(NH2)2) supply 2 mol N per mol.
+        # Entries are (reaction index, nutrient, nutrient/reactant molar ratio,
+        # sugar reactant).
         growth_specs = [
-            (1,  0.047, 0.018, 'Glucose'),
-            (4,  0.039, 0.015, 'Xylose'),
-            (7,  0.047, 0.018, 'Galactose'),
-            (10, 0.047, 0.018, 'Mannose'),
-            (13, 0.039, 0.015, 'Arabinose'),
+            (2,  'OrganicNitrogen', 1.0,       'Glucose'),
+            (3,  'Urea',            0.1/0.175, 'Glucose'),
+            (6,  'OrganicNitrogen', 0.2/0.24,  'Xylose'),
+            (9,  'OrganicNitrogen', 1.0,       'Galactose'),
+            (12, 'OrganicNitrogen', 1.0,       'Mannose'),
+            (15, 'OrganicNitrogen', 0.2/0.24,  'Arabinose'),
+            (18, 'OrganicNitrogen', 2.0,       'Sucrose'),
         ]
 
-        csl = effluent.imol['CSL']
-        urea = effluent.imol['Urea']
-
-        csl_demand = 0.0
-        urea_demand = 0.0
-        rxns = []
-        for idx, csl_coef, urea_coef, sugar in growth_specs:
+        demands = {'OrganicNitrogen': 0.0, 'Urea': 0.0}
+        rxns_by_nutrient = {'OrganicNitrogen': [], 'Urea': []}
+        for idx, nutrient, coefficient, sugar in growth_specs:
             rxn_i = self.fermentation[idx]
             assert rxn_i.reactant == sugar, (
                 f"{self.ID}: self.fermentation[{idx}].reactant is "
@@ -425,27 +346,22 @@ Design parameters:
                 f"in _fermentation_with_nutrient_guard to match."
             )
             sugar_mol = effluent.imol[sugar]
-            csl_demand += csl_coef * rxn_i.X * sugar_mol
-            urea_demand += urea_coef * rxn_i.X * sugar_mol
-            rxns.append(rxn_i)
+            demands[nutrient] += coefficient * rxn_i.X * sugar_mol
+            rxns_by_nutrient[nutrient].append(rxn_i)
 
-        scale = 1.0
-        if csl_demand > 0 and csl < csl_demand:
-            scale = min(scale, csl / csl_demand)
-        if urea_demand > 0 and urea < urea_demand:
-            scale = min(scale, urea / urea_demand)
-
-        if scale < 1.0:
-            original_X = [rxn_i.X for rxn_i in rxns]
-            for rxn_i, X0 in zip(rxns, original_X):
-                rxn_i.X = X0 * scale * 0.999
-            try:
-                self.fermentation(effluent)
-            finally:
-                for rxn_i, X0 in zip(rxns, original_X):
-                    rxn_i.X = X0
-        else:
+        adjusted = []
+        for nutrient, demand in demands.items():
+            available = effluent.imol[nutrient]
+            scale = min(1.0, available / demand) if demand > 0 else 1.0
+            if scale < 1.0:
+                for rxn_i in rxns_by_nutrient[nutrient]:
+                    adjusted.append((rxn_i, rxn_i.X))
+                    rxn_i.X *= scale * 0.999
+        try:
             self.fermentation(effluent)
+        finally:
+            for rxn_i, original_X in adjusted:
+                rxn_i.X = original_X
 
     def _design(self):
         # BioSTEAM BatchBioreactor sizing:

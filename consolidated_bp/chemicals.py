@@ -115,6 +115,7 @@ chemical_groups = {
                         'CO',
                         'H2S'),
         "Protein" :('Protein',
+                   'ProteinSkeleton',
                    'Enzyme',
                    'DenaturedEnzyme'),
         "CellMass" :('WWTsludge',
@@ -122,6 +123,7 @@ chemical_groups = {
                     'Z_mobilis',
                     'T_reesei'),
         "OtherInsolubleSolids":('Tar',
+                                'OrganicNitrogen',
                                 'Ash',
                                 'Lime'),
         "OtherStructuralCarbohydrates" : ('Arabinan', 
@@ -289,6 +291,15 @@ def create_cellulosic_ethanol_chemicals():
                                      Hf=-233200.06*cal2joule)
     append_new_single_phase_chemical('Protein', formula="CH1.57O0.31N0.29S0.007",
                                      Hf=-17618*cal2joule)
+    # Kubis Aspen pseudo-components: CPROTEIN and NITRO-01, respectively.
+    # Together they reconstruct Protein exactly.
+    append_new_single_phase_chemical(
+        'ProteinSkeleton', formula="CH1.57O0.31S0.007",
+        Hf=chems.Protein.Hf, phase='s',
+    )
+    append_new_single_phase_chemical(
+        'OrganicNitrogen', formula='N', Hf=0.0, phase='s',
+    )
     append_new_single_phase_chemical('Enzyme', formula="CH1.59O0.42N0.24S0.01",
                                      Hf=-17618*cal2joule)
     append_new_single_phase_chemical('Glucan', formula='C6H10O5',
@@ -313,11 +324,13 @@ def create_cellulosic_ethanol_chemicals():
     append_new_single_phase_chemical('Cellobiose', formula="C12H22O11",
                                      Cp=Cp_cellulosic,
                                      Hf=-480900*cal2joule)
-    append_new_single_phase_chemical('CSL', 
-                                     formula='H2.8925O1.3275C1N0.0725S0.00175',
-                                     Hf=(chems.Protein.Hf/4
-                                         + chems.Water.Hf/2
-                                         + chems.LacticAcid.Hf/4))
+    # Pseudo-component for a 50/25/25 wt% mixture of water, lactic acid,
+    # and protein. Formula and Hf are mass-weighted from those constituents.
+    append_new_single_phase_chemical(
+        'CSL',
+        formula='C1H4.636016405392391O2.0482220687602974N0.16471153440296965S0.0039757956580027155',
+        Hf=-549725.0036597698,
+    )
     append_chemical_copy('DenaturedEnzyme', chems.Enzyme)
     append_chemical_copy('Arabinan', chems.Xylan)
     append_chemical_copy('Mannan',   chems.Glucan)
