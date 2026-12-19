@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="641.499206pt" height="380.144492pt" viewBox="0 0 641.499206 380.144492" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-19T07:21:34.252865</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 380.144492 
+L 641.499206 380.144492 
+L 641.499206 0 
+L 0 0 
+z
+" style="fill: #ffffff; fill-opacity: 0.95"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 133.211753 333.428058 
+C 151.506733 339.243656 170.845461 341.031611 189.89657 338.66883 
+C 208.947679 336.306049 227.263714 329.848028 243.583716 319.739367 
+C 259.903718 309.630705 273.844376 296.108827 284.445954 280.104638 
+C 295.047532 264.10045 302.061027 245.989844 305.003601 227.019637 
+C 307.946174 208.04943 306.748712 188.665177 301.493653 170.201379 
+C 296.238595 151.73758 287.049366 134.627898 274.558595 120.050239 
+C 262.067825 105.47258 246.568884 93.769332 229.128791 85.7462 
+C 211.688698 77.723068 192.71707 73.568492 173.52 73.568492 
+L 173.52 206.624492 
+z
+" style="fill: #8c5d83; stroke: #ffffff"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 52.986788 262.977343 
+C 60.769147 279.623045 71.915963 294.47757 85.722964 306.602388 
+C 99.529965 318.727205 115.700112 327.861468 133.211753 333.428058 
+L 173.52 206.624492 
+z
+" style="fill: #97acc4; stroke: #ffffff"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 43.639139 177.730528 
+C 40.471858 191.96773 39.666988 206.629324 41.256789 221.127673 
+C 42.84659 235.626022 46.809535 249.764806 52.986788 262.977343 
+L 173.52 206.624492 
+z
+" style="fill: #73aaa8; stroke: #ffffff"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 86.996867 105.542117 
+C 76.124856 114.848195 66.825093 125.847641 59.45658 138.115841 
+C 52.088067 150.38404 46.746857 163.761069 43.639139 177.730528 
+L 173.52 206.624492 
+z
+" style="fill: #a36437; stroke: #ffffff"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 130.937561 80.56643 
+C 122.901928 83.280869 115.144222 86.757452 107.770411 90.948692 
+C 100.3966 95.139932 93.440413 100.026657 86.996867 105.542117 
+L 173.52 206.624492 
+z
+" style="fill: #e8c961; stroke: #ffffff"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 173.446835 73.568512 
+C 166.230888 73.57248 159.027206 74.163449 151.907091 75.335569 
+C 144.786975 76.50769 137.773994 78.257081 130.937561 80.56643 
+L 173.52 206.624492 
+z
+" style="fill: #bd9fb5; stroke: #ffffff"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 173.52 73.568492 
+C 173.507806 73.568492 173.495612 73.568494 173.483418 73.568497 
+C 173.471223 73.568501 173.459029 73.568506 173.446835 73.568512 
+L 173.52 206.624492 
+z
+" style="fill: #c75251; stroke: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1"/>
+   <g id="matplotlib.axis_2"/>
+   <g id="text_1">
+    <text style="font-weight: 600; font-size: 12px; font-family: 'Arial'; text-anchor: middle; fill: #ffffff" x="276.077208" y="225.638174" transform="rotate(-0 276.077208 225.638174)">54.9%</text>
+   </g>
+   <g id="text_2">
+    <text style="font-weight: 600; font-size: 12px; font-family: 'Arial'; text-anchor: middle; fill: #202020" x="105.038312" y="287.712719" transform="rotate(-0 105.038312 287.712719)">13.1%</text>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 600; font-size: 12px; font-family: 'Arial'; text-anchor: middle; fill: #202020" x="70.354696" y="221.042442" transform="rotate(-0 70.354696 221.042442)">10.4%</text>
+   </g>
+   <g id="text_4">
+    <text style="font-weight: 600; font-size: 12px; font-family: 'Arial'; text-anchor: middle; fill: #ffffff" x="84.550532" y="156.293213" transform="rotate(-0 84.550532 156.293213)">10.2%</text>
+   </g>
+   <g id="text_5">
+    <text style="font-weight: 600; font-size: 10px; font-family: 'Arial'; text-anchor: middle; fill: #202020" x="122.235321" y="118.985259" transform="rotate(-0 122.235321 118.985259)">6.1%</text>
+   </g>
+   <g id="text_6">
+    <text style="font-weight: 600; font-size: 10px; font-family: 'Arial'; text-anchor: middle; fill: #202020" x="156.661931" y="106.807023" transform="rotate(-0 156.661931 106.807023)">5.2%</text>
+   </g>
+   <g id="text_7">
+    <text style="font-weight: 600; font-size: 18px; font-family: 'Arial'; text-anchor: middle" x="173.52" y="20.304492" transform="rotate(-0 173.52 20.304492)">Electricity demand by process section</text>
+   </g>
+   <g id="legend_1">
+    <g id="text_8">
+     <text style="font-size: 12px; font-family: 'Arial'; text-anchor: start" x="399.779441" y="119.697744" transform="rotate(-0 399.779441 119.697744)">Total electricity demand: 20.59 MW</text>
+    </g>
+    <g id="patch_9">
+     <path d="M 356.3928 145.63167 
+L 378.3928 145.63167 
+L 378.3928 137.93167 
+L 356.3928 137.93167 
+z
+" style="fill: #8c5d83; stroke: #ffffff; stroke-linejoin: miter"/>
+    </g>
+    <g id="text_9">
+     <text style="font-size: 11px; font-family: 'Arial'; text-anchor: start" x="387.1928" y="145.63167" transform="rotate(-0 387.1928 145.63167)">CBP fermentation — 11.302 MW (54.90%)</text>
+    </g>
+    <g id="patch_10">
+     <path d="M 356.3928 171.355127 
+L 378.3928 171.355127 
+L 378.3928 163.655127 
+L 356.3928 163.655127 
+z
+" style="fill: #97acc4; stroke: #ffffff; stroke-linejoin: miter"/>
+    </g>
+    <g id="text_10">
+     <text style="font-size: 11px; font-family: 'Arial'; text-anchor: start" x="387.1928" y="171.355127" transform="rotate(-0 387.1928 171.355127)">Utilities and facilities — 2.705 MW (13.14%)</text>
+    </g>
+    <g id="patch_11">
+     <path d="M 356.3928 197.078584 
+L 378.3928 197.078584 
+L 378.3928 189.378584 
+L 356.3928 189.378584 
+z
+" style="fill: #73aaa8; stroke: #ffffff; stroke-linejoin: miter"/>
+    </g>
+    <g id="text_11">
+     <text style="font-size: 11px; font-family: 'Arial'; text-anchor: start" x="387.1928" y="197.078584" transform="rotate(-0 387.1928 197.078584)">Distillation and purification — 2.150 MW (10.44%)</text>
+    </g>
+    <g id="patch_12">
+     <path d="M 356.3928 222.802041 
+L 378.3928 222.802041 
+L 378.3928 215.102041 
+L 356.3928 215.102041 
+z
+" style="fill: #a36437; stroke: #ffffff; stroke-linejoin: miter"/>
+    </g>
+    <g id="text_12">
+     <text style="font-size: 11px; font-family: 'Arial'; text-anchor: start" x="387.1928" y="222.802041" transform="rotate(-0 387.1928 222.802041)">Pellet production — 2.110 MW (10.25%)</text>
+    </g>
+    <g id="patch_13">
+     <path d="M 356.3928 248.525498 
+L 378.3928 248.525498 
+L 378.3928 240.825498 
+L 356.3928 240.825498 
+z
+" style="fill: #e8c961; stroke: #ffffff; stroke-linejoin: miter"/>
+    </g>
+    <g id="text_13">
+     <text style="font-size: 11px; font-family: 'Arial'; text-anchor: start" x="387.1928" y="248.525498" transform="rotate(-0 387.1928 248.525498)">Feed and pasteurization — 1.252 MW (6.08%)</text>
+    </g>
+    <g id="patch_14">
+     <path d="M 356.3928 274.248955 
+L 378.3928 274.248955 
+L 378.3928 266.548955 
+L 356.3928 266.548955 
+z
+" style="fill: #bd9fb5; stroke: #ffffff; stroke-linejoin: miter"/>
+    </g>
+    <g id="text_14">
+     <text style="font-size: 11px; font-family: 'Arial'; text-anchor: start" x="387.1928" y="274.248955" transform="rotate(-0 387.1928 274.248955)">Wastewater treatment — 1.066 MW (5.18%)</text>
+    </g>
+    <g id="patch_15">
+     <path d="M 356.3928 299.972412 
+L 378.3928 299.972412 
+L 378.3928 292.272412 
+L 356.3928 292.272412 
+z
+" style="fill: #c75251; stroke: #ffffff; stroke-linejoin: miter"/>
+    </g>
+    <g id="text_15">
+     <text style="font-size: 11px; font-family: 'Arial'; text-anchor: start" x="387.1928" y="299.972412" transform="rotate(-0 387.1928 299.972412)">Product finishing — 0.002 MW (0.01%)</text>
+    </g>
+   </g>
+  </g>
+ </g>
+</svg>
