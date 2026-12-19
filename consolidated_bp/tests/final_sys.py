@@ -312,6 +312,7 @@ recycled_water = tmo.Stream(Water=1,
                             units='kg/hr')
 
 stillage_pressure_filter = PressureFilter('S301', (beer_stillage_heat_ex.outs[1], recycled_water))
+ww_cooler = bst.HXutility(ins = stillage_pressure_filter.outs[1], T = 38+273.15)
 
 # Beer column
 beer_column = bst.BinaryDistillation(
@@ -348,7 +349,7 @@ stillage = beer_stillage_heat_ex.outs[1]
 # Group equipment and converge the heat-integration loop
 beer_distillation = bst.System.from_units(
     'beer_distillation',
-    units=[beer_feed_pump, beer_stillage_heat_ex, stillage_pressure_filter, beer_column, beer_col_bottoms_pump],
+    units=[beer_feed_pump, beer_stillage_heat_ex, stillage_pressure_filter, ww_cooler, beer_column, beer_col_bottoms_pump],
 )
 
 
@@ -552,7 +553,7 @@ cbp_sys = bst.System(
 )
 
 
-etoh_ww = stillage_pressure_filter.outs[1]   # Wastewater stream from pressure filter after processing beer stillage
+etoh_ww = ww_cooler.outs[0]   # Wastewater stream from pressure filter after processing beer stillage
 concentrated_cake = stillage_pressure_filter.outs[0]   # Cake produced from pressure filter after processing beer stillage
 
 WWT = create_high_rate_wastewater_treatment_system(

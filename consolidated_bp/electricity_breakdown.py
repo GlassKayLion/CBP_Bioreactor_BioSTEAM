@@ -42,25 +42,29 @@ FALLBACK_COLORS = (
 class ElectricityBreakdown:
     """Calculated electricity flows by process section.
 
-    ``by_section`` contains positive consumption, positive generation, net
-    demand, and the percentage of gross consumption for every section.  Net
-    demand is consumption minus generation; a negative value denotes net
-    export.
+    ``by_unit`` gives the individual unit-operation contributions, including
+    unit IDs and descriptive unit types. ``by_section`` aggregates those rows
+    into process sections. Net demand is consumption minus generation; a
+    negative value denotes net export.
     """
 
+    by_unit: pd.DataFrame
     by_section: pd.DataFrame
     gross_demand_kw: float
     onsite_generation_kw: float
     net_import_kw: float
 
 
-def _operating_cost_table(source) -> pd.DataFrame:
-    """Return an operating-cost table from a dataframe or MSP breakdown."""
+def _source_tables(source) -> tuple[pd.DataFrame, pd.DataFrame | None]:
+    """Return operating- and unit-cost tables from the input source."""
     if isinstance(source, pd.DataFrame):
-        return source
-    table = getattr(source, "operating_costs", None)
-    if isinstance(table, pd.DataFrame):
-        return table
+        return source, None
+    operating_costs = getattr(source, "operating_costs", None)
+    unit_costs = getattr(source, "unit_costs", None)
+    if isinstance(operating_costs, pd.DataFrame):
+        if not isinstance(unit_costs, pd.DataFrame):
+            unit_costs = None
+        return operating_costs, unit_costs
     raise TypeError(
         "source must be an operating-cost DataFrame or an MSPBreakdown "
         "returned by calculate_msp_breakdown"
@@ -82,8 +86,8 @@ def calculate_electricity_breakdown(source) -> ElectricityBreakdown:
     ElectricityBreakdown
         Section-level electricity flows and plant-wide totals, all in kW.
     """
-    operating_costs = _operating_cost_table(source)
-    required = {"process_section", "item", "rate", "rate_units"}
+    operating_costs, unit_costs = _source_tables(source)
+    required = {"process_section", "unit_id", "item", "rate", "rate_units"}
     missing = required.difference(operating_costs.columns)
     if missing:
         raise ValueError(
@@ -93,7 +97,7 @@ def calculate_electricity_breakdown(source) -> ElectricityBreakdown:
     rows = operating_costs.loc[
         operating_costs["item"].eq("Electricity (net)")
         & operating_costs["rate_units"].eq("kW"),
-        ["process_section", "rate"],
+        ["process_section", "unit_id", "rate"],
     ].copy()
     if rows.empty:
         raise ValueError("operating-cost table contains no electricity rows")
@@ -102,11 +106,38 @@ def calculate_electricity_breakdown(source) -> ElectricityBreakdown:
     if not np.isfinite(rows["rate"]).all():
         raise ValueError("electricity rates must be finite")
 
-    # Clip each unit before grouping. This preserves a facility's consumption
-    # even when another unit in the same section generates more electricity.
+    if "unit_type" in operating_costs.columns:
+        unit_types = operating_costs.loc[rows.index, "unit_type"]
+        rows["unit_type"] = unit_types
+    elif unit_costs is not None and {"unit_id", "unit_type"}.issubset(
+        unit_costs.columns
+    ):
+        unit_types = (
+            unit_costs[["unit_id", "unit_type"]]
+            .dropna(subset=["unit_id"])
+            .drop_duplicates(subset=["unit_id"])
+            .set_index("unit_id")["unit_type"]
+        )
+        rows["unit_type"] = rows["unit_id"].map(unit_types)
+    else:
+        rows["unit_type"] = pd.NA
+
+    # Clip each unit before section aggregation. This preserves a facility's
+    # consumption even when another unit in its section generates more power.
     rows["consumption_kw"] = rows["rate"].clip(lower=0.0)
     rows["generation_kw"] = -rows["rate"].clip(upper=0.0)
-    by_section = rows.groupby("process_section", sort=False)[
+
+    by_unit = rows.groupby(
+        ["process_section", "unit_id", "unit_type"],
+        sort=False,
+        dropna=False,
+        as_index=False,
+    )[["consumption_kw", "generation_kw"]].sum()
+    by_unit["net_demand_kw"] = (
+        by_unit["consumption_kw"] - by_unit["generation_kw"]
+    )
+
+    by_section = by_unit.groupby("process_section", sort=False)[
         ["consumption_kw", "generation_kw"]
     ].sum()
     by_section["net_demand_kw"] = (
@@ -125,7 +156,32 @@ def calculate_electricity_breakdown(source) -> ElectricityBreakdown:
     by_section = by_section.sort_values("consumption_kw", ascending=False)
     by_section.index.name = "process_section"
 
+    by_unit["gross_demand_share_pct"] = (
+        100.0 * by_unit["consumption_kw"] / gross_demand
+    )
+    section_demand = by_unit["process_section"].map(
+        by_section["consumption_kw"]
+    )
+    by_unit["section_demand_share_pct"] = np.divide(
+        100.0 * by_unit["consumption_kw"],
+        section_demand,
+        out=np.zeros(len(by_unit), dtype=float),
+        where=section_demand.to_numpy() > 0.0,
+    )
+    section_order = {
+        section: order for order, section in enumerate(by_section.index)
+    }
+    by_unit["_section_order"] = by_unit["process_section"].map(section_order)
+    by_unit = (
+        by_unit.sort_values(
+            ["_section_order", "consumption_kw"], ascending=[True, False]
+        )
+        .drop(columns="_section_order")
+        .reset_index(drop=True)
+    )
+
     return ElectricityBreakdown(
+        by_unit=by_unit,
         by_section=by_section,
         gross_demand_kw=gross_demand,
         onsite_generation_kw=onsite_generation,
@@ -280,3 +336,6 @@ def export_electricity_breakdown(
     with pd.ExcelWriter(path) as writer:
         summary.to_excel(writer, sheet_name="Summary", index=False)
         breakdown.by_section.to_excel(writer, sheet_name="By process section")
+        breakdown.by_unit.to_excel(
+            writer, sheet_name="By unit operation", index=False
+        )
