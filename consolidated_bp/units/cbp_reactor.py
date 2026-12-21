@@ -1,7 +1,6 @@
 # Modified from: https://github.com/BioSTEAMDevelopmentGroup/Bioindustrial-Park
 # Original code Copyright (c) 2023 Cortes-Peña, Yoel; Sarang S. Bhagwat; Li, Yalin
-# Modifications Copyright (c) 2026 Glass, Kay
-#
+# Modifications Copyright (c) 2026 Glass, Kay & Wadgama, Hafi
 # Licensed under the MIT License (see LICENSE-THIRD-PARTY for details)
 """
 References:
@@ -35,58 +34,38 @@ Rxn = tmo.reaction.Reaction
 ParallelRxn = tmo.reaction.ParallelReaction
 from biosteam.units.decorators import cost
 from biorefineries.tea import cellulosic_ethanol_tea
-from biosteam.units.design_tools import size_batch
 from consolidated_bp.config import load_parameters
+from math import ceil
 
 
 chemicals = create_cellulosic_ethanol_chemicals()
 bst.settings.set_thermo(chemicals)
 
-# NITROGEN SOURCE: switched from DAP to Urea (2026-09-01) to match Kubis
-# et al. 2023's "Revised" fermentation condition set (SI Table 2), which
-# uses urea instead of DAP as the inorganic nitrogen source. DAP and urea
-# both supply 2 mol N per mol (DAP=(NH4)2HPO4, Urea=CO(NH2)2), so the
-# molar growth-reaction coefficients below are unchanged -- only the N
-# carrier species and its price/stream identity changed. Kubis's SI also
-# raises total inorganic N loading (0.261 g/L as DAP -> 0.387 g/L as
-# urea) as part of the same "Revised" condition set; that loading-level
-# change is NOT applied here (this model doses N by reaction demand, not
-# by an external g/L target -- see _fermentation_with_nutrient_guard).
+
 Urea1 = bst.Stream('Urea1', Urea=600000, units='kg/hr')
 CSL1 = bst.Stream('CSL1', CSL=800000, units='kg/hr')
 
-# Disc mill reference parameters for the cost correlation.
-# MJ_to_kW: unit conversion factor (1 MJ/hr = 0.2778 kW).
-# Scale: reference throughput [kg/hr] from Lynd et al[1], Table S.2 (citing Ramirez et al[4]).
-# Cost:  reference purchase cost [$] at Scale, CEPCI=575.4 (year 2009),
-#        from Lynd et al[1], Table S.2 (citing Ramirez et al[4]).
+_process_defaults = load_parameters('process.yaml')
+_disc_mill_capital = load_parameters('economic.yaml')['cbp_disc_mill_capital']['value']
 MJ_to_kW = 0.277777778  # MJ to kW conversion
 
-# Disc-mill electricity basis (ADDED 2026-10-20, approved by Kay Glass; see
-# Consolidated_Bioprocessing._cost for the full derivation).
-DISC_MILL_SPECIFIC_ENERGY_MJ_PER_KG = 0.5   # Lynd et al. 2017 [1] Table S.2 (citing Hideno et al. 2009 [5])
-# Insoluble solids the 0.5 MJ/kg applies to: the components of Kubis & Lynd
-# 2023's CISOLID substream (TEA_Economics_6.22.23.xlsm, Fermentors!B45:B53).
-DISC_MILL_INSOLUBLE_IDS = ('Glucan', 'Galactan', 'Mannan', 'Xylan', 'Arabinan',
-                           'Lignin', 'Acetate', 'Protein', 'Ash')
-Scale = 105820           # Reference throughput [kg/hr]; Lynd et al[1], Table S.2 (citing ref[4])
-Cost = 4700000           # Reference purchase cost [$]; Lynd et al[1], Table S.2 (citing ref[4])
+
+DISC_MILL_SPECIFIC_ENERGY_MJ_PER_KG = _process_defaults['cbp_milling_specific_energy']['value']
+Scale = _disc_mill_capital['reference_feedstock_flow_kg_hr']
+Cost = _disc_mill_capital['installed_cost']
 
 
 """
 DISC MILL UNIT PROCESS
     Mechanical size reduction of corn stover prior to CBP fermentation,
     replacing thermochemical pretreatment [1].
-    Cost correlation parameters (BioSTEAM @cost decorator[3]):
-        cost = $4,700,000  Reference purchase cost; Lynd et al[1], Table S.2 (citing Ramirez et al[4])
-        CE   = 575.4       Reference CEPCI (year 2009); Lynd et al[1], Table S.2
-        n    = 0.63        Economy-of-scale exponent (six-tenths rule)
-        S    = 105,820     Reference throughput [kg/hr]; Lynd et al[1] (citing Ramirez et al[4])
-        kW   = 0.5 MJ/kg × Scale  Specific power; Lynd et al[1], Table S.2 (citing Hideno et al[5])
-        BM   = 1.56        Bare module installation factor; Humbird et al[2]
+    The reactor applies the capital and electricity correlations directly
+    when this mill is registered as an auxiliary.
 """
-@cost('Flow rate', units='kg/hr', cost=4700000, CE=575.4,          # refs[1], [4]   
-      n=0.63, S=105820, kW=0.5*MJ_to_kW*Scale, BM=1.56, lifetime=30)
+@cost('Flow rate', units='kg/hr', cost=Cost, CE=_disc_mill_capital['reference_cepci'],
+      n=_disc_mill_capital['scaling_exponent'], S=Scale,
+      kW=DISC_MILL_SPECIFIC_ENERGY_MJ_PER_KG * MJ_to_kW * Scale,
+      BM=_disc_mill_capital['bare_module_factor'], lifetime=30)
 class Disc_Mill_Lynd(bst.Unit):
     _N_ins = 2
     _N_outs = 2
@@ -117,32 +96,31 @@ single vessel, eliminating separate pretreatment and enzymatic hydrolysis1.
 
 Design parameters:
     days      Batch residence time [days]; Lynd et al[1], Table S.2
-    tau_0     Cleaning and unloading time [hrs]; Humbird et al[2], Table 9
+    tau_load  Loading time [hr]; user-specified in process.yaml
+    tau_0     Cleaning and unloading time [hr]; user-specified in process.yaml
     Vol       Maximum individual vessel volume [m³] (~1,000,000 gal);
               Humbird et al[2], Appendix A, Area 300 equipment list.
-              N=None: BioSTEAM3 auto-sizes the number of vessels required.
-    Temp      Operating temperature [K] (60°C); Balch et al. 2017
+              N=None: this class sizes the vessel count from the batch schedule.
+    Temp      Operating temperature [K] (55°C); Kubis & Lynd 2023
     V_wf      Working volume fraction; BioSTEAM default3 / Humbird et al[2]"""
     V_wf = 0.80
-    _N_ins = 3   # ins[0]: mixed slurry from M_slurry; ins[1]: CSL; ins[2]: Urea (was DAP)
+    _N_ins = 3   # ins[0]: mixed slurry; ins[1]: Urea; ins[2]: CSL
     _ins_size_is_fixed = False
     days = 6    # Batch residence time [days]; Lynd et al [1], Table S.2
-    tau_0 = 4   # Cleaning and unloading time [hrs]; Humbird et al[2], Table 9
+    tau_load = _process_defaults['cbp_reactor_loading_time']['value']
+    tau_0 = _process_defaults['cbp_reactor_cleaning_time']['value']
     Vol = 3785  # Max vessel volume [m³] (~1,000,000 gal)
               # Source: Lynd et al. 2017 [1] Case 4 spreadsheet,
               #         "Max fermenter volume = 1,000,000 gallons"
               #         Cost basis: Humbird et al. 2011 [2] NREL Area 300
               #         SSCF fermenters (1,000,000 gal each).
-              # Previous value 757 m³ (~200,000 gal) incorrectly referenced
-              # Humbird Appendix A pretreatment vessel sizing rather than
-              # fermentation vessel sizing. Corrected June 2026.
-    Temp = 60 + 273.15  # Operating temperature [K] (60°C); Balch et al. 2017
+    Temp = _process_defaults['cbp_reactor_temperature']['value']
     _units = {
             'Flow rate': 'm3/hr',
             'Reactor volume': 'm3',
             'Batch duty': 'kJ/hr',
             'Reactor duty': 'kJ/hr',
-            'Disc mill insoluble solids': 'kg/hr',
+            'Disc mill dry biomass': 'kg/hr',
             'Disc mill power': 'kW',
     }
 
@@ -150,30 +128,11 @@ Design parameters:
               Nmin=2, Nmax=36, loss=None):
         super()._init(tau, N, V, T, P, Nmin, Nmax)
         self.P = P
-        # ADDED 2026-11-19 (Kay Glass: "Please match kubis"). True (default):
-        # solubilization as in Kubis & Lynd 2023 Scenario II (see the
-        # solubilization block below). False: the earlier Humbird-pretreatment
-        # side reactions. Read once here, so pass it at construction; the
-        # attribute is read-only (see the property below) so a later
-        # assignment cannot silently do nothing.
-
         chemicals = self.chemicals
 
-        # Disc mill registered as auxiliary unit so BioSTEAM includes its
-        # capital cost and utilities in the R337 cost summary.
-        # NOTE 2026-10-20: in BioSTEAM 2.44.3 the auxiliary's own _design/_cost
-        # never run, so it contributes neither cost nor power; the capital is
-        # set directly in Consolidated_Bioprocessing._cost and, since
-        # 2026-10-20, the power too (see there).
-        # Pass only ins[0] (feedstock/slurry) as the scaling stream.
-        # Disc_Mill_Lynd scales on ins[0].F_mass per @cost decorator.
-        # Previously passed self.ins (all inlets including dilution water),
-        # which inflated the scaling basis after M_slurry mixer was added.
+
         # A dummy empty recycle stream satisfies Disc_Mill_Lynd._N_ins=2.
         _disc_mill_recycle = bst.Stream()   # empty; Disc_Mill_Lynd ins[1:] unused
-        # Disc mill scales on ins[0] = mixed slurry (~417k kg/hr at 20% solids loading).
-        # Physically appropriate: mill processes full diluted slurry in CBP cotreatment.
-        # (Ramirez[4] S=105,820 was dry feedstock basis for dry milling — not applicable here.)
         disc_mill = self.auxiliary(
             "disc_mill",
             Disc_Mill_Lynd,
@@ -203,7 +162,7 @@ Design parameters:
         #
         # Minor degradation products: Humbird et al[2], Table 20
         #   (oligomers, HMF, furfural, acetate, soluble lignin)
-        #   -- used only when match_kubis_solubilization=False (else branch).
+        #   were included in the earlier pretreatment-based reaction set.
         #
         # KUBIS MATCH (ADDED 2026-11-19, Kay Glass: "Please match kubis").
         # Why: the side reactions below (oligomers, HMF, furfural, soluble
@@ -225,26 +184,9 @@ Design parameters:
         # Sucrose is not touched in Q914; his fermentation block FERMCSL
         # converts it directly at 0.980000, the same 0.98 it applies to every
         # sugar (STR4 641.67 -> 106A 12.83 kg/hr).
-        # So with match_kubis_solubilization=True: primaries unchanged (0.88),
-        # all side reactions X = 0, Acetate -> AceticAcid X = 0.88 (was 1.0),
-        # Lignin -> SolubleLignin X = 0. This model has no sucrose fermentation
-        # reaction, so index 9 hydrolyses sucrose to glucose with no HMF, at
-        # Kubis's 0.98 (leaving his 2% unreacted); that glucose then follows
-        # this model's glucose reactions (loss + fermentation, ~94% consumed),
-        # leaving ~38 kg/hr more unfermented sugar than Kubis (accepted; small).
-        # Every reaction keeps its index (demo/wrapper.py, mc_wrapper.py,
-        # ua_rules_2026_10_21.py and the GSA scripts index or loop over this
-        # list), so index 9 changes stoichiometry, not position. (Pre-existing
-        # bug, not fixed here: demo/wrapper.py and mc_wrapper.py write index [8]
-        # as if it were xylan; [8] is Mannan -> HMF, xylan is [10].) The UA
-        # (ua_rules _add_conversion) skips reactions with X <= 0, so the zeroed
-        # ones are not sampled.
-        # Sucrose stoichiometry 'Sucrose + H2O -> 2 Glucose': BioSTEAM's own
-        # sucrose hydrolysis (biosteam 2.44.3 units/nrel_bioreactor.py:372,
-        # NRELFermentation; BioSTEAM = ref[3]). Glucose + fructose are lumped
-        # as glucose (C6H12O6 isomers, mass-exact; Kubis's component list has
-        # no fructose either). FLAG: this is a code convention, not a textbook
-        # or journal source.
+        # Sucrose is intentionally absent here because Kubis sends it directly
+        # to FERMCSL, where 88.2%, 4.9%, and 4.9% form ethanol, acetic acid,
+        # and cells, respectively.
         
 
 
@@ -253,157 +195,54 @@ Design parameters:
 
         X_carbohydrate = process["carbohydrate_solubilization"]["value"]
         X_acetate = process["acetate_solubilization"]["value"]
-        X_sucrose = process["sucrose_hydrolysis"]["value"]
-
-
-        
         self.solubilization = ParallelRxn([
             Rxn('Glucan + H2O -> Glucose',             'Glucan',   X_carbohydrate,   chemicals),  # [0]  ref[1], Table S.2; Kubis 0.880
-            Rxn('Glucan + H2O -> GlucoseOligomer',     'Glucan',   0.,     chemicals),  # [1]  Kubis: none
-            Rxn('Glucan -> HMF + 2 H2O',               'Glucan',   0.,     chemicals),  # [2]  Kubis: none
             Rxn('Galactan + H2O -> Galactose',         'Galactan', X_carbohydrate,   chemicals),  # [3]  Kubis 0.880
-            Rxn('Galactan + H2O -> GalactoseOligomer', 'Galactan', 0.,     chemicals),  # [4]  Kubis: none
-            Rxn('Galactan -> HMF + 2 H2O',             'Galactan', 0.,     chemicals),  # [5]  Kubis: none
             Rxn('Mannan + H2O -> Mannose',             'Mannan',   X_carbohydrate,   chemicals),  # [6]  Kubis 0.880
-            Rxn('Mannan + H2O -> MannoseOligomer',     'Mannan',   0.,     chemicals),  # [7]  Kubis: none
-            Rxn('Mannan -> HMF + 2 H2O',               'Mannan',   0.,     chemicals),  # [8]  Kubis: none
-            Rxn('Sucrose + H2O -> 2 Glucose',          'Sucrose',  X_sucrose,   chemicals),  # [9]  Kubis FERMCSL 0.980; stoich. BioSTEAM ref[3]
             Rxn('Xylan + H2O -> Xylose',               'Xylan',    X_carbohydrate,   chemicals),  # [10] ref[1], Table S.2; Kubis 0.880
-            Rxn('Xylan + H2O -> XyloseOligomer',       'Xylan',    0.,     chemicals),  # [11] Kubis: none
-            Rxn('Xylan -> Furfural + 2 H2O',           'Xylan',    0.,     chemicals),  # [12] Kubis: none
             Rxn('Arabinan + H2O -> Arabinose',         'Arabinan', X_carbohydrate,   chemicals),  # [13] ref[1], Table S.2; Kubis 0.880
-            Rxn('Arabinan + H2O -> ArabinoseOligomer', 'Arabinan', 0.,     chemicals),  # [14] Kubis: none
-            Rxn('Arabinan -> Furfural + 2 H2O',        'Arabinan', 0.,     chemicals),  # [15] Kubis: none
             Rxn('Acetate -> AceticAcid',               'Acetate',  X_acetate,   chemicals),  # [16] Kubis 0.880 (was 1.0)
-            Rxn('Lignin -> SolubleLignin',             'Lignin',   0.,     chemicals),  # [17] Kubis: lignin unchanged
         ])
         
 
         # ── Fermentation reactions ────────────────────────────────────────────
-        # NOTE: Biomass growth stoichiometry (reactant-side chemistry: CSL/Urea
-        # dosing, C_thermocellum product) is adapted from the Z. mobilis growth
-        # reaction in Humbird et al[2], Table 14 -- still a placeholder pending
-        # real C. thermocellum/T. saccharolyticum organism-specific growth-yield
-        # data (checklist Item 5, unresolved).
-        #
-        # The EXTENT (X) below is no longer taken from that Z. mobilis
-        # placeholder, though (CHANGED 2026-09-03, checklist Item 7). Kubis &
-        # Lynd 2023 SI Appendix A.2, Table 2 ("Fermentation Conditions and
-        # Assumed Conversions") independently reports "Conversion to Cells (%)
-        # = 4.75" as a single aggregate, organism-agnostic figure (not split by
-        # sugar). Using the same extent convention already verified against
-        # Kubis for the primary-ethanol reaction just below -- X=0.882 applied
-        # to substrate remaining AFTER the `loss` reaction's 3% take
-        # (0.882 * 0.97 = 0.8555 = 85.55%, an exact match to Kubis's own
-        # "Conversion to Products" row) -- the growth extent that reproduces
-        # Kubis's 4.75% aggregate cells conversion is:
-        #
-        #     X_cells = 0.0475 / 0.97 = 0.048969... -> 0.04897
-        #
-        # Previously X=0.0200 (glucose/galactose/mannose-based) and X=0.0190
-        # (xylose/arabinose-based) -- an indirect ~1.8-1.9% cells-of-substrate
-        # result, about 2.6x below Kubis's stated 4.75%. Kubis reports one
-        # blanket figure, not split by sugar, so all five growth reactions
-        # below now share this single derived value instead of the old
-        # two-tier hexose/pentose split.
-        # correct_atomic_balance=False suppresses BioSTEAM elemental closure
-        # check for these reactions.
-        # For the most optimistic scenario (X=0.95 carbon to ethanol), see
-        # Klein et al[11].
-        #
-        # Primary fermentation conversions (Lynd et al[1], Table S.2, Scenario 4):
-        #   Glucose → Ethanol  X=0.882  (optimistic engineered strain scenario)
-        #   Xylose  → Ethanol  X=0.882  (CORRECTED 2026-09-02 -- was 0.850, Scenario
-        #   1/2's value; Scenario 4's Table S.2 row states 88.2% uniformly across
-        #   'glucose, xylose, etc.' -- Kubis validation audit)
-        # Byproduct reactions adapted from Humbird et al[2] / Cortes-Peña et al[3].
+        # Kubis Aspen Scenario II FERMCSL reactions. Each sugar has parallel
+        # conversions of 0.882 to ethanol, 0.049 to acetic acid, and 0.049 to
+        # cells, leaving 0.020 unreacted. Glucose growth is split between
+        # protein-derived organic nitrogen (0.0177) and urea (0.0313).
+        _acetic_X = process['cbp_acetic_acid_conversion']['value']
         self.fermentation = ParallelRxn([
-            # Primary ethanol; Lynd et al[1], Table S.2
-            Rxn('Glucose -> 2 Ethanol + 2 CO2',
-                reactant='Glucose', X=0.882, chemicals=chemicals),                   # [1], Table S.2
+            Rxn('Glucose -> 2 Ethanol + 2 CO2', 'Glucose', 0.882, chemicals),
+            Rxn('Glucose -> 3 AceticAcid', 'Glucose', _acetic_X, chemicals),
+            Rxn('0.2 Glucose + 0.2 OrganicNitrogen -> C_thermocellum + 0.2 CO2 + 0.3 H2O',
+                'Glucose', 0.0177, chemicals),
+            Rxn('0.175 Glucose + 0.1 Urea -> C_thermocellum + 0.15 CO2 + 0.35 H2O',
+                'Glucose', 0.0313, chemicals),
 
-            # Biomass growth — Z. mobilis placeholder stoichiometry; Humbird et al[2], Table 14.
-            # X=0.04897 = 0.0475/0.97, derived from Kubis SI Table 2's aggregate
-            # "Conversion to Cells" = 4.75% (checklist Item 7; see header above).
-            Rxn('Glucose + 0.047 CSL + 0.018 Urea -> 6 C_thermocellum + 2.4 H2O',
-                reactant='Glucose', X=0.04897, chemicals=chemicals,
-                correct_atomic_balance=False),                                        # Kubis SI Table 2 (Item 7); N source = urea, Kubis 2023 Revised case
+            Rxn('3 Xylose -> 5 Ethanol + 5 CO2', 'Xylose', 0.882, chemicals),
+            Rxn('Xylose -> 2.5 AceticAcid', 'Xylose', _acetic_X, chemicals),
+            Rxn('0.24 Xylose + 0.2 OrganicNitrogen -> C_thermocellum + 0.2 CO2 + 0.3 H2O',
+                'Xylose', 0.049, chemicals),
 
-            # Glycerol byproduct; Humbird et al[2] / Cortes-Peña et al[3]   
-            Rxn('Glucose + 2 H2O -> 2 Glycerol + O2',
-                'Glucose', 0.0040, chemicals),                                        # [2,3]
+            Rxn('Galactose -> 2 Ethanol + 2 CO2', 'Galactose', 0.882, chemicals),
+            Rxn('Galactose -> 3 AceticAcid', 'Galactose', _acetic_X, chemicals),
+            Rxn('0.2 Galactose + 0.2 OrganicNitrogen -> C_thermocellum + 0.2 CO2 + 0.3 H2O',
+                'Galactose', 0.049, chemicals),
 
-            # Succinate byproduct; Humbird et al[2] / Cortes-Peña et al[3]
-            Rxn('Glucose + 2 CO2 -> 2 SuccinicAcid + O2',
-                'Glucose', 0.0060, chemicals),                                        # [2,3]
+            Rxn('Mannose -> 2 Ethanol + 2 CO2', 'Mannose', 0.882, chemicals),
+            Rxn('Mannose -> 3 AceticAcid', 'Mannose', _acetic_X, chemicals),
+            Rxn('0.2 Mannose + 0.2 OrganicNitrogen -> C_thermocellum + 0.2 CO2 + 0.3 H2O',
+                'Mannose', 0.049, chemicals),
 
-            # Xylose → ethanol; Lynd et al[1], Table S.2, Scenario 4 (88.2% of
-            # glucose, xylose, etc.). CORRECTED 2026-09-02 -- was 0.8500 (Scenario
-            # 1/2's value) -- Kubis validation audit.
-            Rxn('3 Xylose -> 5 Ethanol + 5 CO2',
-                'Xylose', 0.8820, chemicals),                                         # [1], Table S.2 (Scenario 4)
+            Rxn('3 Arabinose -> 5 Ethanol + 5 CO2', 'Arabinose', 0.882, chemicals),
+            Rxn('Arabinose -> 2.5 AceticAcid', 'Arabinose', _acetic_X, chemicals),
+            Rxn('0.24 Arabinose + 0.2 OrganicNitrogen -> C_thermocellum + 0.2 CO2 + 0.3 H2O',
+                'Arabinose', 0.049, chemicals),
 
-            # T. saccharolyticum biomass — ⚠️ Z. mobilis placeholder; Humbird et al[2], Table 14.
-            # X=0.04897 = 0.0475/0.97, derived from Kubis SI Table 2's aggregate
-            # "Conversion to Cells" = 4.75% (checklist Item 7; see header above).
-            Rxn('Xylose + 0.039 CSL + 0.015 Urea -> 5 C_thermocellum + 2 H2O',
-                reactant='Xylose', X=0.04897, chemicals=chemicals,
-                correct_atomic_balance=False),                                        # Kubis SI Table 2 (Item 7); N source = urea, Kubis 2023 Revised case
-
-            # Xylose byproducts; Humbird et al[2] / Cortes-Peña et al[3]
-            Rxn('3 Xylose + 5 H2O -> 5 Glycerol + 2.5 O2',
-                'Xylose', 0.0030, chemicals),                                         # [2,3]
-            Rxn('Xylose + H2O -> Xylitol + 0.5 O2',
-                'Xylose', 0.0460, chemicals),                                         # [2,3]
-            Rxn('3 Xylose + 5 CO2 -> 5 SuccinicAcid + 2.5 O2',
-                'Xylose', 0.0090, chemicals),                                         # [2,3]
-
-            # -- Galactose (C6H12O6, same entry point as Glucose via the Leloir
-            # pathway -> glucose-6-phosphate) -- mirrors Glucose's 4 reactions
-            # exactly. Herring et al. 2016 confirms galactose fermentation by
-            # T. saccharolyticum. Extents copied from Glucose as a starting
-            # assumption, NOT independently measured per-sugar data -- flag for
-            # sensitivity testing.
-            Rxn('Galactose -> 2 Ethanol + 2 CO2',                                     # index 9
-                reactant='Galactose', X=0.882, chemicals=chemicals),
-            Rxn('Galactose + 0.047 CSL + 0.018 Urea -> 6 C_thermocellum + 2.4 H2O',    # index 10
-                reactant='Galactose', X=0.04897, chemicals=chemicals,                # Kubis SI Table 2 (Item 7): 0.0475/0.97
-                correct_atomic_balance=False),
-            Rxn('Galactose + 2 H2O -> 2 Glycerol + O2',                              # index 11
-                'Galactose', 0.0040, chemicals),
-            Rxn('Galactose + 2 CO2 -> 2 SuccinicAcid + O2',                          # index 12
-                'Galactose', 0.0060, chemicals),
-
-            # -- Mannose (C6H12O6, same entry point as Glucose via mannose-6-P
-            # isomerase -> fructose-6-P) -- mirrors Glucose's 4 reactions exactly.
-            Rxn('Mannose -> 2 Ethanol + 2 CO2',                                       # index 13
-                reactant='Mannose', X=0.882, chemicals=chemicals),
-            Rxn('Mannose + 0.047 CSL + 0.018 Urea -> 6 C_thermocellum + 2.4 H2O',      # index 14
-                reactant='Mannose', X=0.04897, chemicals=chemicals,                 # Kubis SI Table 2 (Item 7): 0.0475/0.97
-                correct_atomic_balance=False),
-            Rxn('Mannose + 2 H2O -> 2 Glycerol + O2',                                # index 15
-                'Mannose', 0.0040, chemicals),
-            Rxn('Mannose + 2 CO2 -> 2 SuccinicAcid + O2',                            # index 16
-                'Mannose', 0.0060, chemicals),
-
-            # -- Arabinose (C5H10O5, same PPP entry point as Xylose via
-            # arabinose isomerase -> ribulokinase -> epimerase -> D-xylulose-5-P)
-            # -- mirrors Xylose's 5 reactions exactly, substituting Arabitol
-            # (the C5 sugar-alcohol reduction product) for Xylitol.
-            # Arabinose → ethanol; Lynd et al[1], Table S.2, Scenario 4 (88.2% of
-            # glucose, xylose, etc.). CORRECTED 2026-09-02 -- was 0.8500 (Scenario
-            # 1/2's value) -- Kubis validation audit.
-            Rxn('3 Arabinose -> 5 Ethanol + 5 CO2',                                   # index 17
-                'Arabinose', 0.8820, chemicals),
-            Rxn('Arabinose + 0.039 CSL + 0.015 Urea -> 5 C_thermocellum + 2 H2O',      # index 18
-                reactant='Arabinose', X=0.04897, chemicals=chemicals,               # Kubis SI Table 2 (Item 7): 0.0475/0.97
-                correct_atomic_balance=False),
-            Rxn('3 Arabinose + 5 H2O -> 5 Glycerol + 2.5 O2',                        # index 19
-                'Arabinose', 0.0030, chemicals),
-            Rxn('Arabinose + H2O -> Arabitol + 0.5 O2',                             # index 20
-                'Arabinose', 0.0460, chemicals),
-            Rxn('3 Arabinose + 5 CO2 -> 5 SuccinicAcid + 2.5 O2',                    # index 21
-                'Arabinose', 0.0090, chemicals),
+            Rxn('Sucrose + H2O -> 4 Ethanol + 4 CO2', 'Sucrose', 0.882, chemicals),
+            Rxn('Sucrose + H2O -> 6 AceticAcid', 'Sucrose', _acetic_X, chemicals),
+            Rxn('0.1 Sucrose + 0.2 OrganicNitrogen -> C_thermocellum + 0.2 CO2 + 0.2 H2O',
+                'Sucrose', 0.049, chemicals),
         ])
 
         # CSL decomposition to constituent pseudo-components.
@@ -412,11 +251,23 @@ Design parameters:
         if 'CSL' in self.chemicals:
             self.CSL_to_constituents = Rxn(
                 'CSL -> 0.5 H2O + 0.25 LacticAcid + 0.25 Protein',
-                'CSL', 0.50, chemicals, basis='wt',
+                'CSL', process['cbp_residual_csl_decomposition']['value'],
+                chemicals, basis='wt',
             )                                                                         # [2,3]
             self.CSL_to_constituents.basis = 'mol'
         else:
             self.CSL_to_constituents = None
+
+        # Kubis B2/B46 and B6 pseudo-component transformations. These expose
+        # protein nitrogen for growth and rebuild unused nitrogen as protein.
+        self.protein_to_nutrients = Rxn(
+            'Protein -> ProteinSkeleton + 0.29 OrganicNitrogen',
+            'Protein', 1.0, chemicals,
+        )
+        self.nutrients_to_protein = Rxn(
+            'ProteinSkeleton + 0.29 OrganicNitrogen -> Protein',
+            'OrganicNitrogen', 1.0, chemicals,
+        )
 
 
 
@@ -428,106 +279,132 @@ Design parameters:
         vent.T = effluent.T = self.T
         vent.phase = 'g'
         effluent.mix_from(feeds, energy_balance=False)
+        # Decompose CSL and expose both feedstock- and CSL-protein nitrogen
+        # before solubilization/fermentation, as in Kubis B2 and B46.
+        if self.CSL_to_constituents:
+            self.CSL_to_constituents(effluent)
+        self.protein_to_nutrients(effluent)
         self.solubilization(effluent)
         self.loss(effluent)
         self._fermentation_with_nutrient_guard(effluent)
         effluent.empty_negative_flows()
-        if self.CSL_to_constituents:
-            self.CSL_to_constituents(effluent)
+        self.nutrients_to_protein(effluent)
         vent.empty()
         vent.receive_vent(effluent, energy_balance=False)
 
     def _fermentation_with_nutrient_guard(self, effluent):
-        # Biomass growth reactions co-consume CSL and Urea (N source; switched
-        # from DAP 2026-09-01 to match Kubis et al. 2023's Revised case).
+        # Biomass growth reactions consume either protein-derived organic
+        # nitrogen or urea. Scale only the reactions sharing a limiting
+        # nutrient; ethanol and acetic-acid conversions remain unchanged.
         # During convergence iterations the nutrient streams may be
         # transiently under-populated, making consumption > available. Scale
-        # all growth reactions down proportionally when a nutrient limits,
+        # affected growth reactions down proportionally when a nutrient limits,
         # then restore original X so converged results are unaffected.
-        #
-        # (fermentation index, CSL coefficient, Urea coefficient, sugar reactant)
-        # CSL/Urea coefficients: C6 sugars (Glucose/Galactose/Mannose) copy the
-        # Glucose row; C5 sugars (Xylose/Arabinose) copy the Xylose row --
-        # same isomer-convergence logic used for the fermentation extents.
-        # Urea coefficients numerically identical to the old DAP coefficients:
-        # both DAP ((NH4)2HPO4) and urea (CO(NH2)2) supply 2 mol N per mol.
+        # Entries are (reaction index, nutrient, nutrient/reactant molar ratio,
+        # sugar reactant).
         growth_specs = [
-            (1,  0.047, 0.018, 'Glucose'),
-            (5,  0.039, 0.015, 'Xylose'),
-            (10, 0.047, 0.018, 'Galactose'),
-            (14, 0.047, 0.018, 'Mannose'),
-            (18, 0.039, 0.015, 'Arabinose'),
+            (2,  'OrganicNitrogen', 1.0,       'Glucose'),
+            (3,  'Urea',            0.1/0.175, 'Glucose'),
+            (6,  'OrganicNitrogen', 0.2/0.24,  'Xylose'),
+            (9,  'OrganicNitrogen', 1.0,       'Galactose'),
+            (12, 'OrganicNitrogen', 1.0,       'Mannose'),
+            (15, 'OrganicNitrogen', 0.2/0.24,  'Arabinose'),
+            (18, 'OrganicNitrogen', 2.0,       'Sucrose'),
         ]
 
-        csl = effluent.imol['CSL']
-        urea = effluent.imol['Urea']
-
-        csl_demand = 0.0
-        urea_demand = 0.0
-        rxns = []
-        for idx, csl_coef, urea_coef, sugar in growth_specs:
+        demands = {'OrganicNitrogen': 0.0, 'Urea': 0.0}
+        rxns_by_nutrient = {'OrganicNitrogen': [], 'Urea': []}
+        for idx, nutrient, coefficient, sugar in growth_specs:
             rxn_i = self.fermentation[idx]
             assert rxn_i.reactant == sugar, (
-                f"cbp_reactor.py: self.fermentation[{idx}].reactant is "
+                f"{self.ID}: self.fermentation[{idx}].reactant is "
                 f"'{rxn_i.reactant}', expected '{sugar}'. The fermentation "
                 f"ParallelRxn list has been reordered -- update growth_specs "
                 f"in _fermentation_with_nutrient_guard to match."
             )
             sugar_mol = effluent.imol[sugar]
-            csl_demand += csl_coef * rxn_i.X * sugar_mol
-            urea_demand += urea_coef * rxn_i.X * sugar_mol
-            rxns.append(rxn_i)
+            demands[nutrient] += coefficient * rxn_i.X * sugar_mol
+            rxns_by_nutrient[nutrient].append(rxn_i)
 
-        scale = 1.0
-        if csl_demand > 0 and csl < csl_demand:
-            scale = min(scale, csl / csl_demand)
-        if urea_demand > 0 and urea < urea_demand:
-            scale = min(scale, urea / urea_demand)
-
-        if scale < 1.0:
-            original_X = [rxn_i.X for rxn_i in rxns]
-            for rxn_i, X0 in zip(rxns, original_X):
-                rxn_i.X = X0 * scale * 0.999
-            try:
-                self.fermentation(effluent)
-            finally:
-                for rxn_i, X0 in zip(rxns, original_X):
-                    rxn_i.X = X0
-        else:
+        adjusted = []
+        for nutrient, demand in demands.items():
+            available = effluent.imol[nutrient]
+            scale = min(1.0, available / demand) if demand > 0 else 1.0
+            if scale < 1.0:
+                for rxn_i in rxns_by_nutrient[nutrient]:
+                    adjusted.append((rxn_i, rxn_i.X))
+                    rxn_i.X *= scale * 0.999
+        try:
             self.fermentation(effluent)
+        finally:
+            for rxn_i, original_X in adjusted:
+                rxn_i.X = original_X
 
     def _design(self):
-        # BioSTEAM BatchBioreactor sizing:
-        #   Total volume = flow_rate [m3/hr] × tau [hr] / V_wf
-        #   N_reactors   = ceil(total_volume / Vol)
-        # Vessel volume basis: Humbird et al[2], Appendix A, Area 300.
-        #
-        # Flow rate must be in m3/hr to match _units declaration and
-        # BatchBioreactor sizing formula. Previous use of liq.F_mol
-        # (molar flow, mol/hr) was dimensionally inconsistent — BioSTEAM
-        # interpreted moles as m3/hr, massively inflating vessel count.
-        # Fix: use liq.F_vol (volumetric flow, m3/hr) at CBP conditions.
+        # User-specified batch schedule from process.yaml. Feed is continuous
+        # and fills one reactor at a time, so the working batch volume is
+        # flow_rate * tau_load. Reactors start at tau_load intervals. The
+        # ceiling provides enough vessels for loading, reaction, and cleaning;
+        # any excess cycle capacity is idle time before the vessel is refilled.
         Design = self.design_results
         vap, liq, *_ = self._outs
-        flow_rate = liq.F_vol   # m3/hr; consistent with _units declaration
+        flow_rate = liq.F_vol
+        tau_load = self.tau_load
+        tau_reaction = self.tau
+        tau_cleaning = self.tau_0
+        if tau_load <= 0:
+            raise ValueError(f"{self.ID}: CBP loading time must be positive")
+
+        working_volume = flow_rate * tau_load
+        reactor_volume = working_volume / self.V_wf
+        if self.V_max and reactor_volume > self.V_max:
+            raise ValueError(
+                f"{self.ID}: the {tau_load:g}-hr loading time requires a "
+                f"{reactor_volume:,.1f} m3 reactor, exceeding the configured "
+                f"maximum of {self.V_max:,.1f} m3"
+            )
+
+        minimum_N = ceil((tau_load + tau_reaction + tau_cleaning) / tau_load)
+        N = self._N if self._N is not None else max(self.Nmin, minimum_N)
+        if N < minimum_N:
+            raise ValueError(
+                f"{self.ID}: {N} reactors cannot support a {tau_load:g}-hr "
+                f"loading interval; at least {minimum_N} are required"
+            )
+        if N > self.Nmax:
+            raise ValueError(
+                f"{self.ID}: the specified batch schedule requires {N} "
+                f"reactors, exceeding Nmax={self.Nmax}"
+            )
+
         Design['Flow rate'] = flow_rate
-        super()._design()
+        Design['Reactor volume'] = reactor_volume
+        Design['Batch time'] = tau_load + tau_reaction + tau_cleaning
+        Design['Loading time'] = tau_load
+        Design['Number of reactors'] = N
+        Design['Recirculation flow rate'] = flow_rate / N
+        duty = self.Hnet
+        Design['Reactor duty'] = duty
+        self.add_heat_utility(duty, self.T)
 
     def _cost(self):
         super()._cost()
         # Disc mill cost computed directly; BioSTEAM auxiliary costing mechanism
         # does not reliably fire _load_costs() on auxiliary units in this version.
         # Formula: purchase_cost = cost_ref * (S / S_ref)^n * (CE / CE_ref)
-        # Parameters: Lynd et al[1] Table S.2, Ramirez et al[4], Humbird et al[2] BM=1.56
-        CE_ref = 575.4
-        cost_ref = 4700000
-        S_ref = 105820
-        n = 0.63
-        BM = 1.56
-        S = self.ins[0].F_mass  # mixed slurry [kg/hr]; physically appropriate for wet cotreatment
-        disc_mill_purchase = cost_ref * (S / S_ref)**n * (bst.CE / CE_ref)
+        CE_ref = _disc_mill_capital['reference_cepci']
+        n = _disc_mill_capital['scaling_exponent']
+        feed = self.ins[0]
+        # Recover the as-received basis from dry biomass in the slurry. Only
+        # ins[0] is used here: the urea and CSL nutrient feeds are ins[1] and
+        # ins[2], respectively, and therefore are not included. Upstream
+        # slurry preparation adds only water to the biomass feed.
+        moisture = load_parameters('feedstock/cornstover.yaml')['as_delivered_moisture']['value']
+        dry_biomass_mass = feed.F_mass - feed.imass['Water']
+        as_received_flow = dry_biomass_mass / (1 - moisture)
+        disc_mill_purchase = Cost * (as_received_flow / Scale)**n * (bst.CE / CE_ref)
         self.baseline_purchase_costs['Disc mill'] = disc_mill_purchase
-        self.F_BM['Disc mill'] = BM
+        self.F_BM['Disc mill'] = _disc_mill_capital['bare_module_factor']
 
         # Disc-mill electricity (ADDED 2026-10-20, approved by Kay Glass).
         # Before this, the mill drew no power at all: it is registered as an
@@ -535,23 +412,17 @@ Design parameters:
         # auxiliary unit's own _design/_cost (Unit._summary, _unit.py:955-965,
         # runs only the parent's), so the @cost kW on Disc_Mill_Lynd never
         # reached R337. R337's power was agitators + recirculation pumps only.
-        #   Specific energy: 0.5 MJ/kg -- Lynd et al. 2017 [1] Table S.2, citing
-        #     Hideno et al. 2009 [5] (same constant as parameters.py
-        #     DISC_MILL_KW_SPECIFIC and the Disc_Mill_Lynd docstring).
-        #   Mass basis: insoluble solids in the slurry fed to the mill. This is
-        #     the basis Kubis & Lynd 2023 used: their Scenario II cotreatment
-        #     power, 9,789.35 kW (TEA_Mastersheet_6.22.23.xlsx, Elec.!AD22),
-        #     equals 0.5 MJ/kg x 70,483.34 kg/hr / 3.6, where 70,483.34 kg/hr
-        #     is the CISOLID flow of the slurry (TEA_Economics_6.22.23.xlsm,
-        #     Fermentors!D26, an Aspen value). It equals, to the last digit,
-        #     the sum of the feed's cellulose + galactan + mannan + xylan +
-        #     arabinan + lignin + acetate + protein + ash (Fermentors!C45:C53);
-        #     extractives and sucrose are excluded.
-        feed = self.ins[0]
-        IDs = feed.chemicals.IDs
-        insoluble = sum([feed.imass[i] for i in DISC_MILL_INSOLUBLE_IDS if i in IDs])
-        disc_mill_kW = DISC_MILL_SPECIFIC_ENERGY_MJ_PER_KG * insoluble * MJ_to_kW
-        self.design_results['Disc mill insoluble solids'] = insoluble
+        #   Specific energy: configured by cbp_milling_specific_energy in
+        #     process.yaml; its source is Lynd et al. 2017 [1] Table S.2,
+        #     citing Hideno et al. 2009 [5].
+        #   Mass basis: total dry biomass in the slurry fed to the mill. The
+        #     slurry dilution contributes only water, so this is the total feed
+        #     mass less water. Unlike the previous insoluble-solids basis, this
+        #     includes soluble dry biomass components such as extractives and
+        #     sucrose.
+        disc_mill_kW = (DISC_MILL_SPECIFIC_ENERGY_MJ_PER_KG
+                        * dry_biomass_mass * MJ_to_kW)
+        self.design_results['Disc mill dry biomass'] = dry_biomass_mass
         self.design_results['Disc mill power'] = disc_mill_kW
         self.add_power_utility(disc_mill_kW)
 
@@ -566,13 +437,7 @@ class Consolidated_Bioprocessing_Units(Consolidated_Bioprocessing):
     Previous @cost decorator on this class duplicated the disc mill cost —
     removed to prevent double counting.
 
-    Disc mill reference parameters (via auxiliary Disc_Mill_Lynd):
-    cost    = $4,700,000; Ramirez et al[4] via Lynd et al[1], Table S.2
-    CE_ref  = 575.4 (year 2009)
-    S_ref   = 105,820 kg/hr dry feedstock throughput
-    n       = 0.63 (six-tenths rule)
-    kW      = 0.5 MJ/kg; Hideno et al[5] via Lynd et al[1]
-    BM      = 1.56; Humbird et al[2]
+    Disc mill capital parameters are stored in economic.yaml.
     """
     _ins_size_is_fixed = False
 
@@ -586,3 +451,15 @@ class Consolidated_Bioprocessing_Units(Consolidated_Bioprocessing):
         super()._cost()
         # disc_mill._design() and _cost() called in Consolidated_Bioprocessing._cost().
         # No additional action needed here.
+
+
+# Copy the inherited cost item so the power change applies only to these
+# reactor classes. Keep BioSTEAM's reference vessel size and volume scaling.
+_agitator = Consolidated_Bioprocessing.cost_items['Agitators'].copy()
+_agitator.kW = (
+    _process_defaults['cbp_agitation_power']['value']
+    / _process_defaults['cbp_agitation_reference_vessels']['value']
+)
+for _reactor_class in (Consolidated_Bioprocessing, Consolidated_Bioprocessing_Units):
+    _reactor_class.cost_items = dict(_reactor_class.cost_items, Agitators=_agitator)
+del _reactor_class
