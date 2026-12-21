@@ -106,14 +106,10 @@ Design parameters:
     V_wf = 0.80
     _N_ins = 3   # ins[0]: mixed slurry; ins[1]: Urea; ins[2]: CSL
     _ins_size_is_fixed = False
-    days = 6    # Batch residence time [days]; Lynd et al [1], Table S.2
+    days = _process_defaults['cbp_reaction_time']['value']
     tau_load = _process_defaults['cbp_reactor_loading_time']['value']
     tau_0 = _process_defaults['cbp_reactor_cleaning_time']['value']
-    Vol = 3785  # Max vessel volume [m³] (~1,000,000 gal)
-              # Source: Lynd et al. 2017 [1] Case 4 spreadsheet,
-              #         "Max fermenter volume = 1,000,000 gallons"
-              #         Cost basis: Humbird et al. 2011 [2] NREL Area 300
-              #         SSCF fermenters (1,000,000 gal each).
+    Vol = _process_defaults['cbp_reactor_max_vol']['value']
     Temp = _process_defaults['cbp_reactor_temperature']['value']
     _units = {
             'Flow rate': 'm3/hr',
@@ -128,6 +124,7 @@ Design parameters:
               Nmin=2, Nmax=36, loss=None):
         super()._init(tau, N, V, T, P, Nmin, Nmax)
         self.P = P
+        self.V_max = V
         chemicals = self.chemicals
 
 

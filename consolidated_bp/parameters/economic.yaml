@@ -33,11 +33,11 @@ cbp_disc_mill_capital:
     notes: "Reference cost in USD, 2007 basis. The reference covers milling and separation equipment."
 
 cornstover_price:
-  value: 70
+  value: 84.4500
   metadata:
     description: "Corn stover purchase price"
     units: "USD/dry U.S. ton"
-    source: null
+    source: Kubis et al. https://doi.org/10.1039/d3se00353a
     reference_year: null
     notes: "Converted to USD/kg using 907.15 kg/short ton."
 
