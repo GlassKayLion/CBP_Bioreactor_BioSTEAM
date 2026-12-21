@@ -62,10 +62,6 @@ MJ_to_kW = 0.277777778  # MJ to kW conversion
 # Disc-mill electricity basis (ADDED 2026-10-20, approved by Kay Glass; see
 # Consolidated_Bioprocessing._cost for the full derivation).
 DISC_MILL_SPECIFIC_ENERGY_MJ_PER_KG = 0.5   # Lynd et al. 2017 [1] Table S.2 (citing Hideno et al. 2009 [5])
-# Insoluble solids the 0.5 MJ/kg applies to: the components of Kubis & Lynd
-# 2023's CISOLID substream (TEA_Economics_6.22.23.xlsm, Fermentors!B45:B53).
-DISC_MILL_INSOLUBLE_IDS = ('Glucan', 'Galactan', 'Mannan', 'Xylan', 'Arabinan',
-                           'Lignin', 'Acetate', 'Protein', 'Ash')
 Scale = _disc_mill_capital['reference_feedstock_flow_kg_hr']
 Cost = _disc_mill_capital['installed_cost']
 
@@ -136,7 +132,7 @@ Design parameters:
             'Reactor volume': 'm3',
             'Batch duty': 'kJ/hr',
             'Reactor duty': 'kJ/hr',
-            'Disc mill insoluble solids': 'kg/hr',
+            'Disc mill dry biomass': 'kg/hr',
             'Disc mill power': 'kW',
     }
 
@@ -388,11 +384,13 @@ Design parameters:
         CE_ref = _disc_mill_capital['reference_cepci']
         n = _disc_mill_capital['scaling_exponent']
         feed = self.ins[0]
-        # Recover the as-received basis from slurry dry mass, assuming its
-        # non-water mass comes from corn stover and dilution adds only water.
+        # Recover the as-received basis from dry biomass in the slurry. Only
+        # ins[0] is used here: the urea and CSL nutrient feeds are ins[1] and
+        # ins[2], respectively, and therefore are not included. Upstream
+        # slurry preparation adds only water to the biomass feed.
         moisture = load_parameters('feedstock/cornstover.yaml')['as_delivered_moisture']['value']
-        dry_mass = feed.F_mass - feed.imass['Water']
-        as_received_flow = dry_mass / (1 - moisture)
+        dry_biomass_mass = feed.F_mass - feed.imass['Water']
+        as_received_flow = dry_biomass_mass / (1 - moisture)
         disc_mill_purchase = Cost * (as_received_flow / Scale)**n * (bst.CE / CE_ref)
         self.baseline_purchase_costs['Disc mill'] = disc_mill_purchase
         self.F_BM['Disc mill'] = _disc_mill_capital['bare_module_factor']
@@ -406,19 +404,14 @@ Design parameters:
         #   Specific energy: 0.5 MJ/kg -- Lynd et al. 2017 [1] Table S.2, citing
         #     Hideno et al. 2009 [5] (same constant as parameters.py
         #     DISC_MILL_KW_SPECIFIC and the Disc_Mill_Lynd docstring).
-        #   Mass basis: insoluble solids in the slurry fed to the mill. This is
-        #     the basis Kubis & Lynd 2023 used: their Scenario II cotreatment
-        #     power, 9,789.35 kW (TEA_Mastersheet_6.22.23.xlsx, Elec.!AD22),
-        #     equals 0.5 MJ/kg x 70,483.34 kg/hr / 3.6, where 70,483.34 kg/hr
-        #     is the CISOLID flow of the slurry (TEA_Economics_6.22.23.xlsm,
-        #     Fermentors!D26, an Aspen value). It equals, to the last digit,
-        #     the sum of the feed's cellulose + galactan + mannan + xylan +
-        #     arabinan + lignin + acetate + protein + ash (Fermentors!C45:C53);
-        #     extractives and sucrose are excluded.
-        IDs = feed.chemicals.IDs
-        insoluble = sum([feed.imass[i] for i in DISC_MILL_INSOLUBLE_IDS if i in IDs])
-        disc_mill_kW = DISC_MILL_SPECIFIC_ENERGY_MJ_PER_KG * insoluble * MJ_to_kW
-        self.design_results['Disc mill insoluble solids'] = insoluble
+        #   Mass basis: total dry biomass in the slurry fed to the mill. The
+        #     slurry dilution contributes only water, so this is the total feed
+        #     mass less water. Unlike the previous insoluble-solids basis, this
+        #     includes soluble dry biomass components such as extractives and
+        #     sucrose.
+        disc_mill_kW = (DISC_MILL_SPECIFIC_ENERGY_MJ_PER_KG
+                        * dry_biomass_mass * MJ_to_kW)
+        self.design_results['Disc mill dry biomass'] = dry_biomass_mass
         self.design_results['Disc mill power'] = disc_mill_kW
         self.add_power_utility(disc_mill_kW)
 

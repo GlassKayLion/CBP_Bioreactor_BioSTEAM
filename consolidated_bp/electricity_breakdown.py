@@ -199,10 +199,10 @@ def plot_electricity_breakdown(
 ):
     """Plot gross electricity-demand shares by process section.
 
-    On-site generation is excluded from the pie and reported in the legend
-    title together with gross demand and net grid import (or export).  If
-    ``output_prefix`` is supplied, PNG and SVG files are written.  The
-    function returns ``(figure, axes)`` for further customization.
+    On-site generation is excluded from the pie. Gross demand, on-site
+    generation, and net grid import (or export) are reported in a footer below
+    the chart. If ``output_prefix`` is supplied, PNG and SVG files are written.
+    The function returns ``(figure, axes)`` for further customization.
     """
     import matplotlib.pyplot as plt
 
@@ -236,7 +236,7 @@ def plot_electricity_breakdown(
         "svg.fonttype": "none",
     }
     with plt.rc_context(style):
-        fig, ax = plt.subplots(figsize=(11, 6))
+        fig, ax = plt.subplots(figsize=(13, 7))
         wedges, _, autotexts = ax.pie(
             values,
             colors=colors,
@@ -263,19 +263,21 @@ def plot_electricity_breakdown(
                 label.set_fontsize(10)
 
         legend_labels = [
-            f"{section} — {kw / 1000:.3f} MW ({shares.at[section]:.2f}%)"
+            f"{section} ({kw / 1000:.3f} MW)"
             for section, kw in values.items()
         ]
         if breakdown.net_import_kw >= 0.0:
             grid_line = (
-                f"Net grid import: {breakdown.net_import_kw / 1000:.2f} MW"
+                f"Grid import: {breakdown.net_import_kw / 1000:.2f} MW"
             )
         else:
-            grid_line = f"Net grid export: {-breakdown.net_import_kw / 1000:.2f} MW"
-        legend_title = (
-            f"Gross demand: {breakdown.gross_demand_kw / 1000:.2f} MW\n"
+            grid_line = (
+                f"Grid export: {-breakdown.net_import_kw / 1000:.2f} MW"
+            )
+        summary_line = (
+            f"Gross demand: {breakdown.gross_demand_kw / 1000:.2f} MW   |   "
             f"On-site generation: "
-            f"{breakdown.onsite_generation_kw / 1000:.2f} MW\n"
+            f"{breakdown.onsite_generation_kw / 1000:.2f} MW   |   "
             f"{grid_line}"
         )
         ax.legend(
@@ -284,10 +286,10 @@ def plot_electricity_breakdown(
             loc="center left",
             bbox_to_anchor=(1.02, 0.5),
             frameon=False,
-            labelspacing=1.25,
-            fontsize=11,
-            title=legend_title,
-            title_fontsize=12,
+            labelspacing=1.35,
+            handlelength=1.5,
+            handleheight=1.5,
+            fontsize=14,
         )
         ax.set_title(
             "Gross electricity demand by process section",
@@ -296,6 +298,16 @@ def plot_electricity_breakdown(
             pad=20,
         )
         ax.set_aspect("equal")
+        fig.subplots_adjust(bottom=0.18, right=0.72)
+        fig.text(
+            0.5,
+            0.06,
+            summary_line,
+            ha="center",
+            va="center",
+            fontsize=13,
+            fontweight="semibold",
+        )
 
         if output_prefix is not None:
             prefix = Path(output_prefix)
