@@ -88,6 +88,43 @@ cbp_reactor_temperature:
     units: K
     source: "Kubis & Lynd 2023, Scenario II"
 
+cbp_reactor_loading_time:
+  value: 7
+  metadata:
+    description: "Time required to fill one CBP batch reactor"
+    units: hr
+    source: "N/A - assumed"
+    notes: >-
+      Assumes the continuous CBP feed is directed into one reactor at a time
+      at the reactor feed volumetric flow rate. The working batch volume is
+      therefore the volumetric flow rate multiplied by this loading time.
+
+cbp_reactor_cleaning_time:
+  value: 24
+  metadata:
+    description: "Time required to unload and clean one CBP batch reactor"
+    units: hr
+    source: "N/A - assumed"
+    notes: >-
+      Reactor downtime after the reaction is complete and before the next
+      batch can be loaded into that reactor. 
+
+
+cbp_reaction_time:
+  value: 6
+  metadata:
+    units: days
+    description: Total fermentation time (including inocculation) for CBP reactor
+    source: >-
+      Balch et al 2020 https://doi.org/10.1016/j.biombioe.2020.105468
+      Kubis & Lynd 2023 https://doi.org/10.1039/d3se00353a
+    description:
+      Balch et al performed fermentation for several feedstocks including corn stover
+      For corn stover, inocculation time for growth of microrganism was 24 hr
+      The fermentation time was 5 days
+      Hence the total reaction time assumed in this study is 6 days 
+      This was also used in the TEA study by Kubis & Lynd
+
 cbp_acetic_acid_conversion:
   value: 0.049
   metadata:
@@ -115,3 +152,25 @@ cbp_agitation_reference_vessels:
     description: "Number of 3,785 m3 fermentors in the reference bank"
     units: vessels
     source: "Kubis & Lynd 2023, Scenario II"
+
+
+
+cbp_milling_specific_energy:
+  value: 0.5 
+  units: 'MJ/kg of dry biomass'
+  metadata:
+    description: Energy required for wet disc milling of biomass
+    source: >-
+      Original experimental study by Hideno et al 2009 https://doi.org/10.1016/j.biortech.2008.12.057 
+      Was used in the CBP process model in Lynd et al 2017 http://dx.doi.org/10.1016/j.copbio.2017.03.008
+    notes: >-
+      Hideno et al reported a 0.9 MJ/kg disc mill grinding energy required for wheat straw wet disc milling 
+      This was achieved without drastically effecting the crystallinaty of wheat straw
+      This achieved a glucan solubilization of 49.6% 
+      The disc mills were set to 1800 rpm agitation
+      The 0.9 MJ/kg value corresponds to 3 grinds for 3 minutes, for a total of 9 minutes
+      Rice straw 1 kg and 20 L water was used, making the solids loading 4.76 wt%
+
+
+
+          

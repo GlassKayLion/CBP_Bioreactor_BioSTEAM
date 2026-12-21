@@ -1,7 +1,6 @@
 # Modified from: https://github.com/BioSTEAMDevelopmentGroup/Bioindustrial-Park
 # Original code Copyright (c) 2023 Cortes-Peña, Yoel; Sarang S. Bhagwat; Li, Yalin
-# Modifications Copyright (c) 2026 Glass, Kay
-#
+# Modifications Copyright (c) 2026 Glass, Kay & Wadgama, Hafi
 # Licensed under the MIT License (see LICENSE-THIRD-PARTY for details)
 """
 References:
@@ -35,23 +34,14 @@ Rxn = tmo.reaction.Reaction
 ParallelRxn = tmo.reaction.ParallelReaction
 from biosteam.units.decorators import cost
 from biorefineries.tea import cellulosic_ethanol_tea
-from biosteam.units.design_tools import size_batch
 from consolidated_bp.config import load_parameters
+from math import ceil
 
 
 chemicals = create_cellulosic_ethanol_chemicals()
 bst.settings.set_thermo(chemicals)
 
-# NITROGEN SOURCE: switched from DAP to Urea (2026-09-01) to match Kubis
-# et al. 2023's "Revised" fermentation condition set (SI Table 2), which
-# uses urea instead of DAP as the inorganic nitrogen source. DAP and urea
-# both supply 2 mol N per mol (DAP=(NH4)2HPO4, Urea=CO(NH2)2), so the
-# molar growth-reaction coefficients below are unchanged -- only the N
-# carrier species and its price/stream identity changed. Kubis's SI also
-# raises total inorganic N loading (0.261 g/L as DAP -> 0.387 g/L as
-# urea) as part of the same "Revised" condition set; that loading-level
-# change is NOT applied here (this model doses N by reaction demand, not
-# by an external g/L target -- see _fermentation_with_nutrient_guard).
+
 Urea1 = bst.Stream('Urea1', Urea=600000, units='kg/hr')
 CSL1 = bst.Stream('CSL1', CSL=800000, units='kg/hr')
 
@@ -59,9 +49,8 @@ _process_defaults = load_parameters('process.yaml')
 _disc_mill_capital = load_parameters('economic.yaml')['cbp_disc_mill_capital']['value']
 MJ_to_kW = 0.277777778  # MJ to kW conversion
 
-# Disc-mill electricity basis (ADDED 2026-10-20, approved by Kay Glass; see
-# Consolidated_Bioprocessing._cost for the full derivation).
-DISC_MILL_SPECIFIC_ENERGY_MJ_PER_KG = 0.5   # Lynd et al. 2017 [1] Table S.2 (citing Hideno et al. 2009 [5])
+
+DISC_MILL_SPECIFIC_ENERGY_MJ_PER_KG = _process_defaults['cbp_milling_specific_energy']['value']
 Scale = _disc_mill_capital['reference_feedstock_flow_kg_hr']
 Cost = _disc_mill_capital['installed_cost']
 
@@ -107,25 +96,24 @@ single vessel, eliminating separate pretreatment and enzymatic hydrolysis1.
 
 Design parameters:
     days      Batch residence time [days]; Lynd et al[1], Table S.2
-    tau_0     Cleaning and unloading time [hrs]; Humbird et al[2], Table 9
+    tau_load  Loading time [hr]; user-specified in process.yaml
+    tau_0     Cleaning and unloading time [hr]; user-specified in process.yaml
     Vol       Maximum individual vessel volume [m³] (~1,000,000 gal);
               Humbird et al[2], Appendix A, Area 300 equipment list.
-              N=None: BioSTEAM3 auto-sizes the number of vessels required.
+              N=None: this class sizes the vessel count from the batch schedule.
     Temp      Operating temperature [K] (55°C); Kubis & Lynd 2023
     V_wf      Working volume fraction; BioSTEAM default3 / Humbird et al[2]"""
     V_wf = 0.80
     _N_ins = 3   # ins[0]: mixed slurry; ins[1]: Urea; ins[2]: CSL
     _ins_size_is_fixed = False
     days = 6    # Batch residence time [days]; Lynd et al [1], Table S.2
-    tau_0 = 4   # Cleaning and unloading time [hrs]; Humbird et al[2], Table 9
+    tau_load = _process_defaults['cbp_reactor_loading_time']['value']
+    tau_0 = _process_defaults['cbp_reactor_cleaning_time']['value']
     Vol = 3785  # Max vessel volume [m³] (~1,000,000 gal)
               # Source: Lynd et al. 2017 [1] Case 4 spreadsheet,
               #         "Max fermenter volume = 1,000,000 gallons"
               #         Cost basis: Humbird et al. 2011 [2] NREL Area 300
               #         SSCF fermenters (1,000,000 gal each).
-              # Previous value 757 m³ (~200,000 gal) incorrectly referenced
-              # Humbird Appendix A pretreatment vessel sizing rather than
-              # fermentation vessel sizing. Corrected June 2026.
     Temp = _process_defaults['cbp_reactor_temperature']['value']
     _units = {
             'Flow rate': 'm3/hr',
@@ -142,14 +130,7 @@ Design parameters:
         self.P = P
         chemicals = self.chemicals
 
-        # Disc mill registered as auxiliary unit so BioSTEAM includes its
-        # capital cost and utilities in the R337 cost summary.
-        # NOTE 2026-10-20: in BioSTEAM 2.44.3 the auxiliary's own _design/_cost
-        # never run, so it contributes neither cost nor power; the capital is
-        # set directly in Consolidated_Bioprocessing._cost and, since
-        # 2026-10-20, the power too (see there).
-        # Pass the mixed slurry as the physical mill inlet. The reactor's
-        # _cost method computes the as-received capital basis separately.
+
         # A dummy empty recycle stream satisfies Disc_Mill_Lynd._N_ins=2.
         _disc_mill_recycle = bst.Stream()   # empty; Disc_Mill_Lynd ins[1:] unused
         disc_mill = self.auxiliary(
@@ -360,21 +341,51 @@ Design parameters:
                 rxn_i.X = original_X
 
     def _design(self):
-        # BioSTEAM BatchBioreactor sizing:
-        #   Total volume = flow_rate [m3/hr] × tau [hr] / V_wf
-        #   N_reactors   = ceil(total_volume / Vol)
-        # Vessel volume basis: Humbird et al[2], Appendix A, Area 300.
-        #
-        # Flow rate must be in m3/hr to match _units declaration and
-        # BatchBioreactor sizing formula. Previous use of liq.F_mol
-        # (molar flow, mol/hr) was dimensionally inconsistent — BioSTEAM
-        # interpreted moles as m3/hr, massively inflating vessel count.
-        # Fix: use liq.F_vol (volumetric flow, m3/hr) at CBP conditions.
+        # User-specified batch schedule from process.yaml. Feed is continuous
+        # and fills one reactor at a time, so the working batch volume is
+        # flow_rate * tau_load. Reactors start at tau_load intervals. The
+        # ceiling provides enough vessels for loading, reaction, and cleaning;
+        # any excess cycle capacity is idle time before the vessel is refilled.
         Design = self.design_results
         vap, liq, *_ = self._outs
-        flow_rate = liq.F_vol   # m3/hr; consistent with _units declaration
+        flow_rate = liq.F_vol
+        tau_load = self.tau_load
+        tau_reaction = self.tau
+        tau_cleaning = self.tau_0
+        if tau_load <= 0:
+            raise ValueError(f"{self.ID}: CBP loading time must be positive")
+
+        working_volume = flow_rate * tau_load
+        reactor_volume = working_volume / self.V_wf
+        if self.V_max and reactor_volume > self.V_max:
+            raise ValueError(
+                f"{self.ID}: the {tau_load:g}-hr loading time requires a "
+                f"{reactor_volume:,.1f} m3 reactor, exceeding the configured "
+                f"maximum of {self.V_max:,.1f} m3"
+            )
+
+        minimum_N = ceil((tau_load + tau_reaction + tau_cleaning) / tau_load)
+        N = self._N if self._N is not None else max(self.Nmin, minimum_N)
+        if N < minimum_N:
+            raise ValueError(
+                f"{self.ID}: {N} reactors cannot support a {tau_load:g}-hr "
+                f"loading interval; at least {minimum_N} are required"
+            )
+        if N > self.Nmax:
+            raise ValueError(
+                f"{self.ID}: the specified batch schedule requires {N} "
+                f"reactors, exceeding Nmax={self.Nmax}"
+            )
+
         Design['Flow rate'] = flow_rate
-        super()._design()
+        Design['Reactor volume'] = reactor_volume
+        Design['Batch time'] = tau_load + tau_reaction + tau_cleaning
+        Design['Loading time'] = tau_load
+        Design['Number of reactors'] = N
+        Design['Recirculation flow rate'] = flow_rate / N
+        duty = self.Hnet
+        Design['Reactor duty'] = duty
+        self.add_heat_utility(duty, self.T)
 
     def _cost(self):
         super()._cost()
@@ -401,9 +412,9 @@ Design parameters:
         # auxiliary unit's own _design/_cost (Unit._summary, _unit.py:955-965,
         # runs only the parent's), so the @cost kW on Disc_Mill_Lynd never
         # reached R337. R337's power was agitators + recirculation pumps only.
-        #   Specific energy: 0.5 MJ/kg -- Lynd et al. 2017 [1] Table S.2, citing
-        #     Hideno et al. 2009 [5] (same constant as parameters.py
-        #     DISC_MILL_KW_SPECIFIC and the Disc_Mill_Lynd docstring).
+        #   Specific energy: configured by cbp_milling_specific_energy in
+        #     process.yaml; its source is Lynd et al. 2017 [1] Table S.2,
+        #     citing Hideno et al. 2009 [5].
         #   Mass basis: total dry biomass in the slurry fed to the mill. The
         #     slurry dilution contributes only water, so this is the total feed
         #     mass less water. Unlike the previous insoluble-solids basis, this
