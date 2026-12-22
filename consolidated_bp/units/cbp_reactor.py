@@ -99,7 +99,7 @@ single vessel, eliminating separate pretreatment and enzymatic hydrolysis1.
 Design parameters:
     days      Batch residence time [days]; Lynd et al[1], Table S.2
     tau_0     Total turnaround time [hr], including loading, unloading, and
-              cleaning; assumed to be 24 hr
+              cleaning; configured in process.yaml
     Vol       Individual vessel volume [m³] (~1,000,000 gal);
               Humbird et al[2], Appendix A, Area 300 equipment list.
               N=None: this class sizes the vessel count from the vessel volume,
@@ -116,9 +116,12 @@ Design parameters:
     _units = {
             'Flow rate': 'm3/hr',
             'Reactor volume': 'm3',
+            'Batch time': 'hr',
+            'Reaction time': 'hr',
+            'Turnaround time': 'hr',
+            'Loading time': 'hr',
             'Batch duty': 'kJ/hr',
             'Reactor duty': 'kJ/hr',
-            'Disc mill dry biomass': 'kg/hr',
             'Disc mill power': 'kW',
     }
 
@@ -268,6 +271,12 @@ Design parameters:
             'OrganicNitrogen', 1.0, chemicals,
         )
 
+    def _get_design_info(self):
+        # Suppress the inherited "Cleaning and unloading time" and "Working
+        # volume fraction" rows. The schedule is reported explicitly through
+        # _design(), where turnaround includes loading, unloading, and cleaning.
+        return ()
+
 
 
     def _run(self):
@@ -342,7 +351,7 @@ Design parameters:
     def _design(self):
         # Vessel volume is the independent sizing input. Feed is continuous and
         # fills one reactor at a time, so loading time is the usable (working)
-        # vessel volume divided by the feed volumetric flow. The 24-hr
+        # vessel volume divided by the feed volumetric flow. The configured
         # turnaround includes loading, unloading, and cleaning; it is therefore
         # added to reaction time only once when determining the vessel cycle.
         Design = self.design_results
@@ -385,8 +394,9 @@ Design parameters:
         Design['Flow rate'] = flow_rate
         Design['Reactor volume'] = reactor_volume
         Design['Batch time'] = batch_time
+        Design['Reaction time'] = tau_reaction
+        Design['Turnaround time'] = tau_turnaround
         Design['Loading time'] = tau_load
-        Design['Total dead time'] = tau_turnaround
         Design['Number of reactors'] = N
         duty = self.Hnet
         Design['Reactor duty'] = duty
@@ -427,7 +437,7 @@ Design parameters:
         #     sucrose.
         disc_mill_kW = (DISC_MILL_SPECIFIC_ENERGY_MJ_PER_KG
                         * dry_biomass_mass * MJ_to_kW)
-        self.design_results['Disc mill dry biomass'] = dry_biomass_mass
+        self.design_results.pop('Disc mill dry biomass', None)
         self.design_results['Disc mill power'] = disc_mill_kW
         self.add_power_utility(disc_mill_kW)
 
