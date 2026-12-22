@@ -126,7 +126,7 @@ Design parameters:
     }
 
     def _init(self, tau=days*24, N=None, V=Vol, T=Temp, P=101325,
-              Nmin=2, Nmax=36, loss=None):
+              Nmin=2, Nmax=100, loss=None):
         super()._init(tau, N, V, T, P, Nmin, Nmax)
         self.P = P
         self.V_max = V
@@ -209,39 +209,41 @@ Design parameters:
 
         # ── Fermentation reactions ────────────────────────────────────────────
         # Kubis Aspen Scenario II FERMCSL reactions. Each sugar has parallel
-        # conversions of 0.882 to ethanol, 0.049 to acetic acid, and 0.049 to
-        # cells, leaving 0.020 unreacted. Glucose growth is split between
-        # protein-derived organic nitrogen (0.0177) and urea (0.0313).
+        # conversions to ethanol, acetic acid, and cells. The ethanol
+        # conversion is configurable in process.yaml; its baseline is 0.882.
+        # Glucose growth is split between protein-derived organic nitrogen
+        # (0.0177) and urea (0.0313).
+        _ethanol_X = process['cbp_fermentation_conversion']['value']
         _acetic_X = process['cbp_acetic_acid_conversion']['value']
         self.fermentation = ParallelRxn([
-            Rxn('Glucose -> 2 Ethanol + 2 CO2', 'Glucose', 0.882, chemicals),
+            Rxn('Glucose -> 2 Ethanol + 2 CO2', 'Glucose', _ethanol_X, chemicals),
             Rxn('Glucose -> 3 AceticAcid', 'Glucose', _acetic_X, chemicals),
             Rxn('0.2 Glucose + 0.2 OrganicNitrogen -> C_thermocellum + 0.2 CO2 + 0.3 H2O',
                 'Glucose', 0.0177, chemicals),
             Rxn('0.175 Glucose + 0.1 Urea -> C_thermocellum + 0.15 CO2 + 0.35 H2O',
                 'Glucose', 0.0313, chemicals),
 
-            Rxn('3 Xylose -> 5 Ethanol + 5 CO2', 'Xylose', 0.882, chemicals),
+            Rxn('3 Xylose -> 5 Ethanol + 5 CO2', 'Xylose', _ethanol_X, chemicals),
             Rxn('Xylose -> 2.5 AceticAcid', 'Xylose', _acetic_X, chemicals),
             Rxn('0.24 Xylose + 0.2 OrganicNitrogen -> C_thermocellum + 0.2 CO2 + 0.3 H2O',
                 'Xylose', 0.049, chemicals),
 
-            Rxn('Galactose -> 2 Ethanol + 2 CO2', 'Galactose', 0.882, chemicals),
+            Rxn('Galactose -> 2 Ethanol + 2 CO2', 'Galactose', _ethanol_X, chemicals),
             Rxn('Galactose -> 3 AceticAcid', 'Galactose', _acetic_X, chemicals),
             Rxn('0.2 Galactose + 0.2 OrganicNitrogen -> C_thermocellum + 0.2 CO2 + 0.3 H2O',
                 'Galactose', 0.049, chemicals),
 
-            Rxn('Mannose -> 2 Ethanol + 2 CO2', 'Mannose', 0.882, chemicals),
+            Rxn('Mannose -> 2 Ethanol + 2 CO2', 'Mannose', _ethanol_X, chemicals),
             Rxn('Mannose -> 3 AceticAcid', 'Mannose', _acetic_X, chemicals),
             Rxn('0.2 Mannose + 0.2 OrganicNitrogen -> C_thermocellum + 0.2 CO2 + 0.3 H2O',
                 'Mannose', 0.049, chemicals),
 
-            Rxn('3 Arabinose -> 5 Ethanol + 5 CO2', 'Arabinose', 0.882, chemicals),
+            Rxn('3 Arabinose -> 5 Ethanol + 5 CO2', 'Arabinose', _ethanol_X, chemicals),
             Rxn('Arabinose -> 2.5 AceticAcid', 'Arabinose', _acetic_X, chemicals),
             Rxn('0.24 Arabinose + 0.2 OrganicNitrogen -> C_thermocellum + 0.2 CO2 + 0.3 H2O',
                 'Arabinose', 0.049, chemicals),
 
-            Rxn('Sucrose + H2O -> 4 Ethanol + 4 CO2', 'Sucrose', 0.882, chemicals),
+            Rxn('Sucrose + H2O -> 4 Ethanol + 4 CO2', 'Sucrose', _ethanol_X, chemicals),
             Rxn('Sucrose + H2O -> 6 AceticAcid', 'Sucrose', _acetic_X, chemicals),
             Rxn('0.1 Sucrose + 0.2 OrganicNitrogen -> C_thermocellum + 0.2 CO2 + 0.2 H2O',
                 'Sucrose', 0.049, chemicals),
@@ -355,8 +357,10 @@ Design parameters:
         # turnaround includes loading, unloading, and cleaning; it is therefore
         # added to reaction time only once when determining the vessel cycle.
         Design = self.design_results
-        vap, liq, *_ = self._outs
-        flow_rate = liq.F_vol
+        # Size the reactor bank from material entering the vessels. Using the
+        # liquid effluent volume here would include reaction, density, and vent
+        # effects and therefore would not represent the required loading rate.
+        flow_rate = sum(feed.F_vol for feed in self.ins)
         reactor_volume = self.V_max
         tau_reaction = self.tau
         tau_turnaround = self.tau_0

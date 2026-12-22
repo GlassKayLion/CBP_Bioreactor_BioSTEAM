@@ -29,7 +29,7 @@ makeup_water_pressure:
 
 
 solids_loading:
-  value: 0.20
+  value: 0.2
   metadata:
     description: "Target dry solids mass fraction at the CBP inlet"
     units: "kg dry solids/kg total slurry"
@@ -143,6 +143,18 @@ cbp_milling_specific_energy:
       The disc mills were set to 1800 rpm agitation
       The 0.9 MJ/kg value corresponds to 3 grinds for 3 minutes, for a total of 9 minutes
       Rice straw 1 kg and 20 L water was used, making the solids loading 4.76 wt%        
+
+cbp_fermentation_conversion:
+  value: 0.882
+  metadata:
+    description: "Fraction of each monomer sugar converted to ethanol in fermentation"
+    units: fraction
+    source: "Kubis & Lynd 2023 Aspen Scenario II, FERMCSL reactions"
+    notes: >-
+      Applied to glucose, xylose, galactose, mannose, arabinose, and sucrose.
+      Keep this value at or below 0.902 while the fixed acetic-acid and cell-growth
+      conversions remain at their current values, so total sugar conversion does
+      not exceed 1.0.
 
 cbp_acetic_acid_conversion:
   value: 0.049
