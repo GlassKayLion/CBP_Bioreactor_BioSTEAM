@@ -307,7 +307,10 @@ GROUPS = [
     ('Organic acids and by-products (acetic, lactic, succinic, glycerol, xylitol/arabitol, HMF, furfural)',
      ['AACID', 'LACID', 'SUCCACID', 'GLYCEROL', 'XYLITOL', 'HMF', 'FURFURAL'],
      ['AceticAcid', 'LacticAcid', 'SuccinicAcid', 'Glycerol', 'Xylitol', 'Arabitol', 'HMF', 'Furfural']),
-    ('Protein and CSL (Kubis PROTEIN, CPROTEIN; model Protein, lumped CSL)', ['PROTEIN', 'CPROTEIN'], ['Protein', 'CSL']),
+    # 'CProtein' ADDED 2026-12-18: the model now carries Kubis's CPROTEIN explicitly,
+    # so it belongs on the model side of this pair too.
+    ('Protein and CSL (Kubis PROTEIN, CPROTEIN; model Protein, CProtein, lumped CSL)',
+     ['PROTEIN', 'CPROTEIN'], ['Protein', 'CProtein', 'CSL']),
     ('Cell mass (Kubis ZYMO etc.; model C_thermocellum, WWTsludge)', ['ZYMO', 'TRICHO', 'ENZYME', 'DENZ'],
      ['C_thermocellum', 'WWTsludge']),
     ('Ash', ['ASH'], ['Ash']),
@@ -452,7 +455,9 @@ area('A3', 'Area 3: Biological conversion (CBP fermentation with cotreatment)', 
                 f"in B9; fermentation reactions B43/FERMCSL/B6 at {AS['BROTH']['T']:.0f} C; FL1 separates the gas (OFFGAS) from the "
                 'liquid broth (106A). Cotreatment (wet disc milling) is charged as power (WCOTREAT), not simulated as a block.'),
       ('Model', f"One CBP unit R337 ({DR['R337']['Number of reactors']:.0f} batch reactors, {mT('s74'):.0f} C) with the disc mill inside "
-                f"({DR['R337']['Disc mill power'] * 3.6 / DR['R337']['Disc mill insoluble solids']:.2f} MJ/kg of insoluble solids); outlets s73 (gas) and s74 (broth). The model has no separate "
+                f"({DR['R337']['Disc mill power'] * 3.6 / DR['R337'].get('Disc mill dry solids', DR['R337']['Disc mill insoluble solids']):.2f} MJ/kg of "
+                f"{'dry biomass' if 'Disc mill dry solids' in DR['R337'] else 'insoluble solids'}, the basis since 2026-12-21; Kubis applied 0.5 MJ/kg to insoluble solids); "
+                f"outlets s73 (gas) and s74 (broth). The model has no separate "
                 'contamination reactor.'),
       ('Difference', f"Temperature {AS['BROTH']['T']:.0f} C (Kubis) vs {mT('s74'):.0f} C (model); the model slurry arrives at 105 C and "
                      'is cooled in R337, Kubis\'s at 55 C.')],

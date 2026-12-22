@@ -68,7 +68,8 @@ System topology
 ---------------
   cornstover
       │
-  [U101] Size reduction
+  [U101] Feedstock handling -- receiving, storage, conveying, dust control
+      |  (NO size reduction: milling is the disc mill inside R337)
       │
   [R337] CBP reactor (C. thermocellum)
       │ outs[0] → beer to distillation

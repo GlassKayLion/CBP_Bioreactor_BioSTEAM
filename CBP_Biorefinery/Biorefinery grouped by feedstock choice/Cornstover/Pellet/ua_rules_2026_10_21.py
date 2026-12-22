@@ -229,10 +229,17 @@ SOLUBILIZATION_RANGE = (0.66, 0.88)
 # CSL loading, kg CSL / kg broth: lower Humbird et al. 2011 Table 13 (0.25 wt%),
 # upper = baseline Kubis & Lynd 2023 SI Table 2, Revised (0.64 wt%).
 CSL_LOADING_RANGE = (0.0025, 0.0064)
-# Urea loading, g/L broth: lower Humbird 2011 Table 13, 0.33 g/L DAP as
-# equal-nitrogen urea (both 2 mol N/mol: 0.33 x 60.06 / 132.06 = 0.150), upper =
-# baseline Kubis & Lynd 2023 SI Table 2, Revised (0.387 g/L).
-UREA_LOADING_RANGE = (0.150, 0.387)
+# UREA_LOADING_RANGE REMOVED 2026-12-18 (it was (0.150, 0.387) g/L broth: lower
+# Humbird 2011 Table 13, 0.33 g/L DAP as equal-nitrogen urea; upper the Kubis & Lynd
+# 2023 SI Table 2 Revised baseline. Neither bound applies any more.)
+# Reason (Kay Glass, 2026-12-18): urea is no longer dosed from a
+# fixed g/L loading. The balanced growth reactions set the demand, and
+# CBP_Modified_Biorefinery doses R337.growth_urea_demand() x UREA_EXCESS_FACTOR, so the
+# urea quantity is not an independent uncertain input -- it tracks the five growth
+# conversions, which add_r337_reaction_parameters already samples. Sampling a loading as
+# well would double-count that uncertainty AND, because the dose now essentially equals
+# the demand, every downward sample would throttle growth through the nutrient guard and
+# make the metric non-monotonic. Urea PRICE uncertainty is unaffected and still sampled.
 # Solids loading at the CBP inlet, dry-mass fraction of the slurry (M_slurry):
 # lower Neelamegam et al. 2026, Bioresour. Technol. 439:133309 (120 g/L, taken as
 # 12 wt%), upper = baseline Lynd et al. 2017 Table S.2 (20 wt%).
@@ -760,7 +767,7 @@ def apply_ua_rules(model, *, FE, tea, feedstock, priced_product,
     _add_cost_multiplier(model, reg, R337, 'Disc mill', 'Disc mill')
     disc_mod = _module_defining(R337, 'DISC_MILL_SPECIFIC_ENERGY_MJ_PER_KG')
     _add_attribute(model, reg, disc_mod, 'DISC_MILL_SPECIFIC_ENERGY_MJ_PER_KG',
-                   name='Disc mill specific energy', element=R337, units='MJ/kg insoluble solids',
+                   name='Disc mill specific energy', element=R337, units='MJ/kg dry biomass',
                    category='ADDED (Kay 2026-10-21); ' + NONCAPITAL_CATEGORY)
 
     if per_train:
@@ -875,7 +882,7 @@ def _add_renormalization(reactor, groups):
     own _run then runs after it (run_after_specifications = True, which
     thermosteam needs to call _run at all when a unit has specifications,
     thermosteam/network.py:1446-1457). Any existing specification (e.g. R337's
-    nutrient dosing, added with run=True) is kept and runs first."""
+    nutrient dosing, added with run=True) is kept; see the reordering below."""
     caps = [_group_caps(g) for g in groups]
     reactor.specifications = [s for s in reactor.specifications
                               if getattr(getattr(s, 'f', None), '__name__', '') != '_ua_renormalize']
@@ -884,6 +891,31 @@ def _add_renormalization(reactor, groups):
         for g, c in zip(_groups, _caps):
             _normalize_conversions(g, c)
     reactor.add_specification(_ua_renormalize, run=True)
+    # ORDERING FIX 2026-12-18 (Kay Glass). thermosteam/network.py:1448-1457 runs
+    # specifications in list order. R337's nutrient-dosing specification now sizes the
+    # urea feed from R337.growth_urea_demand(), which reads the growth reactions' X, so
+    # it MUST run AFTER _ua_renormalize -- otherwise every UA sample doses against the
+    # pre-renormalization extents and buys urea the renormalized reactions never
+    # consume. Measured with every fermentation conversion at +20%, which caps the
+    # groups and so makes renormalization bite: dose 8.8876 kmol/hr against 7.5502
+    # consumed, i.e. +17.7% of consumption, 80.3 kg/h of urea wasted. (A +20% sample on
+    # the growth conversions ALONE caps nothing, so renormalization is a no-op there and
+    # the over-dose is 0%.) The error scales with the renormalization factor and so is
+    # correlated with the sampled conversions, which is what makes it worse than a
+    # simple cost error: it would bias the sensitivity of the very growth-conversion
+    # parameters that the urea-loading parameter was removed in favour of.
+    # Move the dosing specification to the end.
+    _dosing = [sp for sp in reactor.specifications
+               if getattr(getattr(sp, 'f', None), '__name__', '') == '_dose_R337_nutrients']
+    if not _dosing:
+        raise RuntimeError(
+            'ua_rules_2026_10_21._add_renormalization: no _dose_R337_nutrients '
+            'specification found on %s. The nutrient-dosing specification is matched by '
+            'function name, so renaming or wrapping it silently restores the '
+            'pre-renormalization over-dose. Update the name here if it was renamed in '
+            'CBP_Modified_Biorefinery.Build_Flowsheet.' % reactor.ID)
+    reactor.specifications = ([sp for sp in reactor.specifications
+                               if sp not in _dosing] + _dosing)
 
 
 def _add_conversion(model, reg, rxn, element, distribution=None, category=None):
@@ -948,17 +980,15 @@ def add_r337_reaction_parameters(model, reg, R337):
 
 
 def add_process_parameters(model, reg, FE):
-    """CSL and urea loading (R337) and solids loading (M_slurry), ADDED
+    """CSL loading (R337) and solids loading (M_slurry), ADDED
     2026-11-17. Needs the attributes CBP_Modified_Biorefinery.Build_Flowsheet
-    sets (R337.csl_loading_wt_frac, R337.urea_loading_g_per_L,
-    M_slurry.solids_loading, the last read by M_slurry's live specification)."""
+    sets (R337.csl_loading_wt_frac, M_slurry.solids_loading, the last read by
+    M_slurry's live specification). Urea loading REMOVED 2026-12-18 -- see the note
+    where UREA_LOADING_RANGE used to be defined, above."""
     items = (
         (FE.R337, 'csl_loading_wt_frac', 'CSL loading', 'kg CSL/kg broth',
          CSL_LOADING_RANGE, 'Humbird et al. 2011 Table 13 (lower), Kubis & Lynd 2023 '
          'SI Table 2 Revised (baseline, upper)'),
-        (FE.R337, 'urea_loading_g_per_L', 'Urea loading', 'g/L broth',
-         UREA_LOADING_RANGE, 'Humbird et al. 2011 Table 13 DAP as equal-N urea (lower), '
-         'Kubis & Lynd 2023 SI Table 2 Revised (baseline, upper)'),
         (FE.M_slurry, 'solids_loading', 'Solids loading', 'kg dry solids/kg slurry',
          SOLIDS_LOADING_RANGE, 'Neelamegam et al. 2026 (lower), Lynd et al. 2017 '
          'Table S.2 (baseline, upper)'),
@@ -973,7 +1003,8 @@ def add_process_parameters(model, reg, FE):
         _add_attribute(model, reg, obj, attr, name=name, element=obj.ID, units=units,
                        category=PROCESS_CATEGORY + '; ' + source,
                        distribution=shape.Uniform(lo, hi))
-    print(f"  [UA] process parameters: {len(items)} (CSL loading, urea loading, solids loading)")
+    print(f"  [UA] process parameters: {len(items)} "
+          f"({', '.join(name for _o, _a, name, *_r in items)})")
 
 
 def add_operating_hours(model, reg, tea):

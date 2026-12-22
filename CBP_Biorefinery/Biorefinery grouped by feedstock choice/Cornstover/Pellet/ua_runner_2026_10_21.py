@@ -26,9 +26,10 @@ Usage (from the Pellet folder)
   python ua_runner_2026_10_21.py --config 2019_ethanol --n 20          # trial run
   python ua_runner_2026_10_21.py --config 2019_ethanol                 # full run, N = 5000 (default)
 
-Outputs go to CBP_Biorefinery/Output/<OUTPUT_DIR_NAME>/<config>/ (UA_2026-11-09 since the
-2026-11-09 stripper fix and turbine exhaust heat recovery; UA_2026-11-05 and UA_2026-10-21
-are kept):
+Outputs go to CBP_Biorefinery/Output/UA_<today's date>/<config>/, or to
+Output/<--out-dir>/<config>/ if that is given. Earlier runs are kept in their own dated
+folders (UA_2026-11-09 after the stripper fix and turbine exhaust heat recovery,
+UA_2026-11-05, UA_2026-10-21). Each run writes:
 the parameter list
 (ua_parameters_<config>.csv), the baseline TEA report, and everything the
 project's existing visualization functions write (copied verbatim into
@@ -100,6 +101,7 @@ files are left unchanged.
 from __future__ import annotations
 
 import argparse
+import datetime as _dt
 import sys
 from pathlib import Path
 
@@ -155,7 +157,13 @@ BASELINE_TOLERANCE = 0.01
 # the earlier runs in Output/UA_2026-10-21 are not overwritten.
 # 2026-11-09: beer stripper fix and turbine exhaust heat recovery (all four builds);
 # baselines change, so a new output folder keeps the UA_2026-11-05 results.
-OUTPUT_DIR_NAME = 'UA_2026-11-09'
+# CHANGED 2026-12-22 (Kay Glass): this was hard-coded to 'UA_2026-11-09', so every run
+# after that date overwrote the 2026-11-09 records in place -- parameter lists, baseline
+# reports and sample output -- which is the opposite of the convention the three dated
+# folders above exist to keep. It is now stamped with the run date, so each day's run
+# lands in its own folder; pass --out-dir to write into a named folder instead (use it
+# to add a config to a run already in progress, or to reproduce an older layout).
+OUTPUT_DIR_NAME = 'UA_' + _dt.date.today().isoformat()
 
 
 # ----------------------------------------------------------------------------
@@ -294,7 +302,8 @@ def build_model(config):
                          pellet_units=b['pellet_units'], pellet_stream=b['pellet_stream'],
                          restated_streams=b['restated'], saf_price_ranges=b['saf_ranges'])
     add_r337_reaction_parameters(model, reg, FE.R337)
-    add_process_parameters(model, reg, FE)   # ADDED 2026-11-17: CSL, urea, solids loading
+    add_process_parameters(model, reg, FE)   # ADDED 2026-11-17: CSL loading, solids loading
+                                             # (urea loading REMOVED 2026-12-18)
     add_operating_hours(model, reg, tea)     # ADDED 2026-11-17: Uniform(7,008, 8,410) hr/yr
     add_boiler_efficiency(model, reg, FE)    # ADDED 2026-12-07: Uniform(0.80, 0.97), baseline 0.90
     add_agitator_power(model, reg, FE)       # ADDED 2026-12-08: Uniform(22.371, 62.81) kW/agitator, baseline 62.81
@@ -375,9 +384,14 @@ def _restore_baseline(model, b):
     print(f"  [UA] parameters restored to baseline; {b['metric']} = {value:.4f} USD/gal{diff}")
 
 
-def run(config, N, params_only=False, notify=100):
-    out = _CBP_BIOREFINERY / 'Output' / OUTPUT_DIR_NAME / config
+def run(config, N, params_only=False, notify=100, out_dir=None):
+    out = _CBP_BIOREFINERY / 'Output' / (out_dir or OUTPUT_DIR_NAME) / config
+    existed = out.is_dir() and any(out.iterdir())
     out.mkdir(parents=True, exist_ok=True)
+    print(f'  [output] {out}')
+    if existed:
+        print('  [output] WARNING: that folder already has files in it; this run will '
+              'overwrite any with the same names.')
     model, reg, b = build_model(config)
     gammas = sorted({u.thermo.Gamma.__name__ for u in b['tea'].system.units})
     print(f"  [gamma guard] activity models used by the system's units: {gammas}")
@@ -464,5 +478,8 @@ if __name__ == '__main__':
     ap.add_argument('--params-only', action='store_true',
                     help='build, register and list parameters, check the baseline, no sampling')
     ap.add_argument('--notify', type=int, default=100)
+    ap.add_argument('--out-dir', default=None,
+                    help="output folder name under CBP_Biorefinery/Output/ "
+                         f"(default: today's date, {OUTPUT_DIR_NAME})")
     a = ap.parse_args()
-    run(a.config, a.n, params_only=a.params_only, notify=a.notify)
+    run(a.config, a.n, params_only=a.params_only, notify=a.notify, out_dir=a.out_dir)

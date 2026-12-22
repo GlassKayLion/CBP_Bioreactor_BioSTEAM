@@ -280,11 +280,82 @@ def Build_Flowsheet():
     #   N source     : Urea, not DAP                 (Kubis's own OPEX
     #                  Variable Opex table prices urea, not DAP -- checklist
     #                  Item 29)
-    #   Urea loading : 0.387 g Urea / L broth volume  (was NREL default DAP
-    #                  at 0.33 g/L; DAP and urea both supply 2 mol N/mol so
-    #                  this is a real basis-level increase, not an artifact
-    #                  of the species swap -- Kubis's Original case, 0.261 g
-    #                  DAP/L, is NOT used here; Revised is)
+    #   Urea loading : NOT a fixed loading any more. Urea is dosed against the
+    #                  STOICHIOMETRIC demand of the element-balanced growth
+    #                  reactions, via R337.growth_urea_demand(). (CHANGED
+    #                  2026-12-18, Kay Glass; was 0.387 g/L, Kubis SI Table 2
+    #                  Revised case, which in turn replaced the NREL default DAP
+    #                  at 0.33 g/L.)
+    #
+    #   WHY THE UREA LOADING IS NO LONGER KUBIS'S 0.387 g/L
+    #   ---------------------------------------------------
+    #   Kubis's Aspen block FERMCSL feeds nitrogen from TWO sources: urea (165.3
+    #   kg/h in stream STR68; back-calculating a loading from STR68's own mass flow
+    #   and density gives 0.391 g/L, ~1% off SI Table 2's 0.387 g/L, so the two are
+    #   consistent but Aspen's dosing-volume basis is not confirmed) and
+    #   NITRO-01, a CISOLID pseudo-component of
+    #   elemental N (MW 587.5589/41.9483 = 14.007 kg/kmol). Their nitrogen closes
+    #   exactly on the pair -- N in ZYMO 0.2 x 68.28823 = 13.658 kmol/h = NITRO-01
+    #   consumed 8.158 + 2 x urea consumed 2.750 -- so urea supplies only 40% of
+    #   the cell nitrogen and NITRO-01 the other 60%
+    #   ("CBP_reactions_and_streams_Aspen_data_Kubis_model.pdf", FERMCSL reaction
+    #   list and stream STR68/STR69).
+    #
+    #   UPDATED 2026-12-18 (Kay Glass): this model now HAS a NITRO-01 equivalent.
+    #   Kubis's NITRO-01 is not a feed -- their blocks B2 and B46 generate it by
+    #   stripping the 0.29 N out of feedstock and CSL protein, and block B6 re-forms
+    #   protein afterwards. Since 0.29 N per protein is also this model's protein
+    #   formula, cbp_reactor.py now writes five of the six growth reactions directly on
+    #   Protein -> CProtein, which reproduces Kubis's NITRO-01 coefficients exactly, and
+    #   keeps one glucose row on urea in Kubis's own 0.0177/0.0313 split. Nitrogen now
+    #   closes against Kubis within 0.05% on cells and total N (see cbp_reactor.py).
+    #   Carrying Kubis's 0.387 g/L urea loading across would still be a problem: the
+    #   stoichiometric urea demand is 168.98 kg/h against the 158.8 kg/h that 0.387 g/L
+    #   supplies, so _fermentation_with_nutrient_guard would throttle cell growth by
+    #   ~6%. (Before the protein rows were added the demand was 444.79 kg/h and the
+    #   throttle was ~3x; the conclusion is unchanged, only its size.)
+    #
+    #   WHY THE DOSE IS DEMAND-DRIVEN AND NOT A FIXED g/L
+    #   -------------------------------------------------
+    #   Before the growth reactions were balanced they consumed almost no urea
+    #   (14 kg/h of the 159 kg/h that 0.387 g/L supplied), so a fixed loading was
+    #   harmless: _fermentation_with_nutrient_guard never bound and acted purely as
+    #   a convergence device. Balanced, the demand is 168.98 kg/h, i.e. slightly MORE
+    #   than a 0.387 g/L dose supplies. Any fixed loading then becomes a BINDING
+    #   physical constraint: a lower urea loading, or a higher growth conversion,
+    #   throttles every growth reaction through the guard. Measured on the urea-only
+    #   version of these reactions (demand 445 kg/h), that made MESP non-monotonic in
+    #   the urea loading (1.3583 at 1.09 g/L, 1.3631 at 0.70, 1.3617 at 0.387, 1.3661
+    #   at 0.150) and saturated cell mass above about +0.3% of the growth extent --
+    #   both of which would make any uncertainty analysis on those parameters
+    #   uninterpretable. The margin is narrower now but the failure mode is the same,
+    #   and the demand still moves with the sampled growth extents.
+    #
+    #   So R337.growth_urea_demand(slurry) returns the kmol/hr the growth reactions
+    #   will actually consume at their current extents, and the dose is that times
+    #   UREA_EXCESS_FACTOR. At the baseline factor of 1.0 the urea bought equals the
+    #   urea consumed; the guard goes back to being a convergence device only; and
+    #   the dose tracks the growth conversions automatically, so the UA propagates
+    #   urea-quantity uncertainty through the growth extents (which it samples)
+    #   rather than through a separate loading parameter (which it no longer does
+    #   -- see ua_rules_2026_10_21.add_process_parameters).
+    #
+    #   Dosing at the stoichiometric requirement is also what Kubis does: their urea
+    #   is 99.9% consumed (2.752448 kmol/h in, 0.002531 out). It also removes a
+    #   basis mismatch that the fixed loading had -- the dose was per litre of
+    #   slurry while the demand is per mole of sugar, so at 12% solids loading 41%
+    #   of the urea bought was never consumed and left with the effluent to WWT.
+    #
+    #   For reference, the demand at the baseline works out to 0.41185 g/L
+    #   (168.975 kg urea/h / 410.27892 m3/h of broth at R337.ins[0]) against Kubis's
+    #   0.387 g/L -- +6.4%. UPDATED 2026-12-18: this was 1.0841138 g/L (444.789 kg/h)
+    #   while all growth nitrogen came from urea; moving five of the six rows onto
+    #   protein nitrogen, as Kubis does, brought it back in line with their loading.
+    #
+    #   NOTE: the urea quantity is DERIVED, not a literature value. It is only as
+    #   good as the growth stoichiometry, the 4.897% growth extent, and the protein:urea
+    #   split it rests on -- and on there being enough feedstock + CSL protein to cover
+    #   the protein rows (there is 5.1x, so that side does not bind).
     #
     # DAP_storage/CSL_storage are chemical-agnostic pass-through units, so
     # repurposing DAP_storage for Urea is just renaming its streams/ID and
@@ -293,12 +364,22 @@ def Build_Flowsheet():
     # updates the flowsheet registry correctly (FE.stream.Urea resolves).
     # ------------------------------------------------------------------
     KUBIS_CSL_LOADING_WT_FRAC = 0.0064        # SI Table 2, Revised case
-    KUBIS_UREA_LOADING_G_PER_L = 0.387        # SI Table 2, Revised case (g/L = kg/m3)
+    UREA_EXCESS_FACTOR = 1.0                  # dose / stoichiometric demand (CHANGED 2026-12-18;
+                                              # 1.0 = dose exactly what the growth reactions consume)
     # Exposed as R337 attributes so the UA can sample them (ADDED 2026-11-17, Kay);
     # _dose_R337_nutrients reads the attributes, so the baseline is unchanged.
     FE.R337.csl_loading_wt_frac = KUBIS_CSL_LOADING_WT_FRAC
-    FE.R337.urea_loading_g_per_L = KUBIS_UREA_LOADING_G_PER_L
+    FE.R337.urea_excess_factor = UREA_EXCESS_FACTOR
 
+    # ADDED 2026-12-22 (Kay Glass): also rename `line`. The ID rename below is what the
+    # flowsheet resolves on, but BioSTEAM's display name comes from `line`, which the
+    # class (biorefineries.cellulosic.units.DAPStorageTank) sets to 'DAPStorage tank'.
+    # ua_rules passes that string as the UA `element`, so the six cost-item parameters
+    # for this tank were still labelled DAPStorage tank in ua_parameters_*.csv and in
+    # every sensitivity table, three weeks after the tank started storing urea.
+    # `line` is a plain class attribute in biosteam 2.44.3, so this rebinds it on this
+    # instance only; nothing in the live tree matches on the old string.
+    FE.DAP_storage.line = 'Urea storage tank'
     FE.DAP_storage.outs[0].ID = 'Urea'
     FE.DAP_storage.ins[0].ID = 'Urea_purchased'
     FE.DAP_storage.ID = 'Urea_storage'
@@ -310,7 +391,10 @@ def Build_Flowsheet():
         csl_stream.empty()
         csl_stream.imass['CSL'] = FE.R337.csl_loading_wt_frac * broth.F_mass
         urea_stream.empty()
-        urea_stream.imass['Urea'] = FE.R337.urea_loading_g_per_L * broth.F_vol  # kg/m3 == g/L
+        # Stoichiometric dose: exactly what the balanced growth reactions consume,
+        # times UREA_EXCESS_FACTOR (see the note above). kmol/hr.
+        urea_stream.imol['Urea'] = (FE.R337.urea_excess_factor
+                                    * FE.R337.growth_urea_demand(broth))
         # Close the mass balance for TEA purchase-quantity tracking -- same
         # pattern the removed R303 spec used (storage "purchases" exactly
         # what it dispenses).

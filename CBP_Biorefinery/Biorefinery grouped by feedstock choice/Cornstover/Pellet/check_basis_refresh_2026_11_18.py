@@ -160,7 +160,8 @@ check('S34 Kubis Water!D5', gv(so, S_, 'S34', 4), kv['Water']['D5'].value)
 check('S34 model CT flow x 18.015', gv(so, S_, 'S34', 6), design['CT']['Flow rate'] * 18.015)
 # S42-S44 pellets (round 2: insoluble-solids basis). Insoluble set = BioSTEAM solid-phase species present in the pellet
 dry_pel = F('PLT_pellet_bagged') - x('PLT_pellet_bagged', 'Water')
-INSOL = {'Glucan', 'Xylan', 'Arabinan', 'Galactan', 'Mannan', 'Lignin', 'Acetate', 'Protein', 'Ash', 'C_thermocellum', 'WWTsludge'}
+# 'CProtein' ADDED 2026-12-18 (see refresh_kubis_comparison_2026_11_18.py PEL_INSOL)
+INSOL = {'Glucan', 'Xylan', 'Arabinan', 'Galactan', 'Mannan', 'Lignin', 'Acetate', 'Protein', 'CProtein', 'Ash', 'C_thermocellum', 'WWTsludge'}
 pel = comp_i[streams['PLT_pellet_bagged']['index']]
 insol = sum(v for k, v in pel.items() if k in INSOL)
 solub = sum(v for k, v in pel.items() if k not in INSOL and k != 'Water')

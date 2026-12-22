@@ -1,0 +1,13 @@
+USD per gal,2019_ethanol,2024_ethanol,2024_ethanol_kubis_wwt,hr_ethanol,saf_A,saf_B,saf_B_kubis_wwt,hr_saf_b
+Feedstock,1.0484,0.9019,0.9019,0.9019,2.2091,2.2091,2.2091,2.2091
+Capital recovery charge,0.5254,0.8927,0.8281,0.8302,3.1918,2.5516,2.3931,2.3915
+Fixed operating costs,0.1764,0.2825,0.2787,0.2824,0.7514,0.7533,0.744,0.7525
+Utilities,0.2217,0.251,0.2584,0.2006,,0.9335,0.9717,0.8095
+Hydrogen,,,,,1.1005,1.1005,1.1005,1.1005
+ETJ catalyst replacement,,,,,0.2048,0.2048,0.2048,0.2048
+Other raw materials & chemicals,0.0532,0.1177,0.0593,0.0595,0.3201,0.2938,0.1467,0.147
+GROSS COST,2.025,2.446,2.3265,2.2746,7.7778,8.0467,7.7699,7.615
+Co-product credits,-0.7462,-0.9841,-0.9683,-1.0025,-0.9934,-3.4039,-3.3653,-3.4491
+Utilities (net credit),,,,,-1.7275,,,
+SOLVED PRICE,1.2788,1.4619,1.3582,1.2721,5.057,4.6428,4.4047,4.166
+metric,MESP,MESP,MESP,MESP,MJSP,MJSP,MJSP,MJSP

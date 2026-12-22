@@ -456,11 +456,12 @@ CLASSES_COMBINED = r"""digraph "CBP_ETJ_Combined" {
         style=filled fillcolor="#e8f4e8" color="#2a6e2a" penwidth=2
 
         "Disc_Mill_Lynd" [
-            label="{Disc_Mill_Lynd\n@cost(Flow rate, CE=575.4, n=0.63, BM=1.56)|
+            label="{Disc_Mill_Lynd\n@cost(Flow rate, CE=525.4, n=0.6, BM=1.0)\n(decorator never runs: auxiliary unit)|
                     _N_ins = 2\l
                     _N_outs = 2\l
-                    kW = 0.5 MJ/kg x Scale\l|
-                    + _run()\l}"
+                    _ins_size_is_fixed = False\l|
+                    + _run()\l
+                    + _design()  // Flow rate\l}"
             style=filled fillcolor="#c8e6c9"
         ]
 
@@ -468,10 +469,10 @@ CLASSES_COMBINED = r"""digraph "CBP_ETJ_Combined" {
             label="{Consolidated_Bioprocessing\n(subclass of bst.BatchBioreactor)|
                     V_wf = 0.80\l
                     days = 6  (tau = 144 hr)\l
-                    tau_0 = 4 hr\l
-                    Vol = 757 m3\l
-                    Temp = 333.15 K\l
-                    _N_ins = 4\l|
+                    tau_0 = 24 hr  (was 4; 2026-12-21)\l
+                    Vol = 3785 m3\l
+                    Temp = 328.15 K  (55 C)\l
+                    _N_ins = 3\l|
                     + _init(tau, N, V, T, P, Nmin, Nmax)\l
                     + _run()\l
                     + _design()\l
@@ -485,7 +486,7 @@ CLASSES_COMBINED = r"""digraph "CBP_ETJ_Combined" {
         ]
 
         "Consolidated_Bioprocessing_Units" [
-            label="{Consolidated_Bioprocessing_Units\n@cost(Flow rate, CE=575.4, n=0.63, BM=1.56)|
+            label="{Consolidated_Bioprocessing_Units\n(no @cost: removed 2026-12-14, it duplicated\nthe disc mill; cost is set in Consolidated_Bioprocessing._cost)|
                     _ins_size_is_fixed = False\l
                     S_ref = 105820/1222 m3/hr\l|
                     + _run()  calls super()\l

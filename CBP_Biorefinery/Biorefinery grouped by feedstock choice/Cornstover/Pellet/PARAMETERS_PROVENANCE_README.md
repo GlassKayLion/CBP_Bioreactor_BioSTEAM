@@ -143,9 +143,23 @@ ethanol-only forks and to `saf_config_a` / `saf_config_b`.
 **Disc-mill electricity now charged (`LYND2017` + `KUBIS_WORKBOOK`).** The mill
 is an auxiliary unit, and BioSTEAM 2.44.3 never runs an auxiliary's own
 `_design`/`_cost` (`_unit.py:955-965`), so its power was 0 kW in every run.
-`cbp_reactor.py` now charges 0.5 MJ/kg x insoluble solids in the CBP inlet
-(`DISC_MILL_SPECIFIC_ENERGY_MJ_PER_KG`, `DISC_MILL_INSOLUBLE_IDS`), the same
-basis that gives Kubis's 9,789 kW (Elec.!AD22 = 0.5 x Fermentors!D26 / 3.6).
+`cbp_reactor.py` now charges a specific energy x a mass flow in the CBP inlet
+(`DISC_MILL_SPECIFIC_ENERGY_MJ_PER_KG`). The specific energy is **0.5 MJ/kg**,
+which is LYND2017 Table S.2 (citing Hideno et al. 2009). It was 0.72 MJ/kg
+between 2026-12-18 and 2026-12-21; no source supported that, and it is reverted.
+CHANGED 2026-12-21 (Hafi Wadgama, via Kay Glass): the **mass basis** is now the
+**dry biomass** flow (total mass less water, 83,383.3 kg/h) rather than the
+insoluble-solids flow (70,525.6 kg/h, `DISC_MILL_INSOLUBLE_IDS`). That dry flow
+equals the plant feedstock's dry flow exactly, since only water is added upstream
+of the mill. Disc-mill power is 11,581 kW.
+
+The basis is therefore no longer Kubis's. Kubis applied 0.5 MJ/kg to the CISOLID
+flow (Elec.!AD22 = 0.5 x Fermentors!D26 / 3.6 = 9,789.35 kW), so the model now
+charges +18.3% on Kubis and the cotreatment-electricity line is a DEPARTURE from
+Kubis & Lynd 2023 -- because of the basis, not the specific energy. The
+insoluble-solids flow is still reported as a design result
+(`Disc mill insoluble solids`) so that cross-check can still be made, and the
+comparison scripts now test the kW against Kubis rather than the constant.
 This is the shared module, so poplar and switchgrass runs change too. Disc-mill
 capital is unchanged (Lynd 2017 references).
 

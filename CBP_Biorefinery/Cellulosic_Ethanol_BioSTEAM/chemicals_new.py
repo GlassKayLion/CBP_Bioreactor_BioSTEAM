@@ -23,6 +23,36 @@ import thermosteam as tmo
 from thermosteam.utils import chemical_cache
 from thermosteam import functional as fn
 import pandas as pd
+
+
+def _classify_CProtein_as_insoluble():
+    """Put 'CProtein' into biosteam's high-rate WWT insolubles set.
+
+    ADDED 2026-12-18 (Kay Glass). The high-rate wastewater module classifies
+    solubility by NAME, not by phase: ``default_insolubles``
+    (biosteam/wastewater/high_rate/utils.py:235) is a literal set that contains
+    'Protein' and not 'CProtein', and a chemical's ``phase='s'`` flag cannot reach it.
+    Without this, CProtein gets biodegradability 1.0 while Protein is skipped as inert
+    (utils.py:466-468), picks up a COD and a methane potential Protein does not have,
+    and 9.274 kg/hr of it -- 99.8% of what enters the high-rate train -- is destroyed to
+    biogas in R601/R602/R603 where 0% of the Protein is touched.
+
+    The set is mutated IN PLACE: membrane_bioreactor.py, polishing_filter.py and
+    system.py each bind this same object at import time, so rebinding would not reach
+    them. Called from the chemical-set builder so that every configuration gets it,
+    not just the ones that import the high-rate splice.
+    """
+    try:
+        from biosteam.wastewater.high_rate.utils import default_insolubles
+    except ImportError:                 # biosteam without the high-rate WWT module
+        return False
+    try:
+        default_insolubles.add('CProtein')
+    except AttributeError:          # a future biosteam could make this a frozenset
+        raise RuntimeError(
+            'biosteam.wastewater.high_rate.utils.default_insolubles is not mutable, so '
+            "CProtein cannot be classified as insoluble; see chemicals_new.py and bd_fix.py")
+    return True
 import biosteam as bst
 from biorefineries import cellulosic
 
@@ -115,12 +145,18 @@ chemical_groups = {
                         'CO',
                         'H2S'),
         "Protein" :('Protein',
+                   'CProtein',
                    'Enzyme',
                    'DenaturedEnzyme'),
+        # FIXED 2026-12-18 (Kay Glass): a missing comma after 'C_thermocellum' made
+        # Python concatenate the two string literals into 'C_thermocellumZ_mobilis',
+        # so NEITHER C_thermocellum nor Z_mobilis was in this group. Pre-existing bug;
+        # nothing in the cornstover model path reads the "CellMass" group, so no result
+        # changes (confirmed: all 8 build prices identical before and after).
         "CellMass" :('WWTsludge',
-                     'C_thermocellum'
-                    'Z_mobilis',
-                    'T_reesei'),
+                     'C_thermocellum',
+                     'Z_mobilis',
+                     'T_reesei'),
         "OtherInsolubleSolids":('Tar',
                                 'Ash',
                                 'Lime'),
@@ -289,6 +325,54 @@ def create_cellulosic_ethanol_chemicals():
                                      Hf=-233200.06*cal2joule)
     append_new_single_phase_chemical('Protein', formula="CH1.57O0.31N0.29S0.007",
                                      Hf=-17618*cal2joule)
+    # ADDED 2026-12-18 (Kay Glass): nitrogen-stripped protein, i.e. Protein minus its
+    # 0.29 N. Kubis & Lynd 2023's Aspen model carries the same component as CPROTEIN and
+    # uses it to make protein-bound nitrogen available to the organism: blocks B2 (feedstock
+    # protein) and B46 (CSL protein) run `PROTEIN -> CPROTEIN + 0.29 NITRO-01` at X=1, the
+    # fermenter draws on that nitrogen, and block B6 re-forms protein from what is left
+    # (`0.29 NITRO-01 + CPROTEIN -> PROTEIN`). See
+    # CBP_reactions_and_streams_Aspen_data_Kubis_model.xlsx, sheets B2, B46, B6.
+    # Hf: copied from Protein. NOT SOURCED -- Kubis's own CPROTEIN properties are not in
+    # the workbook. Setting it equal to Protein's makes the nitrogen transfer thermally
+    # neutral, which is an assumption, not a measurement. FLAG FOR A REFERENCE.
+    #   MAGNITUDE OF THAT ASSUMPTION (quantified 2026-12-18): because Hf(CProtein) =
+    #   Hf(Protein) exactly, the N-liberation reaction is assigned exactly 0 J/hr of
+    #   reaction enthalpy, and CProtein's molar LHV/HHV come out identical to Protein's
+    #   (511,661.5 / 546,210.5 J/mol; 27.25 vs 22.40 MJ/kg on a MASS basis, since
+    #   CProtein is lighter). If the true dHf differed by +/-50 kJ/mol-protein, R337's
+    #   duty would move by +/-1.386 GJ/hr = +/-1.8% of its 77.645 GJ/hr, and the 511-520
+    #   kg/hr of CProtein reaching the boiler would shift with it.
+    # phase='s': CProtein was not named in ANY split dictionary, so it fell through to
+    # the phase-based default -- `default_chemical_dict(split, chemicals, gas, liquid,
+    # solid)` in biosteam/units/solids_separation.py and the wastewater units. Left as a
+    # liquid it was split as a SOLUBLE species: 96% of it went to the S401 filtrate and on
+    # to wastewater treatment, instead of staying with the cake like Protein (0.98 to the
+    # retentate). Declaring it solid puts it on the solids default (0.9811) and makes it
+    # behave like the protein residue it is. Protein itself is phase_ref 'l' in this
+    # chemical set but is named explicitly in those dictionaries, so it never relied on
+    # the default; CProtein does. The phase flag is classification only -- against an
+    # otherwise identical liquid twin at 328.15 K, CProtein's H, Cn and V are equal to
+    # machine zero, so there is no phase-change artefact in any energy balance.
+    #   NOT EVERYTHING IS PHASE-BASED (found by review 2026-12-18): the high-rate WWT
+    #   module classifies by NAME, not phase -- `default_insolubles` in
+    #   biosteam/wastewater/high_rate/utils.py:235 is a literal set containing 'Protein'
+    #   and not 'CProtein', and phase='s' cannot reach it. Left alone, CProtein got
+    #   biodegradability 1.0 (Protein is skipped as inert), a COD and a methane
+    #   potential, and 9.274 kg/hr of it was digested to biogas in R601/R602/R603 where
+    #   0% of the Protein is touched. _classify_CProtein_as_insoluble() above adds
+    #   'CProtein' to that set, for every configuration. THREE split dictionaries inside
+    #   biosteam itself still name Protein without CProtein: S401 PressureFilter 0.98 vs
+    #   the 0.9811 solids default (solids_separation.py:363/377), and in the conventional
+    #   builds only, R601 AnaerobicDigestion sludge_split 0.7391 vs 0.744 and S603
+    #   SludgeCentrifuge 0.05455 vs 0.04991 (conventional.py:224/237 and :384/393).
+    #   Divergence 0.57 kg/hr in the high-rate builds (S401 alone) and 0.62 kg/hr in the
+    #   conventional ones. Left as a documented inconsistency: it is library code and the
+    #   flow is far below the resolution of a price solve. NOT a divergence, contrary to
+    #   an earlier note here: R602 AnMBR takes Protein and CProtein BOTH to 0.0 via
+    #   get_split_dct (utils.py:509-550); S601 is a plain Splitter and names neither.
+    append_new_single_phase_chemical('CProtein', formula="CH1.57O0.31S0.007",
+                                     Hf=-17618*cal2joule, phase='s')
+    _classify_CProtein_as_insoluble()
     append_new_single_phase_chemical('Enzyme', formula="CH1.59O0.42N0.24S0.01",
                                      Hf=-17618*cal2joule)
     append_new_single_phase_chemical('Glucan', formula='C6H10O5',

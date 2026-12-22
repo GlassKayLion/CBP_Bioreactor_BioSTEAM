@@ -72,13 +72,18 @@ def check_alignment(result, cost_year, ethanol_only, CE=None, process_water_pric
     R337 = FE.unit.R337
     feed = R337.ins[0]
     ins_ids = set(feed.chemicals.IDs)
+    # CHANGED 2026-12-21: the specific energy is applied to DRY BIOMASS (total mass less
+    # water), not to the insoluble solids, so the expected power moved with it. The
+    # insoluble-solids flow is still reported and still checked below.
     insol = sum(feed.imass[i] for i in DISC_MILL_IDS if i in ins_ids)
-    exp_kW = DISC_MILL_MJ_PER_KG * insol / 3.6
+    dry = feed.F_mass - feed.imass['Water']
+    exp_kW = DISC_MILL_MJ_PER_KG * dry / 3.6
     got_kW = R337.design_results.get('Disc mill power')
-    print(f'  R337 insoluble solids  {insol:,.2f} kg/hr; Disc mill power '
-          f'{got_kW} kW (expected {exp_kW:,.2f}); R337 total power {R337.power_utility.rate:,.1f} kW')
+    print(f'  R337 dry biomass {dry:,.2f} kg/hr, insoluble solids {insol:,.2f} kg/hr; '
+          f'Disc mill power {got_kW} kW (expected {exp_kW:,.2f}); '
+          f'R337 total power {R337.power_utility.rate:,.1f} kW')
     _ok(got_kW is not None and _close(got_kW, exp_kW, rtol=1e-6),
-        "R337 'Disc mill power' = 0.5 x insolubles / 3.6")
+        "R337 'Disc mill power' = 0.5 x dry biomass / 3.6")
     _ok(_close(R337.design_results.get('Disc mill insoluble solids', -1), insol, rtol=1e-9),
         "R337 'Disc mill insoluble solids' equals live ins[0] sum")
     _ok(R337.power_utility.consumption >= exp_kW * (1 - 1e-6),

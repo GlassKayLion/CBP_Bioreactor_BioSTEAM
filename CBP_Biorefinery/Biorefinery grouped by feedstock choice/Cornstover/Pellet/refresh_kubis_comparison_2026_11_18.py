@@ -65,6 +65,13 @@ assert d['meta']['recorded_at_local'].startswith('2026-11-09T14:53'), d['meta'][
 log_lines = open(LOG).read().splitlines()
 log = '\n'.join(log_lines)
 HOURS = d['tea']['operating_hours_per_year']
+# Disc-mill specific energy. HISTORY: hard-coded 0.5 until 2026-12-18; then imported
+# live from cbp_reactor, which (a) silently became nan because the import failed from
+# Pellet/ and (b) was wrong in principle -- this script compares a RECORDED run against
+# Kubis, so taking the specific energy from today's source while taking the power from
+# a month-old run record mixes two epochs and can report agreement that neither state
+# had. FIXED 2026-12-21: everything about the mill is now derived from the run record
+# itself, below, after DR is built. Nothing here is imported from the model.
 assert HOURS == 8410.0
 S, SI = {}, {}
 for s in d['streams']:
@@ -81,6 +88,24 @@ U = {u['ID']: u for u in d['units']}
 DR = {}
 for x in d['unit_design_results']:
     DR.setdefault(x['unit'], {})[x['item']] = x['value']
+# CHANGED 2026-12-21: the Kubis cotreatment-electricity line reconciles only if BOTH
+# the specific energy AND the mass basis match theirs (0.5 MJ/kg applied to the CISOLID
+# flow). Since 2026-12-21 the model applies it to dry biomass, so 0.5 MJ/kg alone no
+# longer implies agreement -- compare the kW instead of the constant.
+KUBIS_COTREATMENT_KW = 9789.35          # TEA_Mastersheet_6.22.23.xlsx, Elec.!AD22
+_MILL_KW = DR['R337']['Disc mill power']
+_MILL_MATCHES = abs(_MILL_KW - KUBIS_COTREATMENT_KW) <= 0.005 * KUBIS_COTREATMENT_KW
+# Which mass basis the RECORDED run used, and the specific energy it implies. Both are
+# read back out of the record so this file can never disagree with the run it reports.
+if 'Disc mill dry solids' in DR['R337']:
+    _MILL_BASIS, _MILL_BASIS_KG = 'dry biomass', DR['R337']['Disc mill dry solids']
+else:
+    _MILL_BASIS, _MILL_BASIS_KG = 'insoluble solids', DR['R337']['Disc mill insoluble solids']
+_MILL_MJ_KG = round(_MILL_KW * 3.6 / _MILL_BASIS_KG, 6)
+# The run record in the tree predates the 2026-12-21 basis change, so a refresh against
+# it legitimately reports the OLD basis and a match. Re-record before citing the
+# refreshed workbook as current -- see the recorded_at_local assert above.
+
 R = d['tea']['results']
 K = d['kpis']
 ELEC = d['system_electricity']
@@ -137,7 +162,10 @@ assert abs(DENS - 2.98668849) < 1e-6, DENS
 GAL = F('ethanol_product') * HOURS / DENS
 DRY = F('corn_stover') - comp('corn_stover', 'Water')
 DRY_TONS = DRY * HOURS / 907.18474
-PEL_INSOL = ('Glucan', 'Xylan', 'Arabinan', 'Galactan', 'Mannan', 'Lignin', 'Acetate', 'Protein', 'Ash', 'C_thermocellum', 'WWTsludge')
+# 'CProtein' ADDED 2026-12-18: nitrogen-stripped protein from the growth reactions,
+# ~520 kg/h in the pellets. Without it this comparison counts it as soluble and
+# understates the pellet solids against Kubis (who carry CPROTEIN as a CISOLID too).
+PEL_INSOL = ('Glucan', 'Xylan', 'Arabinan', 'Galactan', 'Mannan', 'Lignin', 'Acetate', 'Protein', 'CProtein', 'Ash', 'C_thermocellum', 'WWTsludge')
 pel_insol = sum(comp('PLT_pellet_bagged', c) for c in PEL_INSOL)   # pellet insoluble solids (Kubis's 'dry' basis, LHVs!O7)
 K_PEL, K_PEL_INSOL = 32300.413933104, 32300.413933104 * (1 - 0.117650521985904)   # Mastersheet!E75, E75 x (1 - E76); asserted below
 MW = {'Water': 18.01528, 'CH4': 16.04246, 'CO2': 44.0095, 'Ethanol': 46.06844, 'AceticAcid': 60.05196,
@@ -221,7 +249,7 @@ RES = {
              'Kubis has two S2 values: OPEX!D45 3,708,348 and Water!D5 3,356,190 kg/h. See Water balance.'),
     'R048': (comp('emissions', 'CO2'), f'{RUN} BT emissions CO2'),
     'R050': (ELEC['sum_unit_power_consumption_kW'] - turb_comp, f'{RUN} consumption minus AirComp and FuelComp',
-             f"Includes the 9,795 kW disc mill and U101 feed handling ({power('U101'):,.0f} kW); Kubis's total (Elec.!X42) excludes his "
+             f"Includes the {DR['R337']['Disc mill power']:,.0f} kW disc mill and U101 feed handling ({power('U101'):,.0f} kW); Kubis's total (Elec.!X42) excludes his "
              f"859 kW feed handling. On Kubis's basis the model is {(ELEC['sum_unit_power_consumption_kW'] - turb_comp - power('U101')) / 17675.1814 - 1:+.0%} "
              '(Section I-O S70).'),
     'R051': (net_kW, f'{RUN} system_electricity net_consumption / 8410',
@@ -295,9 +323,15 @@ PAR = {
     'P084': ((comp('s73', 'Ethanol') + comp('s74', 'Ethanol')) / (F('s73') + F('s74')) * 1000.,
              f'{RUN} (EtOH in s73+s74)/(s73+s74 mass), 1 kg/L'),
     'P096': (DR['R337']['Disc mill power'],
-             f"cbp_reactor.py:486-489 (0.5 MJ/kg x insolubles, Lynd et al. 2017 Table S.2); {RUN} R337 'Disc mill power'",
-             f"Model charges 0.5 MJ/kg on {DR['R337']['Disc mill insoluble solids']:,.0f} kg/h of insoluble solids; Kubis 9,789 kW.",
-             'formula', 'Fixed 2026-10-20 (Matches)'),
+             f"cbp_reactor.py DISC_MILL_SPECIFIC_ENERGY_MJ_PER_KG ({_MILL_MJ_KG} MJ/kg x {_MILL_BASIS}); {RUN} R337 'Disc mill power'",
+             f"Model charges {_MILL_MJ_KG} MJ/kg on {_MILL_BASIS_KG:,.0f} kg/h of {_MILL_BASIS}; Kubis 0.5 MJ/kg on 70,483 kg/h of insoluble solids = 9,789 kW.",
+             'formula',
+             # CHANGED 2026-12-21: 0.72 MJ/kg was reverted to 0.5, but the MASS BASIS moved
+             # from insoluble solids to dry biomass, so the line still does not reconcile.
+             # The test is on the kW now, not on the specific energy.
+             ('Fixed 2026-10-20 (Matches)' if _MILL_MATCHES else
+              f'DEPARTURE 2026-12-21: {_MILL_MJ_KG} MJ/kg on {_MILL_BASIS}, '
+              f"{DR['R337']['Disc mill power']:,.0f} kW vs Kubis 9,789 kW on insoluble solids")),
     'P100': (S['T6_LivePastSteamHX_pasteurized_slurry']['T_K'], f'parameters.py:171; {RUN} T6_LivePastSteamHX_pasteurized_slurry T'),
     'P101': (S['T6_LivePastSteamHX_pasteurized_slurry']['P_Pa'] / 101325., f'parameters.py:172; {RUN} T6_LivePastSteamHX_pasteurized_slurry P'),
     'P105': (S['T6_LiveSteamRec_compressed_steam']['T_K'], f'{RUN} T6_LiveSteamRec_compressed_steam T'),
@@ -657,7 +691,14 @@ for r, f in EFF.items():
 pel_gap = (F('PLT_pellet_bagged') - K_PEL) / K_PEL
 STATUS = {
     'F01': ('OPEN', 'Kubis-internal; unchanged.'),
-    'F02': ('CLOSED 2026-10-20', f"R337 'Disc mill power' {DR['R337']['Disc mill power']:,.0f} kW vs Kubis 9,789 kW."),
+    # CHANGED 2026-12-18, again 2026-12-21: F02 is the disc-mill-power finding, so it
+    # cannot stay CLOSED once either the specific energy or the mass basis leaves the
+    # basis that closed it. Gated on the kW.
+    'F02': (('CLOSED 2026-10-20' if _MILL_MATCHES else 'REOPENED 2026-12-21'),
+            f"R337 'Disc mill power' {DR['R337']['Disc mill power']:,.0f} kW vs Kubis 9,789 kW"
+            + ('.' if _MILL_MATCHES else
+               f'; {_MILL_MJ_KG} MJ/kg is now applied to {_MILL_BASIS}, not to the '
+               'insoluble solids Kubis applied it to.')),
     'F03': ('OPEN', f'Disc mill capital {inv_dm:,.0f} vs Kubis 4,915,514 (unchanged).'),
     'F04': ('CLOSED 2026-10-20 (ethanol-only)', 'Denaturant 0 kg/h. Still bought in the SAF builds.'),
     'F05': ('CLOSED 2026-10-20', f'Pellet area {CAPEX_AREA[8][0]:,.0f} = Kubis TCI!F14.'),
@@ -890,7 +931,8 @@ SIO = [
         ('S03', 'Feed moisture', '%', k['moist'], k['moist_src'], 100 * comp('corn_stover', 'Water') / F('corn_stover'),
          f'{M} corn_stover', '', 'match'),
         ('S04', 'Wet disc mill power', 'kW', *ELEC_K['Cotreatment'], DR['R337']['Disc mill power'], f"{M} R337 'Disc mill power'",
-         f"Model: 0.5 MJ/kg x {DR['R337']['Disc mill insoluble solids']:,.0f} kg/h insoluble solids (cbp_reactor.py:486-489).", 'match'),
+         f"Model: {_MILL_MJ_KG} MJ/kg x {_MILL_BASIS_KG:,.0f} kg/h {_MILL_BASIS} (cbp_reactor.py); Kubis used insoluble solids.",
+         ('match' if _MILL_MATCHES else 'differs')),
     ]),
     ('2. Slurry and CBP fermentation', [
         ('S10', 'Fermenter throughput', 'kg/h', *KC['ferm_flow'], r337_flow, f'{M} R337 inlets',

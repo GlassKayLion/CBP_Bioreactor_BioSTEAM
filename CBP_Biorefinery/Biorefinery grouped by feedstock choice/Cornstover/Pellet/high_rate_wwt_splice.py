@@ -324,8 +324,9 @@ def apply_high_rate_wwt_splice(biorefinery_result: dict, verbose: bool = True,
         # loses mass (out/in 0.54 in the 2024 ethanol build). Not usable as is.
         raise ValueError('skip_AeF=True is not supported: in biosteam 2.44.3 the skipped '
                          'polishing filter drops the sludge recycle (WWT mass out/in 0.54)')
-    if not bd_fix.is_patched():
-        raise RuntimeError('bd_fix is not in place; refusing to build IC/AnMBR units')
+    _unpatched = bd_fix.unpatched_reasons()
+    if _unpatched:
+        raise RuntimeError('refusing to build IC/AnMBR units: ' + '; '.join(_unpatched))
     missing_units = [i for i in CONVENTIONAL_WWT_IDS if getattr(FE.unit, i, None) is None]
     if missing_units:
         report['abort_reason'] = f'conventional WWT units missing: {missing_units}'

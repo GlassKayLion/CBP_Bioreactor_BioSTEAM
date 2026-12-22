@@ -94,11 +94,11 @@ mechanical step per Lynd 2017's "CBP" scenario.
 |---|---|---|
 | metric | `'Flow rate'` (kg/hr) | Lynd 2017 Table S.2 |
 | `cost` | `4_700_000` USD | Ramirez 2008 via Lynd 2017 |
-| `CE` | `575.4` (year 2009) | Lynd 2017 |
-| `n` | `0.63` | Six-tenths rule |
+| `CE` | `525.4` (year 2007) | Ramirez 2008 p. 95 (was 575.4; changed 2026-12-14) |
+| `n` | `0.6` | Six-tenths rule, Seider 2016 (was 0.63; changed 2026-12-14) |
 | `S` | `105_820` kg/hr | Ramirez 2008 |
-| `kW` | `0.5 × MJ_to_kW × Scale` | Specific power; Hideno 2009 via Lynd 2017 |
-| `BM` | `1.56` | Humbird 2011 (bare-module factor) |
+| `kW` | `DISC_MILL_SPECIFIC_ENERGY_MJ_PER_KG × MJ_to_kW × Scale` | 0.5 MJ/kg (Hideno 2009 via Lynd 2017); it was 0.72 between 2026-12-18 and 2026-12-21, which no source supported. Since 2026-12-21 the charge is applied to **dry biomass**, not insoluble solids. The decorator never runs: the real charge is in `Consolidated_Bioprocessing._cost`. |
+| `BM` | `1.0` | Ramirez's cost is already installed (was 1.56; changed 2026-12-14) |
 | `lifetime` | `30` yr | — |
 
 #### Class attributes
@@ -157,13 +157,13 @@ in a single vessel.
 |---|---|---|
 | `auxiliary_unit_names` | `('disc_mill',)` (effectively — see note) | BioSTEAM auxiliary registration |
 | `V_wf` | `0.80` | Working volume fraction |
-| `_N_ins` | `4` | beer + recycle + CSL + DAP |
+| `_N_ins` | `3` | mixed slurry + CSL + urea (was 4 with DAP; urea replaced DAP) |
 | `_ins_size_is_fixed` | `False` | — |
 | `days` | `6` | Batch residence time [days]; Lynd 2017 Table S.2 |
-| `tau_0` | `4` | Cleaning + unloading [hr]; Humbird 2011 Table 9 |
-| `Vol` | `757` | Max individual vessel volume [m³] (~200 000 gal); Humbird 2011 Appendix A |
-| `Temp` | `60 + 273.15` | Operating temperature [K] — docstring says 55 °C; code uses 60 °C (Balch 2017). **Flag this discrepancy.** |
-| `_units` | dict | Display units for `Flow rate`, `Reactor volume`, `Batch duty`, `Reactor duty` |
+| `tau_0` | `24` | Cleaning + unloading [hr]; **REFERENCE PENDING** — 24 since 2026-12-21 (Hafi Wadgama, via Kay Glass); the previous 4 came from Humbird 2011 Table 9, which does not support 24. Drives the vessel count: 21 → 23. |
+| `Vol` | `3785` | Max individual vessel volume [m³] (~1 000 000 gal); Lynd 2017 Case 4 spreadsheet, cost basis Humbird 2011 Area 300. The old 757 m³ had referenced the Humbird *pretreatment* vessel; corrected June 2026. |
+| `Temp` | `55 + 273.15` | Operating temperature [K]; Kubis & Lynd 2023 (Fermentation Table E5; Aspen FERMCSL 55 °C). Changed 2026-12-14 from 60 °C (Balch 2017) — the discrepancy this table used to flag is resolved. |
+| `_units` | dict | Display units for `Flow rate`, `Reactor volume`, `Batch duty`, `Reactor duty`, `Disc mill dry solids`, `Disc mill insoluble solids`, `Disc mill power` |
 
 **Note on `auxiliary_unit_names`.** Written as a single-string literal
 (`'disc_mill'`) rather than the tuple `('disc_mill',)`. Python treats it
@@ -297,39 +297,39 @@ print(R337.results())
 
 ### 4.3 `Consolidated_Bioprocessing_Units(Consolidated_Bioprocessing)`
 
-Thin subclass that adds an **additional `@cost` decorator** so the
-disc-mill cost shows up separately in cost summaries (rather than being
-folded into the reactor's design results).
+**This subclass carries no `@cost` decorator of its own.** It had one until
+2026-12-14, when it was removed because it duplicated the disc-mill cost already
+charged by `Consolidated_Bioprocessing._cost`. The table below records what the
+removed decorator used to carry, for history only — none of it is live.
 
-#### `@cost(...)` decorator parameters
+#### `@cost(...)` decorator parameters — REMOVED 2026-12-14, history only
 
 | Argument | Value | Notes |
 |---|---|---|
-| metric | `'Flow rate'`, name `'Disc Mill'` | named so it appears as its own line item |
-| units | `'m3/hr'` | rescaled from kg/hr by dividing by ~1222 kg/m³ slurry density |
-| `cost` | `4_700_000` | unchanged |
-| `CE` | `575.4` | unchanged |
-| `n` | `0.63` | unchanged |
-| `S` | `105820 / 1222` | reference throughput in m³/hr |
-| `kW` | `0.5 × MJ_to_kW × Scale / 1222` | rescaled |
-| `BM` | `1.56` | unchanged |
-| `lifetime` | `30` | unchanged |
+| metric | `'Flow rate'`, name `'Disc Mill'` | removed 2026-12-14 |
+| units | `'m3/hr'` | removed 2026-12-14 (was rescaled from kg/hr by ~1222 kg/m³ slurry density) |
+| `cost` | `4_700_000` | removed 2026-12-14 |
+| `CE` | `575.4` | removed 2026-12-14 |
+| `n` | `0.63` | removed 2026-12-14 |
+| `S` | `105820 / 1222` | removed 2026-12-14 (reference throughput in m³/hr) |
+| `kW` | `0.5 × MJ_to_kW × Scale / 1222` | removed 2026-12-14 |
+| `BM` | `1.56` | removed 2026-12-14 |
+| `lifetime` | `30` | removed 2026-12-14 |
 
 #### Methods
 
-All three methods (`_run`, `_design`, `_cost`) just call `super().*`.
-`_cost` additionally calls `self._decorated_cost()` — the BioSTEAM hook
-that materializes the `@cost`-decorated correlation into actual purchase
-costs. Without that explicit call, the decorator parameters above would
-be inert.
+`_run`, `_design` and `_cost` all just call `super().*`. `_cost` does **not**
+call `self._decorated_cost()` — there is no decorator left to materialize
+(`cbp_reactor.py:841-844`); it only calls `super()._cost()`, which is where the
+disc-mill capital and power are set.
 
 **Edge cases / non-obvious behaviour.**
 
-- The disc mill is **double-accounted** if both the inherited auxiliary
-  cost (from `Consolidated_Bioprocessing._init`'s `self.auxiliary(...)`)
-  and the `@cost`-decorated mill are not deduplicated. In current usage,
-  only one path is active per build — but this is a known subtlety and
-  any future refactor must pick a single source of truth.
+- The double-accounting risk this section used to warn about was real and was
+  resolved on 2026-12-14 by deleting the decorator. There is now a single source
+  of truth: `Consolidated_Bioprocessing._cost`. The `Disc_Mill_Lynd` auxiliary
+  registered in `_init` still carries a `@cost` decorator, but BioSTEAM 2.44.3
+  never runs an auxiliary unit's own `_design`/`_cost`, so it contributes nothing.
 - Unit IDs follow the BioSTEAM convention `R337` (used everywhere in
   GSA/biorefinery code: `F.unit.R337`, `F.stream.cornstover` → `R337.ins`).
 
