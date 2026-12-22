@@ -457,13 +457,17 @@ class Consolidated_Bioprocessing_Units(Consolidated_Bioprocessing):
         # No additional action needed here.
 
 
-# Copy the inherited cost item so the power change applies only to these
-# reactor classes. Keep BioSTEAM's reference vessel size and volume scaling.
+# Copy the inherited cost items so these changes apply only to the CBP reactor
+# classes. The plant already includes a separate CIPpackage facility, so remove
+# BioSTEAM's reactor-level "Cleaning in place" item to avoid counting CIP
+# capital twice. Keep the agitator reference size and volume scaling.
 _agitator = Consolidated_Bioprocessing.cost_items['Agitators'].copy()
 _agitator.kW = (
     _process_defaults['cbp_agitation_power']['value']
     / _process_defaults['cbp_agitation_reference_vessels']['value']
 )
 for _reactor_class in (Consolidated_Bioprocessing, Consolidated_Bioprocessing_Units):
-    _reactor_class.cost_items = dict(_reactor_class.cost_items, Agitators=_agitator)
-del _reactor_class
+    _cost_items = dict(_reactor_class.cost_items, Agitators=_agitator)
+    _cost_items.pop('Cleaning in place', None)
+    _reactor_class.cost_items = _cost_items
+del _reactor_class, _cost_items
