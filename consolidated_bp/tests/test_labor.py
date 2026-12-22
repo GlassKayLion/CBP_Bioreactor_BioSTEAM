@@ -2,7 +2,10 @@ import math
 import unittest
 
 from consolidated_bp.config import load_parameters
-from consolidated_bp.labor import estimate_operating_labor
+from consolidated_bp.labor import (
+    estimate_operating_labor,
+    labor_operators_by_msp_section,
+)
 
 
 class LaborEstimationTests(unittest.TestCase):
@@ -37,6 +40,22 @@ class LaborEstimationTests(unittest.TestCase):
             estimate.capacity_dmt_per_day,
             feedstock["total_flow_dry"]["value"],
         )
+
+    def test_msp_labor_allocation_comes_from_seider_classifications(self):
+        operators = labor_operators_by_msp_section()
+
+        self.assertEqual(
+            operators,
+            {
+                "Feed and pasteurization": 3,
+                "CBP fermentation": 2,
+                "Distillation and purification": 2,
+                "Pellet production": 3,
+                "Wastewater treatment": 2,
+                "Utilities and facilities": 6,
+            },
+        )
+        self.assertEqual(sum(operators.values()), 18)
 
 
 if __name__ == "__main__":

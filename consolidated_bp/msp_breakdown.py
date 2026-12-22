@@ -15,6 +15,8 @@ from typing import Iterable, Mapping
 import numpy as np
 import pandas as pd
 
+from consolidated_bp.labor import labor_operators_by_msp_section
+
 
 GALLONS_PER_CUBIC_METER = 264.172052358
 
@@ -118,6 +120,26 @@ def _product_msp_usd_per_gal(tea, product) -> float:
     return price_usd_per_kg * density_kg_per_m3 / GALLONS_PER_CUBIC_METER
 
 
+def _allocate_fixed_operating_costs(tea, installed_fraction, operator_fraction):
+    """Allocate FOC components using their appropriate section drivers."""
+    labor_with_burden = (
+        tea.labor_cost * (1.0 + tea.labor_burden) * operator_fraction
+    )
+    maintenance = (
+        tea.ISBL_installed_equipment_cost
+        * tea.maintenance
+        * installed_fraction
+    )
+    property_insurance = tea.FCI * tea.property_insurance * installed_fraction
+    fixed_costs = labor_with_burden + maintenance + property_insurance
+    if not np.isclose(fixed_costs.sum(), tea.FOC, rtol=1e-10, atol=1e-6):
+        raise RuntimeError(
+            "Allocated labor, maintenance, and property insurance do not "
+            "reconcile to the TEA fixed operating cost."
+        )
+    return fixed_costs, labor_with_burden, maintenance, property_insurance
+
+
 def calculate_msp_breakdown(
     *,
     system,
@@ -128,6 +150,7 @@ def calculate_msp_breakdown(
     fallback_section: str = "Utilities and facilities",
     feedstock_label: str = "Feedstock",
     msp_usd_per_gal: float | None = None,
+    labor_operator_counts: Mapping[str, float] | None = None,
 ) -> MSPBreakdown:
     """Calculate an MSP breakdown by process section.
 
@@ -153,13 +176,19 @@ def calculate_msp_breakdown(
         Optional externally calculated MSP. If omitted, ``tea.solve_price`` is
         called and the resulting USD/kg value is converted using product
         density. Supply an unrounded value when overriding it.
+    labor_operator_counts:
+        Reference operators per shift by MSP process-section name. If omitted,
+        the documented Seider classifications in ``parameters/labor.yaml``
+        are used. The counts define section shares, so their common Wessel
+        capacity-scaling factor cancels from the allocation.
 
     Notes
     -----
     The residual needed to reconcile operating costs and co-product credits to
     the discounted-cash-flow MSP is labelled capital / financing / taxes and
-    allocated according to installed-equipment-cost share. Fixed costs use the
-    same allocation basis.
+    allocated according to installed-equipment-cost share. Within fixed costs,
+    labor and burden are allocated by operator share; maintenance and property
+    insurance are allocated by installed-equipment-cost share.
     """
     sections, unit_section = _prepare_sections(
         system, section_units, fallback_section
@@ -227,7 +256,36 @@ def calculate_msp_breakdown(
                 stream.cost * operating_hours
             )
 
-    fixed_costs = tea.FOC * installed_fraction
+    if labor_operator_counts is None:
+        labor_operator_counts = labor_operators_by_msp_section()
+    unknown_labor_sections = set(labor_operator_counts).difference(section_names)
+    if unknown_labor_sections:
+        unknown = ", ".join(sorted(unknown_labor_sections))
+        raise ValueError(
+            "Labor allocation contains sections absent from section_units: "
+            f"{unknown}."
+        )
+    reference_operators = np.array(
+        [labor_operator_counts.get(name, 0.0) for name in section_names],
+        dtype=float,
+    )
+    if not np.all(np.isfinite(reference_operators)) or np.any(reference_operators < 0.0):
+        raise ValueError("Labor operator counts must be finite and nonnegative.")
+    total_reference_operators = reference_operators.sum()
+    if total_reference_operators <= 0.0:
+        raise ValueError("Labor operator counts must have a positive total.")
+    operator_fraction = reference_operators / total_reference_operators
+
+    (
+        fixed_costs,
+        labor_with_burden,
+        maintenance,
+        property_insurance,
+    ) = _allocate_fixed_operating_costs(
+        tea,
+        installed_fraction,
+        operator_fraction,
+    )
     annual_product_gal = (
         float(product.F_vol) * GALLONS_PER_CUBIC_METER * operating_hours
     )
@@ -277,18 +335,12 @@ def calculate_msp_breakdown(
     section_costs["net_contribution_usd_per_gal"] = costs_per_gal.sum(axis=0)
     section_costs["installed_equipment_cost_usd"] = installed_cost
     section_costs["plant_installed_cost_share_pct"] = installed_fraction * 100.0
+    section_costs["reference_operators_per_shift"] = reference_operators
+    section_costs["labor_operator_share_pct"] = operator_fraction * 100.0
     section_costs["allocated_fixed_cost_usd_per_year"] = fixed_costs
-    section_costs["allocated_labor_with_burden_usd_per_year"] = (
-        tea.labor_cost * (1.0 + tea.labor_burden) * installed_fraction
-    )
-    section_costs["allocated_maintenance_usd_per_year"] = (
-        tea.ISBL_installed_equipment_cost
-        * tea.maintenance
-        * installed_fraction
-    )
-    section_costs["allocated_property_insurance_usd_per_year"] = (
-        tea.FCI * tea.property_insurance * installed_fraction
-    )
+    section_costs["allocated_labor_with_burden_usd_per_year"] = labor_with_burden
+    section_costs["allocated_maintenance_usd_per_year"] = maintenance
+    section_costs["allocated_property_insurance_usd_per_year"] = property_insurance
     section_costs.attrs["category_columns"] = category_columns
     section_costs.attrs["category_labels"] = category_labels
     section_costs.attrs["fallback_section"] = fallback_section

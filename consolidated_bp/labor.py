@@ -63,6 +63,39 @@ def _reference_operators_per_shift(parameters):
     return total
 
 
+def labor_operators_by_msp_section(parameters=None):
+    """Return reference operators/shift grouped by MSP process section.
+
+    The capacity scaling applies equally to all process areas, so these
+    reference operator counts also define each section's share of total direct
+    labor and labor burden at every modeled capacity.
+    """
+    if parameters is None:
+        parameters = load_parameters("labor.yaml")["operating_labor"]["value"]
+
+    requirements = parameters["labor_requirements"]
+    operators_by_section = {}
+    for name, section in parameters["process_sections"].items():
+        try:
+            msp_section = section["msp_section"]
+            operators = requirements[section["operation"]][section["processing"]]
+        except KeyError as error:
+            raise ValueError(
+                f"Incomplete labor-to-MSP mapping for process section {name!r}."
+            ) from error
+        number_of_sections = section.get("number_of_sections", 1)
+        if number_of_sections <= 0 or int(number_of_sections) != number_of_sections:
+            raise ValueError(
+                f"Labor section {name!r} must have a positive integer "
+                f"number_of_sections; received {number_of_sections!r}."
+            )
+        operators_by_section[msp_section] = (
+            operators_by_section.get(msp_section, 0)
+            + operators * int(number_of_sections)
+        )
+    return operators_by_section
+
+
 def estimate_operating_labor(capacity_dmt_per_day=None, parameters=None):
     """Estimate direct operating labor from dry feedstock capacity.
 
@@ -142,4 +175,8 @@ def estimate_operating_labor(capacity_dmt_per_day=None, parameters=None):
     )
 
 
-__all__ = ("LaborEstimate", "estimate_operating_labor")
+__all__ = (
+    "LaborEstimate",
+    "estimate_operating_labor",
+    "labor_operators_by_msp_section",
+)

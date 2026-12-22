@@ -30,31 +30,38 @@ operating_labor:
         operation: continuous_operation
         processing: solids_processing
         number_of_sections: 1
+        msp_section: "Feed and pasteurization"
       consolidated_bioprocessing:
         operation: continuous_operation
         processing: solids_fluids_processing
         number_of_sections: 1
+        msp_section: "CBP fermentation"
       distillation_and_purification:
         operation: continuous_operation
         processing: solids_fluids_processing
         number_of_sections: 1
+        msp_section: "Distillation and purification"
       pellet_production:
         operation: continuous_operation
         processing: solids_processing
         number_of_sections: 1
+        msp_section: "Pellet production"
       wastewater_treatment:
         operation: continuous_operation
         processing: solids_fluids_processing
         number_of_sections: 1
+        msp_section: "Wastewater treatment"
       gas_boiler_turbogenerator:
         operation: continuous_operation
         processing: fluids_processing
         number_of_sections: 1
+        msp_section: "Utilities and facilities"
       utilities_and_facilities:
         operation: continuous_operation
         processing: fluids_processing
         number_of_sections: 5
         sections: [FWP, ADP, CWT, CIP, CHP]
+        msp_section: "Utilities and facilities"
 
     # Wessel relates labor hours per unit of production to plant capacity.
     # At a fixed operating schedule, labor hours are proportional to operators:
