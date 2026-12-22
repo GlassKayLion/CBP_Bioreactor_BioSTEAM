@@ -579,7 +579,9 @@ def create_cellulosic_ethanol_tea(sys, operating_days=330, duration=(2016, 2046)
         contingency=0.10,
         other_indirect_costs=0.10, 
         labor_cost=2.5e6,
-        labor_burden=0.90,
+        # EPA Air Pollution Control Cost Manual (7th ed., Section 2.6.5.7):
+        # https://www.epa.gov/sites/default/files/2017-12/documents/epaccmcostestimationmethodchapter_7thedition_2017.pdf
+        labor_burden=0.60,
         property_insurance=0.007, 
         maintenance=0.03,
         steam_power_depreciation='MACRS20',
@@ -635,7 +637,11 @@ def foc_table(teas, names=None, dataframe=True):
     ISBL = np.array([i.ISBL_installed_equipment_cost / 1e6 for i in teas])
     labor_cost = np.array([i.labor_cost / 1e6 for i in teas])
     accounting.entry('Labor salary', labor_cost)
-    accounting.entry('Labor burden', tea.labor_burden * labor_cost, '90% of labor salary')
+    accounting.entry(
+        'Labor burden',
+        tea.labor_burden * labor_cost,
+        f'{tea.labor_burden:.0%} of labor salary',
+    )
     accounting.entry('Maintenance', tea.maintenance * ISBL, f'{tea.maintenance:.1%} of ISBL')
     accounting.entry('Property insurance', tea.property_insurance * ISBL, f'{tea.property_insurance:.1%} of ISBL')
     return accounting.table() if dataframe else accounting

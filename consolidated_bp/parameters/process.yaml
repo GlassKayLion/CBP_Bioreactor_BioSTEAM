@@ -90,7 +90,7 @@ cbp_reactor_temperature:
 
 
 cbp_reactor_turnaround_time:
-  value: 9
+  value: 24
   metadata:
     description: "Time required to unload and clean one CBP batch reactor"
     units: hr
