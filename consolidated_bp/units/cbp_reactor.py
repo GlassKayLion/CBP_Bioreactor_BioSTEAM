@@ -87,6 +87,8 @@ class Disc_Mill_Lynd(bst.Unit):
         self.design_results['Flow rate'] = self.ins[0].F_mass  # kg/hr, all phases
 
 
+@cost('Flow rate', 'CBP feed pump', units='m3/hr', cost=47200, CE=522,
+      n=0.8, S=77.22216, kW=30, BM=2.3)
 class Consolidated_Bioprocessing(bst.BatchBioreactor):
     """
 CONSOLIDATED BIOPROCESSING REACTOR
@@ -386,7 +388,6 @@ Design parameters:
         Design['Loading time'] = tau_load
         Design['Total dead time'] = tau_turnaround
         Design['Number of reactors'] = N
-        Design['Recirculation flow rate'] = flow_rate / N
         duty = self.Hnet
         Design['Reactor duty'] = duty
         self.add_heat_utility(duty, self.T)
@@ -460,7 +461,9 @@ class Consolidated_Bioprocessing_Units(Consolidated_Bioprocessing):
 # Copy the inherited cost items so these changes apply only to the CBP reactor
 # classes. The plant already includes a separate CIPpackage facility, so remove
 # BioSTEAM's reactor-level "Cleaning in place" item to avoid counting CIP
-# capital twice. Keep the agitator reference size and volume scaling.
+# capital twice. Replace the inherited bank of per-reactor recirculation pumps
+# with the single full-flow CBP feed pump defined above. Keep the agitator
+# reference size and volume scaling.
 _agitator = Consolidated_Bioprocessing.cost_items['Agitators'].copy()
 _agitator.kW = (
     _process_defaults['cbp_agitation_power']['value']
@@ -469,5 +472,6 @@ _agitator.kW = (
 for _reactor_class in (Consolidated_Bioprocessing, Consolidated_Bioprocessing_Units):
     _cost_items = dict(_reactor_class.cost_items, Agitators=_agitator)
     _cost_items.pop('Cleaning in place', None)
+    _cost_items.pop('Recirculation pumps', None)
     _reactor_class.cost_items = _cost_items
 del _reactor_class, _cost_items
