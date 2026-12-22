@@ -96,19 +96,19 @@ single vessel, eliminating separate pretreatment and enzymatic hydrolysis1.
 
 Design parameters:
     days      Batch residence time [days]; Lynd et al[1], Table S.2
-    tau_load  Loading time [hr]; user-specified in process.yaml
-    tau_0     Cleaning and unloading time [hr]; user-specified in process.yaml
-    Vol       Maximum individual vessel volume [m³] (~1,000,000 gal);
+    tau_0     Total turnaround time [hr], including loading, unloading, and
+              cleaning; assumed to be 24 hr
+    Vol       Individual vessel volume [m³] (~1,000,000 gal);
               Humbird et al[2], Appendix A, Area 300 equipment list.
-              N=None: this class sizes the vessel count from the batch schedule.
+              N=None: this class sizes the vessel count from the vessel volume,
+              feed flow, and batch schedule.
     Temp      Operating temperature [K] (55°C); Kubis & Lynd 2023
     V_wf      Working volume fraction; BioSTEAM default3 / Humbird et al[2]"""
     V_wf = 0.80
     _N_ins = 3   # ins[0]: mixed slurry; ins[1]: Urea; ins[2]: CSL
     _ins_size_is_fixed = False
     days = _process_defaults['cbp_reaction_time']['value']
-    tau_load = _process_defaults['cbp_reactor_loading_time']['value']
-    tau_0 = _process_defaults['cbp_reactor_cleaning_time']['value']
+    tau_0 = _process_defaults['cbp_reactor_turnaround_time']['value']
     Vol = _process_defaults['cbp_reactor_max_vol']['value']
     Temp = _process_defaults['cbp_reactor_temperature']['value']
     _units = {
@@ -338,35 +338,41 @@ Design parameters:
                 rxn_i.X = original_X
 
     def _design(self):
-        # User-specified batch schedule from process.yaml. Feed is continuous
-        # and fills one reactor at a time, so the working batch volume is
-        # flow_rate * tau_load. Reactors start at tau_load intervals. The
-        # ceiling provides enough vessels for loading, reaction, and cleaning;
-        # any excess cycle capacity is idle time before the vessel is refilled.
+        # Vessel volume is the independent sizing input. Feed is continuous and
+        # fills one reactor at a time, so loading time is the usable (working)
+        # vessel volume divided by the feed volumetric flow. The 24-hr
+        # turnaround includes loading, unloading, and cleaning; it is therefore
+        # added to reaction time only once when determining the vessel cycle.
         Design = self.design_results
         vap, liq, *_ = self._outs
         flow_rate = liq.F_vol
-        tau_load = self.tau_load
+        reactor_volume = self.V_max
         tau_reaction = self.tau
-        tau_cleaning = self.tau_0
-        if tau_load <= 0:
-            raise ValueError(f"{self.ID}: CBP loading time must be positive")
-
-        working_volume = flow_rate * tau_load
-        reactor_volume = working_volume / self.V_wf
-        if self.V_max and reactor_volume > self.V_max:
+        tau_turnaround = self.tau_0
+        if flow_rate <= 0:
             raise ValueError(
-                f"{self.ID}: the {tau_load:g}-hr loading time requires a "
-                f"{reactor_volume:,.1f} m3 reactor, exceeding the configured "
-                f"maximum of {self.V_max:,.1f} m3"
+                f"{self.ID}: CBP feed volumetric flow rate must be positive"
+            )
+        if reactor_volume is None or reactor_volume <= 0:
+            raise ValueError(f"{self.ID}: CBP reactor volume must be positive")
+
+        working_volume = reactor_volume * self.V_wf
+        tau_load = working_volume / flow_rate
+        if tau_load > tau_turnaround:
+            raise ValueError(
+                f"{self.ID}: loading a {reactor_volume:,.1f} m3 reactor at "
+                f"{flow_rate:,.1f} m3/hr requires {tau_load:.1f} hr, exceeding "
+                f"the {tau_turnaround:g}-hr total turnaround time"
             )
 
-        minimum_N = ceil((tau_load + tau_reaction + tau_cleaning) / tau_load)
+        batch_time = tau_reaction + tau_turnaround
+        minimum_N = ceil(batch_time / tau_load)
         N = self._N if self._N is not None else max(self.Nmin, minimum_N)
         if N < minimum_N:
             raise ValueError(
-                f"{self.ID}: {N} reactors cannot support a {tau_load:g}-hr "
-                f"loading interval; at least {minimum_N} are required"
+                f"{self.ID}: {N} reactors cannot support a {tau_load:.2f}-hr "
+                f"loading interval and {batch_time:g}-hr batch cycle; at least "
+                f"{minimum_N} are required"
             )
         if N > self.Nmax:
             raise ValueError(
@@ -376,8 +382,9 @@ Design parameters:
 
         Design['Flow rate'] = flow_rate
         Design['Reactor volume'] = reactor_volume
-        Design['Batch time'] = tau_load + tau_reaction + tau_cleaning
+        Design['Batch time'] = batch_time
         Design['Loading time'] = tau_load
+        Design['Total dead time'] = tau_turnaround
         Design['Number of reactors'] = N
         Design['Recirculation flow rate'] = flow_rate / N
         duty = self.Hnet

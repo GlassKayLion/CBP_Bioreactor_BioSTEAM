@@ -29,13 +29,13 @@ COST_CATEGORIES = (
 )
 
 CATEGORY_COLORS = (
-    "#8c5d83",
+    "#8a5c80",
+    "#e7ca60",
     "#bf9fb9",
     "#73aba7",
-    "#a06336",
-    "#e7ca60",
-    "#97acc8",
-    "#ce5651",
+    "#d87874",
+    "#8aa2c1",
+    "#8d6f5c",
 )
 
 

@@ -88,19 +88,9 @@ cbp_reactor_temperature:
     units: K
     source: "Kubis & Lynd 2023, Scenario II"
 
-cbp_reactor_loading_time:
-  value: 7
-  metadata:
-    description: "Time required to fill one CBP batch reactor"
-    units: hr
-    source: "N/A - assumed"
-    notes: >-
-      Assumes the continuous CBP feed is directed into one reactor at a time
-      at the reactor feed volumetric flow rate. The working batch volume is
-      therefore the volumetric flow rate multiplied by this loading time.
 
-cbp_reactor_cleaning_time:
-  value: 24
+cbp_reactor_turnaround_time:
+  value: 9
   metadata:
     description: "Time required to unload and clean one CBP batch reactor"
     units: hr

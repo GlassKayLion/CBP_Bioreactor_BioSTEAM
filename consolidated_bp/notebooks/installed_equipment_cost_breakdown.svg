@@ -1,0 +1,692 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1087.634512pt" height="581.44415pt" viewBox="0 0 1087.634512 581.44415" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-21T18:11:21.217257</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 581.44415 
+L 1087.634512 581.44415 
+L 1087.634512 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 43.634512 336.92977 
+L 1080.434512 336.92977 
+L 1080.434512 11.20415 
+L 43.634512 11.20415 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1"/>
+     <g id="text_1">
+      <text style="font-weight: 700; font-size: 11px; font-family: 'Arial'" transform="translate(149.093809 353.762534)">Feed and</text>
+      <text style="font-weight: 700; font-size: 11px; font-family: 'Arial'" transform="translate(135.953965 365.734702)">pasteurization</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_2"/>
+     <g id="text_2">
+      <text style="font-weight: 700; font-size: 11px; font-family: 'Arial'" transform="translate(420.821777 353.762534)">CBP</text>
+      <text style="font-weight: 700; font-size: 11px; font-family: 'Arial'" transform="translate(399.127715 365.734702)">fermentation</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_3"/>
+     <g id="text_3">
+      <text style="font-weight: 700; font-size: 11px; font-family: 'Arial'" transform="translate(661.272793 353.762534)">Wastewater</text>
+      <text style="font-weight: 700; font-size: 11px; font-family: 'Arial'" transform="translate(666.574277 365.734702)">treatment</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_4"/>
+     <g id="text_4">
+      <text style="font-weight: 700; font-size: 11px; font-family: 'Arial'" transform="translate(919.66584 353.762534)">Utilities and</text>
+      <text style="font-weight: 700; font-size: 11px; font-family: 'Arial'" transform="translate(928.825918 365.734702)">facilities</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_5">
+      <path d="M 43.634512 336.92977 
+L 1080.434512 336.92977 
+" clip-path="url(#p584653d33a)" style="fill: none; stroke: #d9d9d9; stroke-opacity: 0.6; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_6"/>
+     <g id="text_5">
+      <text style="font-size: 11px; font-family: 'Arial'; text-anchor: end" x="35.634512" y="340.933921" transform="rotate(-0 35.634512 340.933921)">0</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_7">
+      <path d="M 43.634512 290.397539 
+L 1080.434512 290.397539 
+" clip-path="url(#p584653d33a)" style="fill: none; stroke: #d9d9d9; stroke-opacity: 0.6; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_8"/>
+     <g id="text_6">
+      <text style="font-size: 11px; font-family: 'Arial'; text-anchor: end" x="35.634512" y="294.401689" transform="rotate(-0 35.634512 294.401689)">10</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_9">
+      <path d="M 43.634512 243.865307 
+L 1080.434512 243.865307 
+" clip-path="url(#p584653d33a)" style="fill: none; stroke: #d9d9d9; stroke-opacity: 0.6; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_10"/>
+     <g id="text_7">
+      <text style="font-size: 11px; font-family: 'Arial'; text-anchor: end" x="35.634512" y="247.869458" transform="rotate(-0 35.634512 247.869458)">20</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_11">
+      <path d="M 43.634512 197.333076 
+L 1080.434512 197.333076 
+" clip-path="url(#p584653d33a)" style="fill: none; stroke: #d9d9d9; stroke-opacity: 0.6; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_12"/>
+     <g id="text_8">
+      <text style="font-size: 11px; font-family: 'Arial'; text-anchor: end" x="35.634512" y="201.337226" transform="rotate(-0 35.634512 201.337226)">30</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_13">
+      <path d="M 43.634512 150.800845 
+L 1080.434512 150.800845 
+" clip-path="url(#p584653d33a)" style="fill: none; stroke: #d9d9d9; stroke-opacity: 0.6; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_14"/>
+     <g id="text_9">
+      <text style="font-size: 11px; font-family: 'Arial'; text-anchor: end" x="35.634512" y="154.804995" transform="rotate(-0 35.634512 154.804995)">40</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_15">
+      <path d="M 43.634512 104.268613 
+L 1080.434512 104.268613 
+" clip-path="url(#p584653d33a)" style="fill: none; stroke: #d9d9d9; stroke-opacity: 0.6; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_16"/>
+     <g id="text_10">
+      <text style="font-size: 11px; font-family: 'Arial'; text-anchor: end" x="35.634512" y="108.272764" transform="rotate(-0 35.634512 108.272764)">50</text>
+     </g>
+    </g>
+    <g id="ytick_7">
+     <g id="line2d_17">
+      <path d="M 43.634512 57.736382 
+L 1080.434512 57.736382 
+" clip-path="url(#p584653d33a)" style="fill: none; stroke: #d9d9d9; stroke-opacity: 0.6; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_18"/>
+     <g id="text_11">
+      <text style="font-size: 11px; font-family: 'Arial'; text-anchor: end" x="35.634512" y="61.740532" transform="rotate(-0 35.634512 61.740532)">60</text>
+     </g>
+    </g>
+    <g id="ytick_8">
+     <g id="line2d_19">
+      <path d="M 43.634512 11.20415 
+L 1080.434512 11.20415 
+" clip-path="url(#p584653d33a)" style="fill: none; stroke: #d9d9d9; stroke-opacity: 0.6; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_20"/>
+     <g id="text_12">
+      <text style="font-size: 11px; font-family: 'Arial'; text-anchor: end" x="35.634512" y="15.208301" transform="rotate(-0 35.634512 15.208301)">70</text>
+     </g>
+    </g>
+    <g id="text_13">
+     <text style="font-size: 13px; font-family: 'Arial'; text-anchor: middle" x="16.664355" y="174.06696" transform="rotate(-90 16.664355 174.06696)">Installed equipment cost (million USD)</text>
+    </g>
+   </g>
+   <g id="patch_3">
+    <path d="M 95.474512 336.92977 
+L 250.994512 336.92977 
+L 250.994512 165.818797 
+L 95.474512 165.818797 
+z
+" clip-path="url(#p584653d33a)" style="fill: #b07aa1"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 95.474512 165.818797 
+L 250.994512 165.818797 
+L 250.994512 159.762856 
+L 95.474512 159.762856 
+z
+" clip-path="url(#p584653d33a)" style="fill: #76b7b2"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 95.474512 159.762856 
+L 250.994512 159.762856 
+L 250.994512 157.824815 
+L 95.474512 157.824815 
+z
+" clip-path="url(#p584653d33a)" style="fill: #e15759"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 95.474512 157.824815 
+L 250.994512 157.824815 
+L 250.994512 156.795165 
+L 95.474512 156.795165 
+z
+" clip-path="url(#p584653d33a)" style="fill: #f28e2b"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 95.474512 156.795165 
+L 250.994512 156.795165 
+L 250.994512 155.919008 
+L 95.474512 155.919008 
+z
+" clip-path="url(#p584653d33a)" style="fill: #59a14f"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 95.474512 155.919008 
+L 250.994512 155.919008 
+L 250.994512 155.450746 
+L 95.474512 155.450746 
+z
+" clip-path="url(#p584653d33a)" style="fill: #edc948"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 95.474512 155.450746 
+L 250.994512 155.450746 
+L 250.994512 155.157222 
+L 95.474512 155.157222 
+z
+" clip-path="url(#p584653d33a)" style="fill: #4e79a7"/>
+   </g>
+   <g id="text_14">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'Arial'; text-anchor: middle" x="173.234512" y="147.768159" transform="rotate(-0 173.234512 147.768159)">$39.06M</text>
+   </g>
+   <g id="patch_10">
+    <path d="M 354.674512 336.92977 
+L 510.194512 336.92977 
+L 510.194512 57.405614 
+L 354.674512 57.405614 
+z
+" clip-path="url(#p584653d33a)" style="fill: #b07aa1"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 354.674512 57.405614 
+L 510.194512 57.405614 
+L 510.194512 48.049287 
+L 354.674512 48.049287 
+z
+" clip-path="url(#p584653d33a)" style="fill: #76b7b2"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 354.674512 48.049287 
+L 510.194512 48.049287 
+L 510.194512 44.344923 
+L 354.674512 44.344923 
+z
+" clip-path="url(#p584653d33a)" style="fill: #e15759"/>
+   </g>
+   <g id="text_15">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'Arial'; text-anchor: middle" x="432.434512" y="36.95586" transform="rotate(-0 432.434512 36.95586)">$62.88M</text>
+   </g>
+   <g id="patch_13">
+    <path d="M 613.874512 336.92977 
+L 769.394512 336.92977 
+L 769.394512 259.030188 
+L 613.874512 259.030188 
+z
+" clip-path="url(#p584653d33a)" style="fill: #b07aa1"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 613.874512 259.030188 
+L 769.394512 259.030188 
+L 769.394512 195.596182 
+L 613.874512 195.596182 
+z
+" clip-path="url(#p584653d33a)" style="fill: #76b7b2"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 613.874512 195.596182 
+L 769.394512 195.596182 
+L 769.394512 172.648987 
+L 613.874512 172.648987 
+z
+" clip-path="url(#p584653d33a)" style="fill: #e15759"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 613.874512 172.648987 
+L 769.394512 172.648987 
+L 769.394512 166.857089 
+L 613.874512 166.857089 
+z
+" clip-path="url(#p584653d33a)" style="fill: #f28e2b"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 613.874512 166.857089 
+L 769.394512 166.857089 
+L 769.394512 165.423618 
+L 613.874512 165.423618 
+z
+" clip-path="url(#p584653d33a)" style="fill: #59a14f"/>
+   </g>
+   <g id="patch_18">
+    <path d="M 613.874512 165.423618 
+L 769.394512 165.423618 
+L 769.394512 165.125286 
+L 613.874512 165.125286 
+z
+" clip-path="url(#p584653d33a)" style="fill: #edc948"/>
+   </g>
+   <g id="text_16">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'Arial'; text-anchor: middle" x="691.634512" y="157.736223" transform="rotate(-0 691.634512 157.736223)">$36.92M</text>
+   </g>
+   <g id="patch_19">
+    <path d="M 873.074512 336.92977 
+L 1028.594512 336.92977 
+L 1028.594512 231.20391 
+L 873.074512 231.20391 
+z
+" clip-path="url(#p584653d33a)" style="fill: #b07aa1"/>
+   </g>
+   <g id="patch_20">
+    <path d="M 873.074512 231.20391 
+L 1028.594512 231.20391 
+L 1028.594512 220.722898 
+L 873.074512 220.722898 
+z
+" clip-path="url(#p584653d33a)" style="fill: #76b7b2"/>
+   </g>
+   <g id="patch_21">
+    <path d="M 873.074512 220.722898 
+L 1028.594512 220.722898 
+L 1028.594512 212.530103 
+L 873.074512 212.530103 
+z
+" clip-path="url(#p584653d33a)" style="fill: #e15759"/>
+   </g>
+   <g id="patch_22">
+    <path d="M 873.074512 212.530103 
+L 1028.594512 212.530103 
+L 1028.594512 206.153278 
+L 873.074512 206.153278 
+z
+" clip-path="url(#p584653d33a)" style="fill: #f28e2b"/>
+   </g>
+   <g id="patch_23">
+    <path d="M 873.074512 206.153278 
+L 1028.594512 206.153278 
+L 1028.594512 201.418253 
+L 873.074512 201.418253 
+z
+" clip-path="url(#p584653d33a)" style="fill: #59a14f"/>
+   </g>
+   <g id="patch_24">
+    <path d="M 873.074512 201.418253 
+L 1028.594512 201.418253 
+L 1028.594512 197.059002 
+L 873.074512 197.059002 
+z
+" clip-path="url(#p584653d33a)" style="fill: #edc948"/>
+   </g>
+   <g id="patch_25">
+    <path d="M 873.074512 197.059002 
+L 1028.594512 197.059002 
+L 1028.594512 194.385431 
+L 873.074512 194.385431 
+z
+" clip-path="url(#p584653d33a)" style="fill: #4e79a7"/>
+   </g>
+   <g id="patch_26">
+    <path d="M 873.074512 194.385431 
+L 1028.594512 194.385431 
+L 1028.594512 191.77718 
+L 873.074512 191.77718 
+z
+" clip-path="url(#p584653d33a)" style="fill: #ff9da7"/>
+   </g>
+   <g id="patch_27">
+    <path d="M 873.074512 191.77718 
+L 1028.594512 191.77718 
+L 1028.594512 190.502419 
+L 873.074512 190.502419 
+z
+" clip-path="url(#p584653d33a)" style="fill: #9c755f"/>
+   </g>
+   <g id="patch_28">
+    <path d="M 873.074512 190.502419 
+L 1028.594512 190.502419 
+L 1028.594512 189.653483 
+L 873.074512 189.653483 
+z
+" clip-path="url(#p584653d33a)" style="fill: #bab0ac"/>
+   </g>
+   <g id="text_17">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'Arial'; text-anchor: middle" x="950.834512" y="182.26442" transform="rotate(-0 950.834512 182.26442)">$31.65M</text>
+   </g>
+  </g>
+  <g id="axes_2">
+   <g id="legend_1">
+    <g id="patch_29">
+     <path d="M 47.634512 401.065225 
+L 63.634512 401.065225 
+L 63.634512 392.115225 
+L 47.634512 392.115225 
+z
+" style="fill: #b07aa1"/>
+    </g>
+    <g id="text_18">
+     <text style="font-size: 10px; font-family: 'Arial'; text-anchor: start" x="69.634512" y="400.015225" transform="rotate(-0 69.634512 400.015225)">Feedstock handling: $36.77M</text>
+    </g>
+    <g id="patch_30">
+     <path d="M 47.634512 418.069912 
+L 63.634512 418.069912 
+L 63.634512 409.119912 
+L 47.634512 409.119912 
+z
+" style="fill: #76b7b2"/>
+    </g>
+    <g id="text_19">
+     <text style="font-size: 10px; font-family: 'Arial'; text-anchor: start" x="69.634512" y="417.019912" transform="rotate(-0 69.634512 417.019912)">Steam compressor: $1.30M</text>
+    </g>
+    <g id="patch_31">
+     <path d="M 47.634512 435.074404 
+L 63.634512 435.074404 
+L 63.634512 426.124404 
+L 47.634512 426.124404 
+z
+" style="fill: #e15759"/>
+    </g>
+    <g id="text_20">
+     <text style="font-size: 10px; font-family: 'Arial'; text-anchor: start" x="69.634512" y="434.024404" transform="rotate(-0 69.634512 434.024404)">Pasteurization tank: $0.42M</text>
+    </g>
+    <g id="patch_32">
+     <path d="M 47.634512 452.078897 
+L 63.634512 452.078897 
+L 63.634512 443.128897 
+L 47.634512 443.128897 
+z
+" style="fill: #f28e2b"/>
+    </g>
+    <g id="text_21">
+     <text style="font-size: 10px; font-family: 'Arial'; text-anchor: start" x="69.634512" y="451.028897" transform="rotate(-0 69.634512 451.028897)">Heat exchanger (H103): $0.22M</text>
+    </g>
+    <g id="patch_33">
+     <path d="M 47.634512 469.083584 
+L 63.634512 469.083584 
+L 63.634512 460.133584 
+L 47.634512 460.133584 
+z
+" style="fill: #59a14f"/>
+    </g>
+    <g id="text_22">
+     <text style="font-size: 10px; font-family: 'Arial'; text-anchor: start" x="69.634512" y="468.033584" transform="rotate(-0 69.634512 468.033584)">Heat exchanger (H101): $0.19M</text>
+    </g>
+    <g id="patch_34">
+     <path d="M 47.634512 486.088272 
+L 63.634512 486.088272 
+L 63.634512 477.138272 
+L 47.634512 477.138272 
+z
+" style="fill: #edc948"/>
+    </g>
+    <g id="text_23">
+     <text style="font-size: 10px; font-family: 'Arial'; text-anchor: start" x="69.634512" y="485.038272" transform="rotate(-0 69.634512 485.038272)">Heat exchanger (H102): $0.10M</text>
+    </g>
+    <g id="patch_35">
+     <path d="M 47.634512 503.092959 
+L 63.634512 503.092959 
+L 63.634512 494.142959 
+L 47.634512 494.142959 
+z
+" style="fill: #4e79a7"/>
+    </g>
+    <g id="text_24">
+     <text style="font-size: 10px; font-family: 'Arial'; text-anchor: start" x="69.634512" y="502.042959" transform="rotate(-0 69.634512 502.042959)">Pump: $0.06M</text>
+    </g>
+   </g>
+  </g>
+  <g id="axes_3">
+   <g id="legend_2">
+    <g id="patch_36">
+     <path d="M 313.968457 401.065225 
+L 329.968457 401.065225 
+L 329.968457 392.115225 
+L 313.968457 392.115225 
+z
+" style="fill: #b07aa1"/>
+    </g>
+    <g id="text_25">
+     <text style="font-size: 10px; font-family: 'Arial'; text-anchor: start" x="335.968457" y="400.015225" transform="rotate(-0 335.968457 400.015225)">CBP fermentation units: $60.07M</text>
+    </g>
+    <g id="patch_37">
+     <path d="M 313.968457 418.069717 
+L 329.968457 418.069717 
+L 329.968457 409.119717 
+L 313.968457 409.119717 
+z
+" style="fill: #76b7b2"/>
+    </g>
+    <g id="text_26">
+     <text style="font-size: 10px; font-family: 'Arial'; text-anchor: start" x="335.968457" y="417.019717" transform="rotate(-0 335.968457 417.019717)">Beer tank: $2.01M</text>
+    </g>
+    <g id="patch_38">
+     <path d="M 313.968457 435.074209 
+L 329.968457 435.074209 
+L 329.968457 426.124209 
+L 313.968457 426.124209 
+z
+" style="fill: #e15759"/>
+    </g>
+    <g id="text_27">
+     <text style="font-size: 10px; font-family: 'Arial'; text-anchor: start" x="335.968457" y="434.024209" transform="rotate(-0 335.968457 434.024209)">Vent scrubber: $0.80M</text>
+    </g>
+   </g>
+  </g>
+  <g id="axes_4">
+   <g id="legend_3">
+    <g id="patch_39">
+     <path d="M 580.302402 401.065225 
+L 596.302402 401.065225 
+L 596.302402 392.115225 
+L 580.302402 392.115225 
+z
+" style="fill: #b07aa1"/>
+    </g>
+    <g id="text_28">
+     <text style="font-size: 10px; font-family: 'Arial'; text-anchor: start" x="602.302402" y="400.015225" transform="rotate(-0 602.302402 400.015225)">Internal circulation reactor: $16.74M</text>
+    </g>
+    <g id="patch_40">
+     <path d="M 580.302402 418.069717 
+L 596.302402 418.069717 
+L 596.302402 409.119717 
+L 580.302402 409.119717 
+z
+" style="fill: #76b7b2"/>
+    </g>
+    <g id="text_29">
+     <text style="font-size: 10px; font-family: 'Arial'; text-anchor: start" x="602.302402" y="417.019717" transform="rotate(-0 602.302402 417.019717)">Reverse osmosis: $13.63M</text>
+    </g>
+    <g id="patch_41">
+     <path d="M 580.302402 435.074209 
+L 596.302402 435.074209 
+L 596.302402 426.124209 
+L 580.302402 426.124209 
+z
+" style="fill: #e15759"/>
+    </g>
+    <g id="text_30">
+     <text style="font-size: 10px; font-family: 'Arial'; text-anchor: start" x="602.302402" y="434.024209" transform="rotate(-0 602.302402 434.024209)">Polishing filter: $4.93M</text>
+    </g>
+    <g id="patch_42">
+     <path d="M 580.302402 452.078897 
+L 596.302402 452.078897 
+L 596.302402 443.128897 
+L 580.302402 443.128897 
+z
+" style="fill: #f28e2b"/>
+    </g>
+    <g id="text_31">
+     <text style="font-size: 10px; font-family: 'Arial'; text-anchor: start" x="602.302402" y="451.028897" transform="rotate(-0 602.302402 451.028897)">Anaerobic MBR: $1.24M</text>
+    </g>
+    <g id="patch_43">
+     <path d="M 580.302402 469.083389 
+L 596.302402 469.083389 
+L 596.302402 460.133389 
+L 580.302402 460.133389 
+z
+" style="fill: #59a14f"/>
+    </g>
+    <g id="text_32">
+     <text style="font-size: 10px; font-family: 'Arial'; text-anchor: start" x="602.302402" y="468.033389" transform="rotate(-0 602.302402 468.033389)">Sludge centrifuge: $0.31M</text>
+    </g>
+    <g id="patch_44">
+     <path d="M 580.302402 486.088076 
+L 596.302402 486.088076 
+L 596.302402 477.138076 
+L 580.302402 477.138076 
+z
+" style="fill: #edc948"/>
+    </g>
+    <g id="text_33">
+     <text style="font-size: 10px; font-family: 'Arial'; text-anchor: start" x="602.302402" y="485.038076" transform="rotate(-0 602.302402 485.038076)">Belt thickener: $0.06M</text>
+    </g>
+   </g>
+  </g>
+  <g id="axes_5">
+   <g id="legend_4">
+    <g id="patch_45">
+     <path d="M 846.636347 401.065225 
+L 862.636347 401.065225 
+L 862.636347 392.115225 
+L 846.636347 392.115225 
+z
+" style="fill: #b07aa1"/>
+    </g>
+    <g id="text_34">
+     <text style="font-size: 10px; font-family: 'Arial'; text-anchor: start" x="868.636347" y="400.015225" transform="rotate(-0 868.636347 400.015225)">Boiler turbogenerator: $22.72M</text>
+    </g>
+    <g id="patch_46">
+     <path d="M 846.636347 418.069912 
+L 862.636347 418.069912 
+L 862.636347 409.119912 
+L 846.636347 409.119912 
+z
+" style="fill: #76b7b2"/>
+    </g>
+    <g id="text_35">
+     <text style="font-size: 10px; font-family: 'Arial'; text-anchor: start" x="868.636347" y="417.019912" transform="rotate(-0 868.636347 417.019912)">Fire water tank: $2.25M</text>
+    </g>
+    <g id="patch_47">
+     <path d="M 846.636347 435.074404 
+L 862.636347 435.074404 
+L 862.636347 426.124404 
+L 846.636347 426.124404 
+z
+" style="fill: #e15759"/>
+    </g>
+    <g id="text_36">
+     <text style="font-size: 10px; font-family: 'Arial'; text-anchor: start" x="868.636347" y="434.024404" transform="rotate(-0 868.636347 434.024404)">CIP package: $1.76M</text>
+    </g>
+    <g id="patch_48">
+     <path d="M 846.636347 452.079092 
+L 862.636347 452.079092 
+L 862.636347 443.129092 
+L 846.636347 443.129092 
+z
+" style="fill: #f28e2b"/>
+    </g>
+    <g id="text_37">
+     <text style="font-size: 10px; font-family: 'Arial'; text-anchor: start" x="868.636347" y="451.029092" transform="rotate(-0 868.636347 451.029092)">Cooling tower: $1.37M</text>
+    </g>
+    <g id="patch_49">
+     <path d="M 846.636347 469.083779 
+L 862.636347 469.083779 
+L 862.636347 460.133779 
+L 846.636347 460.133779 
+z
+" style="fill: #59a14f"/>
+    </g>
+    <g id="text_38">
+     <text style="font-size: 10px; font-family: 'Arial'; text-anchor: start" x="868.636347" y="468.033779" transform="rotate(-0 868.636347 468.033779)">Chilled water package: $1.02M</text>
+    </g>
+    <g id="patch_50">
+     <path d="M 846.636347 486.088467 
+L 862.636347 486.088467 
+L 862.636347 477.138467 
+L 846.636347 477.138467 
+z
+" style="fill: #edc948"/>
+    </g>
+    <g id="text_39">
+     <text style="font-size: 10px; font-family: 'Arial'; text-anchor: start" x="868.636347" y="485.038467" transform="rotate(-0 868.636347 485.038467)">Heat exchanger network: $0.94M</text>
+    </g>
+    <g id="patch_51">
+     <path d="M 846.636347 503.093154 
+L 862.636347 503.093154 
+L 862.636347 494.143154 
+L 846.636347 494.143154 
+z
+" style="fill: #4e79a7"/>
+    </g>
+    <g id="text_40">
+     <text style="font-size: 10px; font-family: 'Arial'; text-anchor: start" x="868.636347" y="502.043154" transform="rotate(-0 868.636347 502.043154)">Process water center: $0.57M</text>
+    </g>
+    <g id="patch_52">
+     <path d="M 846.636347 520.097647 
+L 862.636347 520.097647 
+L 862.636347 511.147647 
+L 846.636347 511.147647 
+z
+" style="fill: #ff9da7"/>
+    </g>
+    <g id="text_41">
+     <text style="font-size: 10px; font-family: 'Arial'; text-anchor: start" x="868.636347" y="519.047647" transform="rotate(-0 868.636347 519.047647)">CBP cooler: $0.56M</text>
+    </g>
+    <g id="patch_53">
+     <path d="M 846.636347 537.102139 
+L 862.636347 537.102139 
+L 862.636347 528.152139 
+L 846.636347 528.152139 
+z
+" style="fill: #9c755f"/>
+    </g>
+    <g id="text_42">
+     <text style="font-size: 10px; font-family: 'Arial'; text-anchor: start" x="868.636347" y="536.052139" transform="rotate(-0 868.636347 536.052139)">Heat exchanger (H502): $0.27M</text>
+    </g>
+    <g id="patch_54">
+     <path d="M 846.636347 554.106826 
+L 862.636347 554.106826 
+L 862.636347 545.156826 
+L 846.636347 545.156826 
+z
+" style="fill: #bab0ac"/>
+    </g>
+    <g id="text_43">
+     <text style="font-size: 10px; font-family: 'Arial'; text-anchor: start" x="868.636347" y="553.056826" transform="rotate(-0 868.636347 553.056826)">Air distribution package: $0.18M</text>
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p584653d33a">
+   <rect x="43.634512" y="11.20415" width="1036.8" height="325.72562"/>
+  </clipPath>
+ </defs>
+</svg>

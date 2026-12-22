@@ -20,6 +20,10 @@ from consolidated_bp.units import (
 )
 
 from consolidated_bp.tea import create_cellulosic_ethanol_tea
+from consolidated_bp.cost_breakdown import (
+    calculate_cost_breakdown,
+    plot_cost_breakdown,
+)
 from consolidated_bp.systems.high_rate_wwt import (
     create_high_rate_wastewater_treatment_system,
 )
@@ -724,25 +728,3 @@ complete_sys.simulate()
 print(f'Total equipment purchase cost: ${complete_sys.purchase_cost:,.0f}')
 print(f'Total equipment installed cost: ${complete_sys.installed_cost:,.0f}')
 print(f'Total electricity demand: {complete_sys.power_utility.rate:,.1f} kW')
-
-# Useful heat from all fuels after boiler losses, kJ/hr
-Q_useful = BT.H_content
-
-# Heat supplied for process steam, kJ/hr
-Q_steam = sum(hu.duty for hu in BT.steam_utilities)
-if BT.side_steam:
-    Q_steam += BT.side_steam.H
-
-# Remaining heat sent toward electricity generation
-Q_to_turbine = Q_useful - Q_steam
-
-if Q_useful > 0:
-    f_steam = Q_steam / Q_useful
-    f_turbine = Q_to_turbine / Q_useful
-
-    print(f"Fuel energy allocated to process steam: {f_steam:.2%}")
-    print(f"Fuel energy allocated to generation:    {f_turbine:.2%}")
-else:
-    print("No useful boiler heat is available.")
-
-
