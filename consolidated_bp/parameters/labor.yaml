@@ -1,0 +1,97 @@
+# Operating-labor model
+#
+# This file intentionally keeps the technical staffing assumptions and the
+# economic labor assumptions together. The plant capacity is read from 
+# feedstock/cornstover.yaml -> total_flow_dry so that a
+# feed-capacity change automatically propagates to the TEA labor cost.
+
+operating_labor:
+  value:
+    capacity_basis: "Dry feedstock flow"
+    reference_capacity_dmt_per_day: 100
+
+    # Seider et al., Table 17.3. These values are operators required per
+    # process section per shift for an automatically controlled plant with a
+    # capacity of 10-100 ton/day. Staffing depends on both the operating mode
+    # (continuous versus batch/semibatch) and material-processing type.
+    labor_requirements:
+      continuous_operation:
+        fluids_processing: 1
+        solids_fluids_processing: 2
+        solids_processing: 3
+      batch_or_semibatch_operation:
+        fluids_processing: 2
+        solids_fluids_processing: 3
+        solids_processing: 4
+
+    # Each plant area is classified using the criteria mentioned above. 
+    process_sections:
+      feed_handling:
+        operation: continuous_operation
+        processing: solids_processing
+        number_of_sections: 1
+      consolidated_bioprocessing:
+        operation: continuous_operation
+        processing: solids_fluids_processing
+        number_of_sections: 1
+      distillation_and_purification:
+        operation: continuous_operation
+        processing: solids_fluids_processing
+        number_of_sections: 1
+      pellet_production:
+        operation: continuous_operation
+        processing: solids_processing
+        number_of_sections: 1
+      wastewater_treatment:
+        operation: continuous_operation
+        processing: solids_fluids_processing
+        number_of_sections: 1
+      gas_boiler_turbogenerator:
+        operation: continuous_operation
+        processing: fluids_processing
+        number_of_sections: 1
+      utilities_and_facilities:
+        operation: continuous_operation
+        processing: fluids_processing
+        number_of_sections: 5
+        sections: [FWP, ADP, CWT, CIP, CHP]
+
+    # Wessel relates labor hours per unit of production to plant capacity.
+    # At a fixed operating schedule, labor hours are proportional to operators:
+    #   N2 / N1 = (Q2 / Q1) ** (1 - wessel_exponent)
+    # With n = 0.78, the operator scaling exponent is 0.22.
+    wessel_exponent: 0.78
+    staffing_rounding: ceil
+
+    # Five crews represent four regular operating crews plus one relief crew.
+    crews: 5
+    hours_per_week: 40
+    weeks_per_year: 52
+    hourly_wage_usd: 35.0
+    labor_burden_fraction: 0.60
+
+  metadata:
+    description: >-
+      Capacity-scaled direct operating labor model. The Seider classifications
+      give 18 operators per shift at the 100 DMT/day reference capacity. The
+      Wessel relationship scales operators above that reference capacity.
+    capacity_units: "dry metric tonnes/day"
+    wage_units: "2024 USD/operator-hour"
+    seider_textbook_reference: >-
+      Seider, W. D., Lewin, D. R., Seader, J. D., Widagdo, S., Gani, R., and
+      Ng, K. M. (2016). Product and Process Design Principles: Synthesis,
+      Analysis and Evaluation, Table 17.3. John Wiley & Sons.
+    wessel_exponent_reference: >-
+      Original source: Wessel, H. E. (1952). New Graph Correlates Operating Labor Data for
+      Chemical Processes. Chemical Engineering 59(7), 209.
+      Number actually obtained from process design textbook:
+      Engineering Economics and Economic Design for Process Engineers by Thane Brown
+    labor_burden_reference: >-
+      U.S. EPA Air Pollution Control Cost Manual, 7th edition (2017),
+      Section 2.6.5.7. The manual uses 60% as the average combined payroll and
+      plant-overhead factor for study estimates.
+      https://www.epa.gov/sites/default/files/2017-12/documents/epaccmcostestimationmethodchapter_7thedition_2017.pdf
+    notes: >-
+      Direct labor cost equals rounded operators per shift multiplied by
+      crews, hours per week, weeks per year, and hourly wage. Labor burden is
+      applied separately by the TEA fixed-operating-cost calculation. 

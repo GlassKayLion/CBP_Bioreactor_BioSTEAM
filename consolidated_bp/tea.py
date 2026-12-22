@@ -28,6 +28,7 @@ from consolidated_bp.units.gas_boiler import (
     BoilerTurbogenerator as GasBoilerTurbogenerator,
     Boiler as GasBoiler,
 )
+from consolidated_bp.labor import estimate_operating_labor
 
 __all__ = ('CellulosicEthanolTEA', 'MultiYearCellulosicEthanolTEA',
            'create_cellulosic_ethanol_tea',
@@ -61,7 +62,8 @@ class CellulosicEthanolTEA(TEA):
     __slots__ = ('OSBL_units', 'warehouse', 'site_development',
                  'additional_piping', 'proratable_costs', 'field_expenses',
                  'construction', 'contingency', 'other_indirect_costs', 
-                 'labor_cost', 'labor_burden', 'property_insurance',
+                 'labor_cost', 'labor_burden', 'labor_estimate',
+                 'property_insurance',
                  'maintenance', '_ISBL_DPI_cached', '_FCI_cached',
                  '_utility_cost_cached', '_steam_power_depreciation',
                  '_steam_power_depreciation_array',
@@ -74,7 +76,7 @@ class CellulosicEthanolTEA(TEA):
                  finance_years, finance_fraction, OSBL_units, warehouse,
                  site_development, additional_piping, proratable_costs,
                  field_expenses, construction, contingency,
-                 other_indirect_costs, labor_cost, labor_burden,
+                 other_indirect_costs, labor_cost, labor_burden, labor_estimate,
                  property_insurance, maintenance, steam_power_depreciation,
                  boiler_turbogenerator):
         super().__init__(system, IRR, duration, depreciation, income_tax,
@@ -93,6 +95,7 @@ class CellulosicEthanolTEA(TEA):
         self.other_indirect_costs = other_indirect_costs
         self.labor_cost = labor_cost
         self.labor_burden = labor_burden
+        self.labor_estimate = labor_estimate
         self.property_insurance = property_insurance
         self.maintenance = maintenance
         self.steam_power_depreciation = steam_power_depreciation
@@ -536,6 +539,7 @@ class MultiYearCellulosicEthanolTEA(CellulosicEthanolTEA):
 
 def create_cellulosic_ethanol_tea(sys, operating_days=330, duration=(2016, 2046), OSBL_units=None, cls=None):
     # Default parameters are from NREL 2011 report for cornstover ethanol
+    labor_estimate = estimate_operating_labor()
     if OSBL_units is None: OSBL_units = bst.get_OSBL(sys.cost_units)
     try:
         BT = tmo.utils.get_instance(
@@ -578,10 +582,9 @@ def create_cellulosic_ethanol_tea(sys, operating_days=330, duration=(2016, 2046)
         construction=0.20,
         contingency=0.10,
         other_indirect_costs=0.10, 
-        labor_cost=2.5e6,
-        # EPA Air Pollution Control Cost Manual (7th ed., Section 2.6.5.7):
-        # https://www.epa.gov/sites/default/files/2017-12/documents/epaccmcostestimationmethodchapter_7thedition_2017.pdf
-        labor_burden=0.60,
+        labor_cost=labor_estimate.annual_direct_labor_cost,
+        labor_burden=labor_estimate.labor_burden_fraction,
+        labor_estimate=labor_estimate,
         property_insurance=0.007, 
         maintenance=0.03,
         steam_power_depreciation='MACRS20',
