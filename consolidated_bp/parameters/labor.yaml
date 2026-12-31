@@ -74,7 +74,7 @@ operating_labor:
     crews: 5
     hours_per_week: 40
     weeks_per_year: 52
-    hourly_wage_usd: 35.0
+    hourly_wage_usd: 35
     labor_burden_fraction: 0.60
 
   metadata:

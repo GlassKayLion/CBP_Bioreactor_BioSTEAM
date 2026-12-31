@@ -140,6 +140,29 @@ def _allocate_fixed_operating_costs(tea, installed_fraction, operator_fraction):
     return fixed_costs, labor_with_burden, maintenance, property_insurance
 
 
+def _net_heat_utility_costs(units):
+    """Cancel internal supply by agent, retaining proportional unmet costs.
+
+    Keep agents separate so, for example, a cooling credit cannot offset a
+    purchased steam requirement. Net costs retain the original plant total.
+    """
+    by_agent = {}
+    for unit in units:
+        for utility in unit.heat_utilities:
+            if utility.agent is not None:
+                by_agent.setdefault(utility.agent.ID, []).append(utility)
+    costs = {}
+    for utilities in by_agent.values():
+        demand = sum(max(float(u.cost), 0.0) for u in utilities)
+        supply = sum(max(-float(u.cost), 0.0) for u in utilities)
+        cancelled = min(demand, supply)
+        for utility in utilities:
+            cost = float(utility.cost)
+            total = demand if cost > 0.0 else supply
+            costs[id(utility)] = cost * (1.0 - cancelled / total) if total else 0.0
+    return costs
+
+
 def calculate_msp_breakdown(
     *,
     system,
@@ -189,6 +212,10 @@ def calculate_msp_breakdown(
     allocated according to installed-equipment-cost share. Within fixed costs,
     labor and burden are allocated by operator share; maintenance and property
     insurance are allocated by installed-equipment-cost share.
+    Heat utility charges and internal supply credits are netted by agent;
+    only uncovered demand is allocated to the consuming sections.
+    Ash disposal is reported as Materials, including when BioSTEAM bills it
+    through the boiler's registered stream utilities.
     """
     sections, unit_section = _prepare_sections(
         system, section_units, fallback_section
@@ -231,14 +258,34 @@ def calculate_msp_breakdown(
 
     electricity = np.zeros(n_sections)
     other_utilities = np.zeros(n_sections)
+    ash_disposal_cost = np.zeros(n_sections)
+    ash_streams = set()
+    import biosteam as bst
+
+    net_heat_costs = _net_heat_utility_costs(unit_section)
     for section, units in sections.items():
         i = section_index[section]
         for unit in units:
+            ash_index = getattr(unit, "_outlet_utility_indices", {}).get(
+                "Ash disposal"
+            )
+            if ash_index is not None:
+                ash = unit.outs[ash_index]
+                ash_streams.add(ash)
+                if not ash.price:
+                    ash_disposal_cost[i] -= (
+                        ash.F_mass * bst.stream_prices["Ash disposal"]
+                        * operating_hours
+                    )
             power_cost = unit.power_utility.cost or 0.0
             total_utility_cost = unit.utility_cost or 0.0
             electricity[i] += power_cost * operating_hours
             other_utilities[i] += (
                 total_utility_cost - power_cost
+                + sum(
+                    net_heat_costs.get(id(utility), utility.cost) - utility.cost
+                    for utility in unit.heat_utilities
+                )
             ) * operating_hours
 
     facility_i = section_index[fallback_section]
@@ -248,11 +295,17 @@ def calculate_msp_breakdown(
     classified_utility_cost = electricity.sum() + other_utilities.sum()
     other_utilities[facility_i] += tea.utility_cost - classified_utility_cost
 
+    # Reclassify after reconciling to the TEA's original billing categories,
+    # otherwise reconciliation would undo this transfer or count it twice.
+    materials += ash_disposal_cost
+    other_utilities -= ash_disposal_cost
+
     coproduct_credits = np.zeros(n_sections)
     for stream in system.products:
         if stream is not product and stream.price:
             section = section_for_stream(stream, "source")
-            coproduct_credits[section_index[section]] -= (
+            category = materials if stream in ash_streams else coproduct_credits
+            category[section_index[section]] -= (
                 stream.cost * operating_hours
             )
 
@@ -407,8 +460,6 @@ def calculate_msp_breakdown(
     # Registered stream utilities may be priced on a boundary stream or billed
     # through unit.utility_cost. This mirrors BioSTEAM's pricing convention and
     # reports each line item once.
-    import biosteam as bst
-
     stream_utility_names = {}
     for unit, section in unit_section.items():
         power = unit.power_utility
@@ -431,9 +482,9 @@ def calculate_msp_breakdown(
                     unit,
                     "Heat and other utilities",
                     utility.agent.ID,
-                    utility.cost,
+                    net_heat_costs[id(utility)],
                     utility.duty,
-                    "kJ/h",
+                    "kJ/h (gross duty; cost net of internal supply)",
                 )
                 named_nonpower_cost += utility.cost
 
@@ -451,7 +502,7 @@ def calculate_msp_breakdown(
                     add_operating_item(
                         section,
                         unit,
-                        "Heat and other utilities",
+                        "Materials" if stream in ash_streams else "Heat and other utilities",
                         name,
                         hourly_cost,
                         sign * stream.F_mass,
@@ -495,7 +546,7 @@ def calculate_msp_breakdown(
             add_operating_item(
                 section_for_stream(stream, "source"),
                 stream.source,
-                "Co-product credits",
+                "Materials" if stream in ash_streams else "Co-product credits",
                 item,
                 -stream.cost,
                 stream.F_mass,
@@ -596,6 +647,10 @@ def plot_msp_breakdown(
         for row, label, color in zip(
             costs_per_gal, category_labels, colors
         ):
+            if label == "Heat and other utilities" and np.allclose(
+                row, 0.0, rtol=0.0, atol=1e-10
+            ):
+                continue
             positive = np.clip(row, 0.0, None)
             negative = np.clip(row, None, 0.0)
             ax.barh(
@@ -682,7 +737,29 @@ def plot_msp_breakdown(
             },
             zorder=5,
         )
+        # Keep all costs in the bars and totals, but omit the heat-utility
+        # legend entry when its widest segment is less than half a point.
+        # Fully supplied heat can still leave a real, visually imperceptible
+        # charge such as ash disposal; an absolute numerical-zero test would
+        # keep the legend entry for that charge. Use both signs so credits
+        # remain represented in the legend.
+        handles, labels = ax.get_legend_handles_labels()
+        heat_row = costs_per_gal[category_labels.index("Heat and other utilities")]
+        # Match the final axes width set below (right=0.97, left=0.27).
+        axes_width_points = fig.get_figwidth() * (0.97 - 0.27) * 72.0
+        heat_width_points = (
+            np.max(np.abs(heat_row)) / (ax.get_xlim()[1] - ax.get_xlim()[0])
+            * axes_width_points
+        )
+        visible_entries = [
+            (handle, label)
+            for handle, label in zip(handles, labels)
+            if label != "Heat and other utilities"
+            or heat_width_points >= 0.5
+        ]
         ax.legend(
+            handles=[handle for handle, _ in visible_entries],
+            labels=[label for _, label in visible_entries],
             loc="upper center",
             bbox_to_anchor=(0.5, -0.15),
             ncol=4,

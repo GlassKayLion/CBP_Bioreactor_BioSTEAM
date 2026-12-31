@@ -1,0 +1,19 @@
+Parameter,Value,Unit
+Inlet flow rate,406.0,m3/hr
+Total individual reactor volume,3785.4117840000004,m3
+Individual reactor working volume,3028.3294272000003,m3
+Working volume percentage,80.0,%
+Loading time,7.45893947586207,hr
+Reaction time,144.0,hr
+Remaining turnaround time,16.54106052413793,hr
+Minimum active cycle time,168.0,hr
+Theoretical reactor requirement,22.52330918405573,reactors
+Minimum number of reactors,23.0,reactors
+Selected number of reactors,23.0,reactors
+Actual loading-to-loading cycle,171.5556079448276,hr
+Idle time per reactor,3.5556079448276137,hr
+Idle time percentage,2.072568764975086,%
+Reactor utilization,97.92743123502491,%
+Total idle reactor-hours per rotation,81.77898273103511,reactor-hr
+Maximum average treatment capacity,414.59271920000003,m3/hr
+Spare treatment capacity,2.116433300492626,%
