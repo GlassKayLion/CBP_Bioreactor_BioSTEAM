@@ -21,9 +21,9 @@ from consolidated_bp.labor import labor_operators_by_msp_section
 GALLONS_PER_CUBIC_METER = 264.172052358
 
 COST_CATEGORIES = (
-    "Capital / financing / taxes",
+    "Capital recovery charge",
     "Fixed operating costs",
-    "Materials",
+    "Materials & Waste",
     "Feedstock",
     "Heat and other utilities",
     "Process electricity",
@@ -214,13 +214,13 @@ def calculate_msp_breakdown(
     Notes
     -----
     The residual needed to reconcile operating costs and co-product credits to
-    the discounted-cash-flow MSP is labelled capital / financing / taxes and
+    the discounted-cash-flow MSP is labelled Capital recovery charge and
     allocated according to installed-equipment-cost share. Within fixed costs,
     labor and burden are allocated by operator share; maintenance and property
     insurance are allocated by installed-equipment-cost share.
     Heat utility charges and internal supply credits are netted by agent;
     only uncovered demand is allocated to the consuming sections.
-    Ash disposal is reported as Materials, including when BioSTEAM bills it
+    Ash disposal is reported as Materials & waste, including when BioSTEAM bills it
     through the boiler's registered stream utilities.
     Gross electricity consumption stays in each consuming section; all gross
     generation and net grid purchases appear in the fallback section. Purchases
@@ -550,7 +550,7 @@ def calculate_msp_breakdown(
                     add_operating_item(
                         section,
                         unit,
-                        "Materials" if stream in ash_streams else "Heat and other utilities",
+                        "Materials & waste" if stream in ash_streams else "Heat and other utilities",
                         name,
                         hourly_cost,
                         sign * stream.F_mass,
@@ -589,7 +589,7 @@ def calculate_msp_breakdown(
 
     for stream in system.feeds:
         if stream.price:
-            category = feedstock_label if stream is feedstock else "Materials"
+            category = feedstock_label if stream is feedstock else "Materials & waste"
             utility_name = stream_utility_names.get(stream)
             item = f"{utility_name} ({stream.ID})" if utility_name else stream.ID
             add_operating_item(
@@ -609,7 +609,7 @@ def calculate_msp_breakdown(
             add_operating_item(
                 section_for_stream(stream, "source"),
                 stream.source,
-                "Materials" if stream in ash_streams else "Co-product credits",
+                "Materials & waste" if stream in ash_streams else "Co-product credits",
                 item,
                 -stream.cost,
                 stream.F_mass,
@@ -617,7 +617,7 @@ def calculate_msp_breakdown(
             )
 
     for category, annual_adjustment in (
-        ("Materials", tea.material_cost - classified_material_cost),
+        ("Materials & waste", tea.material_cost - classified_material_cost),
         (
             "Heat and other utilities",
             tea.utility_cost - classified_utility_cost,
