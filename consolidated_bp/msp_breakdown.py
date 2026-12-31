@@ -26,7 +26,10 @@ COST_CATEGORIES = (
     "Materials",
     "Feedstock",
     "Heat and other utilities",
-    "Electricity",
+    "Process electricity",
+    "Produced electricity",
+    "Purchased electricity",
+    "Purchased electricity allocation offset",
     "Co-product credits",
 )
 
@@ -37,7 +40,10 @@ CATEGORY_COLORS = (
     "#73aba7",
     "#d87874",
     "#8aa2c1",
+    "#6a9f58",
     "#8d6f5c",
+    "#b9c8dd",
+    "#d87774",
 )
 
 
@@ -216,6 +222,10 @@ def calculate_msp_breakdown(
     only uncovered demand is allocated to the consuming sections.
     Ash disposal is reported as Materials, including when BioSTEAM bills it
     through the boiler's registered stream utilities.
+    Gross electricity consumption stays in each consuming section; all gross
+    generation and net grid purchases appear in the fallback section. Purchases
+    are offset across consuming sections in proportion to demand so that showing
+    them explicitly does not double-count electricity or alter capital costs.
     """
     sections, unit_section = _prepare_sections(
         system, section_units, fallback_section
@@ -257,6 +267,12 @@ def calculate_msp_breakdown(
             category[section_index[section]] += stream.cost * operating_hours
 
     electricity = np.zeros(n_sections)
+    process_electricity = np.zeros(n_sections)
+    produced_electricity = np.zeros(n_sections)
+    purchased_electricity = np.zeros(n_sections)
+    purchase_allocation_offset = np.zeros(n_sections)
+    power_demand = np.zeros(n_sections)
+    power_production = 0.0
     other_utilities = np.zeros(n_sections)
     ash_disposal_cost = np.zeros(n_sections)
     ash_streams = set()
@@ -278,6 +294,16 @@ def calculate_msp_breakdown(
                         * operating_hours
                     )
             power_cost = unit.power_utility.cost or 0.0
+            power = unit.power_utility
+            if power.consumption or power.production:
+                process_electricity[i] += (
+                    power.consumption * power.price * operating_hours
+                )
+                produced_electricity[section_index[fallback_section]] -= (
+                    power.production * power.price * operating_hours
+                )
+                power_demand[i] += power.consumption
+                power_production += power.production
             total_utility_cost = unit.utility_cost or 0.0
             electricity[i] += power_cost * operating_hours
             other_utilities[i] += (
@@ -289,6 +315,15 @@ def calculate_msp_breakdown(
             ) * operating_hours
 
     facility_i = section_index[fallback_section]
+    total_power_demand = power_demand.sum()
+    purchased_power = max(total_power_demand - power_production, 0.0)
+    purchased_cost = (
+        purchased_power * bst.PowerUtility.price * operating_hours
+        if purchased_power else 0.0
+    )
+    purchased_electricity[facility_i] = purchased_cost
+    if total_power_demand:
+        purchase_allocation_offset = -purchased_cost * power_demand / total_power_demand
     classified_material_cost = materials.sum() + feedstock_cost.sum()
     materials[facility_i] += tea.material_cost - classified_material_cost
 
@@ -365,7 +400,10 @@ def calculate_msp_breakdown(
             materials,
             feedstock_cost,
             other_utilities,
-            electricity,
+            process_electricity,
+            produced_electricity,
+            purchased_electricity,
+            purchase_allocation_offset,
             coproduct_credits,
         ]
     )
@@ -463,14 +501,24 @@ def calculate_msp_breakdown(
     stream_utility_names = {}
     for unit, section in unit_section.items():
         power = unit.power_utility
-        if power.consumption or power.production:
+        if power.consumption:
             add_operating_item(
                 section,
                 unit,
-                "Electricity",
-                "Electricity (net)",
-                power.cost,
-                power.rate,
+                "Process electricity",
+                "Gross electricity consumption",
+                power.consumption * power.price,
+                power.consumption,
+                "kW",
+            )
+        if power.production:
+            add_operating_item(
+                fallback_section,
+                unit,
+                "Produced electricity",
+                "Gross electricity production",
+                -power.production * power.price,
+                -power.production,
                 "kW",
             )
 
@@ -523,6 +571,21 @@ def calculate_msp_breakdown(
                 "Other unit utility charge or credit",
                 remaining,
             )
+
+    if purchased_power:
+        add_operating_item(
+            fallback_section, None, "Purchased electricity",
+            "Net grid electricity purchase", purchased_cost / operating_hours,
+            purchased_power, "kW",
+        )
+        for section, i in section_index.items():
+            if power_demand[i]:
+                add_operating_item(
+                    section, None, "Purchased electricity allocation offset",
+                    "Transfer of grid purchase cost to utilities and facilities",
+                    purchase_allocation_offset[i] / operating_hours,
+                    -purchased_power * power_demand[i] / total_power_demand, "kW",
+                )
 
     for stream in system.feeds:
         if stream.price:
@@ -605,6 +668,9 @@ def plot_msp_breakdown(
     ``OUTPUT.figures / "ethanol MSP breakdown"`` writes both
     ``ethanol MSP breakdown.png`` and ``ethanol MSP breakdown.svg``.
     The function returns ``(figure, axes)`` for further customization.
+    The purchased-electricity allocation offset is omitted from bars and the
+    legend, but retained in section totals and the MSP. Visible bar segments
+    therefore show gross flows rather than summing to the annotated net totals.
     """
     import matplotlib.pyplot as plt
     from matplotlib.ticker import MaxNLocator
@@ -640,13 +706,15 @@ def plot_msp_breakdown(
         "svg.fonttype": "none",
     }
     with plt.rc_context(style):
-        fig, ax = plt.subplots(figsize=(8.5, 5.8))
+        fig, ax = plt.subplots(figsize=(9.5, 6.4))
         bottom_positive = np.zeros(n_sections)
         bottom_negative = np.zeros(n_sections)
 
         for row, label, color in zip(
             costs_per_gal, category_labels, colors
         ):
+            if label == "Purchased electricity allocation offset":
+                continue
             if label == "Heat and other utilities" and np.allclose(
                 row, 0.0, rtol=0.0, atol=1e-10
             ):
@@ -762,7 +830,7 @@ def plot_msp_breakdown(
             labels=[label for _, label in visible_entries],
             loc="upper center",
             bbox_to_anchor=(0.5, -0.15),
-            ncol=4,
+            ncol=3,
             frameon=False,
             fontsize=9.5,
             handlelength=1.6,
@@ -774,7 +842,7 @@ def plot_msp_breakdown(
         )
         fig.tight_layout()
         fig.subplots_adjust(
-            left=0.27, right=0.97, top=0.96, bottom=0.24
+            left=0.27, right=0.97, top=0.96, bottom=0.29
         )
 
         if output_prefix is not None:

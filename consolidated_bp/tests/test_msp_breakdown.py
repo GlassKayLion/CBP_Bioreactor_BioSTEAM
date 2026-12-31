@@ -79,7 +79,7 @@ class MSPLegendTests(unittest.TestCase):
         ):
             with self.subTest(heat_cost=heat_cost):
                 table = pd.DataFrame(
-                    [[1.0, 0.2, 0.1, 0.3, heat_cost, -0.1, -0.2]],
+                    [[1.0, 0.2, 0.1, 0.3, heat_cost, 0.2, -0.1, 0.1, -0.1, -0.2]],
                     columns=COST_CATEGORIES,
                     index=["Plant"],
                 )
@@ -90,13 +90,84 @@ class MSPLegendTests(unittest.TestCase):
                 try:
                     labels = [text.get_text() for text in ax.get_legend().get_texts()]
                     self.assertIn("Co-product credits", labels)
-                    self.assertIn("Electricity", labels)
+                    for label in ("Process electricity", "Produced electricity", "Purchased electricity"):
+                        self.assertIn(label, labels)
+                    self.assertNotIn("Purchased electricity allocation offset", labels)
+                    containers = {c.get_label(): c for c in ax.containers}
+                    self.assertNotIn("Purchased electricity allocation offset", containers)
+                    from matplotlib.colors import to_rgba
+                    for label, color in (
+                        ("Produced electricity", "#7cad6b"),
+                        ("Purchased electricity", "#8d6f5c"),
+                        ("Co-product credits", "#d87774"),
+                    ):
+                        self.assertEqual(containers[label].patches[0].get_facecolor(), to_rgba(color))
+                    # Net annotations still include the hidden allocation offset.
+                    expected_net = table.to_numpy().sum()
+                    self.assertEqual(ax.texts[0].get_text(), f"${expected_net:.2f}")
                     self.assertEqual("Heat and other utilities" in labels, expected)
                     np.testing.assert_allclose(
                         table["Heat and other utilities"], [heat_cost]
                     )
                 finally:
                     plt.close(fig)
+
+
+class ElectricityCategoryTests(unittest.TestCase):
+    def test_gross_power_and_purchase_transfer_reconcile(self):
+        from unittest.mock import patch
+
+        class Record(SimpleNamespace):
+            __hash__ = object.__hash__
+
+        for generation in (0.0, 40.0, 120.0, 150.0):
+            with self.subTest(generation=generation):
+                def unit(name, consumption, production):
+                    cost = (consumption - production) * 0.1
+                    return Record(
+                        ID=name, line="Test unit", installed_cost=100.0,
+                        purchase_cost=50.0, heat_utilities=[], ins=[], outs=[],
+                        utility_cost=cost,
+                        power_utility=Record(consumption=consumption,
+                                             production=production, price=0.1, cost=cost),
+                    )
+
+                consumer = unit("process", 100.0, 0.0)
+                # Generation is deliberately assigned outside the facility section;
+                # the gross credit must still move to Utilities and facilities.
+                generator = unit("generator", 20.0, generation)
+                product = Record(F_vol=1.0, price=0.0)
+                tea = Record(
+                    operating_hours=10.0, material_cost=0.0,
+                    utility_cost=(120.0 - generation),
+                    labor_cost=0.0, labor_burden=0.0,
+                    ISBL_installed_equipment_cost=200.0, maintenance=0.0,
+                    FCI=200.0, property_insurance=0.0, FOC=0.0,
+                )
+                bst = Record(stream_prices={}, PowerUtility=Record(price=0.1))
+                with patch.dict("sys.modules", {"biosteam": bst}):
+                    result = calculate_msp_breakdown(
+                        system=Record(units=[consumer, generator], feeds=[], products=[product]),
+                        tea=tea, product=product, feedstock=None,
+                        section_units={"Process": [consumer], "Generation": [generator]},
+                        labor_operator_counts={"Process": 1.0},
+                        msp_usd_per_gal=1.0,
+                    )
+                annual = result.section_costs * result.annual_product_gal
+                facility = "Utilities and facilities"
+                self.assertAlmostEqual(annual.loc["Process", "Process electricity (USD/gal)"], 100.0)
+                self.assertAlmostEqual(annual.loc["Generation", "Process electricity (USD/gal)"], 20.0)
+                self.assertAlmostEqual(annual.loc[facility, "Produced electricity (USD/gal)"], -generation)
+                self.assertAlmostEqual(annual.loc[facility, "Purchased electricity (USD/gal)"], max(120.0 - generation, 0.0))
+                self.assertAlmostEqual(annual["Purchased electricity allocation offset (USD/gal)"].sum(), -max(120.0 - generation, 0.0))
+                self.assertAlmostEqual(annual["Capital / financing / taxes (USD/gal)"].sum(), result.annual_product_gal - tea.utility_cost)
+                self.assertAlmostEqual(result.section_costs["net_contribution_usd_per_gal"].sum(), 1.0)
+                for category in COST_CATEGORIES[5:9]:
+                    items = result.operating_costs
+                    self.assertAlmostEqual(
+                        items.loc[items.category == category, "cost_usd_per_year"].sum(),
+                        annual[f"{category} (USD/gal)"].sum(),
+                    )
 
 
 class NetHeatUtilityCostTests(unittest.TestCase):
