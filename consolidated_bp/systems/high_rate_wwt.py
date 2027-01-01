@@ -51,6 +51,7 @@ def create_high_rate_wastewater_treatment_system(
     AnMBR (not recommended unless the COD is very low),
     and/or AeF (not recommended if want to achieve low COD in the effluent).
     
+    Mixed biogas is cooled to 28 °C when hotter, even if upgrading is disabled.
     An optional biogas upgrading unit can be included to upgrade the biogas
     (from IC and AnMBR) as renewable natural gas (RNG) for sale with incentives,
     this is achieved through adjusting `BiogasUpgrading.ratio`.
@@ -494,8 +495,16 @@ def create_high_rate_wastewater_treatment_system(
                               **AeF_kwargs)
 
     MX02 = bst.Mixer(f'M{X}02', ins=(RX01-0, RX02-0, RX03-0))
-    
-    BiogasUpgrading('Upgrading', ins=(MX02-0, 'upgrading_placeholder'), outs=(RNG, biogas))
+    HX01 = bst.HXutility(f'H{X}01', ins=MX02-0, T=301.15, cool_only=True)
+    upgrading = BiogasUpgrading('Upgrading', ins=(HX01-0, 'upgrading_placeholder'),
+                               outs=(RNG, biogas))
+
+    @upgrading.add_specification(run=True)
+    def set_upgrading_conditions():
+        # BioSTEAM's upgrading model sets flows only. Assume no further heat or pressure change.
+        feed = upgrading.ins[0]
+        for gas in upgrading.outs:
+            gas.T, gas.P = feed.T, feed.P
 
     # Recycled the majority of sludge (96%) to the aerobic filter,
     # 96% from the membrane bioreactor in ref [2]

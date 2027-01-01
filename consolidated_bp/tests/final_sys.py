@@ -4,6 +4,7 @@ import thermosteam as tmo
 import numpy as np, pandas as pd
 from biosteam import main_flowsheet as F
 
+
 # Local files in project
 from consolidated_bp.chemicals import create_cellulosic_ethanol_chemicals
 from consolidated_bp.settings import apply_settings
@@ -14,17 +15,15 @@ from consolidated_bp.units import (
     HeatIntegratedBinaryDistillation,
     PressureFilter,
     MolecularSieve,
-    Boiler as GasBoiler,
-
-    create_conventional_wastewater_treatment_system,
+    BoilerTurbogenerator as GasBoilerTurbogenerator,
     create_pellet_system,
 )
 
 from consolidated_bp.tea import create_cellulosic_ethanol_tea
-from biosteam.wastewater.high_rate.utils import compute_stream_COD
 from consolidated_bp.systems.high_rate_wwt import (
     create_high_rate_wastewater_treatment_system,
 )
+
 
 parameters = apply_settings()
 economics = parameters["economic"]
@@ -189,6 +188,11 @@ slurry_heat_recovery = bst.System(
 )
 
 
+cbp_cooler = bst.HXutility(ins = slurry, T = 55+273.15, rigorous = False)
+
+
+
+
 
 
 UREA_IN = bst.Stream(
@@ -206,7 +210,7 @@ CSL_IN = bst.Stream(
 )
 
 cbp_reactor = Consolidated_Bioprocessing_Units(     # CBP reactor
-    ID='R201', ins=[slurry, UREA_IN, CSL_IN],
+    ID='R201', ins=[cbp_cooler.outs[0], UREA_IN, CSL_IN],
     outs = ('vent', 'broth'))
 
 
@@ -312,7 +316,8 @@ recycled_water = tmo.Stream(Water=1,
                             units='kg/hr')
 
 stillage_pressure_filter = PressureFilter('S301', (beer_stillage_heat_ex.outs[1], recycled_water))
-ww_cooler = bst.HXutility(ins = stillage_pressure_filter.outs[1], T = 38+273.15)
+ww_cooler = bst.HXutility(ins = stillage_pressure_filter.outs[1], T = 39.3+273.15)
+
 
 # Beer column
 beer_column = bst.BinaryDistillation(
@@ -540,6 +545,7 @@ cbp_sys = bst.System(
     path=(
         feed_handler,
         slurry_heat_recovery,
+        cbp_cooler,
         cbp_reactor,
         vent_scrubber,
         broth_scrub_mixer,
@@ -551,7 +557,6 @@ cbp_sys = bst.System(
     ),
     recycle=pressurized_recovered_steam,
 )
-
 
 etoh_ww = ww_cooler.outs[0]   # Wastewater stream from pressure filter after processing beer stillage
 concentrated_cake = stillage_pressure_filter.outs[0]   # Cake produced from pressure filter after processing beer stillage
@@ -574,12 +579,22 @@ ww_sludge = WWT.outs[2]
 mixer = bst.Mixer(ins = (ww_sludge, concentrated_cake), rigorous = True)
 
 flash = bst.units.Flash(ins = mixer-0, T = 100.4+273.15, P = 101325)
-# Ensure the stream entering WWT is completely liquid.
+
+# Liquefy the vapor outlets of the flash
 flash_trim_condenser = bst.HXutility(
     'H502',
     ins=flash.outs[0],
     outs='flash_condensate',
-    T = 33+273.15,
+    V=0,
+)
+
+# Cool it to process water temperature 
+flash_subcooler = bst.HXutility(
+    'H503',
+    ins=flash_trim_condenser.outs[0],
+    outs='process_water_for_reuse',
+    T=parameters["process"]["makeup_water_temperature"]["value"] + 273.15,
+    cool_only=True,
 )
 
 pellet_sys = create_pellet_system(pellet_feed=flash.outs[1],
@@ -590,21 +605,110 @@ pellets.price = parameters["economic"]["pellet_price"]["value"]
 
 
 gas_mixer = bst.Mixer('MIX_BT_gas', ins=WWT.outs[1])
-BT = GasBoiler(
+BT = GasBoilerTurbogenerator(
     'BT',
     boiler_efficiency=0.9,
     natural_gas_price=economics['natural_gas_price']['value'],
+    satisfy_system_electricity_demand=False,
 )
 BT.ins[1] = gas_mixer.outs[0]   # Connecting biogas from WW treatment 
 
 
-HXN = bst.HeatExchangerNetwork('HXN', T_min_app = 5.)
+HXN = bst.HeatExchangerNetwork('HXN', T_min_app = 10.)
+
+# ---------------------------------------------------------------------
+# Plant-wide facilities
+# ---------------------------------------------------------------------
+
+# Sized from all chilled-water heat utilities in complete_sys.
+CWP = bst.ChilledWaterPackage('CWP')
+
+# Sized from all cooling-water heat utilities in complete_sys.
+# Makeup, evaporation, and blowdown are calculated internally.
+CT = bst.CoolingTower('CT')
+
+
+# Cleaning-in-place package
+cip_water = bst.Stream(
+    'cip_water',
+    Water=1,
+    units='kg/hr',
+)
+
+CIP = bst.CIPpackage(
+    'CIP',
+    ins=cip_water,
+)
+
+CIP.cip_per_feedstock = 0.00121  # kg CIP water/kg feedstock
+
+@CIP.add_specification(run=True)
+def update_cip_water():
+    cip_water.imass['Water'] = (
+        CIP.cip_per_feedstock * cornstover_in.F_mass
+    )
+
+
+# Plant and instrument air package
+plant_air = bst.Stream(
+    'plant_air',
+    N2=1,
+    phase='g',
+    units='kg/hr',
+)
+
+ADP = bst.AirDistributionPackage(
+    'ADP',
+    ins=plant_air,
+)
+
+ADP.air_per_feedstock = 0.8  # kg air/kg feedstock
+
+@ADP.add_specification(run=True)
+def update_plant_air():
+    plant_air.imass['N2'] = (
+        ADP.air_per_feedstock * cornstover_in.F_mass
+    )
+
+
+FWT = bst.FireWaterTank(
+    'FWT',
+    fire_water_flow_rate=0.08 * cornstover_in.F_mass,
+)
+
+FWT.fire_water_over_feedstock = 0.08
+
+@FWT.add_specification(run=True)
+def update_fire_water():
+    FWT.fire_water_flow_rate = (
+        FWT.fire_water_over_feedstock
+        * cornstover_in.F_mass
+    )
+
+
 
 # Combine ethanol production and pellet production.
 complete_sys = bst.System(
     'complete_sys',
-    path=(cbp_sys, WWT, PWC, mixer, flash, flash_trim_condenser,  pellet_sys, HXN),
-    facilities=[gas_mixer, BT],
+    path=(
+        cbp_sys,
+        WWT,
+        PWC,
+        mixer,
+        flash,
+        flash_trim_condenser,
+        pellet_sys,
+        HXN,
+    ),
+    facilities=[
+        gas_mixer,
+        BT,
+        CWP,
+        CT,
+        CIP,
+        ADP,
+        FWT,
+    ],
 )
 
 complete_sys.operating_hours = 8400
@@ -622,5 +726,12 @@ complete_sys.set_tolerance(
 
 
 complete_sys.simulate()
+
+print(f'Total equipment purchase cost: ${complete_sys.purchase_cost:,.0f}')
+print(f'Total equipment installed cost: ${complete_sys.installed_cost:,.0f}')
+print(f'Total electricity demand: {complete_sys.power_utility.rate:,.1f} kW')
+
+integrated_tea = create_cellulosic_ethanol_tea(complete_sys,
+                                               operating_days=350)
 
 
